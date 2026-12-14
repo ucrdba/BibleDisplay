@@ -1,9 +1,10 @@
-import { existsSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { BibleDb } from '../../src/main/bibleDb'
 import { PdfWriter } from '../../src/main/export/pdfWriter'
-import { readSections } from '../../src/main/export/runExport'
+import { readSections, runExport } from '../../src/main/export/runExport'
 import { GRAY, layoutPages, PAGE, PAGE_STYLES } from '../../src/shared/exportLayout'
 import { BOOK_SETS, type ExportRequest } from '../../src/shared/exportSelection'
 
@@ -46,4 +47,26 @@ describe.skipIf(!existsSync(DB))('exporting the whole Bible', () => {
     },
     60_000,
   )
+
+  it('cancels partway, while the disk is still writing, and lets go of the file', async () => {
+    const outPath = join(mkdtempSync(join(tmpdir(), 'export-')), 'out.tmp')
+    for (const stopAt of [500, 2000, 5000]) {
+      let done = 0
+      const finished = await runExport({
+        dbPath: DB,
+        request: {
+          selection: { kind: 'books', bookIds: BOOK_SETS[0].bookIds },
+          format: 'pdf',
+          size: 'large',
+          strongs: true,
+        },
+        outPath,
+        onProgress: p => (done = p.done),
+        isCanceled: () => done > stopAt,
+      })
+      expect(finished).toBe(false)
+      rmSync(outPath)
+      expect(existsSync(outPath)).toBe(false)
+    }
+  }, 60_000)
 })

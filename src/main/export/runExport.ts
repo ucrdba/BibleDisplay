@@ -77,8 +77,10 @@ export async function runExport({ dbPath, request, outPath, onProgress, isCancel
     bible.close()
     if (!out.closed) {
       pdf?.doc.unpipe(out)
+      // Writes still waiting fail when the file is closed; that is expected here, so only "close" matters.
+      out.on('error', () => {})
       out.destroy()
-      await once(out, 'close')
+      await new Promise<void>(resolve => out.once('close', () => resolve()))
     }
   }
 }
