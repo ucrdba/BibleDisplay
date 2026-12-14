@@ -10,7 +10,7 @@ import { buildPrintHtml } from '../../../shared/printHtml'
 import { DEFAULT_SEARCH_PREFS, hitReference, parseSearchPrefix, type SearchPrefs, type SearchQuery } from '../../../shared/search'
 import { lookupTarget, type VersePoint } from '../../../shared/strongs'
 import { DEFAULT_STUDY_PREFS, stepReadingSize } from '../../../shared/studyPrefs'
-import type { Styles } from '../../../shared/styles'
+import { stepScale, type Styles } from '../../../shared/styles'
 import { themeVars } from '../../../shared/theme'
 import type { DisplayInfo, RefError, RefGroup, ScrollCommand, VerseRange } from '../../../shared/types'
 import { scrollTarget } from '../display/scroll'
@@ -22,6 +22,7 @@ import { ImportedList } from './ImportedList'
 import { keyToAction } from './keys'
 import { ListTabs, type ListTab } from './ListTabs'
 import { MonitorSelect } from './MonitorSelect'
+import { PresentBar } from './PresentBar'
 import { PreviewPanel } from './PreviewPanel'
 import { ReadingPane } from './ReadingPane'
 import { RecentList } from './RecentList'
@@ -34,6 +35,7 @@ import { displayStrongs, followLink, goBack, INITIAL_STRONGS, showLookup, type S
 import { StylePanel } from './StylePanel'
 import { TextStyleDialog } from './TextStyleDialog'
 import { useBibleIndex } from './useBibleIndex'
+import { usePresenting } from './usePresenting'
 import { useReading } from './useReading'
 import { useSearch } from './useSearch'
 import { useSelection } from './useSelection'
@@ -54,7 +56,6 @@ export function ControlScreen() {
   const prefs = savedPrefs ?? DEFAULT_STUDY_PREFS
   const { folded, fold } = usePanels()
   const paneRef = useRef<HTMLDivElement>(null)
-  const [blank, setBlank] = useState(false)
   const [recent, setRecent] = useState<string[]>([])
   const [imported, setImported] = useState<string[]>([])
   const [listSel, setListSel] = useState<{ list: 'imported' | 'recent'; sel: ListSelection }>({
@@ -80,6 +81,7 @@ export function ControlScreen() {
   const [strongsMark, setStrongsMark] = useState<VerseRange | null>(null)
   const [strongsOnDisplay, setStrongsOnDisplay] = useState(false)
   const shownStrongs = useMemo(() => displayStrongs(strongs, strongsOnDisplay, strongsMark), [strongs, strongsOnDisplay, strongsMark])
+  const presenting = usePresenting({ passages: selection.passages, groups: selection.groups, strongs: shownStrongs })
   const [scrollTop, setScrollTop] = useState(0)
   const [words, setWords] = useState<VerseRange[]>([])
   const [saveNotice, setSaveNotice] = useState<string | null>(null)
@@ -122,11 +124,6 @@ export function ControlScreen() {
 
   // Words dragged in the text are only good for the text they came from.
   useEffect(() => setWords([]), [reading.chapter, reading.group, selection.groups, prefs.view])
-
-  // The one place the display is told what to show: verses, blank, and the Strong's band.
-  useEffect(() => {
-    api().present({ groups: selection.groups, blank, strongs: shownStrongs })
-  }, [selection.groups, blank, shownStrongs])
 
   // New results invalidate the old selection.
   useEffect(() => setSearchSel(EMPTY_SELECTION), [search.hits])
@@ -196,8 +193,6 @@ export function ControlScreen() {
     setRecent(await api().listRecent())
   }
 
-  const toggleBlank = () => setBlank(b => !b)
-
   const updateStyles = (next: Styles) => {
     setStyles(next)
     void api().setStyles(next)
@@ -210,6 +205,7 @@ export function ControlScreen() {
     setWords([])
     reading.reload()
     selection.reload()
+    await presenting.refresh()
   }
   const highlight = (color: string) => changeHighlight(() => api().addHighlights(words, color))
   const removeHighlight = () => changeHighlight(() => api().removeHighlights(words))
@@ -397,8 +393,8 @@ export function ControlScreen() {
   const stepText = (dir: 1 | -1) => updatePrefs({ text: { ...prefs.text, size: stepReadingSize(prefs.text.size, dir) } })
 
   const dialogOpen = exportOpen || styleOpen
-  const latest = useRef({ toggleBlank, clear, helpOpen, dialogOpen, openSearch, scrollPane, stepText })
-  latest.current = { toggleBlank, clear, helpOpen, dialogOpen, openSearch, scrollPane, stepText }
+  const latest = useRef({ presenting, clear, helpOpen, dialogOpen, openSearch, scrollPane, stepText })
+  latest.current = { presenting, clear, helpOpen, dialogOpen, openSearch, scrollPane, stepText }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -424,7 +420,8 @@ export function ControlScreen() {
       else if (action.type === 'clear') cur.clear()
       else if (action.type === 'help') setHelpOpen(true)
       else if (action.type === 'search') cur.openSearch()
-      else cur.toggleBlank()
+      else if (action.type === 'send') cur.presenting.send()
+      else cur.presenting.toggleBlank()
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -432,9 +429,6 @@ export function ControlScreen() {
 
   return (
     <div className="control" style={{ ...themeVars(prefs.theme), colorScheme: prefs.theme }}>
-      {!info.secondMonitor && info.chosenMonitorId === null && (
-        <div className="banner">No second monitor detected — the display is showing in a window on this screen.</div>
-      )}
       <div className="toolbar">
         <div className="toolbar__verses">
           <ReferenceInput
@@ -464,7 +458,22 @@ export function ControlScreen() {
         <button type="button" className="btn" title="Help (F1)" onClick={() => setHelpOpen(true)}>
           ? Help
         </button>
+        {!presenting.presenting && (
+          <button type="button" className="btn btn--primary" title="Show the selected verses on the display" onClick={presenting.start}>
+            Present ▶
+          </button>
+        )}
       </div>
+      {presenting.presenting && (
+        <PresentBar
+          presenting={presenting}
+          onScroll={cmd => api().scroll(cmd)}
+          onScale={dir => styles && updateStyles({ ...styles, scale: stepScale(styles.scale, dir) })}
+        />
+      )}
+      {presenting.presenting && !info.secondMonitor && info.chosenMonitorId === null && (
+        <div className="banner">No second monitor detected — the display is showing in a window on this screen.</div>
+      )}
 
       <div className={`columns${folded.find ? ' columns--find-folded' : ''}${folded.study ? ' columns--study-folded' : ''}`}>
         <SidePanel side="left" label="Find" className="panel--side" collapsed={folded.find} onToggle={() => fold('find', !folded.find)}>
@@ -553,13 +562,13 @@ export function ControlScreen() {
         />
 
         <SidePanel side="right" label="Study" className="panel--side" collapsed={folded.study} onToggle={() => fold('study', !folded.study)}>
-          {styles && (
+          {presenting.presenting && styles && (
             <Section title="Display" className="section--display" folded={folded.display} onFold={f => fold('display', f)}>
               <PreviewPanel
-                groups={selection.groups}
-                strongs={shownStrongs}
+                groups={presenting.shown.groups}
+                strongs={presenting.shown.strongs}
                 styles={styles}
-                blank={blank}
+                blank={presenting.blank}
                 info={info}
                 scrollTop={scrollTop}
                 onScroll={cmd => api().scroll(cmd)}
@@ -581,7 +590,7 @@ export function ControlScreen() {
       {styleOpen && styles && (
         <TextStyleDialog onClose={() => setStyleOpen(false)}>
           <MonitorSelect monitors={info.monitors} chosenId={info.chosenMonitorId} onChange={id => void api().setDisplayMonitor(id)} />
-          <StylePanel styles={styles} fonts={fonts} onChange={updateStyles} blank={blank} onToggleBlank={toggleBlank} />
+          <StylePanel styles={styles} fonts={fonts} onChange={updateStyles} />
         </TextStyleDialog>
       )}
       {exportOpen && index && (

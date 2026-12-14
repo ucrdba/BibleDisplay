@@ -42,6 +42,11 @@ describe('keyToAction', () => {
     expect(k('b', false, true)).toBeNull()
   })
 
+  it('sends to the display with Ctrl+Enter, even while typing', () => {
+    expect(keyToAction({ key: 'Enter', ctrlKey: true, inputFocused: true })).toEqual({ type: 'send' })
+    expect(keyToAction({ key: 'Enter', ctrlKey: false, inputFocused: false })).toBeNull()
+  })
+
   it('opens search with Ctrl+F, even while typing', () => {
     expect(k('f', true, true)).toEqual({ type: 'search' })
     expect(k('F', false, true)).toEqual({ type: 'search' })

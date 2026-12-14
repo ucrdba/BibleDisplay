@@ -11,8 +11,6 @@ const render = (fonts = ['Arial', 'Georgia']) =>
       styles={DEFAULT_STYLES}
       fonts={fonts}
       onChange={noop}
-      blank={false}
-      onToggleBlank={noop}
     />,
   )
 
@@ -39,7 +37,7 @@ describe('fontOptions', () => {
 describe('StylePanel', () => {
   it('shows every style section and the current scale', () => {
     const out = render()
-    for (const text of ['All headings', 'All verse text', 'Jesus&#x27; words', 'Verse numbers', 'Background', 'A−', 'A+', '100%', 'Blank']) {
+    for (const text of ['All headings', 'All verse text', 'Jesus&#x27; words', 'Verse numbers', 'Background', 'A−', 'A+', '100%']) {
       expect(out).toContain(text)
     }
   })

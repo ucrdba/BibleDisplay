@@ -38,6 +38,8 @@ export function ReferenceInput({ value, onChange, onSubmit, errors, index, input
   }
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // Ctrl+Enter sends to the display; the study window handles it.
+    if (e.ctrlKey && e.key === 'Enter') return
     if (books.length > 0) {
       if (e.key === 'ArrowDown') {
         e.preventDefault()

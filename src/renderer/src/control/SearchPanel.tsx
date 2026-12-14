@@ -45,6 +45,8 @@ export function SearchPanel({ inputRef, text, mode, scope, state, selected, onTe
   const status = searchStatus(text, state, scope)
 
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+    // Ctrl+Enter sends to the display; the study window handles it.
+    if (e.ctrlKey && e.key === 'Enter') return
     const action = searchKeyAction(e.key, text)
     if (!action) return
     // preventDefault also tells the window-level shortcut handler to leave this key alone.

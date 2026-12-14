@@ -53,6 +53,15 @@ function verseText(key: string): Node {
 const mouseUp = (node: Node) =>
   settle(() => node.parentElement!.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, clientX: 5, clientY: 5 })))
 
+/** Clicks the first word of a verse. jsdom has no layout, so every word is placed under the pointer. */
+export async function clickWord(key: string) {
+  window.getSelection()!.removeAllRanges()
+  const node = verseText(key)
+  Object.assign(document, { caretPositionFromPoint: () => ({ offsetNode: node, offset: 1 }) })
+  Range.prototype.getClientRects = () => [new DOMRect(0, 0, 10, 10)] as unknown as DOMRectList
+  await mouseUp(node)
+}
+
 /** Drags across the first word of a verse. */
 export async function dragWord(key: string) {
   const node = verseText(key)

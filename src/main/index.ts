@@ -130,7 +130,6 @@ if (!app.requestSingleInstanceLock()) {
     })
 
     control = createControlWindow()
-    display.start()
     control.on('closed', () => {
       control = null
       app.quit()

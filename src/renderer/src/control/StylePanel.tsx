@@ -7,8 +7,6 @@ interface Props {
   styles: Styles
   fonts: string[]
   onChange(styles: Styles): void
-  blank: boolean
-  onToggleBlank(): void
 }
 
 function SizeField({ value, onChange }: { value: number; onChange(size: number): void }) {
@@ -33,7 +31,7 @@ function SizeField({ value, onChange }: { value: number; onChange(size: number):
   )
 }
 
-export function StylePanel({ styles, fonts, onChange, blank, onToggleBlank }: Props) {
+export function StylePanel({ styles, fonts, onChange }: Props) {
   const set = (patch: Partial<Styles>) => onChange({ ...styles, ...patch })
   const setHeading = (patch: Partial<Styles['heading']>) => set({ heading: { ...styles.heading, ...patch } })
   const setVerse = (patch: Partial<TextStyle>) => set({ verse: { ...styles.verse, ...patch } })
@@ -49,9 +47,6 @@ export function StylePanel({ styles, fonts, onChange, blank, onToggleBlank }: Pr
           <span className="scale-value">{Math.round(styles.scale * 100)}%</span>
           <button type="button" className="btn" title="Bigger" onClick={() => set({ scale: stepScale(styles.scale, 1) })}>
             A+
-          </button>
-          <button type="button" className={`btn${blank ? ' btn--active' : ''}`} title="Blank the display (B)" onClick={onToggleBlank}>
-            {blank ? 'Unblank' : 'Blank'}
           </button>
         </div>
         <label className="field">
