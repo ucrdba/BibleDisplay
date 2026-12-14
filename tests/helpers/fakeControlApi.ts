@@ -1,0 +1,76 @@
+import { vi } from 'vitest'
+import type { ControlApi } from '../../src/shared/api'
+import { BOOKS } from '../../src/shared/books'
+import { FOLDED_AT_FIRST } from '../../src/shared/panels'
+import { DEFAULT_SEARCH_PREFS } from '../../src/shared/search'
+import { DEFAULT_STUDY_PREFS } from '../../src/shared/studyPrefs'
+import { DEFAULT_STYLES } from '../../src/shared/styles'
+import type { DisplayGroup, RefGroup, VerseCounts, VerseData } from '../../src/shared/types'
+
+/** Every chapter in this fake Bible has 40 verses. */
+export const VERSES = 40
+export const COUNTS: VerseCounts = Object.fromEntries(BOOKS.map(b => [b.id, Array.from({ length: b.chapters }, () => VERSES)]))
+
+const TEXT = 'God so loved'
+
+export function fakeGroups(groups: RefGroup[]): DisplayGroup[] {
+  return groups.map(g => {
+    const verses: VerseData[] = []
+    for (let c = g.startChapter; c <= g.endChapter; c++) {
+      const from = c === g.startChapter ? g.startVerse : 1
+      const to = c === g.endChapter ? Math.min(g.endVerse, VERSES) : VERSES
+      for (let v = from; v <= to; v++) {
+        verses.push({ bookId: g.bookId, chapter: c, verse: v, text: TEXT, redLetter: [], highlights: [], strongs: [{ start: 0, end: 3, id: 'G2316' }] })
+      }
+    }
+    return { label: g.label, verses }
+  })
+}
+
+const nothing = () => {}
+
+/** A complete ControlApi whose calls can be inspected; pass overrides to change some of it. */
+export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
+  const fake = {
+    verseCounts: vi.fn(async () => COUNTS),
+    allVerses: vi.fn(async () => []),
+    hasStrongs: vi.fn(async () => true),
+    getStrongsEntry: vi.fn(async (id: string) => ({ id, lemma: 'x', xlit: 'theos', pron: '', derivation: '', definition: `about ${id}`, kjvDef: '' })),
+    getStrongsOnDisplay: vi.fn(async () => false),
+    setStrongsOnDisplay: vi.fn(async () => {}),
+    getSearchPrefs: vi.fn(async () => DEFAULT_SEARCH_PREFS),
+    setSearchPrefs: vi.fn(async () => {}),
+    getStudyPrefs: vi.fn(async () => DEFAULT_STUDY_PREFS),
+    setStudyPrefs: vi.fn(async () => {}),
+    loadGroups: vi.fn(async (groups: RefGroup[]) => fakeGroups(groups)),
+    getStyles: vi.fn(async () => DEFAULT_STYLES),
+    setStyles: vi.fn(async () => {}),
+    addHighlights: vi.fn(async () => {}),
+    removeHighlights: vi.fn(async () => {}),
+    addRecent: vi.fn(async () => {}),
+    listRecent: vi.fn(async () => ['ps 23']),
+    removeRecent: vi.fn(async () => {}),
+    clearRecent: vi.fn(async () => {}),
+    importList: vi.fn(async () => ({ kind: 'canceled' as const })),
+    saveTextFile: vi.fn(async () => ({ kind: 'canceled' as const })),
+    printHtml: vi.fn(async () => ({ kind: 'canceled' as const })),
+    exportBible: vi.fn(async () => ({ kind: 'canceled' as const })),
+    cancelExport: vi.fn(async () => {}),
+    listImported: vi.fn(async () => []),
+    clearImported: vi.fn(async () => {}),
+    removeImported: vi.fn(async () => {}),
+    listFonts: vi.fn(async () => ['Georgia', 'Arial']),
+    getDisplayInfo: vi.fn(async () => ({ width: 1920, height: 1080, secondMonitor: true, monitors: [], chosenMonitorId: null, activeMonitorId: null })),
+    setDisplayMonitor: vi.fn(async () => {}),
+    getPanelCollapsed: vi.fn(async (panel: Parameters<ControlApi['getPanelCollapsed']>[0]) => FOLDED_AT_FIRST.includes(panel)),
+    setPanelCollapsed: vi.fn(async () => {}),
+    present: vi.fn(),
+    scroll: vi.fn(),
+    onDisplayInfo: vi.fn(() => nothing),
+    onScrollPos: vi.fn(() => nothing),
+    onExportProgress: vi.fn(() => nothing),
+  } satisfies ControlApi
+  const api = Object.assign(fake, overrides as object)
+  ;(window as unknown as { bible: { control: ControlApi } }).bible = { control: api }
+  return api
+}
