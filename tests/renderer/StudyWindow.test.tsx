@@ -1,8 +1,8 @@
 // @vitest-environment jsdom
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_STUDY_PREFS } from '../../src/shared/studyPrefs'
 import { settle } from '../helpers/renderHook'
-import { all, button, click, closeStudyWindow, find, marked, openStudyWindow, passages, press, show, title, type, VERSE_BOX } from '../helpers/studyWindow'
+import { all, button, click, closeStudyWindow, dragWord, find, marked, openStudyWindow, passages, press, show, title, type, VERSE_BOX } from '../helpers/studyWindow'
 
 vi.mock('../../src/renderer/src/control/useSearch', () => {
   const hit = { bookId: 19, chapter: 23, verse: 2, text: 'still waters', marks: [] }
@@ -150,5 +150,89 @@ describe('columns and sections', () => {
     await press('Escape')
     expect(find('[aria-label="Text style"]')).toBeNull()
     expect(passages()).toEqual(['John 3:16'])
+  })
+})
+
+describe('fixes after review', () => {
+  it('forgets dragged words when the chapter changes', async () => {
+    await openStudyWindow()
+    await show('jn 3:16')
+    await dragWord('43.3.16')
+    expect(button('Apply color')).toBeDefined()
+    await click(button('Next chapter'))
+    expect(title()).toBe('John 4')
+    expect(button('Apply color')).toBeUndefined()
+  })
+
+  it('forgets dragged words when the view changes', async () => {
+    await openStudyWindow()
+    await show('jn 3:16')
+    await dragWord('43.3.16')
+    await click(button('Selected verses'))
+    expect(button('Apply color')).toBeUndefined()
+  })
+
+  describe('Browse in the Selected verses view', () => {
+    const scrolled: (string | undefined)[] = []
+    const original = Element.prototype.scrollIntoView
+    beforeEach(() => {
+      scrolled.length = 0
+      Element.prototype.scrollIntoView = function (this: Element) {
+        scrolled.push((this as HTMLElement).dataset.verseKey)
+      }
+    })
+    afterEach(() => {
+      Element.prototype.scrollIntoView = original
+    })
+
+    it('scrolls to a verse once the selection has loaded', async () => {
+      const api = await openStudyWindow()
+      await show('jn 3:16')
+      await click(button('Selected verses'))
+      scrolled.length = 0
+      // The new verses arrive some time after the click.
+      let release = () => {}
+      const gate = new Promise<void>(r => (release = r))
+      const real = api.loadGroups.getMockImplementation()!
+      api.loadGroups.mockImplementationOnce(async groups => (await gate, real(groups)))
+      await click(find('[data-verse="18"]'), { ctrlKey: true })
+      expect(scrolled).not.toContain('43.3.18')
+      release()
+      await settle()
+      expect(scrolled).toContain('43.3.18')
+    })
+
+    it('leaves no scroll waiting when the verses cannot be loaded', async () => {
+      const api = await openStudyWindow()
+      await show('jn 3:16')
+      await click(button('Selected verses'))
+      scrolled.length = 0
+      api.loadGroups.mockRejectedValueOnce(new Error('disk gone'))
+      await click(find('[data-verse="18"]'), { ctrlKey: true })
+      expect(scrolled).not.toContain('43.3.18')
+      await click(find('[data-verse="20"]'), { ctrlKey: true })
+      expect(scrolled).not.toContain('43.3.18')
+    })
+  })
+
+  it('scrolls only the Browse lists, never the columns around them', async () => {
+    const wide = vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (this: Element) {
+      const list = this.classList.contains('browse__list')
+      return (list ? new DOMRect(0, 0, 100, 100) : new DOMRect(0, 500, 100, 20)) as DOMRect
+    })
+    const ancestors: Element[] = []
+    const original = Element.prototype.scrollIntoView
+    Element.prototype.scrollIntoView = function (this: Element) {
+      if (this.closest('.browse__list')) ancestors.push(this)
+    }
+    try {
+      await openStudyWindow()
+      await show('ps 23:4')
+      expect(ancestors).toEqual([])
+      expect(find('[data-chapter="23"]')!.closest('.browse__list')!.scrollTop).toBeGreaterThan(0)
+    } finally {
+      Element.prototype.scrollIntoView = original
+      wide.mockRestore()
+    }
   })
 })

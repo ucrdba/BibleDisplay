@@ -44,6 +44,23 @@ export async function click(target: HTMLElement | null | undefined, mods: MouseE
   await settle(() => target.dispatchEvent(new MouseEvent('click', { bubbles: true, ...mods })))
 }
 
+/** The text node holding the start of a verse in the reading pane. */
+function verseText(key: string): Node {
+  const walker = document.createTreeWalker(find(`.reading [data-verse-key="${key}"] [data-offset]`)!, NodeFilter.SHOW_TEXT)
+  return walker.nextNode()!
+}
+
+const mouseUp = (node: Node) =>
+  settle(() => node.parentElement!.dispatchEvent(new MouseEvent('mouseup', { bubbles: true, clientX: 5, clientY: 5 })))
+
+/** Drags across the first word of a verse. */
+export async function dragWord(key: string) {
+  const node = verseText(key)
+  Range.prototype.getBoundingClientRect = () => new DOMRect(0, 0, 10, 10)
+  window.getSelection()!.setBaseAndExtent(node, 0, node, 3)
+  await mouseUp(node)
+}
+
 export async function type(selector: string, value: string) {
   const el = find<HTMLInputElement>(selector)!
   await settle(() => {

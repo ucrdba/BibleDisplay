@@ -60,13 +60,27 @@
   flex-direction: column;
 }
 
-.panel__name {
+.panel__head {
+  display: flex;
   flex: none;
-  margin: 0 0 8px;
+  flex-direction: row-reverse;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.panel__name {
+  flex: 1;
+  margin: 0;
   font-size: 14px;
 }
 
+.panel--collapsed .panel__head {
+  flex-direction: column;
+  margin: 0;
+}
+
 .panel--collapsed .panel__name {
+  flex: none;
   margin: 8px auto;
   writing-mode: vertical-rl;
 }
@@ -117,15 +131,12 @@
 }
 
 .panel__toggle {
-  align-self: flex-end;
   flex: none;
-  margin-bottom: -22px;
   padding: 0 6px;
   line-height: 18px;
 }
 
 .panel--collapsed .panel__toggle {
-  align-self: center;
   margin: 6px 0 0;
 }
 

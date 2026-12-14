@@ -23,6 +23,8 @@ export interface Selection extends Loaded {
   clear(): void
   /** Loads the same verses again, e.g. after a highlight. */
   reload(): void
+  /** Resolves true when the newest load has finished, false if it failed or a newer one replaced it. */
+  whenLoaded(): Promise<boolean>
 }
 
 /** The verses the user has chosen. It knows nothing about the display. */
@@ -34,8 +36,9 @@ export function useSelection(index: BibleIndex | null): Selection {
   // The newest request, so quick clicks build on each other before the verses have loaded.
   const wanted = useRef<RefGroup[]>([])
   const anchor = useRef<VerseRef | null>(null)
+  const latest = useRef<Promise<boolean>>(Promise.resolve(true))
 
-  const load = useCallback(async (next: RefGroup[]): Promise<boolean> => {
+  const run = useCallback(async (next: RefGroup[]): Promise<boolean> => {
     const n = ++request.current
     wanted.current = next
     try {
@@ -53,6 +56,11 @@ export function useSelection(index: BibleIndex | null): Selection {
       return false
     }
   }, [])
+
+  const load = useCallback((next: RefGroup[]): Promise<boolean> => {
+    latest.current = run(next)
+    return latest.current
+  }, [run])
 
   const set = useCallback(
     (next: RefGroup[]) => {
@@ -87,5 +95,6 @@ export function useSelection(index: BibleIndex | null): Selection {
     remove: i => void set(wanted.current.filter((_, j) => j !== i)),
     clear: () => void set([]),
     reload: () => void load(wanted.current),
+    whenLoaded: () => latest.current,
   }
 }

@@ -16,6 +16,16 @@ const LOADING = 'Loading\u2026'
 const MARK = '\u25cf'
 const numbers = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
 
+/** Scrolls the item's own list, and nothing around it, just far enough to show it. */
+function reveal(item: Element) {
+  const list = item.closest('.browse__list')
+  if (!list) return
+  const at = item.getBoundingClientRect()
+  const box = list.getBoundingClientRect()
+  if (at.top < box.top) list.scrollTop -= box.top - at.top
+  else if (at.bottom > box.bottom) list.scrollTop += at.bottom - box.bottom
+}
+
 interface Props {
   index: BibleIndex | null
   /** The chapter open in the reading pane. */
@@ -35,7 +45,10 @@ export function BrowsePanel({ index, open, passages, focus, onOpen, onVerse, onW
   // Keep the open book and chapter, and the verse asked for, in view.
   useEffect(() => {
     const el = rootRef.current
-    const show = (selector: string) => el?.querySelector(selector)?.scrollIntoView?.({ block: 'nearest' })
+    const show = (selector: string) => {
+      const item = el?.querySelector(selector)
+      if (item) reveal(item)
+    }
     show('[data-book].is-current')
     show('[data-chapter].is-current')
     const inChapter = focus && focus.bookId === bookId && focus.chapter === chapter

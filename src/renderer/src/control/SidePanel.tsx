@@ -19,16 +19,18 @@ export function SidePanel({ side, label, className, collapsed, onToggle, childre
   const showArrow = side === 'right' ? LEFT : RIGHT
   return (
     <aside className={`panel ${className}${collapsed ? ' panel--collapsed' : ''}`}>
-      <button
-        type="button"
-        className="btn panel__toggle"
-        title={`${collapsed ? 'Show' : 'Hide'} ${label}`}
-        aria-expanded={!collapsed}
-        onClick={onToggle}
-      >
-        {collapsed ? showArrow : hideArrow}
-      </button>
-      <h2 className="panel__name">{label}</h2>
+      <div className="panel__head">
+        <button
+          type="button"
+          className="btn panel__toggle"
+          title={`${collapsed ? 'Show' : 'Hide'} ${label}`}
+          aria-expanded={!collapsed}
+          onClick={onToggle}
+        >
+          {collapsed ? showArrow : hideArrow}
+        </button>
+        <h2 className="panel__name">{label}</h2>
+      </div>
       {!collapsed && children}
     </aside>
   )

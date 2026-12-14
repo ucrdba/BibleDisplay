@@ -120,6 +120,9 @@ export function ControlScreen() {
     if (reading.group) updatePrefs({ chapter: reading.chapter })
   }, [reading.chapter])
 
+  // Words dragged in the text are only good for the text they came from.
+  useEffect(() => setWords([]), [reading.chapter, reading.group, selection.groups, prefs.view])
+
   // The one place the display is told what to show: verses, blank, and the Strong's band.
   useEffect(() => {
     api().present({ groups: selection.groups, blank, strongs: shownStrongs })
@@ -174,7 +177,9 @@ export function ControlScreen() {
 
   const pickInBrowse = (verse: VerseRef, mods: ClickMods) => {
     picked(selection.pick(verse, mods))
-    reading.scrollTo(verse)
+    if (prefs.view === 'chapter') reading.scrollTo(verse)
+    // Selected verses view: the verse is not in the pane until the new selection has loaded.
+    else void selection.whenLoaded().then(ok => ok && reading.scrollTo(verse))
   }
 
   const clear = () => {
