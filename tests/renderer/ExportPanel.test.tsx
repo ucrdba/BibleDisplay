@@ -82,6 +82,14 @@ describe('ExportPanel', () => {
     })
   })
 
+  it('takes the keyboard focus when it opens, so typing cannot land in the verse box behind it', () => {
+    const behind = document.body.appendChild(document.createElement('input'))
+    behind.focus()
+    show()
+    expect(host.contains(document.activeElement)).toBe(true)
+    behind.remove()
+  })
+
   it('replaces the ticks with a set, or none', () => {
     show()
     click(field('Genesis'))

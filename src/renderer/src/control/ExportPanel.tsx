@@ -113,7 +113,14 @@ export function ExportPanel({ index, strongsAvailable, onExport, onCancel, onPro
     <div className="help-overlay" role="dialog" aria-modal="true" aria-label="Export">
       <div className="help-panel export-panel">
         <h2>Export</h2>
-        <button type="button" className="icon-btn help-close" aria-label="Close export" disabled={busy} onClick={onClose}>
+        <button
+          type="button"
+          className="icon-btn help-close"
+          aria-label="Close export"
+          autoFocus
+          disabled={busy}
+          onClick={onClose}
+        >
           ✕
         </button>
 
