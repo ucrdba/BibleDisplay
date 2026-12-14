@@ -419,3 +419,44 @@ describe('shortcuts and the bar', () => {
     expect((api.setStyles.mock.lastCall as unknown as [{ scale: number }])[0].scale).toBeLessThan(bigger)
   })
 })
+
+describe('the monitor list next to Present', () => {
+  const monitors = [
+    { id: 1, label: 'Monitor 1 — 2560×1440 (this screen)', primary: true },
+    { id: 7, label: 'Monitor 2 — 2880×1620', primary: false },
+    { id: 9, label: 'Monitor 3 — 2880×1620', primary: false },
+  ]
+  const info = (list: typeof monitors) => ({
+    getDisplayInfo: async () => ({
+      width: 1920, height: 1080, secondMonitor: list.length > 1, monitors: list, chosenMonitorId: 7, activeMonitorId: null,
+    }),
+  })
+  const list = () => find<HTMLSelectElement>('.toolbar select')
+
+  it('chooses any monitor, before and while presenting', async () => {
+    const api = await openStudyWindow(info(monitors))
+    expect([...list()!.options].map(o => o.value)).toEqual(['auto', '1', '7', '9'])
+    expect(list()!.value).toBe('7')
+    await choose('9')
+    expect(api.setDisplayMonitor).toHaveBeenLastCalledWith(9)
+    await presentJohn316(api)
+    await choose('auto')
+    expect(api.setDisplayMonitor).toHaveBeenLastCalledWith(null)
+    // Moving the display sends nothing new to it, and B works straight away.
+    expect(api.present).not.toHaveBeenCalled()
+    expect(document.activeElement).not.toBe(list())
+  })
+
+  it('is left out with only one monitor', async () => {
+    await openStudyWindow(info(monitors.slice(0, 1)))
+    expect(list()).toBeNull()
+  })
+
+  const choose = (value: string) =>
+    settle(() => {
+      const el = list()!
+      el.focus()
+      el.value = value
+      el.dispatchEvent(new Event('change', { bubbles: true }))
+    })
+})

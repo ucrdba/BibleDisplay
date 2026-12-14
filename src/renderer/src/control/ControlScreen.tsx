@@ -21,6 +21,7 @@ import { HelpPanel } from './HelpPanel'
 import { ImportedList } from './ImportedList'
 import { keyToAction } from './keys'
 import { ListTabs, type ListTab } from './ListTabs'
+import { MonitorList } from './MonitorSelect'
 import { PresentBar } from './PresentBar'
 import { PreviewPanel } from './PreviewPanel'
 import { ReadingPane } from './ReadingPane'
@@ -393,6 +394,7 @@ export function ControlScreen() {
 
   const stepText = (dir: 1 | -1) => updatePrefs({ text: { ...prefs.text, size: stepReadingSize(prefs.text.size, dir) } })
 
+  const chooseMonitor = (id: number | null) => void api().setDisplayMonitor(id)
   const otherTheme = prefs.theme === 'dark' ? 'light' : 'dark'
   const dialogOpen = exportOpen || styleOpen
   // Esc first drops dragged words (and their toolbar); only the next Esc clears.
@@ -476,6 +478,15 @@ export function ControlScreen() {
         <button type="button" className="btn" title="Help (F1)" onClick={() => setHelpOpen(true)}>
           ? Help
         </button>
+        {info.monitors.length > 1 && (
+          <MonitorList
+            className="toolbar__monitor"
+            monitors={info.monitors}
+            chosenId={info.chosenMonitorId}
+            onChange={chooseMonitor}
+            blurOnChange
+          />
+        )}
         {!presenting.presenting && (
           <button type="button" className="btn btn--primary" title="Show the selected verses on the display" onClick={presenting.start}>
             Present ▶
@@ -614,7 +625,7 @@ export function ControlScreen() {
           onStyles={updateStyles}
           monitors={info.monitors}
           chosenMonitorId={info.chosenMonitorId}
-          onMonitor={id => void api().setDisplayMonitor(id)}
+          onMonitor={chooseMonitor}
           onClose={() => setStyleOpen(false)}
         />
       )}

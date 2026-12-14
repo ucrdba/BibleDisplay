@@ -236,6 +236,10 @@ export function HelpPanel({ version, onClose }: Props) {
           window. After that your reading and searching are private: the display changes only when you click{' '}
           <strong>Send to display</strong> or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.
         </p>
+        <p>
+          With more than one monitor connected, the list beside Present chooses which one the display uses. You can change it
+          while presenting, and it is remembered.
+        </p>
         <p>While there are no verses on the display, it shows the Bible Display logo.</p>
         <ul>
           <li>

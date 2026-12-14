@@ -100,6 +100,8 @@ only as described in 3.5.
 - While there are no verses on the display, it shows the app's logo with "Bible Display" under it, on
   the display's background and in its heading font and color. Verses replace it. Blank hides it too.
   (Added 2026-12-14 at the user's request, in place of an empty background.)
+- With more than one monitor connected, the toolbar has the list of monitors beside **Present**, also
+  while presenting. It is the same choice as in Text style. (Added 2026-12-14 at the user's request.)
 - With only one monitor, or when "this screen" is chosen, the display opens in an ordinary window, as
   now.
 - **Stop**, closing the display window, or quitting the app ends presenting. Stopping closes the
