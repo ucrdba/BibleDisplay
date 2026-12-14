@@ -54,7 +54,6 @@ export function createDisplayWindow(): BrowserWindow {
     autoHideMenuBar: true,
     backgroundColor: '#111111',
     show: false,
-    frame: false,
     icon: iconPath(),
     webPreferences: { preload: PRELOAD },
   })

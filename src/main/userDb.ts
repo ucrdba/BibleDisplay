@@ -6,6 +6,7 @@ import { DEFAULT_SEARCH_PREFS, normalizeSearchPrefs, type SearchPrefs } from '..
 import { normalizeStudyPrefs, type StudyPrefs } from '../shared/studyPrefs'
 import { normalizeStyles, type Styles } from '../shared/styles'
 import type { Highlight, VerseRange, VerseSpan } from '../shared/types'
+import type { Rect } from './placeDisplay'
 
 export type StoredHighlight = Highlight & { chapter: number; verse: number }
 
@@ -192,6 +193,25 @@ export class UserDb {
     } catch {
       return null
     }
+  }
+
+  /** Where the user last left the display as an ordinary window. */
+  getDisplayWindowBounds(): Rect | null {
+    const row = this.db.prepare('SELECT value FROM settings WHERE key = ?').get('displayWindow') as { value: string } | undefined
+    if (!row) return null
+    try {
+      const { x, y, width, height } = JSON.parse(row.value) as Record<string, unknown>
+      const int = (n: unknown): n is number => Number.isInteger(n)
+      return int(x) && int(y) && int(width) && int(height) && width > 0 && height > 0 ? { x, y, width, height } : null
+    } catch {
+      return null
+    }
+  }
+
+  setDisplayWindowBounds(bounds: Rect): void {
+    this.db
+      .prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+      .run('displayWindow', JSON.stringify(bounds))
   }
 
   setDisplayMonitorId(id: number | null): void {

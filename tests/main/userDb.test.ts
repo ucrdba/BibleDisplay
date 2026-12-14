@@ -139,6 +139,19 @@ describe('UserDb damaged settings', () => {
     expect(open(path).getDisplayMonitorId()).toBeNull()
   })
 
+  it('remembers where the display window was, and ignores damaged values', () => {
+    const path = newPath()
+    const bounds = { x: -50, y: 20, width: 800, height: 450 }
+    const db = open(path)
+    expect(db.getDisplayWindowBounds()).toBeNull()
+    db.setDisplayWindowBounds(bounds)
+    expect(db.getDisplayWindowBounds()).toEqual(bounds)
+    for (const bad of ['{not json', 'null', '{"x":1,"y":2,"width":"a","height":4}', '{"x":1,"y":2,"width":0,"height":4}']) {
+      writeSetting(path, 'displayWindow', bad)
+      expect(open(path).getDisplayWindowBounds()).toBeNull()
+    }
+  })
+
   it("ignores the old layout's folded Strong's panel", () => {
     const path = newPath()
     open(path).close()

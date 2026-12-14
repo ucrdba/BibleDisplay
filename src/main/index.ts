@@ -8,7 +8,7 @@ import { DisplayWindow } from './displayWindow'
 import { ExportJobs } from './export/exportJob'
 import createExportWorker from './export/exportWorker?nodeWorker'
 import { registerIpc } from './ipc'
-import { placeDisplay } from './placeDisplay'
+import { placeDisplay, type Rect } from './placeDisplay'
 import { UserDb } from './userDb'
 import { createControlWindow, createDisplayWindow } from './windows'
 
@@ -17,6 +17,9 @@ let preferredMonitorId: number | null = null
 let activeMonitorId: number | null = null
 /** The monitor the study window was last seen on. */
 let homeId: number | null = null
+/** Where the user last left the display as an ordinary window. */
+let windowBounds: Rect | null = null
+let saveWindowBounds: (bounds: Rect) => void = () => {}
 
 function bibleDbPath(): string {
   return app.isPackaged
@@ -27,6 +30,12 @@ function bibleDbPath(): string {
 const display = new DisplayWindow(createDisplayWindow, {
   onReady: reposition,
   onResize: sendDisplayInfo,
+  onUserMoved: () => {
+    const win = display.current
+    if (!win || win.isFullScreen() || win.isMaximized() || win.isMinimized()) return
+    windowBounds = win.getBounds()
+    saveWindowBounds(windowBounds)
+  },
   onClosed: () => {
     endPresentingState()
     control?.webContents.send(IPC.evtPresentingEnded)
@@ -78,7 +87,7 @@ function reposition(): void {
     sendDisplayInfo()
     return
   }
-  activeMonitorId = placeDisplay(display.current, screen.getAllDisplays(), homeDisplay(), preferredMonitorId)
+  activeMonitorId = placeDisplay(display.current, screen.getAllDisplays(), homeDisplay(), preferredMonitorId, windowBounds)
   sendDisplayInfo()
 }
 
@@ -116,6 +125,8 @@ if (!app.requestSingleInstanceLock()) {
     }
 
     preferredMonitorId = user.getDisplayMonitorId()
+    windowBounds = user.getDisplayWindowBounds()
+    saveWindowBounds = b => user.setDisplayWindowBounds(b)
 
     function setMonitor(id: number | null): void {
       preferredMonitorId = id

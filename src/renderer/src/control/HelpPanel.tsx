@@ -239,7 +239,7 @@ export function HelpPanel({ version, onClose }: Props) {
         <p>
           With more than one monitor connected, the list beside Present chooses which one the display uses. You can change it
           while presenting, and it is remembered. The display fills the monitor, except on the one this window is on (marked
-          “this screen”), where it opens in a window.
+          “this screen”), where it opens in a window you can move and resize. Its size and place are remembered.
         </p>
         <p>While there are no verses on the display, it shows the Bible Display logo.</p>
         <ul>

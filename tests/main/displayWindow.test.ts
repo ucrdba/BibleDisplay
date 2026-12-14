@@ -19,12 +19,12 @@ class FakeWindow implements WindowLike {
 }
 
 let windows: FakeWindow[]
-let events: { onReady: () => void; onResize: () => void; onClosed: () => void }
+let events: { onReady: () => void; onResize: () => void; onClosed: () => void; onUserMoved: () => void }
 let display: DisplayWindow<FakeWindow>
 
 beforeEach(() => {
   windows = []
-  events = { onReady: vi.fn(), onResize: vi.fn(), onClosed: vi.fn() }
+  events = { onReady: vi.fn(), onResize: vi.fn(), onClosed: vi.fn(), onUserMoved: vi.fn() }
   display = new DisplayWindow(() => {
     const w = new FakeWindow()
     windows.push(w)
@@ -50,6 +50,13 @@ describe('DisplayWindow', () => {
     expect(events.onResize).toHaveBeenCalledTimes(1)
     expect(events.onClosed).toHaveBeenCalledTimes(1)
     expect(display.current).toBeNull()
+  })
+
+  it('reports when the user has moved or resized the window', () => {
+    display.start()
+    windows[0].emit('resized')
+    windows[0].emit('moved')
+    expect(events.onUserMoved).toHaveBeenCalledTimes(2)
   })
 
   it('closes on stop without reporting it', () => {
