@@ -30,6 +30,8 @@ const api: BibleApi = {
     importList: () => ipcRenderer.invoke(IPC.importList),
     saveTextFile: (suggestedName, content) => ipcRenderer.invoke(IPC.saveTextFile, suggestedName, content),
     printHtml: html => ipcRenderer.invoke(IPC.printHtml, html),
+    exportBible: request => ipcRenderer.invoke(IPC.exportBible, request),
+    cancelExport: () => ipcRenderer.invoke(IPC.cancelExport),
     listImported: () => ipcRenderer.invoke(IPC.listImported),
     clearImported: () => ipcRenderer.invoke(IPC.clearImported),
     removeImported: indices => ipcRenderer.invoke(IPC.removeImported, indices),
@@ -42,6 +44,7 @@ const api: BibleApi = {
     scroll: cmd => ipcRenderer.send(IPC.scroll, cmd),
     onDisplayInfo: cb => subscribe(IPC.evtDisplayInfo, cb),
     onScrollPos: cb => subscribe(IPC.evtScrollPos, cb),
+    onExportProgress: cb => subscribe(IPC.evtExportProgress, cb),
   },
   display: {
     ready: () => ipcRenderer.invoke(IPC.displayReady),

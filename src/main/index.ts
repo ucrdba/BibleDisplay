@@ -4,6 +4,8 @@ import { IPC } from '../shared/ipc'
 import type { DisplayInfo } from '../shared/types'
 import { BibleDb } from './bibleDb'
 import { describeMonitors } from './displayPick'
+import { ExportJobs } from './export/exportJob'
+import createExportWorker from './export/exportWorker?nodeWorker'
 import { registerIpc } from './ipc'
 import { UserDb } from './userDb'
 import { createControlWindow, createDisplayWindow, placeDisplayWindow } from './windows'
@@ -85,7 +87,15 @@ if (!app.requestSingleInstanceLock()) {
       reposition()
     }
 
-    registerIpc({ bible, user, getControl: () => control, getDisplay: () => display, displayInfo, setMonitor })
+    const exports = new ExportJobs(bibleDbPath(), workerData => createExportWorker({ workerData }))
+    // Closing the app cancels an export and deletes its unfinished file before quitting.
+    app.on('before-quit', e => {
+      if (!exports.running) return
+      e.preventDefault()
+      void exports.cancel().then(() => app.quit())
+    })
+
+    registerIpc({ bible, user, exports, getControl: () => control, getDisplay: () => display, displayInfo, setMonitor })
 
     control = createControlWindow()
     display = createDisplayWindow()

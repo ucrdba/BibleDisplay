@@ -1,3 +1,4 @@
+import type { ExportProgress, ExportRequest } from './exportSelection'
 import type { PanelName } from './panels'
 import type { SearchPrefs, VerseRow } from './search'
 import type { Styles } from './styles'
@@ -38,6 +39,8 @@ export interface ControlApi {
   importList(): Promise<ImportResult>
   saveTextFile(suggestedName: string, content: string): Promise<SaveResult>
   printHtml(html: string): Promise<PrintResult>
+  exportBible(request: ExportRequest): Promise<SaveResult>
+  cancelExport(): Promise<void>
   listImported(): Promise<string[]>
   clearImported(): Promise<void>
   removeImported(indices: number[]): Promise<void>
@@ -50,6 +53,7 @@ export interface ControlApi {
   scroll(cmd: ScrollCommand): void
   onDisplayInfo(cb: (info: DisplayInfo) => void): Unsubscribe
   onScrollPos(cb: (top: number) => void): Unsubscribe
+  onExportProgress(cb: (progress: ExportProgress) => void): Unsubscribe
 }
 
 export interface DisplayApi {

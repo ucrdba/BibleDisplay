@@ -17,6 +17,8 @@ export const IPC = {
   importList: 'imported:import',
   saveTextFile: 'file:save-text',
   printHtml: 'file:print-html',
+  exportBible: 'export:run',
+  cancelExport: 'export:cancel',
   listImported: 'imported:list',
   clearImported: 'imported:clear',
   removeImported: 'imported:remove',
@@ -36,4 +38,5 @@ export const IPC = {
   evtScroll: 'event:scroll',
   evtScrollPos: 'event:scroll-pos',
   evtDisplayInfo: 'event:display-info',
+  evtExportProgress: 'event:export-progress',
 } as const

@@ -1,6 +1,8 @@
 import { BrowserWindow as ElectronBrowserWindow, dialog, ipcMain, type BrowserWindow } from 'electron'
 import { basename } from 'node:path'
 import { readFile, writeFile } from 'node:fs/promises'
+import { createIndex } from '../shared/bibleIndex'
+import { normalizeExportRequest, suggestedFileName } from '../shared/exportSelection'
 import { IPC } from '../shared/ipc'
 import { isPanelName } from '../shared/panels'
 import { decodeTextFile, IMPORT_MAX_BYTES, parseImportText } from '../shared/importList'
@@ -17,6 +19,7 @@ import type {
   VerseRange,
 } from '../shared/types'
 import type { BibleDb } from './bibleDb'
+import type { ExportJobs } from './export/exportJob'
 import { listFonts } from './fonts'
 import { loadGroups } from './loadGroups'
 import type { UserDb } from './userDb'
@@ -24,6 +27,7 @@ import type { UserDb } from './userDb'
 export interface MainContext {
   bible: BibleDb
   user: UserDb
+  exports: ExportJobs
   getControl(): BrowserWindow | null
   getDisplay(): BrowserWindow | null
   displayInfo(): DisplayInfo
@@ -96,6 +100,26 @@ export function registerIpc(ctx: MainContext): void {
       return { kind: 'error', message: (e as Error).message }
     }
   })
+  ipcMain.handle(IPC.exportBible, async (_e, raw: unknown): Promise<SaveResult> => {
+    const request = normalizeExportRequest(raw, createIndex(ctx.bible.verseCounts()))
+    if (!request) return { kind: 'error', message: 'Nothing valid was chosen to export.' }
+    const options: Electron.SaveDialogOptions = {
+      title: 'Export',
+      defaultPath: suggestedFileName(request),
+      filters: [
+        request.format === 'pdf'
+          ? { name: 'PDF files', extensions: ['pdf'] }
+          : { name: 'Text files', extensions: ['txt'] },
+      ],
+    }
+    const parent = ctx.getControl()
+    const pick = parent ? await dialog.showSaveDialog(parent, options) : await dialog.showSaveDialog(options)
+    if (pick.canceled || !pick.filePath) return { kind: 'canceled' }
+    return ctx.exports.run(request, pick.filePath, progress =>
+      ctx.getControl()?.webContents.send(IPC.evtExportProgress, progress),
+    )
+  })
+  ipcMain.handle(IPC.cancelExport, () => ctx.exports.cancel())
   ipcMain.handle(IPC.printHtml, async (_e, html: string): Promise<PrintResult> => {
     const win = new ElectronBrowserWindow({ show: false, webPreferences: { sandbox: true, javascript: false } })
     try {
