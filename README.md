@@ -1,27 +1,44 @@
 # Bible Display
 
-Show KJV Bible verses on a second monitor. Type references on the control window; every verse appears on the second screen with Jesus' words in red, your fonts and colors, and your saved highlights.
+Read, search and study the KJV Bible in one window, and show verses on a second monitor when you choose to. Jesus' words are in red, and your highlights are saved.
 
 ## Using it
 
+### The window
+
+- **Find** (left) has **Browse**, **Search** and **Lists**. The middle is for reading. **Study** (right) has **Strong's**. Click a section's name to open or close it; **«** and **»** fold a whole column away.
+- **Chapter** shows the whole chapter with the selected verses marked; **Selected verses** shows only those. **‹** and **›** open the chapters before and after. Moving around never changes the selection.
+- The selected passages are listed above the text: click one to go to it, **✕** to remove it. Click a verse number to select it (**Ctrl+click** adds or removes, **Shift+click** selects a range).
+- **Dark** / **Light** changes the look of this window. **Text style** sets the reading text, and separately the fonts, colors and monitor of the display.
+- **Ctrl − / Ctrl +**: reading text size. **PgUp/PgDn**, **↑/↓**, **Home/End**: scroll the reading pane. **Esc**: clear the verse box and the selection; the chapter stays open (when the book suggestions are open, Esc just closes them).
+- **F1** or **? Help**: shows how to use everything.
+
+### Finding verses
+
 - Type references and press **Enter**: `jn 1:3-5, mk 3:1-3, luke 1:2`, `ps 23`, `jn 1:50-2:3`, `jn 3:16, 18`, `jude 5`.
-- Add `..` after a verse to show the rest of the chapter: `luke 1.18.., john 3.16` shows Luke 1:18-80 and John 3:16.
-- List verses with periods: `ps 23.1.3.4` shows Psalm 23 verses 1, 3 and 4. Between two numbers `..` is a range, and at the end it runs to the end of the chapter: `lk 1.1..5.7..` shows Luke 1:1-5 and 1:7-80.
+- Add `..` after a verse for the rest of the chapter: `luke 1.18.., john 3.16` is Luke 1:18-80 and John 3:16.
+- List verses with periods: `ps 23.1.3.4` is Psalm 23 verses 1, 3 and 4. Between two numbers `..` is a range, and at the end it runs to the end of the chapter: `lk 1.1..5.7..` is Luke 1:1-5 and 1:7-80.
 - A period works like a colon, so you don't need Shift: `gen 1.1`, `jn 1.3-5`, `jn 1.50-2.3`.
 - Books: full names, 3-letter codes (`gen`, `mar`, `joh`), common short forms (`jn`, `mk`, `ps`), or any unique start of a name. Numbered books: `1 john`, `1jn`, `1 joh`.
 - Type-ahead: start typing a book; ↑/↓ to choose, Tab or Enter to accept, Esc to close.
-- **A− / A+** or **Ctrl − / Ctrl +**: text size. **PgUp/PgDn**, **↑/↓**, **Home/End**, or the mouse wheel over the preview: scroll the display. **B**: blank the display (press again to bring the verses back). **Esc**: Clear — empty the input and remove everything from the display (when the book suggestions are open, Esc just closes them).
-- Highlight: select words in the preview, then pick a color in the toolbar that pops up under them. **Remove highlight** clears the selected part.
-- Import a list: click **Import list…** and choose a `.txt` file with one reference per line (e.g. your sermon's verses). Click a line to show it; the list stays until you import another file or click **Clear list**. Lines with problems are marked ⚠.
-- Imported and Recent lists: click a line to show it; **Ctrl+click** adds or removes lines, **Shift+click** selects a range — all selected lines show together. Right-click (or press **Delete**) to delete the selected lines from the list. **Clear list** on the Recent tab empties all of Recent (it asks first).
-- Search: press **Ctrl+F** (or open the **Search** tab) and type. Modes: **All words** (any order; `"quoted phrase"`; `faith*` for word starts), **Exact phrase** (`still wat`), **Any word**, and **Regex**. Limit it to the Old or New Testament, the Gospels, or one book. Click results to show them (Ctrl/Shift+click for several). In the verse box, `?still waters` or `/still\s+wat/` opens a search.
-- Browse: the **Books | Chapters | Verses** column lets you point and click. Click a verse to show it; **Ctrl+click** adds or removes verses (across chapters and books); **Shift+click** selects a range from the last verse clicked; **Ctrl+Shift+click** adds a range. Double-click a chapter to show all of it. Whatever is on screen is highlighted in the picker. The arrow at the top hides or shows the column.
-- Strong's: click a word in the live preview to see its Strong's Hebrew or Greek entry in the panel under the preview; click H/G numbers in an entry to follow them, and **Back** to return. Dragging still selects words for highlighting. Tick **Show on display** on the panel to also show the entry in a band under the verses on the display, with the word tinted.
-- Right-click the live preview to **Save verse list…** (re-importable), **Save verse text…** (full text), **Print…**, **Add to Recent** (saves what's on screen to the Recent list), or **Clear** everything from the preview and the display (same as Esc).
-- **Export…** (top right): save the whole Bible, any books you tick, or passages you type (`ps 23, jn 3:16-18`) as a PDF or plain text. PDFs come in **Standard** (two columns) or **Large print** (18 point), with Jesus' words in red, the book and chapter at the top of every page, and bookmarks; tick **Include Strong's numbers** to print them after the words. The display is not affected while you export.
-- **Display on** (right panel): pick which monitor shows the verses; your choice is remembered.
-- **»** at the top of the right panel hides it to give the preview more room; **«** brings it back. Shortcuts and the highlight toolbar still work while it is hidden.
-- **F1** or **? Help**: shows how to use everything.
+- Browse: click a book or chapter to read it, or a verse to select it. **Ctrl+click** adds or removes verses (across chapters and books); **Shift+click** selects a range from the last verse clicked; **Ctrl+Shift+click** adds a range. Double-click a chapter to select all of it.
+- Search: press **Ctrl+F** and type. Modes: **All words** (any order; `"quoted phrase"`; `faith*` for word starts), **Exact phrase** (`still wat`), **Any word**, and **Regex**. Limit it to the Old or New Testament, the Gospels, or one book. Click results to open them (Ctrl/Shift+click for several). In the verse box, `?still waters` or `/still\s+wat/` opens a search.
+- Lists: click **Import list…** and choose a `.txt` file with one reference per line (e.g. your sermon's verses); it stays until you import another or click **Clear list**. Lines with problems are marked ⚠. **Recent** keeps what you have shown. In both, click a line to open it; **Ctrl+click** and **Shift+click** select several; right-click (or **Delete**) deletes the selected lines. **Clear list** on the Recent tab empties all of Recent (it asks first).
+
+### Studying
+
+- Strong's: click a word in the text to see its Strong's Hebrew or Greek entry; click H/G numbers in an entry to follow them, and **Back** to return.
+- Highlight: drag across words, then pick a color in the toolbar that pops up. **Remove highlight** clears the selected part.
+- Right-click the text to **Save verse list…** (re-importable), **Save verse text…** (full text), **Print…**, **Add to Recent**, or **Clear** the selected verses.
+- **Export…**: save the whole Bible, any books you tick, or passages you type (`ps 23, jn 3:16-18`) as a PDF or plain text. PDFs come in **Standard** (two columns) or **Large print** (18 point), with Jesus' words in red, the book and chapter at the top of every page, and bookmarks; tick **Include Strong's numbers** to print them after the words. The display is not affected while you export.
+
+### Presenting
+
+- **Present** opens the display on your second monitor (or in a window, with only one) and shows the selected verses. Choose the monitor under **Text style → Display**.
+- Reading and searching then stay private. **Send to display** or **Ctrl+Enter** replaces what is on the display; tick **Follow** to send every change at once.
+- **Blank** or **B** hides the verses for a moment. **▲ ▼** scroll the display, as does the mouse wheel over its small picture. **A− A+** change its text size.
+- Tick **Show on display** in Strong's to send the open entry too, in a band under the verses, with the word tinted.
+- **Stop** closes the display, so that monitor shows the Windows desktop. For a short pause use **Blank**.
 
 ## License
 

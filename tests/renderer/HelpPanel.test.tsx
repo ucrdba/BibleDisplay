@@ -18,7 +18,7 @@ describe('HelpPanel', () => {
     }
   })
 
-  it('explains Clear in the preview right-click menu', () => {
+  it("explains Clear in the reading pane's right-click menu", () => {
     const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
     expect(out).toMatch(/Right-click[^<]*<strong>Clear<\/strong>/)
     expect(out).toContain('<strong>Add to Recent</strong>')
@@ -75,6 +75,25 @@ describe('HelpPanel', () => {
   it("explains Strong's lookups", () => {
     const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
     expect(out).toContain('Strong&#x27;s')
-    expect(out).toContain('Click a word in the live preview')
+    expect(out).toContain('Click a word in the reading pane')
+  })
+
+  it('explains the reading pane, the two looks and text style', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
+    for (const text of ['<h3>Reading</h3>', 'Selected verses', 'Click a verse number', '<strong>Dark</strong>', '<h3>Text style</h3>', 'Display on']) {
+      expect(out).toContain(text)
+    }
+  })
+
+  it('explains presenting, and Blank for a short pause', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
+    for (const text of ['<strong>Present</strong>', '<strong>Send to display</strong>', '<strong>Follow</strong>', 'For a short pause, use', 'private']) {
+      expect(out).toContain(text)
+    }
+  })
+
+  it('no longer mentions the old layout', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
+    for (const text of ['live preview', 'right panel', 'Search tab', 'Hide settings']) expect(out).not.toContain(text)
   })
 })

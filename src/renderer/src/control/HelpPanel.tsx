@@ -25,8 +25,26 @@ export function HelpPanel({ version, onClose }: Props) {
           ✕
         </button>
 
+        <h3>The window</h3>
+        <p>
+          <strong>Find</strong> on the left has Browse, Search and Lists. The middle is for reading.{' '}
+          <strong>Study</strong> on the right has Strong&apos;s. Click a section&apos;s name to open or close it, and « or »
+          to fold a whole column away. <strong>Dark</strong> and <strong>Light</strong> change the look of this window only.
+        </p>
+
+        <h3>Reading</h3>
+        <p>
+          <strong>Chapter</strong> shows the whole chapter with your selected verses marked in blue;{' '}
+          <strong>Selected verses</strong> shows only those verses. The ‹ and › buttons open the chapters before and after.
+          Moving around never changes what you have selected.
+        </p>
+        <p>
+          The selected passages are listed above the text: click one to go to it, or ✕ to remove it. Click a verse number to
+          select that verse; <kbd>Ctrl+click</kbd> adds or removes verses, and <kbd>Shift+click</kbd> selects a range.
+        </p>
+
         <h3>Typing verses</h3>
-        <p>Type a reference and press Enter or Show. Examples:</p>
+        <p>Type a reference and press Enter or Show. Its chapter opens with the verses selected. Examples:</p>
         <ul>
           <li>
             <code>jn 3:16</code>
@@ -85,13 +103,16 @@ export function HelpPanel({ version, onClose }: Props) {
             <kbd>Enter</kbd> = Show
           </li>
           <li>
-            <kbd>Esc</kbd> = Clear (empty the box and the display, cursor back in the box)
+            <kbd>Esc</kbd> = Clear (empty the box and the selected verses; the chapter stays open)
           </li>
           <li>
-            <kbd>B</kbd> = Blank / unblank
+            <kbd>Ctrl</kbd>+<kbd>Enter</kbd> = send the selected verses to the display
           </li>
           <li>
-            <kbd>PgUp</kbd>/<kbd>PgDn</kbd> = scroll a page
+            <kbd>B</kbd> = Blank / unblank the display
+          </li>
+          <li>
+            <kbd>PgUp</kbd>/<kbd>PgDn</kbd> = scroll the reading pane a page
           </li>
           <li>
             <kbd>↑</kbd>/<kbd>↓</kbd> = scroll a little
@@ -100,7 +121,7 @@ export function HelpPanel({ version, onClose }: Props) {
             <kbd>Home</kbd>/<kbd>End</kbd> = top/bottom
           </li>
           <li>
-            <kbd>Ctrl</kbd> + / <kbd>Ctrl</kbd> − = bigger/smaller text
+            <kbd>Ctrl</kbd> + / <kbd>Ctrl</kbd> − = bigger/smaller reading text
           </li>
           <li>
             <kbd>F1</kbd> = this help
@@ -109,12 +130,12 @@ export function HelpPanel({ version, onClose }: Props) {
             <kbd>Ctrl</kbd>+<kbd>F</kbd> = search
           </li>
         </ul>
-        <p>Note: B, arrows, Home/End work when the cursor is not in the verse box.</p>
+        <p>Note: B, arrows, Home/End work when the cursor is not in a text box. Ctrl+Enter and B work only while presenting.</p>
 
         <h3>Imported and Recent lists</h3>
         <p>
-          Click a line to show it; <kbd>Ctrl+click</kbd> adds or removes lines; <kbd>Shift+click</kbd> selects a
-          range; all selected lines show together. Right-click (or Delete) to delete selected lines.
+          Open Lists in the Find column. Click a line to open it; <kbd>Ctrl+click</kbd> adds or removes lines; <kbd>Shift+click</kbd> selects a
+          range; the verses of all selected lines are selected together. Right-click (or Delete) to delete selected lines.
         </p>
         <p>
           <strong>Clear list</strong> on the Recent tab empties the whole Recent list (it asks first, since it can't be
@@ -123,9 +144,9 @@ export function HelpPanel({ version, onClose }: Props) {
 
         <h3>Search</h3>
         <p>
-          Press <kbd>Ctrl</kbd>+<kbd>F</kbd> or open the Search tab and type. Results appear as you type, with the
-          matching words in bold. Click a result to show it; <kbd>Ctrl+click</kbd> and <kbd>Shift+click</kbd> show
-          several; <kbd>Enter</kbd> shows the selected results (or the first). <kbd>Esc</kbd> clears the search.
+          Press <kbd>Ctrl</kbd>+<kbd>F</kbd> or open Search in the Find column and type. Results appear as you type, with the
+          matching words in bold. Click a result to open it; <kbd>Ctrl+click</kbd> and <kbd>Shift+click</kbd> select
+          several; <kbd>Enter</kbd> opens the selected results (or the first). <kbd>Esc</kbd> clears the search.
         </p>
         <ul>
           <li>
@@ -149,11 +170,11 @@ export function HelpPanel({ version, onClose }: Props) {
 
         <h3>Browse</h3>
         <p>
-          The Browse column lists Books, Chapters, and Verses. Click a book, then a chapter, then a verse to show it.{' '}
-          <kbd>Ctrl+click</kbd> adds or removes verses (even in other chapters or books); <kbd>Shift+click</kbd> selects
-          the range from the last verse you clicked; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+click adds that range. Double-click a
-          chapter to show the whole chapter. Verses you show any other way are highlighted here too, and a dot marks the
-          books and chapters that contain them. Click the arrow at the top to hide or show the column.
+          Browse lists Books, Chapters, and Verses. Click a book or a chapter to read it; this does not change the selected
+          verses. Click a verse to select it. <kbd>Ctrl+click</kbd> adds or removes verses (even in other chapters or books);{' '}
+          <kbd>Shift+click</kbd> selects the range from the last verse you clicked; <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+click
+          adds that range. Double-click a chapter to select all of it. Selected verses are highlighted here however you chose
+          them, and a dot marks the books and chapters that contain them.
         </p>
 
         <h3>Import list</h3>
@@ -164,23 +185,23 @@ export function HelpPanel({ version, onClose }: Props) {
 
         <h3>Highlight words</h3>
         <p>
-          Highlight: drag across words in the live preview, then pick a color in the toolbar that pops up under
-          them (white and black work on dark and light backgrounds). Remove highlight clears the selected part.
-          Highlights are saved. The All verse text and All headings colors on the right change all text.
+          Highlight: drag across words in the reading pane, then pick a color in the toolbar that pops up under them, or choose
+          your own and click Apply color. Remove highlight clears the selected part. Highlights are saved. In the reading pane
+          the color goes behind the words, like a marker; on the display the letters themselves are colored. Highlights on
+          verses that are on the display appear there at once.
         </p>
 
         <h3>Strong&apos;s concordance</h3>
         <p>
-          Click a word in the live preview to see its Strong&apos;s Hebrew or Greek entry in the panel under the preview
-          (the original word, pronunciation, derivation, definition, and KJV renderings). Click a number such as H430 in an
-          entry to open it; Back returns. Dragging across words still selects them for highlighting. The arrow on the
-          panel&apos;s bar hides or shows it. To show the entry on the display too, tick <strong>Show on display</strong> on the panel&apos;s bar: it appears
-          in a band under the verses, with the word tinted. Untick it to remove the band.
+          Click a word in the reading pane to see its Strong&apos;s Hebrew or Greek entry in the Study column (the original
+          word, pronunciation, derivation, definition, and KJV renderings). Click a number such as H430 in an entry to open it;
+          Back returns. To put the entry on the display too, tick <strong>Show on display</strong>: it is sent with the verses
+          and appears in a band under them, with the word tinted.
         </p>
 
         <h3>Saving and printing</h3>
         <p>
-          Right-click the live preview to <strong>Save verse list…</strong> (a <code>.txt</code> you can bring
+          These work on the selected verses. Right-click the reading pane to <strong>Save verse list…</strong> (a <code>.txt</code> you can bring
           back with Import list…) or <strong>Save verse text…</strong> (headings and full verse text to paste
           elsewhere).
         </p>
@@ -189,8 +210,8 @@ export function HelpPanel({ version, onClose }: Props) {
           "Microsoft Print to PDF" for a PDF.
         </p>
         <p>
-          Right-click → <strong>Add to Recent</strong> to save what is on screen to the Recent list.
-          Right-click → <strong>Clear</strong> to remove everything from the preview and the display (the same as
+          Right-click → <strong>Add to Recent</strong> to save the selected verses to the Recent list.
+          Right-click → <strong>Clear</strong> to deselect every verse (the same as
           the Clear button or Esc).
         </p>
 
@@ -202,15 +223,37 @@ export function HelpPanel({ version, onClose }: Props) {
           Nothing on the display changes while you export.
         </p>
 
-        <h3>Blank vs Clear</h3>
-        <p>Blank hides the verses but keeps them (press B again to bring them back); Clear removes them.</p>
-
-        <h3>Display on</h3>
-        <p>Choose which monitor shows the verses (right panel).</p>
-        <h3>Hide settings</h3>
+        <h3>Text style</h3>
         <p>
-          Click » at the top of the right panel to hide it and give the preview more room; click « to bring it back. Keyboard
-          shortcuts and the highlight toolbar still work while it is hidden.
+          <strong>Text style</strong> has two tabs. <strong>Reading</strong> sets the font, size and layout of the reading pane.{' '}
+          <strong>Display</strong> sets the fonts, sizes and colors of the display, and <strong>Display on</strong> chooses
+          which monitor it uses.
+        </p>
+
+        <h3>Presenting on a second monitor</h3>
+        <p>
+          Click <strong>Present</strong> to open the display and show the selected verses on it. With one monitor, it opens in a
+          window. After that your reading and searching are private: the display changes only when you click{' '}
+          <strong>Send to display</strong> or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.
+        </p>
+        <ul>
+          <li>
+            <strong>Follow</strong> sends every change to the selected verses at once, until you untick it.
+          </li>
+          <li>
+            <strong>Blank</strong> hides the verses for a moment; click it or press B again to bring them back.
+          </li>
+          <li>
+            ▲ and ▼ scroll the display, and A− and A+ change its text size. The small picture under Display in the Study column
+            shows what is on it; the mouse wheel over the picture scrolls the display too.
+          </li>
+          <li>
+            <strong>Stop</strong> closes the display, so that monitor shows the Windows desktop. For a short pause, use{' '}
+            <strong>Blank</strong> instead.
+          </li>
+        </ul>
+        <p>
+          With Follow off, Clear and Esc leave the display alone. To empty it, clear the selected verses and then send.
         </p>
       </div>
     </div>
