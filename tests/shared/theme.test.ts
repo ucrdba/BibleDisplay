@@ -11,7 +11,7 @@ describe.each(BOTH)('%s theme', theme => {
     const pairs: [string, string][] = [
       ...[t.panel, t.selected].flatMap(page => [t.text, t.red, t.number].map(ink => [ink, page] as [string, string])),
       [t.text, t.bg], [t.text, t.button], [t.text, t.hover], [t.text, t.current], [t.text, t.match], [t.text, t.noticeBg],
-      [t.muted, t.panel], [t.link, t.panel], [t.link, t.current], [t.error, t.panel], [t.onAccent, t.accent], [t.onError, t.error],
+      [t.muted, t.panel], [t.link, t.panel], [t.link, t.current], [t.error, t.panel], [t.onAccent, t.accent], [t.onError, t.error], [t.onLookup, t.lookup],
     ]
     for (const [ink, page] of pairs) expect(contrast(ink, page), `${ink} on ${page}`).toBeGreaterThanOrEqual(MIN_CONTRAST)
   })
@@ -39,5 +39,7 @@ describe('themeVars', () => {
   it('names every color as a CSS variable', () => {
     expect(themeVars('light')['--on-accent']).toBe('#ffffff')
     expect(Object.keys(themeVars('dark'))).toEqual(Object.keys(themeVars('light')))
+    expect(themeVars('dark')['--lookup']).toBe(THEMES.dark.lookup)
+    expect(themeVars('dark')['--on-lookup']).toBe(THEMES.dark.onLookup)
   })
 })

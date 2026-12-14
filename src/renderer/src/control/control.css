@@ -245,14 +245,6 @@
   padding: 0;
 }
 
-.list__row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  border-bottom: 1px solid var(--rule);
-  padding: 3px 0;
-}
-
 /* Reference input: transparent input over a mirror that draws error underlines */
 .ref-input__field {
   position: relative;
@@ -390,7 +382,6 @@
 .preview__viewport {
   transform-origin: 0 0;
   overflow: hidden;
-  user-select: text;
 }
 
 .hl-toolbar {
@@ -815,7 +806,7 @@ input[type='color'] {
 }
 
 .browse-mark {
-  color: var(--accent);
+  color: var(--link);
   font-size: 9px;
   margin-left: 4px;
 }
@@ -887,7 +878,12 @@ input[type='color'] {
   text-decoration: underline dotted;
 }
 
-::highlight(strongs-current),
+/* Only in the reading pane: the display window loads this file too, and has no theme variables. */
+.reading ::highlight(strongs-current) {
+  background-color: var(--lookup);
+  color: var(--on-lookup);
+}
+
 ::highlight(strongs-preview) {
   background-color: rgba(255, 214, 0, 0.35);
 }

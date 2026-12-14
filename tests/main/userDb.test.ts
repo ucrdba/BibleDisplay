@@ -123,6 +123,31 @@ describe('UserDb display monitor', () => {
   })
 })
 
+/** Writes a raw settings row, as an older or damaged file might hold it. */
+function writeSetting(path: string, key: string, value: string) {
+  const raw = new Database(path)
+  raw.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value').run(key, value)
+  raw.close()
+}
+
+describe('UserDb damaged settings', () => {
+  it('reads a damaged display monitor as automatic', () => {
+    const path = newPath()
+    open(path).close()
+    opened.pop()
+    writeSetting(path, 'displayMonitor', '{not json')
+    expect(open(path).getDisplayMonitorId()).toBeNull()
+  })
+
+  it("ignores the old layout's folded Strong's panel", () => {
+    const path = newPath()
+    open(path).close()
+    opened.pop()
+    writeSetting(path, 'strongsPanelCollapsed', 'true')
+    expect(open(path).getPanelCollapsed('strongs')).toBe(false)
+  })
+})
+
 describe('UserDb panel collapse', () => {
   it('starts expanded and remembers each panel separately across reopening', () => {
     const path = newPath()

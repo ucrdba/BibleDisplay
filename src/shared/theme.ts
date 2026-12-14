@@ -24,6 +24,9 @@ export interface ThemeColors {
   number: string
   /** Behind selected verses in the reading pane. */
   selected: string
+  /** Behind the word looked up in the reading pane, with onLookup text. */
+  lookup: string
+  onLookup: string
 }
 
 export const THEMES: Record<Theme, ThemeColors> = {
@@ -48,6 +51,8 @@ export const THEMES: Record<Theme, ThemeColors> = {
     red: '#a8201a',
     number: '#7d4600',
     selected: '#e8f0fd',
+    lookup: '#ffd600',
+    onLookup: '#1f2328',
   },
   dark: {
     bg: '#15181d',
@@ -70,6 +75,8 @@ export const THEMES: Record<Theme, ThemeColors> = {
     red: '#ff9a90',
     number: '#e0ac5c',
     selected: '#26344d',
+    lookup: '#ffd600',
+    onLookup: '#1f2328',
   },
 }
 

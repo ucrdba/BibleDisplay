@@ -185,6 +185,18 @@ describe('columns and sections', () => {
   })
 })
 
+describe('the right-click menu', () => {
+  it('closes on Esc with nothing selected, and nothing else changes', async () => {
+    await openStudyWindow()
+    await type(VERSE_BOX, 'jn 3:16')
+    await settle(() => find('.reading-pane__scroll')!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })))
+    expect(find('[role="menu"]')).not.toBeNull()
+    await press('Escape')
+    expect(find('[role="menu"]')).toBeNull()
+    expect(find<HTMLInputElement>(VERSE_BOX)!.value).toBe('jn 3:16')
+  })
+})
+
 describe('fixes after review', () => {
   it('forgets dragged words when the chapter changes', async () => {
     await openStudyWindow()

@@ -55,7 +55,7 @@ const PANEL_KEYS: Record<PanelName, string> = {
   browse: 'browseSectionCollapsed',
   search: 'searchSectionCollapsed',
   lists: 'listsSectionCollapsed',
-  strongs: 'strongsPanelCollapsed',
+  strongs: 'strongsSectionCollapsed',
   display: 'displaySectionCollapsed',
 }
 
@@ -186,8 +186,12 @@ export class UserDb {
   getDisplayMonitorId(): number | null {
     const row = this.db.prepare('SELECT value FROM settings WHERE key = ?').get('displayMonitor') as { value: string } | undefined
     if (!row) return null
-    const n: unknown = JSON.parse(row.value)
-    return typeof n === 'number' && Number.isInteger(n) ? n : null
+    try {
+      const n: unknown = JSON.parse(row.value)
+      return typeof n === 'number' && Number.isInteger(n) ? n : null
+    } catch {
+      return null
+    }
   }
 
   setDisplayMonitorId(id: number | null): void {

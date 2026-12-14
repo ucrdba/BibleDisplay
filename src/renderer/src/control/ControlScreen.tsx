@@ -395,8 +395,13 @@ export function ControlScreen() {
 
   const otherTheme = prefs.theme === 'dark' ? 'light' : 'dark'
   const dialogOpen = exportOpen || styleOpen
-  const latest = useRef({ presenting, clear, helpOpen, dialogOpen, openSearch, scrollPane, stepText })
-  latest.current = { presenting, clear, helpOpen, dialogOpen, openSearch, scrollPane, stepText }
+  // Esc first drops dragged words (and their toolbar); only the next Esc clears.
+  const dropWords = () => {
+    window.getSelection()?.removeAllRanges()
+    setWords([])
+  }
+  const latest = useRef({ presenting, clear, helpOpen, dialogOpen, openSearch, scrollPane, stepText, words, dropWords })
+  latest.current = { presenting, clear, helpOpen, dialogOpen, openSearch, scrollPane, stepText, words, dropWords }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -419,7 +424,10 @@ export function ControlScreen() {
       e.preventDefault()
       if (action.type === 'scroll') cur.scrollPane(action.cmd)
       else if (action.type === 'scale') cur.stepText(action.dir)
-      else if (action.type === 'clear') cur.clear()
+      else if (action.type === 'clear') {
+        if (cur.words.length > 0) cur.dropWords()
+        else cur.clear()
+      }
       else if (action.type === 'help') setHelpOpen(true)
       else if (action.type === 'search') cur.openSearch()
       else if (action.type === 'send') cur.presenting.send()

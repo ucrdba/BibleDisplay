@@ -14,7 +14,7 @@ export interface StrongsState {
 
 export const INITIAL_STRONGS: StrongsState = { view: { kind: 'empty' }, back: [] }
 
-/** A lookup from the preview starts a fresh history. */
+/** A lookup from the reading pane starts a fresh history. */
 export const showLookup = (view: StrongsView): StrongsState => ({ view, back: [] })
 
 /** Following a cross-reference keeps the current view for Back. */

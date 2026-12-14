@@ -1,4 +1,4 @@
-import type { RefObject } from 'react'
+import { useEffect, type RefObject } from 'react'
 
 interface Props {
   x: number
@@ -14,8 +14,20 @@ interface Props {
   onClear(): void
 }
 
-/** The live preview's right-click menu. */
+/** The reading pane's right-click menu. */
 export function PreviewMenu({ x, y, menuRef, canSave, onClose, onSaveList, onSaveText, onPrint, onAddRecent, onClear }: Props) {
+  // Runs before the study window's own key handler, so Esc only closes the menu, wherever focus is.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      e.stopPropagation()
+      onClose()
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [onClose])
+
   const item = (label: string, action: () => void, autoFocus = false) => (
     <button
       type="button"
@@ -37,12 +49,6 @@ export function PreviewMenu({ x, y, menuRef, canSave, onClose, onSaveList, onSav
       ref={menuRef}
       style={{ left: x, top: y }}
       role="menu"
-      onKeyDown={e => {
-        if (e.key === 'Escape') {
-          e.preventDefault()
-          onClose()
-        }
-      }}
     >
       {item('Save verse list…', onSaveList, true)}
       {item('Save verse text…', onSaveText)}

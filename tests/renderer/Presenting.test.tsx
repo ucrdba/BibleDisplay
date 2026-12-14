@@ -230,6 +230,40 @@ describe('with Follow on', () => {
   })
 })
 
+describe('Esc with dragged words', () => {
+  const toolbar = () => find('[aria-label="Highlight selected words"]')
+
+  it('only drops the words: the selection and the live display stay, and the next Esc clears', async () => {
+    const api = await openStudyWindow()
+    await presentJohn316(api)
+    await click(follow())
+    api.present.mockClear()
+    await dragWord('43.3.16')
+    expect(toolbar()).not.toBeNull()
+    await press('Escape')
+    expect(toolbar()).toBeNull()
+    expect(window.getSelection()!.rangeCount).toBe(0)
+    expect(passages()).toEqual(['John 3:16'])
+    expect(api.present).not.toHaveBeenCalled()
+    await press('Escape')
+    expect(passages()).toEqual([])
+    expect(sentLabels(api)).toEqual([])
+  })
+
+  it('also from inside the verse box, which keeps its text', async () => {
+    const api = await openStudyWindow()
+    await presentJohn316(api)
+    await click(follow())
+    api.present.mockClear()
+    await dragWord('43.3.16')
+    await press('Escape', {}, find(VERSE_BOX)!)
+    expect(toolbar()).toBeNull()
+    expect(find<HTMLInputElement>(VERSE_BOX)!.value).toBe('jn 3:16')
+    expect(passages()).toEqual(['John 3:16'])
+    expect(api.present).not.toHaveBeenCalled()
+  })
+})
+
 describe('ending', () => {
   it('stops, and starts again unblanked with Follow off', async () => {
     const api = await openStudyWindow()
