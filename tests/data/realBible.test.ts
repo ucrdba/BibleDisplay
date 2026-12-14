@@ -4,7 +4,8 @@ import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { verseChecksum } from '../../data/lib/strongs/buildStrongs'
 import { BibleDb } from '../../src/main/bibleDb'
-import { searchVerses, type SearchQuery, type VerseRow } from '../../src/shared/search'
+import { REGEX_EXAMPLES } from '../../src/shared/regexExamples'
+import { hitReference, searchVerses, type SearchQuery, type VerseRow } from '../../src/shared/search'
 
 const PATH = join(process.cwd(), 'resources', 'bible.db')
 
@@ -20,6 +21,16 @@ describe.skipIf(!existsSync(PATH))('resources/bible.db', () => {
     db
       .prepare('SELECT start_pos AS start, end_pos AS end FROM red_letter WHERE book_id = ? AND chapter = ? AND verse = ?')
       .all(b, c, v) as { start: number; end: number }[]
+
+  it('finds what the regex examples in Help promise', () => {
+    const rows = db.prepare('SELECT book_id, chapter, verse, text FROM verses ORDER BY 1, 2, 3').raw().all() as VerseRow[]
+    for (const e of REGEX_EXAMPLES) {
+      const r = searchVerses(rows, { text: e.pattern, mode: 'regex', scope: 'bible' }, Infinity)
+      if (r.kind !== 'ok') throw new Error(`${e.pattern}: ${r.message}`)
+      expect([e.pattern, r.total]).toEqual([e.pattern, e.verses])
+      expect(r.hits.map(hitReference)).toContain(e.such)
+    }
+  })
 
   it('has all 31,102 KJV verses', () => {
     expect(db.prepare('SELECT count(*) AS n FROM verses').get()).toEqual({ n: 31102 })

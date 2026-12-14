@@ -1,6 +1,8 @@
+// @vitest-environment jsdom
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { HelpPanel } from '../../src/renderer/src/control/HelpPanel'
+import { REGEX_EXAMPLES } from '../../src/shared/regexExamples'
 
 describe('HelpPanel', () => {
   it('covers typing, shortcuts, lists, importing, and highlighting', () => {
@@ -66,6 +68,15 @@ describe('HelpPanel', () => {
     for (const text of ['Search', 'Ctrl', 'All words', 'Exact phrase', 'Any word', 'Regex', '?still waters']) {
       expect(out).toContain(text)
     }
+  })
+
+  it('teaches regex searches with examples to use', () => {
+    const host = document.createElement('div')
+    host.innerHTML = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
+    expect([...host.querySelectorAll('h3')].map(h => h.textContent)).toContain('Regex searches, step by step')
+    const codes = [...host.querySelectorAll('.help-table code')].map(c => c.textContent)
+    for (const e of REGEX_EXAMPLES) expect(codes).toContain(e.pattern)
+    expect(host.textContent).toContain('Invalid pattern')
   })
 
   it("explains showing Strong's on the display", () => {

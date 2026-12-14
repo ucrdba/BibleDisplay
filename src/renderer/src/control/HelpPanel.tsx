@@ -1,3 +1,19 @@
+import { REGEX_EXAMPLES } from '../../../shared/regexExamples'
+
+/** The parts a pattern is built from. */
+const REGEX_PARTS: [string, string][] = [
+  ['.*', 'anything, or nothing, in between'],
+  ['|', 'or'],
+  ['( )', 'keeps a set of choices together'],
+  [String.raw`\b`, 'the edge of a word, so you get only the whole word'],
+  [String.raw`\w*`, 'the rest of a word, whatever it is'],
+  ['[ae]', 'one letter, either a or e'],
+  ['?', 'the letter before it may be missing'],
+  ['^', 'the start of the verse'],
+  ['$', 'the end of the verse'],
+  [String.raw`\.`, 'a real period (a period alone means “any one character”)'],
+]
+
 interface Props {
   version: string
   onClose(): void
@@ -160,13 +176,96 @@ export function HelpPanel({ version, onClose }: Props) {
             <b>Any word</b>: verses with at least one of the words.
           </li>
           <li>
-            <b>Regex</b>: a regular expression, e.g. <code>\bgrace\b.*\bpeace\b</code>.
+            <b>Regex</b>: a pattern, for searches the others can&apos;t do. See the next section.
           </li>
         </ul>
         <p>
           The second list limits the search to the Old or New Testament, the Gospels, or one book. In the verse box,{' '}
           <code>?still waters</code> searches for words and <code>/still\s+wat/</code> searches with a regex.
         </p>
+
+        <h3>Regex searches, step by step</h3>
+        <p>
+          A regex (short for “regular expression”) is a search with a few symbols that mean “anything”, “or” and “only the
+          whole word”. You don&apos;t need it for everyday searches: <b>All words</b> and <b>Exact phrase</b> do most of the
+          work.
+        </p>
+        <ol>
+          <li>
+            Press <kbd>Ctrl</kbd>+<kbd>F</kbd> and choose <b>Regex</b> in the first list under the search box.
+          </li>
+          <li>
+            Type <code>faith.*love</code>. The <code>.*</code> means “anything in between”, so this finds verses where love
+            comes after faith.
+          </li>
+          <li>
+            Now use your own words: <code>faith.*works</code>, <code>seek.*find</code>, <code>ask.*receive</code>.
+          </li>
+        </ol>
+        <p>The symbols you will use most:</p>
+        <table className="help-table">
+          <thead>
+            <tr>
+              <th>Symbol</th>
+              <th>What it means</th>
+            </tr>
+          </thead>
+          <tbody>
+            {REGEX_PARTS.map(([symbol, meaning]) => (
+              <tr key={symbol}>
+                <td>
+                  <code>{symbol}</code>
+                </td>
+                <td>{meaning}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p>Examples to try. Type one as it is, then change the words to your own:</p>
+        <table className="help-table">
+          <thead>
+            <tr>
+              <th>Type this</th>
+              <th>It finds</th>
+              <th>In the whole Bible</th>
+            </tr>
+          </thead>
+          <tbody>
+            {REGEX_EXAMPLES.map(e => (
+              <tr key={e.pattern}>
+                <td>
+                  <code>{e.pattern}</code>
+                </td>
+                <td>{e.finds}</td>
+                <td>
+                  {e.verses} verses, such as {e.such}
+                </td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p>Good to know:</p>
+        <ul>
+          <li>Capital letters don&apos;t matter, but spaces do: type one space between words.</li>
+          <li>
+            It looks at one verse at a time, so it can&apos;t find words that are in two different verses.
+          </li>
+          <li>
+            Use the King James spelling: <code>neighbour</code>, <code>Saviour</code>, <code>loveth</code>.
+          </li>
+          <li>
+            The <code>*</code> works differently here. In All words, <code>faith*</code> finds faithful; in Regex, type{' '}
+            <code>faith\w*</code>.
+          </li>
+          <li>
+            The backslash <code>\</code> is usually the key above Enter. It is not the same as <code>/</code>.
+          </li>
+          <li>
+            “Invalid pattern” usually means a <code>(</code> or <code>[</code> has no partner. Add the missing{' '}
+            <code>)</code> or <code>]</code>.
+          </li>
+          <li>Too many results? Choose one Testament, the Gospels or one book in the second list.</li>
+        </ul>
 
         <h3>Browse</h3>
         <p>

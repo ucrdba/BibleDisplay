@@ -605,6 +605,28 @@ input[type='color'] {
   font-size: 18px;
 }
 
+.help-panel code {
+  font: 13px Consolas, monospace;
+}
+
+.help-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.help-table th,
+.help-table td {
+  padding: 4px 12px 4px 0;
+  border-bottom: 1px solid var(--rule);
+  text-align: left;
+  vertical-align: top;
+}
+
+.help-table code {
+  overflow-wrap: anywhere;
+  user-select: all; /* one click picks the whole pattern to copy */
+}
+
 .help-panel kbd {
   padding: 1px 5px;
   border: 1px solid var(--border);
