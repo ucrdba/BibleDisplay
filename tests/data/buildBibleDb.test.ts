@@ -31,6 +31,18 @@ describe('buildBibleDb', () => {
     expect(db.prepare('SELECT text FROM verses').get()).toEqual({ text: text.replace('cut if off', 'cut it off') })
     db.close()
   })
+
+  it.each([
+    ['Isa', 47, 11, 'thou shalt not be able to put if off:', 'thou shalt not be able to put it off:'],
+    ['Ezra', 8, 15, 'to the river than runneth to Ahava;', 'to the river that runneth to Ahava;'],
+    ['1Chr', 1, 11, 'and Lehabim, and Napthtuhim,', 'and Lehabim, and Naphtuhim,'],
+  ])('corrects the source typo in %s %i:%i', (osisBook, chapter, verse, wrong, right) => {
+    const path = join(mkdtempSync(join(tmpdir(), 'bible-')), 'bible.db')
+    buildBibleDb([{ osisBook, chapter, verse, text: wrong, redLetter: [] }], path)
+    const db = new Database(path, { readonly: true })
+    expect(db.prepare('SELECT text FROM verses').get()).toEqual({ text: right })
+    db.close()
+  })
 })
 
 describe('validateChapterCounts', () => {

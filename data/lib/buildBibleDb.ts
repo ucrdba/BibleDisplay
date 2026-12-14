@@ -32,8 +32,13 @@ CREATE TABLE red_letter (
 CREATE INDEX red_letter_verse ON red_letter (book_id, chapter, verse);
 `
 
-/** Typos in the source text. Each fix keeps the length the same, so red-letter positions stay right. */
-const CORRECTIONS = [{ osisBook: 'Matt', chapter: 5, verse: 30, wrong: 'cut if off', right: 'cut it off' }]
+/** Typos in the source text. A fix in a verse with red letters must keep the length the same, so their positions stay right. */
+const CORRECTIONS = [
+  { osisBook: 'Matt', chapter: 5, verse: 30, wrong: 'cut if off', right: 'cut it off' },
+  { osisBook: 'Isa', chapter: 47, verse: 11, wrong: 'put if off', right: 'put it off' },
+  { osisBook: 'Ezra', chapter: 8, verse: 15, wrong: 'river than runneth', right: 'river that runneth' },
+  { osisBook: '1Chr', chapter: 1, verse: 11, wrong: 'Napthtuhim', right: 'Naphtuhim' },
+]
 
 function correctedText(v: ParsedVerse): string {
   const fix = CORRECTIONS.find(c => c.osisBook === v.osisBook && c.chapter === v.chapter && c.verse === v.verse)

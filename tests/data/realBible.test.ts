@@ -34,6 +34,12 @@ describe.skipIf(!existsSync(PATH))('resources/bible.db', () => {
     expect(reds(40, 5, 30)).toEqual([{ start: 0, end: text(40, 5, 30).length }])
   })
 
+  it('has the typos in Isaiah 47:11, Ezra 8:15 and 1 Chronicles 1:11 corrected', () => {
+    expect(text(23, 47, 11)).toContain('not be able to put it off:')
+    expect(text(15, 8, 15)).toContain('to the river that runneth to Ahava')
+    expect(text(13, 1, 11)).toBe('And Mizraim begat Ludim, and Anamim, and Lehabim, and Naphtuhim,')
+  })
+
   it('marks words of Jesus', () => {
     const [r] = reds(41, 3, 3)
     expect(text(41, 3, 3).slice(r.start, r.end)).toBe('Stand forth.')
@@ -118,6 +124,6 @@ describe.skipIf(!hasStrongsTables)("resources/bible.db Strong's data", () => {
   })
 
   it('left the verse text exactly as it was', () => {
-    expect(verseChecksum(db)).toEqual({ count: 31102, sha256: '4048abc752c498aa0461d47fa8b2fe9ef317e4c73eef8ec77dbab0075fad8f76' })
+    expect(verseChecksum(db)).toEqual({ count: 31102, sha256: '30bc3166e85d79668b299023e09c6461751f88b127b00dad70e98945408a7b75' })
   })
 })
