@@ -1,7 +1,7 @@
 # Export the Bible — Design Spec
 
 **Date:** 2026-12-14
-**Status:** Approved in brainstorming; awaiting written-spec review
+**Status:** Approved
 
 ## 1. Purpose
 
@@ -14,11 +14,13 @@ need bigger type.
 **In scope**
 - An Export window for choosing what to export, the format and the text size.
 - PDF export in Standard and Large print sizes.
+- Optional Strong's numbers after the words in PDFs.
 - Plain-text export of the same selections.
 - Progress, cancel, and safe file writing.
 
 **Out of scope**
-- Word, CSV and JSON formats; highlights and Strong's numbers in exports; other page sizes, fonts
+- Word, CSV and JSON formats; highlights in exports; Strong's numbers in plain text; Strong's
+  definitions (a possible later appendix, which needs embedded Hebrew and Greek fonts); other page sizes, fonts
   or layouts; a table-of-contents page; a direct Print button (open the PDF and print it);
   remembering the last export's choices.
 - The preview's right-click **Save verse list…**, **Save verse text…** and **Print…** are unchanged.
@@ -40,6 +42,8 @@ need bigger type.
 - Switching modes keeps what was entered in the other mode, but only the visible mode is exported.
 - **Format:** PDF (default) or Plain text.
 - **Text size:** Standard (default) or Large print. Hidden for plain text.
+- **Include Strong's numbers:** a checkbox, off by default. Hidden for plain text, and when the Bible
+  database has no Strong's data (`hasStrongs` is false).
 - **Export…** is enabled only when at least one book is ticked, or the passages box has at least one
   valid reference and no errors.
 - **Size warning:** for a Large print PDF of more than 7,500 verses, the window shows "Large print of
@@ -52,7 +56,7 @@ need bigger type.
   - `KJV Bible`, `KJV Old Testament`, `KJV New Testament`, `KJV Gospels` for those exact sets;
   - the book name for one book, e.g. `KJV Genesis`;
   - `KJV selected books` for other sets; `KJV passages` for passages.
-  - Large print PDFs add ` - Large print`.
+  - Large print PDFs add ` - Large print`; PDFs with Strong's numbers then add ` - Strong's`.
 - Canceling the Save dialog returns to the Export window with its choices intact.
 - While exporting, the choices are disabled and the window shows a progress bar (verses done of
   total) and **Cancel**.
@@ -77,6 +81,7 @@ US Letter portrait, black on white, built-in Times fonts. The Bible text uses on
 | Margins | 0.75 in | 0.75 in |
 | Verse text | 9.5 pt, 11.5 pt line pitch | 18 pt, 25 pt line pitch |
 | Verse numbers | 7.5 pt bold | 18 pt bold |
+| Strong's numbers (when included) | 6 pt | 12 pt |
 | Chapter or passage heading | 12 pt bold | 24 pt bold |
 | Book title | 20 pt bold | 32 pt bold |
 | Page heading and page number | 9 pt | 14 pt |
@@ -89,6 +94,11 @@ US Letter portrait, black on white, built-in Times fonts. The Bible text uses on
 - **Verses:** each starts on its own line with its number. In a passage that crosses chapters, the
   first verse of each later chapter is numbered `chapter:verse`, as in the existing exports.
 - Jesus' words are red (`#c00000`).
+- **Strong's numbers**, when included, print raised and gray (`#555555`) right after their word and
+  before any punctuation, with the H or G prefix, e.g. `God` then `H430`. They stay gray within Jesus'
+  words. When consecutive tagged words separated only by spaces share a number, it prints once, after
+  the last of them. A number never wraps onto a different line from its word. Line pitch does not
+  change.
 - **Breaks:** a verse may split across columns or pages. A heading is never left at the bottom of a
   column without at least one line of the verse after it.
 - **Page heading**, on every page, from the first and last verses with any text on that page:
@@ -141,14 +151,15 @@ an export.
 
 - **Selection:** book sets, Bible order, file names, warning threshold, rejection of invalid requests.
 - **Layout**, with a fixed-width fake `measure`: wrapping, columns, verse splits, headings kept with
-  their verses, page headings for all three forms, red-letter runs across line breaks, and every
+  their verses, page headings for all three forms, red-letter runs across line breaks,
+  Strong's numbers (placement, shared numbers printed once, never split from the word), and every
   verse's words present once and in order.
 - **Writers:** a small PDF export has the expected page count, text, red color and bookmarks; the text
   format matches exactly.
 - **Job:** cancel and failure remove the temporary file and keep an existing file; a second export is
   refused while one is running.
 - **Window:** mode switching, when Export is enabled, progress, and Esc never clearing the display.
-- **Whole Bible:** export both sizes, confirm all 31,102 verses are present, and record time, file size
+- **Whole Bible:** export both sizes, and Standard with Strong's numbers; confirm all 31,102 verses are present, and record time, file size
   and page count. Check sample pages by eye.
 - **Installed build:** export from the packaged app, since the worker and PDFKit's font files load
   differently there, and confirm the display still scrolls smoothly during a whole-Bible export.
