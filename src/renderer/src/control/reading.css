@@ -1,0 +1,51 @@
+.reading {
+  /* A readable line length, however wide the pane is. */
+  max-width: 40em;
+  margin: 0 auto;
+  line-height: 1.6;
+  color: var(--text);
+}
+
+.reading__group + .reading__group {
+  margin-top: 1.2em;
+}
+
+.reading__heading {
+  margin: 0 0 0.3em;
+  font-size: 1.15em;
+}
+
+.reading__verse {
+  padding: 0 0.3em;
+  border-left: 3px solid transparent;
+}
+
+.reading__body--lines .reading__verse {
+  display: block;
+  margin-bottom: 0.25em;
+}
+
+.reading__verse.is-selected {
+  background: var(--selected);
+  border-left-color: var(--accent);
+}
+
+.reading__number {
+  margin-right: 0.3em;
+  padding: 0 0.15em;
+  border: none;
+  background: none;
+  color: var(--number);
+  font: 600 0.65em/1 'Segoe UI', sans-serif;
+  vertical-align: super;
+  cursor: pointer;
+  user-select: none;
+}
+
+.reading__number:hover {
+  text-decoration: underline;
+}
+
+.reading__red {
+  color: var(--red);
+}

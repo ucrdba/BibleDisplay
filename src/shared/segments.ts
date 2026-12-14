@@ -41,3 +41,27 @@ export function buildSegments(text: string, redLetter: Span[], highlights: Highl
   }
   return out
 }
+
+/** A run of text that keeps its red-letter color even where it is highlighted. */
+export interface MarkedSegment {
+  start: number
+  text: string
+  jesus: boolean
+  /** The highlight color, if highlighted. */
+  color?: string
+}
+
+/** Like buildSegments, for the reading pane, where a highlight is drawn behind the words. */
+export function buildMarkedSegments(text: string, redLetter: Span[], highlights: Highlight[]): MarkedSegment[] {
+  const reds = buildSegments(text, redLetter, [])
+  return buildSegments(text, [], highlights).flatMap(h =>
+    reds
+      .filter(r => r.start < h.end && h.start < r.end)
+      .map(r => {
+        const start = Math.max(r.start, h.start)
+        const seg: MarkedSegment = { start, text: text.slice(start, Math.min(r.end, h.end)), jesus: r.kind === 'jesus' }
+        if (h.color !== undefined) seg.color = h.color
+        return seg
+      }),
+  )
+}
