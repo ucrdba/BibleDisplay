@@ -6,9 +6,11 @@ import type { BibleIndex } from '../../src/shared/types'
 import { fakeIndex } from '../helpers/fakeIndex'
 
 const noop = () => {}
+const GENESIS_1 = { bookId: 1, chapter: 1 }
+const JOHN_3 = { bookId: 43, chapter: 3 }
 const JOHN_3_16_18: Passage = { bookId: 43, startChapter: 3, startVerse: 16, endChapter: 3, endVerse: 18, whole: false }
-const render = (passages: Passage[], index: BibleIndex | null = fakeIndex) =>
-  renderToStaticMarkup(<BrowsePanel index={index} passages={passages} jumpSignal={0} onChange={noop} />)
+const render = (passages: Passage[], index: BibleIndex | null = fakeIndex, open = passages.length > 0 ? JOHN_3 : GENESIS_1) =>
+  renderToStaticMarkup(<BrowsePanel index={index} open={open} passages={passages} focus={null} onOpen={noop} onVerse={noop} onWholeChapter={noop} />)
 
 describe('BrowsePanel', () => {
   it('lists all 66 books with a divider between the testaments', () => {
@@ -18,7 +20,7 @@ describe('BrowsePanel', () => {
     expect(out.indexOf('browse-divider')).toBeLessThan(out.indexOf('Matthew'))
   })
 
-  it('starts at Genesis 1 when nothing is shown', () => {
+  it('shows the open chapter', () => {
     const out = render([])
     expect(out).toMatch(/data-book="1" class="browse-item is-current"/)
     expect(out.match(/data-chapter="/g)).toHaveLength(50)
@@ -26,7 +28,7 @@ describe('BrowsePanel', () => {
     expect(out.match(/data-verse="/g)).toHaveLength(31)
   })
 
-  it('opens at the first shown passage and highlights the shown verses', () => {
+  it('highlights the selected verses in the open chapter', () => {
     const out = render([JOHN_3_16_18])
     expect(out).toMatch(/data-book="43" class="browse-item is-current"/)
     expect(out).toMatch(/data-chapter="3" class="browse-item is-current"/)

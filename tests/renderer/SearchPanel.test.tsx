@@ -33,11 +33,10 @@ const render = (opts: { text?: string; mode?: SearchMode; scope?: SearchScope; s
   )
 
 describe('ListTabs', () => {
-  it('shows the three tabs and marks the active one', () => {
-    const out = renderToStaticMarkup(<ListTabs active="search" onChange={noop} />)
+  it('shows both tabs and marks the active one', () => {
+    const out = renderToStaticMarkup(<ListTabs active="recent" onChange={noop} />)
     expect(out.indexOf('Imported')).toBeLessThan(out.indexOf('Recent'))
-    expect(out.indexOf('Recent')).toBeLessThan(out.indexOf('Search'))
-    expect(out).toMatch(/aria-selected="true" class="list-tab is-active"[^>]*>Search/)
+    expect(out).toMatch(/aria-selected="true" class="list-tab is-active"[^>]*>Recent/)
     expect(out).toMatch(/aria-selected="false" class="list-tab"[^>]*>Imported/)
   })
 })

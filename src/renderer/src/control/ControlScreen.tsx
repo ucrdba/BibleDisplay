@@ -1,15 +1,19 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ControlApi } from '../../../shared/api'
 import { bookById } from '../../../shared/books'
+import type { ChapterRef } from '../../../shared/chapters'
 import { toVerseList, toVerseText } from '../../../shared/exportVerses'
 import { EMPTY_SELECTION, clickSelection, contextSelection, joinSelected, type ListSelection } from '../../../shared/listSelection'
 import { parseReferences } from '../../../shared/parser'
+import { toReferenceText, type ClickMods, type VerseRef } from '../../../shared/pickerSelection'
 import { buildPrintHtml } from '../../../shared/printHtml'
 import { DEFAULT_SEARCH_PREFS, hitReference, parseSearchPrefix, type SearchPrefs, type SearchQuery } from '../../../shared/search'
-import { toReferenceText, type Passage } from '../../../shared/pickerSelection'
 import { lookupTarget, type VersePoint } from '../../../shared/strongs'
-import { stepScale, type Styles } from '../../../shared/styles'
-import type { DisplayGroup, DisplayInfo, RefError, RefGroup, VerseRange } from '../../../shared/types'
+import { DEFAULT_STUDY_PREFS, stepReadingSize } from '../../../shared/studyPrefs'
+import type { Styles } from '../../../shared/styles'
+import { themeVars } from '../../../shared/theme'
+import type { DisplayInfo, RefError, RefGroup, ScrollCommand, VerseRange } from '../../../shared/types'
+import { scrollTarget } from '../display/scroll'
 import { BrowsePanel } from './BrowsePanel'
 import './control.css'
 import { ExportPanel } from './ExportPanel'
@@ -19,27 +23,37 @@ import { keyToAction } from './keys'
 import { ListTabs, type ListTab } from './ListTabs'
 import { MonitorSelect } from './MonitorSelect'
 import { PreviewPanel } from './PreviewPanel'
+import { ReadingPane } from './ReadingPane'
 import { RecentList } from './RecentList'
 import { ReferenceInput } from './ReferenceInput'
-import type { ClickMods } from './SelectableList'
 import { SearchPanel } from './SearchPanel'
-import { SelectedList } from './SelectedList'
+import { Section } from './Section'
 import { SidePanel } from './SidePanel'
 import { StrongsPanel } from './StrongsPanel'
 import { displayStrongs, followLink, goBack, INITIAL_STRONGS, showLookup, type StrongsState, type StrongsView } from './strongsState'
 import { StylePanel } from './StylePanel'
+import { TextStyleDialog } from './TextStyleDialog'
 import { useBibleIndex } from './useBibleIndex'
+import { useReading } from './useReading'
 import { useSearch } from './useSearch'
+import { useSelection } from './useSelection'
+import { usePanels, useStudyPrefs } from './useStudyPrefs'
 
 const api = () => window.bible.control
+/** Matches line-height in reading.css. */
+const READING_LINE_HEIGHT = 1.6
 const subscribeExportProgress: ControlApi['onExportProgress'] = cb => api().onExportProgress(cb)
 
 export function ControlScreen() {
   const index = useBibleIndex()
   const [input, setInput] = useState('')
   const [errors, setErrors] = useState<RefError[]>([])
-  const [refGroups, setRefGroups] = useState<RefGroup[]>([])
-  const [groups, setGroups] = useState<DisplayGroup[]>([])
+  const selection = useSelection(index)
+  const reading = useReading(index)
+  const { prefs: savedPrefs, update: updatePrefs } = useStudyPrefs()
+  const prefs = savedPrefs ?? DEFAULT_STUDY_PREFS
+  const { folded, fold } = usePanels()
+  const paneRef = useRef<HTMLDivElement>(null)
   const [blank, setBlank] = useState(false)
   const [recent, setRecent] = useState<string[]>([])
   const [imported, setImported] = useState<string[]>([])
@@ -60,18 +74,14 @@ export function ControlScreen() {
   })
   const [helpOpen, setHelpOpen] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
-  const [panelCollapsed, setPanelCollapsed] = useState(false)
-  const [browseCollapsed, setBrowseCollapsed] = useState(false)
-  // Bumped whenever verses are shown some way other than the picker, so the picker jumps to them.
-  const [browseJump, setBrowseJump] = useState(0)
+  const [styleOpen, setStyleOpen] = useState(false)
   const [strongsAvailable, setStrongsAvailable] = useState(false)
   const [strongs, setStrongs] = useState<StrongsState>(INITIAL_STRONGS)
-  const [strongsCollapsed, setStrongsCollapsed] = useState(false)
   const [strongsMark, setStrongsMark] = useState<VerseRange | null>(null)
   const [strongsOnDisplay, setStrongsOnDisplay] = useState(false)
   const shownStrongs = useMemo(() => displayStrongs(strongs, strongsOnDisplay, strongsMark), [strongs, strongsOnDisplay, strongsMark])
   const [scrollTop, setScrollTop] = useState(0)
-  const [selection, setSelection] = useState<VerseRange[]>([])
+  const [words, setWords] = useState<VerseRange[]>([])
   const [saveNotice, setSaveNotice] = useState<string | null>(null)
   const saveNoticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [listTab, setListTab] = useState<ListTab>('imported')
@@ -95,91 +105,109 @@ export function ControlScreen() {
     void a.listImported().then(setImported)
     void a.listFonts().then(setFonts)
     void a.getDisplayInfo().then(setInfo)
-    void a.getPanelCollapsed('settings').then(setPanelCollapsed)
-    void a.getPanelCollapsed('browse').then(setBrowseCollapsed)
     void a.hasStrongs().then(setStrongsAvailable)
-    void a.getPanelCollapsed('strongs').then(setStrongsCollapsed)
     void a.getStrongsOnDisplay().then(setStrongsOnDisplay)
     const offs = [a.onDisplayInfo(setInfo), a.onScrollPos(setScrollTop)]
     return () => offs.forEach(off => off())
   }, [])
 
+  // Reopen the last chapter read.
+  const ready = index !== null && savedPrefs !== null
+  useEffect(() => {
+    if (ready) reading.open(prefs.chapter)
+  }, [ready])
+  useEffect(() => {
+    if (reading.group) updatePrefs({ chapter: reading.chapter })
+  }, [reading.chapter])
+
   // The one place the display is told what to show: verses, blank, and the Strong's band.
   useEffect(() => {
-    api().present({ groups, blank, strongs: shownStrongs })
-  }, [groups, blank, shownStrongs])
+    api().present({ groups: selection.groups, blank, strongs: shownStrongs })
+  }, [selection.groups, blank, shownStrongs])
 
   // New results invalidate the old selection.
   useEffect(() => setSearchSel(EMPTY_SELECTION), [search.hits])
 
-  // Opening the Search tab retries loading the Bible text if it failed.
+  // Opening the Search section retries loading the Bible text if it failed.
+  const searchHidden = folded.find || folded.search
   useEffect(() => {
-    if (listTab === 'search' && search.status === 'unavailable') search.retry()
-  }, [listTab])
+    if (!searchHidden && search.status === 'unavailable') search.retry()
+  }, [searchHidden])
 
-  const present = useCallback(async (next: RefGroup[]) => {
-    const loaded = await api().loadGroups(next)
-    setRefGroups(next)
-    setGroups(loaded)
-    setStrongsMark(null) // new verses: the looked-up word is no longer shown
-    setSelection([])
-  }, [])
+  const openAt = (p: RefGroup) => {
+    const chapter = { bookId: p.bookId, chapter: p.startChapter }
+    reading.open(chapter, { ...chapter, verse: p.startVerse })
+  }
 
-  const show = async (text: string, recordRecent = true, fromPicker = false) => {
+  const show = async (text: string, recordRecent = true) => {
     if (!index) return
     const result = parseReferences(text, index)
     setErrors(result.errors)
     if (result.groups.length === 0) return
-    await present(result.groups)
-    if (!fromPicker) setBrowseJump(n => n + 1)
+    setWords([])
+    if (!(await selection.set(result.groups))) return
+    openAt(result.groups[0])
     if (!recordRecent) return
     resetListSel()
     await api().addRecent(text)
     setRecent(await api().listRecent())
   }
 
-  const clear = () => {
-    setInput('')
-    verseInputRef.current?.focus()
-    setErrors([])
-    resetListSel()
-    void present([]).then(() => setBrowseJump(n => n + 1))
+  // Opening a chapter to read never touches the selection.
+  const readChapter = (chapter: ChapterRef) => {
+    updatePrefs({ view: 'chapter' })
+    reading.open(chapter)
   }
 
-  // Saves what is on screen (not the verse box text) as a Recent entry.
+  const goToPassage = (p: RefGroup) => {
+    if (prefs.view === 'chapter') openAt(p)
+    else reading.scrollTo({ bookId: p.bookId, chapter: p.startChapter, verse: p.startVerse })
+  }
+
+  // Verses were picked by clicking: show them as a reference in the verse box (not added to Recent).
+  const picked = (text: string) => {
+    resetListSel()
+    setSearchSel(EMPTY_SELECTION)
+    setInput(text)
+    setErrors([])
+  }
+
+  const pickInBrowse = (verse: VerseRef, mods: ClickMods) => {
+    picked(selection.pick(verse, mods))
+    reading.scrollTo(verse)
+  }
+
+  const clear = () => {
+    picked('')
+    verseInputRef.current?.focus()
+    setWords([])
+    selection.clear()
+  }
+
+  // Saves the selected verses (not the verse box text) as a Recent entry.
   const addShownToRecent = async () => {
-    if (refGroups.length === 0) return
-    await api().addRecent(toReferenceText(refGroups))
+    if (selection.passages.length === 0) return
+    await api().addRecent(toReferenceText(selection.passages))
     setRecent(await api().listRecent())
   }
 
-  const removeGroup = (i: number) => {
-    void present(refGroups.filter((_, j) => j !== i)).then(() => setBrowseJump(n => n + 1))
-  }
-
-  const toggleBlank = () => {
-    const next = !blank
-    setBlank(next)
-  }
+  const toggleBlank = () => setBlank(b => !b)
 
   const updateStyles = (next: Styles) => {
     setStyles(next)
     void api().setStyles(next)
   }
 
-  const highlight = async (color: string) => {
-    if (selection.length === 0) return
-    await api().addHighlights(selection, color)
+  const changeHighlight = async (change: () => Promise<void>) => {
+    if (words.length === 0) return
+    await change()
     window.getSelection()?.removeAllRanges()
-    await present(refGroups)
+    setWords([])
+    reading.reload()
+    selection.reload()
   }
-
-  const removeHighlight = async () => {
-    if (selection.length === 0) return
-    await api().removeHighlights(selection)
-    window.getSelection()?.removeAllRanges()
-    await present(refGroups)
-  }
+  const highlight = (color: string) => changeHighlight(() => api().addHighlights(words, color))
+  const removeHighlight = () => changeHighlight(() => api().removeHighlights(words))
 
   const updateSearchPrefs = (patch: Partial<SearchPrefs>) => {
     const next = { ...searchPrefs, ...patch }
@@ -189,7 +217,8 @@ export function ControlScreen() {
 
   const openSearch = (text?: string) => {
     if (text !== undefined) setSearchText(text)
-    setListTab('search')
+    fold('find', false)
+    fold('search', false)
     requestAnimationFrame(() => {
       searchInputRef.current?.focus()
       searchInputRef.current?.select()
@@ -252,31 +281,14 @@ export function ControlScreen() {
     notify(result.kind === 'saved' ? `Saved: ${result.fileName}` : `Could not save: ${result.message}`)
   }
 
-  const saveList = () => void save('Verse list.txt', toVerseList(groups))
-  const saveText = () => void save('Verse text.txt', toVerseText(groups))
+  const saveList = () => void save('Verse list.txt', toVerseList(selection.groups))
+  const saveText = () => void save('Verse text.txt', toVerseText(selection.groups))
 
   const print = async () => {
     if (!styles) return
-    const html = buildPrintHtml(groups, { heading: styles.heading.font, verse: styles.verse.font })
+    const html = buildPrintHtml(selection.groups, { heading: styles.heading.font, verse: styles.verse.font })
     const result = await api().printHtml(html)
     if (result.kind === 'error') notify(`Could not print: ${result.message}`)
-  }
-
-  const togglePanel = () => {
-    const next = !panelCollapsed
-    setPanelCollapsed(next)
-    void api().setPanelCollapsed('settings', next)
-  }
-
-  const toggleBrowse = () => {
-    const next = !browseCollapsed
-    setBrowseCollapsed(next)
-    void api().setPanelCollapsed('browse', next)
-  }
-
-  const setStrongsPanel = (collapsed: boolean) => {
-    setStrongsCollapsed(collapsed)
-    void api().setPanelCollapsed('strongs', collapsed)
   }
 
   const entryView = async (id: string, context: string | null): Promise<StrongsView> => {
@@ -284,12 +296,13 @@ export function ControlScreen() {
     return entry ? { kind: 'entry', entry, context } : { kind: 'missing', id }
   }
 
-  // A click on a word in the live preview.
+  // A click on a word in the reading pane.
   const lookupWord = async (p: VersePoint) => {
-    const verses = groups.flatMap(g => g.verses)
+    const verses = [reading.group, ...selection.groups].flatMap(g => g?.verses ?? [])
     const target = lookupTarget(verses, p)
     if (!target) return
-    if (strongsCollapsed) setStrongsPanel(false)
+    fold('study', false)
+    fold('strongs', false)
     if (!strongsAvailable) {
       setStrongs(showLookup({ kind: 'unavailable' }))
       return
@@ -312,20 +325,6 @@ export function ControlScreen() {
   const followStrongsLink = async (id: string) => {
     const next = await entryView(id, null)
     setStrongs(s => followLink(s, next))
-  }
-
-  // The picker produced a new selection: write it to the verse box and show it (not added to Recent).
-  const pickVerses = (next: Passage[]) => {
-    if (next.length === 0) {
-      clear()
-      return
-    }
-    const text = toReferenceText(next)
-    resetListSel()
-    setSearchSel(EMPTY_SELECTION)
-    setInput(text)
-    setErrors([])
-    void show(text, false, true)
   }
 
   const clearRecent = async () => {
@@ -378,8 +377,23 @@ export function ControlScreen() {
     [imported, index],
   )
 
-  const latest = useRef({ styles, toggleBlank, updateStyles, clear, helpOpen, setHelpOpen, exportOpen, openSearch })
-  latest.current = { styles, toggleBlank, updateStyles, clear, helpOpen, setHelpOpen, exportOpen, openSearch }
+  const scrollPane = (cmd: ScrollCommand) => {
+    const el = paneRef.current
+    if (!el) return
+    const top = scrollTarget(cmd, {
+      top: el.scrollTop,
+      clientHeight: el.clientHeight,
+      scrollHeight: el.scrollHeight,
+      lineHeight: prefs.text.size * READING_LINE_HEIGHT,
+    })
+    el.scrollTo({ top, behavior: 'smooth' })
+  }
+
+  const stepText = (dir: 1 | -1) => updatePrefs({ text: { ...prefs.text, size: stepReadingSize(prefs.text.size, dir) } })
+
+  const dialogOpen = exportOpen || styleOpen
+  const latest = useRef({ toggleBlank, clear, helpOpen, dialogOpen, openSearch, scrollPane, stepText })
+  latest.current = { toggleBlank, clear, helpOpen, dialogOpen, openSearch, scrollPane, stepText }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -389,22 +403,21 @@ export function ControlScreen() {
       const inputFocused = !!el && ['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)
       const action = keyToAction({ key: e.key, ctrlKey: e.ctrlKey, inputFocused })
       const cur = latest.current
-      // The Export window handles Esc itself; no other shortcut may reach the display from behind it.
-      if (cur.exportOpen) return
+      // These windows handle Esc themselves; no other shortcut may act from behind them.
+      if (cur.dialogOpen) return
       if (cur.helpOpen) {
         if (action && (action.type === 'clear' || action.type === 'help')) {
           e.preventDefault()
-          cur.setHelpOpen(false)
+          setHelpOpen(false)
         }
         return
       }
       if (!action) return
       e.preventDefault()
-      if (action.type === 'scroll') api().scroll(action.cmd)
-      else if (action.type === 'scale') {
-        if (cur.styles) cur.updateStyles({ ...cur.styles, scale: stepScale(cur.styles.scale, action.dir) })
-      } else if (action.type === 'clear') cur.clear()
-      else if (action.type === 'help') cur.setHelpOpen(true)
+      if (action.type === 'scroll') cur.scrollPane(action.cmd)
+      else if (action.type === 'scale') cur.stepText(action.dir)
+      else if (action.type === 'clear') cur.clear()
+      else if (action.type === 'help') setHelpOpen(true)
       else if (action.type === 'search') cur.openSearch()
       else cur.toggleBlank()
     }
@@ -413,25 +426,12 @@ export function ControlScreen() {
   }, [])
 
   return (
-    <div className="control">
+    <div className="control" style={{ ...themeVars(prefs.theme), colorScheme: prefs.theme }}>
       {!info.secondMonitor && info.chosenMonitorId === null && (
         <div className="banner">No second monitor detected — the display is showing in a window on this screen.</div>
       )}
-      <div className="control__bar">
-        <button type="button" className="btn help-btn" title="Help (F1)" onClick={() => setHelpOpen(true)}>
-          ? Help
-        </button>
-        <button type="button" className="btn help-btn" disabled={!index} onClick={() => setExportOpen(true)}>
-          Export…
-        </button>
-      </div>
-      <div
-        className={`control__panels${panelCollapsed ? ' control__panels--settings-collapsed' : ''}${
-          browseCollapsed ? ' control__panels--browse-collapsed' : ''
-        }`}
-      >
-        <aside className="panel panel--left">
-          <h3 className="panel__title">Enter verses</h3>
+      <div className="toolbar">
+        <div className="toolbar__verses">
           <ReferenceInput
             value={input}
             onChange={v => {
@@ -443,40 +443,38 @@ export function ControlScreen() {
             index={index}
             inputRef={verseInputRef}
           />
-          <div className="button-row">
-            <button type="button" className="btn btn--primary" onClick={submitInput}>
-              Show ▶
-            </button>
-            <button type="button" className="btn" onClick={clear}>
-              Clear
-            </button>
-          </div>
-          <SelectedList groups={refGroups} onRemove={removeGroup} />
-          <ListTabs active={listTab} onChange={setListTab} />
-          {listTab === 'imported' && (
-            <ImportedList
-              items={imported}
-              problems={importProblems}
-              selected={importedSelected}
-              error={importError}
-              onClick={(i, mods) => clickList('imported', i, mods)}
-              onContext={i => contextList('imported', i)}
-              onDelete={() => void deleteFromList('imported')}
-              onImport={() => void importList()}
-              onClear={() => void clearImported()}
+        </div>
+        <button type="button" className="btn btn--primary" onClick={submitInput}>
+          Show
+        </button>
+        <button type="button" className="btn" onClick={clear}>
+          Clear
+        </button>
+        <button type="button" className="btn" disabled={!styles} onClick={() => setStyleOpen(true)}>
+          Text style
+        </button>
+        <button type="button" className="btn" disabled={!index} onClick={() => setExportOpen(true)}>
+          Export…
+        </button>
+        <button type="button" className="btn" title="Help (F1)" onClick={() => setHelpOpen(true)}>
+          ? Help
+        </button>
+      </div>
+
+      <div className={`columns${folded.find ? ' columns--find-folded' : ''}${folded.study ? ' columns--study-folded' : ''}`}>
+        <SidePanel side="left" label="Find" className="panel--side" collapsed={folded.find} onToggle={() => fold('find', !folded.find)}>
+          <Section title="Browse" folded={folded.browse} onFold={f => fold('browse', f)}>
+            <BrowsePanel
+              index={index}
+              open={reading.chapter}
+              passages={selection.passages}
+              focus={reading.target.verse}
+              onOpen={readChapter}
+              onVerse={pickInBrowse}
+              onWholeChapter={c => picked(selection.pickChapter(c))}
             />
-          )}
-          {listTab === 'recent' && (
-            <RecentList
-              items={recent}
-              selected={recentSelected}
-              onClick={(i, mods) => clickList('recent', i, mods)}
-              onContext={i => contextList('recent', i)}
-              onDelete={() => void deleteFromList('recent')}
-              onClear={() => void clearRecent()}
-            />
-          )}
-          {listTab === 'search' && (
+          </Section>
+          <Section title="Search" folded={folded.search} onFold={f => fold('search', f)}>
             <SearchPanel
               inputRef={searchInputRef}
               text={searchText}
@@ -490,69 +488,97 @@ export function ControlScreen() {
               onClick={clickSearch}
               onSubmit={submitSearch}
             />
-          )}
-        </aside>
-
-        <SidePanel side="left" label="Browse" className="panel--browse" collapsed={browseCollapsed} onToggle={toggleBrowse}>
-          <h3 className="panel__title">Browse</h3>
-          <BrowsePanel index={index} passages={refGroups} jumpSignal={browseJump} onChange={pickVerses} />
+          </Section>
+          <Section title="Lists" folded={folded.lists} onFold={f => fold('lists', f)}>
+            <ListTabs active={listTab} onChange={setListTab} />
+            {listTab === 'imported' ? (
+              <ImportedList
+                items={imported}
+                problems={importProblems}
+                selected={importedSelected}
+                error={importError}
+                onClick={(i, mods) => clickList('imported', i, mods)}
+                onContext={i => contextList('imported', i)}
+                onDelete={() => void deleteFromList('imported')}
+                onImport={() => void importList()}
+                onClear={() => void clearImported()}
+              />
+            ) : (
+              <RecentList
+                items={recent}
+                selected={recentSelected}
+                onClick={(i, mods) => clickList('recent', i, mods)}
+                onContext={i => contextList('recent', i)}
+                onDelete={() => void deleteFromList('recent')}
+                onClear={() => void clearRecent()}
+              />
+            )}
+          </Section>
         </SidePanel>
 
-        <main className="panel panel--middle">
-          <h3 className="panel__title">
-            Live preview {saveNotice && <span className="save-notice">{saveNotice}</span>}
-          </h3>
-          {styles && (
-            <PreviewPanel
-              groups={groups}
-              strongs={shownStrongs}
-              styles={styles}
-              blank={blank}
-              info={info}
-              scrollTop={scrollTop}
-              onScroll={cmd => api().scroll(cmd)}
-              onSelect={setSelection}
-              hasSelection={selection.length > 0}
-              onHighlight={c => void highlight(c)}
-              onRemoveHighlight={() => void removeHighlight()}
-              canSave={groups.length > 0}
-              onSaveList={saveList}
-              onSaveText={saveText}
-              onPrint={() => void print()}
-              onAddRecent={() => void addShownToRecent()}
-              onClear={clear}
-              strongsEnabled={strongsAvailable}
-              strongsMark={strongsMark}
-              onLookup={p => void lookupWord(p)}
-            />
-          )}
-          <StrongsPanel
-            state={strongs}
-            collapsed={strongsCollapsed}
-            onToggle={() => setStrongsPanel(!strongsCollapsed)}
-            onLink={id => void followStrongsLink(id)}
-            onBack={() => setStrongs(goBack)}
-            onDisplay={strongsOnDisplay}
-            onToggleDisplay={toggleStrongsOnDisplay}
-          />
-        </main>
+        <ReadingPane
+          chapter={reading.chapter}
+          group={reading.group}
+          view={prefs.view}
+          passages={selection.passages}
+          selected={selection.groups}
+          text={prefs.text}
+          theme={prefs.theme}
+          target={reading.target}
+          error={reading.error ?? selection.error}
+          notice={saveNotice}
+          scrollerRef={paneRef}
+          onView={view => updatePrefs({ view })}
+          onChapter={readChapter}
+          onPassage={goToPassage}
+          onRemove={selection.remove}
+          onVerseNumber={(verse, mods) => picked(selection.pick(verse, mods))}
+          words={words}
+          onWords={setWords}
+          onHighlight={c => void highlight(c)}
+          onRemoveHighlight={() => void removeHighlight()}
+          strongsEnabled={strongsAvailable}
+          strongsMark={strongsMark}
+          onLookup={p => void lookupWord(p)}
+          onSaveList={saveList}
+          onSaveText={saveText}
+          onPrint={() => void print()}
+          onAddRecent={() => void addShownToRecent()}
+          onClear={clear}
+        />
 
-        <SidePanel side="right" label="settings" className="panel--right" collapsed={panelCollapsed} onToggle={togglePanel}>
-          <MonitorSelect monitors={info.monitors} chosenId={info.chosenMonitorId} onChange={id => void api().setDisplayMonitor(id)} />
+        <SidePanel side="right" label="Study" className="panel--side" collapsed={folded.study} onToggle={() => fold('study', !folded.study)}>
           {styles && (
-            <StylePanel
-              styles={styles}
-              fonts={fonts}
-              onChange={updateStyles}
-              blank={blank}
-              onToggleBlank={toggleBlank}
-              hasSelection={selection.length > 0}
-              onHighlight={c => void highlight(c)}
-              onRemoveHighlight={() => void removeHighlight()}
-            />
+            <Section title="Display" className="section--display" folded={folded.display} onFold={f => fold('display', f)}>
+              <PreviewPanel
+                groups={selection.groups}
+                strongs={shownStrongs}
+                styles={styles}
+                blank={blank}
+                info={info}
+                scrollTop={scrollTop}
+                onScroll={cmd => api().scroll(cmd)}
+              />
+            </Section>
           )}
+          <Section title="Strong's" folded={folded.strongs} onFold={f => fold('strongs', f)}>
+            <StrongsPanel
+              state={strongs}
+              onLink={id => void followStrongsLink(id)}
+              onBack={() => setStrongs(goBack)}
+              onDisplay={strongsOnDisplay}
+              onToggleDisplay={toggleStrongsOnDisplay}
+            />
+          </Section>
         </SidePanel>
       </div>
+
+      {styleOpen && styles && (
+        <TextStyleDialog onClose={() => setStyleOpen(false)}>
+          <MonitorSelect monitors={info.monitors} chosenId={info.chosenMonitorId} onChange={id => void api().setDisplayMonitor(id)} />
+          <StylePanel styles={styles} fonts={fonts} onChange={updateStyles} blank={blank} onToggleBlank={toggleBlank} />
+        </TextStyleDialog>
+      )}
       {exportOpen && index && (
         <ExportPanel
           index={index}

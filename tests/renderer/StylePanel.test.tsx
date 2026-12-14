@@ -5,7 +5,7 @@ import { StylePanel } from '../../src/renderer/src/control/StylePanel'
 import { DEFAULT_STYLES } from '../../src/shared/styles'
 
 const noop = () => {}
-const render = (hasSelection: boolean, fonts = ['Arial', 'Georgia']) =>
+const render = (fonts = ['Arial', 'Georgia']) =>
   renderToStaticMarkup(
     <StylePanel
       styles={DEFAULT_STYLES}
@@ -13,9 +13,6 @@ const render = (hasSelection: boolean, fonts = ['Arial', 'Georgia']) =>
       onChange={noop}
       blank={false}
       onToggleBlank={noop}
-      hasSelection={hasSelection}
-      onHighlight={noop}
-      onRemoveHighlight={noop}
     />,
   )
 
@@ -41,20 +38,13 @@ describe('fontOptions', () => {
 
 describe('StylePanel', () => {
   it('shows every style section and the current scale', () => {
-    const out = render(false)
+    const out = render()
     for (const text of ['All headings', 'All verse text', 'Jesus&#x27; words', 'Verse numbers', 'Background', 'A−', 'A+', '100%', 'Blank']) {
       expect(out).toContain(text)
     }
   })
 
-  it('disables highlight tools until words are selected', () => {
-    expect(render(false)).toContain('Select words in the preview first.')
-    expect(render(false)).toMatch(/<button[^>]*disabled=""[^>]*>Remove highlight/)
-    expect(render(true)).toContain('Pick a color for the selected words.')
-    expect(render(true)).not.toMatch(/<button[^>]*disabled=""[^>]*>Remove highlight/)
-  })
-
   it('shows a missing saved font', () => {
-    expect(render(false, ['Arial'])).toContain('Georgia (missing)')
+    expect(render(['Arial'])).toContain('Georgia (missing)')
   })
 })

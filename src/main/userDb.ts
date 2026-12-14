@@ -49,9 +49,7 @@ function connect(path: string): Database.Database {
   }
 }
 
-// "settings" keeps its original key so existing saved choices survive.
 const PANEL_KEYS: Record<PanelName, string> = {
-  settings: 'rightPanelCollapsed',
   find: 'findColumnCollapsed',
   study: 'studyColumnCollapsed',
   browse: 'browseSectionCollapsed',

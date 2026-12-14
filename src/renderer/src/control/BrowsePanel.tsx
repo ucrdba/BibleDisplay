@@ -1,11 +1,11 @@
-import { Fragment, useEffect, useRef, useState, type MouseEvent } from 'react'
+import { Fragment, useEffect, useRef, type MouseEvent } from 'react'
 import { BOOKS, bookById } from '../../../shared/books'
+import type { ChapterRef } from '../../../shared/chapters'
 import {
   isSelected,
-  pickerClick,
   selectedBooks,
   selectedChapters,
-  wholeChapter,
+  type ClickMods,
   type Passage,
   type VerseRef,
 } from '../../../shared/pickerSelection'
@@ -18,64 +18,35 @@ const numbers = (n: number) => Array.from({ length: n }, (_, i) => i + 1)
 
 interface Props {
   index: BibleIndex | null
+  /** The chapter open in the reading pane. */
+  open: ChapterRef
   passages: Passage[]
-  /** Changes whenever verses were shown some other way; the picker then jumps to them. */
-  jumpSignal: number
-  onChange(passages: Passage[]): void
+  /** The verse the reading pane was last asked to show, kept in view here too. */
+  focus: VerseRef | null
+  onOpen(chapter: ChapterRef): void
+  onVerse(verse: VerseRef, mods: ClickMods): void
+  onWholeChapter(chapter: ChapterRef): void
 }
 
-export function BrowsePanel({ index, passages, jumpSignal, onChange }: Props) {
-  const [bookId, setBookId] = useState(() => passages[0]?.bookId ?? 1)
-  const [chapter, setChapter] = useState(() => passages[0]?.startChapter ?? 1)
-  const [anchor, setAnchor] = useState<VerseRef | null>(null)
+export function BrowsePanel({ index, open, passages, focus, onOpen, onVerse, onWholeChapter }: Props) {
+  const { bookId, chapter } = open
   const rootRef = useRef<HTMLDivElement>(null)
-  const chaptersRef = useRef<HTMLUListElement>(null)
-  const versesRef = useRef<HTMLUListElement>(null)
 
-  // Intentionally reads `passages` from the render in which jumpSignal changed:
-  // the parent bumps the signal only after the shown list has been updated.
-  useEffect(() => {
-    setAnchor(null)
-    const first = passages[0]
-    if (first) {
-      setBookId(first.bookId)
-      setChapter(first.startChapter)
-    }
-  }, [jumpSignal])
-
-  // Keep the current book/chapter (and the first selected verse) visible after a jump or a click.
+  // Keep the open book and chapter, and the verse asked for, in view.
   useEffect(() => {
     const el = rootRef.current
-    if (!el) return
-    if (chaptersRef.current && chapter === 1) chaptersRef.current.scrollTop = 0
-    el.querySelector('[data-book].is-current')?.scrollIntoView?.({ block: 'nearest' })
-    el.querySelector('[data-chapter].is-current')?.scrollIntoView?.({ block: 'nearest' })
-    const firstSelected = el.querySelector('[data-verse].is-selected')
-    if (firstSelected) firstSelected.scrollIntoView?.({ block: 'nearest' })
-    else if (versesRef.current) versesRef.current.scrollTop = 0
-  }, [bookId, chapter, jumpSignal])
+    const show = (selector: string) => el?.querySelector(selector)?.scrollIntoView?.({ block: 'nearest' })
+    show('[data-book].is-current')
+    show('[data-chapter].is-current')
+    const inChapter = focus && focus.bookId === bookId && focus.chapter === chapter
+    show(`[data-verse="${inChapter ? focus.verse : 1}"]`)
+  }, [bookId, chapter, focus, index])
 
   const markedBooks = selectedBooks(passages)
   const markedChapters = selectedChapters(passages, bookId)
 
-  const pickBook = (id: number) => {
-    setBookId(id)
-    setChapter(1)
-  }
-
-  const showChapter = (c: number) => {
-    if (!index) return
-    setAnchor(null)
-    onChange([wholeChapter(bookId, c, index)])
-  }
-
-  const clickVerse = (verse: number, e: MouseEvent) => {
-    if (!index) return
-    const mods = { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey }
-    const result = pickerClick(passages, { bookId, chapter, verse }, mods, anchor, index)
-    setAnchor(result.anchor)
-    onChange(result.passages)
-  }
+  const clickVerse = (verse: number, e: MouseEvent) =>
+    onVerse({ bookId, chapter, verse }, { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey })
 
   return (
     <div className="browse" ref={rootRef}>
@@ -89,7 +60,7 @@ export function BrowsePanel({ index, passages, jumpSignal, onChange }: Props) {
                   type="button"
                   data-book={b.id}
                   className={b.id === bookId ? 'browse-item is-current' : 'browse-item'}
-                  onClick={() => pickBook(b.id)}
+                  onClick={() => onOpen({ bookId: b.id, chapter: 1 })}
                 >
                   {b.name}
                   {markedBooks.has(b.id) && <span className="browse-mark">{MARK}</span>}
@@ -103,7 +74,7 @@ export function BrowsePanel({ index, passages, jumpSignal, onChange }: Props) {
 
       <div className="browse__col">
         <h4 className="browse__head">Chapters</h4>
-        <ul className="browse__list" ref={chaptersRef}>
+        <ul className="browse__list">
           {!index ? (
             <li className="muted browse__loading">{LOADING}</li>
           ) : (
@@ -113,9 +84,9 @@ export function BrowsePanel({ index, passages, jumpSignal, onChange }: Props) {
                   type="button"
                   data-chapter={c}
                   className={c === chapter ? 'browse-item is-current' : 'browse-item'}
-                  title="Double-click to show the whole chapter"
-                  onClick={() => setChapter(c)}
-                  onDoubleClick={() => showChapter(c)}
+                  title="Click to read; double-click to select the whole chapter"
+                  onClick={() => onOpen({ bookId, chapter: c })}
+                  onDoubleClick={() => onWholeChapter({ bookId, chapter: c })}
                 >
                   {c}
                   {markedChapters.has(c) && <span className="browse-mark">{MARK}</span>}
@@ -128,7 +99,7 @@ export function BrowsePanel({ index, passages, jumpSignal, onChange }: Props) {
 
       <div className="browse__col">
         <h4 className="browse__head">Verses</h4>
-        <ul className="browse__list" ref={versesRef}>
+        <ul className="browse__list">
           {!index ? (
             <li className="muted browse__loading">{LOADING}</li>
           ) : (

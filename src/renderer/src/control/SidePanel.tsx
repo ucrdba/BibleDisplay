@@ -28,6 +28,7 @@ export function SidePanel({ side, label, className, collapsed, onToggle, childre
       >
         {collapsed ? showArrow : hideArrow}
       </button>
+      <h2 className="panel__name">{label}</h2>
       {!collapsed && children}
     </aside>
   )

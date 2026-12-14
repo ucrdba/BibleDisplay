@@ -127,17 +127,17 @@ describe('UserDb panel collapse', () => {
   it('starts expanded and remembers each panel separately across reopening', () => {
     const path = newPath()
     const db = open(path)
-    expect(db.getPanelCollapsed('settings')).toBe(false)
+    expect(db.getPanelCollapsed('find')).toBe(false)
     expect(db.getPanelCollapsed('browse')).toBe(false)
     db.setPanelCollapsed('browse', true)
     db.close()
     opened.pop()
     const again = open(path)
     expect(again.getPanelCollapsed('browse')).toBe(true)
-    expect(again.getPanelCollapsed('settings')).toBe(false)
-    again.setPanelCollapsed('settings', true)
+    expect(again.getPanelCollapsed('find')).toBe(false)
+    again.setPanelCollapsed('find', true)
     again.setPanelCollapsed('browse', false)
-    expect(again.getPanelCollapsed('settings')).toBe(true)
+    expect(again.getPanelCollapsed('find')).toBe(true)
     expect(again.getPanelCollapsed('browse')).toBe(false)
   })
 
@@ -150,18 +150,9 @@ describe('UserDb panel collapse', () => {
     opened.pop()
     const again = open(path)
     expect(again.getPanelCollapsed('strongs')).toBe(true)
-    expect(again.getPanelCollapsed('settings')).toBe(false)
+    expect(again.getPanelCollapsed('find')).toBe(false)
   })
 
-  it('keeps using the existing key for the settings panel', () => {
-    const path = newPath()
-    open(path).close()
-    opened.pop()
-    const raw = new Database(path)
-    raw.prepare("INSERT INTO settings (key, value) VALUES ('rightPanelCollapsed', 'true')").run()
-    raw.close()
-    expect(open(path).getPanelCollapsed('settings')).toBe(true)
-  })
 })
 
 describe('UserDb study window', () => {
