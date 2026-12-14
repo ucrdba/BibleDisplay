@@ -54,13 +54,18 @@ const home = new HomeMonitor(() => homeDisplay().id, reposition)
 /** Remembers the display's place while it is an ordinary window on the study window's monitor. */
 function rememberWindow(): void {
   const win = display.current
-  if (!win || !win.isVisible() || win.isFullScreen() || win.isMaximized() || win.isMinimized()) return
+  if (!control || !win || !win.isVisible() || win.isFullScreen() || win.isMaximized() || win.isMinimized()) return
   const bounds = win.getBounds()
   if (!isOn(bounds, homeDisplay())) return
   // Otherwise the window would grow by a pixel each time it is opened on a scaled monitor.
   if (windowBounds && sameRect(bounds, windowBounds, 1)) return
   windowBounds = bounds
-  saveWindowBounds(bounds)
+  try {
+    saveWindowBounds(bounds)
+  } catch (e) {
+    // Only a convenience: it must never keep the display from moving or closing.
+    console.error('The display window\'s place could not be saved:', e)
+  }
 }
 
 function displayInfo(): DisplayInfo {
@@ -164,6 +169,8 @@ if (!app.requestSingleInstanceLock()) {
     control = createControlWindow()
     home.seen()
     control.on('move', () => home.moved())
+    // Closing it closes the display too, when it is too late to tell which monitor this one was on.
+    control.on('close', rememberWindow)
     control.on('closed', () => {
       home.stop()
       control = null
