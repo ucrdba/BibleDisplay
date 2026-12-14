@@ -8,7 +8,8 @@ import './display.css'
 import { lineHeightPx, scrollTarget } from './scroll'
 
 export function DisplayScreen() {
-  const [state, setState] = useState<DisplayState>({ groups: [], blank: false, strongs: null })
+  // Blank until the first state arrives, so the logo does not flash before the verses.
+  const [state, setState] = useState<DisplayState>({ groups: [], blank: true, strongs: null })
   const [styles, setStyles] = useState<Styles>(DEFAULT_STYLES)
   const scroller = useRef<HTMLDivElement>(null)
   const stylesRef = useRef(styles)

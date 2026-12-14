@@ -1,0 +1,67 @@
+// @vitest-environment jsdom
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { DisplayScreen } from '../../src/renderer/src/display/DisplayScreen'
+import { DEFAULT_STYLES } from '../../src/shared/styles'
+import type { DisplayState } from '../../src/shared/types'
+
+const EMPTY: DisplayState = { groups: [], blank: false, strongs: null }
+const JOHN: DisplayState = {
+  ...EMPTY,
+  groups: [
+    {
+      label: 'John 11:35',
+      verses: [{ bookId: 43, chapter: 11, verse: 35, text: 'Jesus wept.', redLetter: [], highlights: [] }],
+    },
+  ],
+}
+
+let root: Root
+let host: HTMLDivElement
+let sendState: (s: DisplayState) => void
+let answer: (r: { state: DisplayState; styles: typeof DEFAULT_STYLES }) => void
+
+const logo = () => host.querySelector('.display-logo')
+
+beforeEach(async () => {
+  ;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true
+  Element.prototype.scrollTo = vi.fn() as never
+  const display = {
+    onState: (cb: typeof sendState) => {
+      sendState = cb
+      return () => {}
+    },
+    onStyles: () => () => {},
+    onScroll: () => () => {},
+    ready: () => new Promise(resolve => (answer = resolve)),
+    reportScroll: vi.fn(),
+  }
+  ;(window as unknown as { bible: unknown }).bible = { display }
+  host = document.body.appendChild(document.createElement('div'))
+  root = createRoot(host)
+  await act(async () => root.render(<DisplayScreen />))
+})
+
+afterEach(() => {
+  act(() => root.unmount())
+  host.remove()
+})
+
+describe('DisplayScreen logo', () => {
+  it('does not flash while the window waits for its verses', async () => {
+    expect(logo()).toBeNull()
+    await act(async () => answer({ state: JOHN, styles: DEFAULT_STYLES }))
+    expect(logo()).toBeNull()
+    expect(host.textContent).toContain('Jesus wept.')
+  })
+
+  it('shows until verses arrive, and again when they are cleared', async () => {
+    await act(async () => answer({ state: EMPTY, styles: DEFAULT_STYLES }))
+    expect(logo()).not.toBeNull()
+    act(() => sendState(JOHN))
+    expect(logo()).toBeNull()
+    act(() => sendState(EMPTY))
+    expect(logo()).not.toBeNull()
+  })
+})

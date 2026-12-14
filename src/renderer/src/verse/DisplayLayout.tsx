@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from 
 import { fontStack, type Styles } from '../../../shared/styles'
 import type { DisplayGroup, DisplayStrongs } from '../../../shared/types'
 import { StrongsEntryView } from '../control/StrongsEntryView'
+import { DisplayLogo } from './DisplayLogo'
 import { VerseView } from './VerseView'
 
 interface Props {
@@ -46,13 +47,17 @@ function Band({ strongs, styles }: { strongs: DisplayStrongs; styles: Styles }) 
   )
 }
 
-/** What the projector shows (and the preview mirrors): the verses, and optionally a Strong's band under them. */
+/** What the projector shows (and the preview mirrors): the verses, and optionally a Strong's band under them; the logo when there are none. */
 export function DisplayLayout({ groups, styles, blank, strongs, versesRef }: Props) {
   const showBand = strongs !== null && !blank && groups.length > 0
   return (
     <div className="display-layout">
       <div className="display-layout__verses" ref={versesRef}>
-        <VerseView groups={groups} styles={styles} blank={blank} />
+        {groups.length === 0 && !blank ? (
+          <DisplayLogo styles={styles} />
+        ) : (
+          <VerseView groups={groups} styles={styles} blank={blank} />
+        )}
       </div>
       {showBand && strongs && <Band strongs={strongs} styles={styles} />}
     </div>

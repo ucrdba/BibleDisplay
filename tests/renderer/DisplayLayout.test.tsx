@@ -42,6 +42,23 @@ describe('DisplayLayout', () => {
   })
 })
 
+describe('the logo', () => {
+  it('shows with the app name, in the heading look, when there are no verses', () => {
+    const out = render({ groups: [] })
+    expect(out).toContain('class="display-logo"')
+    expect(out).toContain('<img')
+    expect(out).toContain('Bible Display')
+    expect(out).toContain(`color:${DEFAULT_STYLES.heading.color}`)
+    expect(out).toContain(`background:${DEFAULT_STYLES.background}`)
+  })
+
+  it('makes way for verses, and Blank hides it too', () => {
+    expect(render()).not.toContain('display-logo')
+    expect(render({ blank: true })).not.toContain('display-logo')
+    expect(render({ groups: [], blank: true })).not.toContain('display-logo')
+  })
+})
+
 describe('bandStyle', () => {
   it('builds the band from the display styles', () => {
     const s = bandStyle({ ...DEFAULT_STYLES, scale: 1.5 })

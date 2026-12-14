@@ -96,8 +96,10 @@ only as described in 3.5.
 ### 3.5 Presenting
 
 - The app starts with no display window. **Present** opens it on the chosen monitor and sends the
-  selection; with no selection it shows an empty background. It always starts unblanked and with
-  Follow off.
+  selection. It always starts unblanked and with Follow off.
+- While there are no verses on the display, it shows the app's logo with "Bible Display" under it, on
+  the display's background and in its heading font and color. Verses replace it. Blank hides it too.
+  (Added 2026-12-14 at the user's request, in place of an empty background.)
 - With only one monitor, or when "this screen" is chosen, the display opens in an ordinary window, as
   now.
 - **Stop**, closing the display window, or quitting the app ends presenting. Stopping closes the
@@ -110,7 +112,7 @@ While presenting, **Present** is replaced by a bar under the toolbar:
 | `On display: …` | The passages on the display, or "nothing"; adds "(blank)" while blanked |
 | **Send to display**, Ctrl+Enter | Replaces what is on the display with the current selection |
 | **Follow** | Sends the selection now, then again whenever it changes |
-| **Blank**, B | Hides or shows the verses. Sending does not unblank |
+| **Blank**, B | Hides or shows the verses or the logo. Sending does not unblank |
 | **▲ ▼** | Scroll the display by a page |
 | **A− A+** | Change the display's text size |
 | **Stop** | Ends presenting |
@@ -119,8 +121,8 @@ While presenting, **Present** is replaced by a bar under the toolbar:
   Follow is on.
 - Ctrl+Enter sends the selection even from a text box, without submitting what is typed there. It does
   nothing when not presenting. **B** does nothing when not presenting or when typing.
-- Sending an empty selection empties the display. With Follow off, Esc leaves the display alone; with
-  Follow on, it empties it.
+- Sending an empty selection brings back the logo. With Follow off, Esc leaves the display alone; with
+  Follow on, it brings back the logo.
 - With Follow off, nothing the user does with chapters, search, Browse, lists, the selection or
   Strong's changes the display. Exceptions, all deliberate: the bar's own controls, the Display text
   settings, and highlights added to or removed from verses that are on the display, which appear there

@@ -236,12 +236,13 @@ export function HelpPanel({ version, onClose }: Props) {
           window. After that your reading and searching are private: the display changes only when you click{' '}
           <strong>Send to display</strong> or press <kbd>Ctrl</kbd>+<kbd>Enter</kbd>.
         </p>
+        <p>While there are no verses on the display, it shows the Bible Display logo.</p>
         <ul>
           <li>
             <strong>Follow</strong> sends every change to the selected verses at once, until you untick it.
           </li>
           <li>
-            <strong>Blank</strong> hides the verses for a moment; click it or press B again to bring them back.
+            <strong>Blank</strong> empties the display for a moment, logo included; click it or press B again to bring them back.
           </li>
           <li>
             ▲ and ▼ scroll the display, and A− and A+ change its text size. The small picture under Display in the Study column
@@ -253,7 +254,7 @@ export function HelpPanel({ version, onClose }: Props) {
           </li>
         </ul>
         <p>
-          With Follow off, Clear and Esc leave the display alone. To empty it, clear the selected verses and then send.
+          With Follow off, Clear and Esc leave the display alone. To go back to the logo, clear the selected verses and then send.
         </p>
       </div>
     </div>
