@@ -31,6 +31,8 @@ export const IPC = {
   setDisplayMonitor: 'display:set-monitor',
   getPanelCollapsed: 'panel:get-collapsed',
   setPanelCollapsed: 'panel:set-collapsed',
+  startPresenting: 'display:start',
+  stopPresenting: 'display:stop',
   present: 'display:present',
   scroll: 'display:scroll',
   displayReady: 'display:ready',
@@ -40,5 +42,6 @@ export const IPC = {
   evtScroll: 'event:scroll',
   evtScrollPos: 'event:scroll-pos',
   evtDisplayInfo: 'event:display-info',
+  evtPresentingEnded: 'event:presenting-ended',
   evtExportProgress: 'event:export-progress',
 } as const

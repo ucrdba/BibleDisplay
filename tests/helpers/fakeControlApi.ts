@@ -64,10 +64,13 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     setDisplayMonitor: vi.fn(async () => {}),
     getPanelCollapsed: vi.fn(async (panel: Parameters<ControlApi['getPanelCollapsed']>[0]) => FOLDED_AT_FIRST.includes(panel)),
     setPanelCollapsed: vi.fn(async () => {}),
+    startPresenting: vi.fn(async () => {}),
+    stopPresenting: vi.fn(async () => {}),
     present: vi.fn(),
     scroll: vi.fn(),
     onDisplayInfo: vi.fn(() => nothing),
     onScrollPos: vi.fn(() => nothing),
+    onPresentingEnded: vi.fn((_cb: () => void) => nothing),
     onExportProgress: vi.fn(() => nothing),
   } satisfies ControlApi
   const api = Object.assign(fake, overrides as object)

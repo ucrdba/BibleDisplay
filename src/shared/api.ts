@@ -52,10 +52,15 @@ export interface ControlApi {
   setDisplayMonitor(id: number | null): Promise<void>
   getPanelCollapsed(panel: PanelName): Promise<boolean>
   setPanelCollapsed(panel: PanelName, collapsed: boolean): Promise<void>
+  /** Opens the display window, which shows whatever was last given to present(). */
+  startPresenting(): Promise<void>
+  stopPresenting(): Promise<void>
   present(state: DisplayState): void
   scroll(cmd: ScrollCommand): void
   onDisplayInfo(cb: (info: DisplayInfo) => void): Unsubscribe
   onScrollPos(cb: (top: number) => void): Unsubscribe
+  /** The display window was closed some way other than stopPresenting(). */
+  onPresentingEnded(cb: () => void): Unsubscribe
   onExportProgress(cb: (progress: ExportProgress) => void): Unsubscribe
 }
 

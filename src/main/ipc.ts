@@ -31,6 +31,8 @@ export interface MainContext {
   exports: ExportJobs
   getControl(): BrowserWindow | null
   getDisplay(): BrowserWindow | null
+  startPresenting(): void
+  stopPresenting(): void
   displayInfo(): DisplayInfo
   setMonitor(id: number | null): void
 }
@@ -151,6 +153,8 @@ export function registerIpc(ctx: MainContext): void {
   ipcMain.handle(IPC.setPanelCollapsed, (_e, panel: unknown, collapsed: unknown) => {
     if (isPanelName(panel)) ctx.user.setPanelCollapsed(panel, collapsed === true)
   })
+  ipcMain.handle(IPC.startPresenting, () => ctx.startPresenting())
+  ipcMain.handle(IPC.stopPresenting, () => ctx.stopPresenting())
   ipcMain.handle(IPC.displayReady, () => ({ state, styles: ctx.user.getStyles() }))
 
   ipcMain.on(IPC.present, (_e, next: DisplayState) => {

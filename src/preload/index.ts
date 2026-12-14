@@ -42,10 +42,13 @@ const api: BibleApi = {
     setDisplayMonitor: id => ipcRenderer.invoke(IPC.setDisplayMonitor, id),
     getPanelCollapsed: panel => ipcRenderer.invoke(IPC.getPanelCollapsed, panel),
     setPanelCollapsed: (panel, collapsed) => ipcRenderer.invoke(IPC.setPanelCollapsed, panel, collapsed),
+    startPresenting: () => ipcRenderer.invoke(IPC.startPresenting),
+    stopPresenting: () => ipcRenderer.invoke(IPC.stopPresenting),
     present: state => ipcRenderer.send(IPC.present, state),
     scroll: cmd => ipcRenderer.send(IPC.scroll, cmd),
     onDisplayInfo: cb => subscribe(IPC.evtDisplayInfo, cb),
     onScrollPos: cb => subscribe(IPC.evtScrollPos, cb),
+    onPresentingEnded: cb => subscribe(IPC.evtPresentingEnded, cb),
     onExportProgress: cb => subscribe(IPC.evtExportProgress, cb),
   },
   display: {

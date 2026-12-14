@@ -4,6 +4,7 @@ import { IPC } from '../shared/ipc'
 import type { DisplayInfo } from '../shared/types'
 import { BibleDb } from './bibleDb'
 import { describeMonitors } from './displayPick'
+import { DisplayWindow } from './displayWindow'
 import { ExportJobs } from './export/exportJob'
 import createExportWorker from './export/exportWorker?nodeWorker'
 import { registerIpc } from './ipc'
@@ -11,7 +12,6 @@ import { UserDb } from './userDb'
 import { createControlWindow, createDisplayWindow, placeDisplayWindow } from './windows'
 
 let control: BrowserWindow | null = null
-let display: BrowserWindow | null = null
 let secondMonitor = false
 let preferredMonitorId: number | null = null
 let activeMonitorId: number | null = null
@@ -22,8 +22,14 @@ function bibleDbPath(): string {
     : join(app.getAppPath(), 'resources', 'bible.db')
 }
 
+const display = new DisplayWindow(createDisplayWindow, {
+  onReady: reposition,
+  onResize: sendDisplayInfo,
+  onClosed: () => control?.webContents.send(IPC.evtPresentingEnded),
+})
+
 function displayInfo(): DisplayInfo {
-  const [width, height] = display?.getContentSize() ?? [1920, 1080]
+  const [width, height] = display.current?.getContentSize() ?? [1920, 1080]
   return {
     width,
     height,
@@ -39,8 +45,12 @@ function sendDisplayInfo(): void {
 }
 
 function reposition(): void {
-  if (!display) return
-  const placed = placeDisplayWindow(display, preferredMonitorId)
+  // Not presenting: there is nothing to move, but the list of monitors may have changed.
+  if (!display.current) {
+    sendDisplayInfo()
+    return
+  }
+  const placed = placeDisplayWindow(display.current, preferredMonitorId)
   secondMonitor = placed.secondMonitor
   activeMonitorId = placed.monitorId
   sendDisplayInfo()
@@ -95,15 +105,20 @@ if (!app.requestSingleInstanceLock()) {
       void exports.cancel().then(() => app.quit())
     })
 
-    registerIpc({ bible, user, exports, getControl: () => control, getDisplay: () => display, displayInfo, setMonitor })
+    registerIpc({
+      bible,
+      user,
+      exports,
+      getControl: () => control,
+      getDisplay: () => display.current,
+      startPresenting: () => display.start(),
+      stopPresenting: () => display.stop(),
+      displayInfo,
+      setMonitor,
+    })
 
     control = createControlWindow()
-    display = createDisplayWindow()
-    display.once('ready-to-show', reposition)
-    display.on('resize', sendDisplayInfo)
-    display.on('closed', () => {
-      display = null
-    })
+    display.start()
     control.on('closed', () => {
       control = null
       app.quit()
