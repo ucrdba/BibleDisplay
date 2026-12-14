@@ -125,6 +125,9 @@ export function ControlScreen() {
   // Words dragged in the text are only good for the text they came from.
   useEffect(() => setWords([]), [reading.chapter, reading.group, selection.groups, prefs.view])
 
+  // A new display window starts at the top and says nothing until it scrolls.
+  useEffect(() => setScrollTop(0), [presenting.presenting])
+
   // New results invalidate the old selection.
   useEffect(() => setSearchSel(EMPTY_SELECTION), [search.hits])
 

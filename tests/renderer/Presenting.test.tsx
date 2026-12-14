@@ -1,9 +1,10 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import type { ControlApi } from '../../src/shared/api'
 import type { DisplayGroup, DisplayState, RefGroup } from '../../src/shared/types'
 import { fakeGroups } from '../helpers/fakeControlApi'
 import { settle } from '../helpers/renderHook'
-import { button, click, clickWord, closeStudyWindow, dragWord, find, openStudyWindow, passages, press, show, type, VERSE_BOX } from '../helpers/studyWindow'
+import { all, button, click, clickWord, closeStudyWindow, dragWord, find, openStudyWindow, passages, press, show, type, VERSE_BOX } from '../helpers/studyWindow'
 
 vi.mock('../../src/renderer/src/control/useSearch', () => {
   const hit = { bookId: 19, chapter: 23, verse: 2, text: 'still waters', marks: [] }
@@ -26,15 +27,30 @@ async function presentJohn316(api: Api) {
   api.present.mockClear()
 }
 
+/** G2316 points on to G25, so the Strong's panel has a link to follow and a Back to return with. */
+const linkedEntries: Partial<ControlApi> = {
+  getStrongsEntry: async (id: string) => ({
+    id, lemma: 'x', xlit: 'theos', pron: '', derivation: '', definition: id === 'G2316' ? 'see G25' : `about ${id}`, kjvDef: '',
+  }),
+}
+
+const doubleClick = (el: HTMLElement | null) =>
+  settle(() => el!.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })))
+
 /** Everything a user might do privately. */
 async function studyPrivately() {
   await show('ps 23')
+  await click(find('.strongs-panel__display input')) // so the lookups below are ticked for the display
   await clickWord('19.23.1')
   expect(find('.strongs-panel')!.textContent).toContain('G2316')
+  await click(find('.strongs-ref'))
+  await click(find('.strongs-panel__back'))
   await click(button('Next chapter'))
   await click(find('[data-book="1"]'))
+  await doubleClick(find('[data-chapter="2"]'))
+  await click(button('Go to Genesis 2'))
   await click(find('[data-verse="2"]'))
-  await click(find('[data-number="1.1.3"]'), { ctrlKey: true })
+  await click(find('[data-number="1.2.3"]'), { ctrlKey: true })
   await type('.search__input', 'still waters')
   await click(find('.search-hit'))
   await click(button('Selected verses'))
@@ -45,12 +61,14 @@ async function studyPrivately() {
   await click(find('.strongs-panel__display input'))
   await press('=', { ctrlKey: true })
   await press('PageDown')
+  ;(document.activeElement as HTMLElement).blur()
+  for (const key of ['Home', 'End', 'ArrowDown', 'ArrowUp']) await press(key)
   await press('Escape')
 }
 
 describe('before presenting', () => {
   it('opens no display and sends it nothing', async () => {
-    const api = await openStudyWindow()
+    const api = await openStudyWindow(linkedEntries)
     await studyPrivately()
     await press('Enter', { ctrlKey: true })
     await press('b')
@@ -73,7 +91,7 @@ describe('with Follow off', () => {
   })
 
   it('never changes the display while the user reads, searches and selects', async () => {
-    const api = await openStudyWindow()
+    const api = await openStudyWindow(linkedEntries)
     await presentJohn316(api)
     await studyPrivately()
     expect(api.present).not.toHaveBeenCalled()
@@ -127,7 +145,7 @@ describe('with Follow off', () => {
 })
 
 describe('highlights', () => {
-  it('reach the display when their verses are on it, without sending the selection', async () => {
+  it('are not sent with an unsent selection', async () => {
     const api = await openStudyWindow()
     await presentJohn316(api)
     await show('ps 23')
@@ -135,6 +153,21 @@ describe('highlights', () => {
     await dragWord('19.23.1')
     await click(button('Apply color'))
     expect(api.addHighlights).toHaveBeenCalledWith([{ bookId: 19, chapter: 23, verse: 1, start: 0, end: 3 }], '#ffd84a')
+    expect(api.present).toHaveBeenCalled() // the reload of John 3:16, which is what is on the display
+    expect(sentLabels(api)).toEqual(['John 3:16'])
+  })
+
+  it('reach the display when their verses are on it', async () => {
+    const api = await openStudyWindow()
+    await presentJohn316(api)
+    await dragWord('43.3.16')
+    const highlight = { id: 1, start: 0, end: 3, color: '#ffd84a' }
+    api.loadGroups.mockImplementation(async (groups: RefGroup[]) =>
+      fakeGroups(groups).map(g => ({ ...g, verses: g.verses.map(v => ({ ...v, highlights: [highlight] })) })),
+    )
+    await click(button('Apply color'))
+    expect(api.present).toHaveBeenCalledTimes(1)
+    expect(lastSent(api).groups[0].verses[0].highlights).toEqual([highlight])
     expect(sentLabels(api)).toEqual(['John 3:16'])
   })
 
@@ -239,15 +272,116 @@ describe('usePresenting.refresh', () => {
     const h = renderHook(() => usePresenting(next))
     await settle(() => h.current.start())
     next = shownFor('ps 23') // selected, but not sent
+    api.present.mockClear()
     await settle(() => void h.current.refresh())
     await settle(() => waiting[0]())
+    expect(api.present).toHaveBeenCalledTimes(1)
     expect(sentLabels(api)).toEqual(['John 3:16'])
 
     await settle(() => h.current.toggleBlank()) // re-renders with the new selection
+    api.present.mockClear()
     await settle(() => void h.current.refresh())
-    await settle(() => h.current.send())
-    await settle(() => waiting[1]())
+    await settle(() => h.current.send()) // sent while the refresh is loading
     expect(sentLabels(api)).toEqual(['Psalms 23'])
+    await settle(() => waiting[1]()) // the refresh's now stale load is dropped, and it loads again for Psalms 23
+    expect(api.present).toHaveBeenCalledTimes(1)
+    expect(waiting).toHaveLength(3)
+    await settle(() => waiting[2]())
+    expect(api.present).toHaveBeenCalledTimes(2)
+    expect(sentLabels(api)).toEqual(['Psalms 23'])
+    expect(lastSent(api).blank).toBe(true)
     h.unmount()
+  })
+
+  it('does nothing once presenting has ended', async () => {
+    const { renderHook } = await import('../helpers/renderHook')
+    const { fakeControlApi, COUNTS } = await import('../helpers/fakeControlApi')
+    const { usePresenting } = await import('../../src/renderer/src/control/usePresenting')
+    const { parseReferences } = await import('../../src/shared/parser')
+    const { createIndex } = await import('../../src/shared/bibleIndex')
+    const refs: RefGroup[] = parseReferences('jn 3:16', createIndex(COUNTS)).groups
+    const waiting: (() => void)[] = []
+    const api = fakeControlApi({
+      loadGroups: (groups: RefGroup[]) => new Promise<DisplayGroup[]>(resolve => waiting.push(() => resolve(fakeGroups(groups)))),
+    })
+    const next = { passages: refs, groups: fakeGroups(refs), strongs: null }
+    const h = renderHook(() => usePresenting(next))
+    await settle(() => h.current.start())
+    api.present.mockClear()
+    await settle(() => void h.current.refresh())
+    await settle(() => h.current.stop())
+    await settle(() => waiting[0]())
+    expect(api.present).not.toHaveBeenCalled()
+    h.unmount()
+  })
+
+  it('ends presenting when the display window cannot be opened, unless it was started again since', async () => {
+    const { renderHook } = await import('../helpers/renderHook')
+    const { fakeControlApi } = await import('../helpers/fakeControlApi')
+    const { usePresenting } = await import('../../src/renderer/src/control/usePresenting')
+    const failures: ((e: Error) => void)[] = []
+    fakeControlApi({ startPresenting: () => new Promise<void>((_, reject) => failures.push(reject)) })
+    const h = renderHook(() => usePresenting({ passages: [], groups: [], strongs: null }))
+    await settle(() => h.current.start())
+    expect(h.current.presenting).toBe(true)
+    await settle(() => failures[0](new Error('no window')))
+    expect(h.current.presenting).toBe(false)
+
+    await settle(() => h.current.start())
+    await settle(() => h.current.stop())
+    await settle(() => h.current.start())
+    await settle(() => failures[1](new Error('too late')))
+    expect(h.current.presenting).toBe(true)
+    h.unmount()
+  })
+})
+
+describe('the display preview', () => {
+  const position = () => find('.preview .display-layout__verses')!.scrollTop
+
+  it('starts at the top for each new display window', async () => {
+    const api = await openStudyWindow()
+    await presentJohn316(api)
+    await settle(() => api.onScrollPos.mock.calls[0][0](120))
+    expect(position()).toBe(120)
+    await click(button('Stop'))
+    await click(button('Present ▶'))
+    expect(position()).toBe(0)
+  })
+})
+
+describe('shortcuts and the bar', () => {
+  it('sends with Ctrl+Enter from the search box', async () => {
+    const api = await openStudyWindow()
+    await presentJohn316(api)
+    await show('ps 23')
+    await press('f', { ctrlKey: true })
+    await press('Enter', { ctrlKey: true }, find('.search__input')!)
+    expect(sentLabels(api)).toEqual(['Psalms 23'])
+  })
+
+  it('ignores Ctrl+Enter and B while the Text style window is open', async () => {
+    const api = await openStudyWindow()
+    await presentJohn316(api)
+    await show('ps 23')
+    await click(button('Text style'))
+    ;(document.activeElement as HTMLElement).blur()
+    await press('Enter', { ctrlKey: true })
+    await press('b')
+    expect(api.present).not.toHaveBeenCalled()
+  })
+
+  it('scrolls and resizes the display from the bar', async () => {
+    const api = await openStudyWindow()
+    await presentJohn316(api)
+    await click(button('Scroll the display down'))
+    expect(api.scroll).toHaveBeenLastCalledWith({ kind: 'pageDown' })
+    await click(button('Scroll the display up'))
+    expect(api.scroll).toHaveBeenLastCalledWith({ kind: 'pageUp' })
+    await click(button('Bigger text on the display'))
+    expect(api.setStyles).toHaveBeenLastCalledWith(expect.objectContaining({ scale: expect.any(Number) }))
+    const bigger = (api.setStyles.mock.lastCall as unknown as [{ scale: number }])[0].scale
+    await click(button('Smaller text on the display'))
+    expect((api.setStyles.mock.lastCall as unknown as [{ scale: number }])[0].scale).toBeLessThan(bigger)
   })
 })
