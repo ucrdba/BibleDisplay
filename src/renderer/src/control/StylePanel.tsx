@@ -1,34 +1,16 @@
-import { useEffect, useState } from 'react'
 import { stepScale, type Styles, type TextStyle } from '../../../shared/styles'
 import { ColorField } from './ColorField'
 import { FontSelect } from './FontSelect'
+import { SizeField } from './SizeField'
+
+/** Sizes allowed on the display. */
+const SIZE_MIN = 8
+const SIZE_MAX = 200
 
 interface Props {
   styles: Styles
   fonts: string[]
   onChange(styles: Styles): void
-}
-
-function SizeField({ value, onChange }: { value: number; onChange(size: number): void }) {
-  const [draft, setDraft] = useState(String(value))
-  useEffect(() => setDraft(String(value)), [value])
-  return (
-    <label className="field">
-      <span className="field-label">Size</span>
-      <input
-        type="number"
-        min={8}
-        max={200}
-        value={draft}
-        onChange={e => {
-          setDraft(e.target.value)
-          const n = Number(e.target.value)
-          if (Number.isInteger(n) && n >= 8 && n <= 200) onChange(n)
-        }}
-        onBlur={() => setDraft(String(value))}
-      />
-    </label>
-  )
 }
 
 export function StylePanel({ styles, fonts, onChange }: Props) {
@@ -62,7 +44,7 @@ export function StylePanel({ styles, fonts, onChange }: Props) {
       <section>
         <h3 className="panel__title">All headings</h3>
         <FontSelect label="Font" fonts={fonts} value={styles.heading.font} onChange={font => setHeading({ font })} />
-        <SizeField value={styles.heading.size} onChange={size => setHeading({ size })} />
+        <SizeField value={styles.heading.size} min={SIZE_MIN} max={SIZE_MAX} onChange={size => setHeading({ size })} />
         <ColorField label="Color" value={styles.heading.color} onChange={color => setHeading({ color })} />
         <label className="field field--inline">
           <input type="checkbox" checked={styles.heading.bold} onChange={e => setHeading({ bold: e.target.checked })} /> Bold
@@ -72,7 +54,7 @@ export function StylePanel({ styles, fonts, onChange }: Props) {
       <section>
         <h3 className="panel__title">All verse text</h3>
         <FontSelect label="Font" fonts={fonts} value={styles.verse.font} onChange={font => setVerse({ font })} />
-        <SizeField value={styles.verse.size} onChange={size => setVerse({ size })} />
+        <SizeField value={styles.verse.size} min={SIZE_MIN} max={SIZE_MAX} onChange={size => setVerse({ size })} />
         <ColorField label="Color" value={styles.verse.color} onChange={color => setVerse({ color })} />
       </section>
 

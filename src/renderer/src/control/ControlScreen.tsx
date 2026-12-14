@@ -21,7 +21,6 @@ import { HelpPanel } from './HelpPanel'
 import { ImportedList } from './ImportedList'
 import { keyToAction } from './keys'
 import { ListTabs, type ListTab } from './ListTabs'
-import { MonitorSelect } from './MonitorSelect'
 import { PresentBar } from './PresentBar'
 import { PreviewPanel } from './PreviewPanel'
 import { ReadingPane } from './ReadingPane'
@@ -32,7 +31,6 @@ import { Section } from './Section'
 import { SidePanel } from './SidePanel'
 import { StrongsPanel } from './StrongsPanel'
 import { displayStrongs, followLink, goBack, INITIAL_STRONGS, showLookup, type StrongsState, type StrongsView } from './strongsState'
-import { StylePanel } from './StylePanel'
 import { TextStyleDialog } from './TextStyleDialog'
 import { useBibleIndex } from './useBibleIndex'
 import { usePresenting } from './usePresenting'
@@ -395,6 +393,7 @@ export function ControlScreen() {
 
   const stepText = (dir: 1 | -1) => updatePrefs({ text: { ...prefs.text, size: stepReadingSize(prefs.text.size, dir) } })
 
+  const otherTheme = prefs.theme === 'dark' ? 'light' : 'dark'
   const dialogOpen = exportOpen || styleOpen
   const latest = useRef({ presenting, clear, helpOpen, dialogOpen, openSearch, scrollPane, stepText })
   latest.current = { presenting, clear, helpOpen, dialogOpen, openSearch, scrollPane, stepText }
@@ -454,6 +453,14 @@ export function ControlScreen() {
         </button>
         <button type="button" className="btn" disabled={!styles} onClick={() => setStyleOpen(true)}>
           Text style
+        </button>
+        <button
+          type="button"
+          className="btn"
+          title={`Use the ${otherTheme} look for this window`}
+          onClick={() => updatePrefs({ theme: otherTheme })}
+        >
+          {otherTheme === 'dark' ? 'Dark' : 'Light'}
         </button>
         <button type="button" className="btn" disabled={!index} onClick={() => setExportOpen(true)}>
           Export…
@@ -591,10 +598,17 @@ export function ControlScreen() {
       </div>
 
       {styleOpen && styles && (
-        <TextStyleDialog onClose={() => setStyleOpen(false)}>
-          <MonitorSelect monitors={info.monitors} chosenId={info.chosenMonitorId} onChange={id => void api().setDisplayMonitor(id)} />
-          <StylePanel styles={styles} fonts={fonts} onChange={updateStyles} />
-        </TextStyleDialog>
+        <TextStyleDialog
+          fonts={fonts}
+          text={prefs.text}
+          onText={text => updatePrefs({ text })}
+          styles={styles}
+          onStyles={updateStyles}
+          monitors={info.monitors}
+          chosenMonitorId={info.chosenMonitorId}
+          onMonitor={id => void api().setDisplayMonitor(id)}
+          onClose={() => setStyleOpen(false)}
+        />
       )}
       {exportOpen && index && (
         <ExportPanel

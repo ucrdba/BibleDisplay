@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { DEFAULT_STUDY_PREFS } from '../../src/shared/studyPrefs'
+import { THEMES } from '../../src/shared/theme'
 import { settle } from '../helpers/renderHook'
 import { all, button, click, closeStudyWindow, dragWord, find, marked, openStudyWindow, passages, press, show, title, type, VERSE_BOX } from '../helpers/studyWindow'
 
@@ -117,6 +118,37 @@ describe('finding verses', () => {
     await show('ps 23')
     expect(passages()).toEqual(['John 3:16'])
     expect(find('[role="alert"]')!.textContent).toContain('disk gone')
+  })
+})
+
+describe('appearance', () => {
+  it('switches the whole window, but not the display, between Light and Dark and remembers it', async () => {
+    const api = await openStudyWindow()
+    const root = find('.control')!
+    expect(root.style.getPropertyValue('--panel')).toBe(THEMES.light.panel)
+    await click(button('Dark'))
+    expect(root.style.getPropertyValue('--panel')).toBe(THEMES.dark.panel)
+    expect(root.style.colorScheme).toBe('dark')
+    expect(api.setStudyPrefs).toHaveBeenLastCalledWith(expect.objectContaining({ theme: 'dark' }))
+    expect(api.setStyles).not.toHaveBeenCalled()
+    expect(button('Light')).toBeDefined()
+  })
+
+  it('keeps reading text and display text separate', async () => {
+    const api = await openStudyWindow()
+    await click(button('Text style'))
+    await type('.text-style input[type="number"]', '24')
+    await click(find('.text-style input[type="checkbox"]'))
+    expect(find('.reading')!.style.fontSize).toBe('24px')
+    expect(find('.reading__number')).toBeNull()
+    expect(api.setStyles).not.toHaveBeenCalled()
+
+    api.setStudyPrefs.mockClear()
+    await click(button('Display'))
+    await click(button('Bigger'))
+    expect(api.setStyles).toHaveBeenCalled()
+    expect(api.setStudyPrefs).not.toHaveBeenCalled()
+    expect(find('.text-style')!.textContent).toContain('Display on')
   })
 })
 
