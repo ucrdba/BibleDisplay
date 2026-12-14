@@ -342,7 +342,7 @@ describe('the display preview', () => {
   it('starts at the top for each new display window', async () => {
     const api = await openStudyWindow()
     await presentJohn316(api)
-    await settle(() => api.onScrollPos.mock.calls[0][0](120))
+    await settle(() => (api.onScrollPos.mock.calls[0] as unknown as [(top: number) => void])[0](120))
     expect(position()).toBe(120)
     await click(button('Stop'))
     await click(button('Present ▶'))
