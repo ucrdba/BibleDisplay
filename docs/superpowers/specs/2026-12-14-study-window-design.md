@@ -1,7 +1,7 @@
 # Study Window — Design Spec
 
 **Date:** 2026-12-14
-**Status:** Draft, awaiting review
+**Status:** Approved
 
 ## 1. Purpose
 
