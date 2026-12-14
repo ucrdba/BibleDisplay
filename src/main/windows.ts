@@ -1,6 +1,5 @@
-import { app, BrowserWindow, screen } from 'electron'
+import { app, BrowserWindow } from 'electron'
 import { join } from 'node:path'
-import { displayPlacement } from './displayPick'
 
 const PRELOAD = join(__dirname, '../preload/index.js')
 
@@ -62,34 +61,4 @@ export function createDisplayWindow(): BrowserWindow {
   lockNavigation(win)
   load(win, 'display')
   return win
-}
-
-/**
- * Puts the display window fullscreen on the target monitor (the preferred one if connected and
- * not the primary, otherwise the first non-primary monitor). Falls back to a windowed placement
- * on the primary's work area if there is no non-primary target, or if the target is the primary
- * (chosen explicitly as "this screen").
- */
-export function placeDisplayWindow(
-  win: BrowserWindow,
-  preferredId: number | null,
-): { monitorId: number } {
-  const primary = screen.getPrimaryDisplay()
-  const { target, secondMonitor } = displayPlacement(screen.getAllDisplays(), primary.id, preferredId)
-  if (win.isFullScreen()) win.setFullScreen(false)
-  if (target && secondMonitor) {
-    win.setBounds(target.bounds)
-    win.setFullScreen(true)
-    win.showInactive()
-    return { monitorId: target.id }
-  }
-  const { x, y, width, height } = primary.workArea
-  win.setBounds({
-    x: x + Math.round(width * 0.2),
-    y: y + Math.round(height * 0.15),
-    width: Math.round(width * 0.6),
-    height: Math.round(height * 0.6),
-  })
-  win.showInactive()
-  return { monitorId: primary.id }
 }

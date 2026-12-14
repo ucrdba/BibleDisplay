@@ -102,6 +102,8 @@ only as described in 3.5.
   (Added 2026-12-14 at the user's request, in place of an empty background.)
 - With more than one monitor connected, the toolbar has the list of monitors beside **Present**, also
   while presenting. It is the same choice as in Text style. (Added 2026-12-14 at the user's request.)
+- "This screen" is the monitor the study window is on, whichever one that is. Automatic uses the first
+  other monitor. Every monitor but this one is filled.
 - With only one monitor, or when "this screen" is chosen, the display opens in an ordinary window, as
   now.
 - **Stop**, closing the display window, or quitting the app ends presenting. Stopping closes the

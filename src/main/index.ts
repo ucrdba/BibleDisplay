@@ -8,12 +8,15 @@ import { DisplayWindow } from './displayWindow'
 import { ExportJobs } from './export/exportJob'
 import createExportWorker from './export/exportWorker?nodeWorker'
 import { registerIpc } from './ipc'
+import { placeDisplay } from './placeDisplay'
 import { UserDb } from './userDb'
-import { createControlWindow, createDisplayWindow, placeDisplayWindow } from './windows'
+import { createControlWindow, createDisplayWindow } from './windows'
 
 let control: BrowserWindow | null = null
 let preferredMonitorId: number | null = null
 let activeMonitorId: number | null = null
+/** The monitor the study window was last seen on. */
+let homeId: number | null = null
 
 function bibleDbPath(): string {
   return app.isPackaged
@@ -36,15 +39,30 @@ function endPresentingState(): void {
   activeMonitorId = null
 }
 
+/** The monitor the study window is on: the display never covers it, and it is labelled "this screen". */
+function homeDisplay(): Electron.Display {
+  if (!control) return screen.getPrimaryDisplay()
+  return screen.getDisplayMatching(control.isMinimized() ? control.getNormalBounds() : control.getBounds())
+}
+
+/** The study window moved. On a new monitor, the list changes, and a display in a window may now fill its monitor. */
+function onControlMoved(): void {
+  const id = homeDisplay().id
+  if (id === homeId) return
+  homeId = id
+  if (display.current && !display.current.isFullScreen()) reposition()
+  else sendDisplayInfo()
+}
+
 function displayInfo(): DisplayInfo {
   const [width, height] = display.current?.getContentSize() ?? [1920, 1080]
   const displays = screen.getAllDisplays()
-  const primaryId = screen.getPrimaryDisplay().id
+  const home = homeDisplay().id
   return {
     width,
     height,
-    secondMonitor: displayPlacement(displays, primaryId, preferredMonitorId).secondMonitor,
-    monitors: describeMonitors(displays, primaryId),
+    secondMonitor: displayPlacement(displays, home, preferredMonitorId).secondMonitor,
+    monitors: describeMonitors(displays, home),
     chosenMonitorId: preferredMonitorId,
     activeMonitorId,
   }
@@ -60,7 +78,7 @@ function reposition(): void {
     sendDisplayInfo()
     return
   }
-  activeMonitorId = placeDisplayWindow(display.current, preferredMonitorId).monitorId
+  activeMonitorId = placeDisplay(display.current, screen.getAllDisplays(), homeDisplay(), preferredMonitorId)
   sendDisplayInfo()
 }
 
@@ -130,6 +148,8 @@ if (!app.requestSingleInstanceLock()) {
     })
 
     control = createControlWindow()
+    homeId = homeDisplay().id
+    control.on('move', onControlMoved)
     control.on('closed', () => {
       control = null
       app.quit()
