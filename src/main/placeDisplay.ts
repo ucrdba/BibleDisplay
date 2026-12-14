@@ -5,6 +5,7 @@ export type Rect = DisplayLike['bounds']
 /** The parts of a BrowserWindow used here. */
 export interface PlaceableWindow {
   isVisible(): boolean
+  getBounds(): Rect
   isMinimized(): boolean
   restore(): void
   isMaximized(): boolean
@@ -19,8 +20,12 @@ export interface PlaceableDisplay extends DisplayLike {
   workArea: Rect
 }
 
+/** Whether two places are the same, give or take the pixel that scaled monitors may add. */
+export const sameRect = (a: Rect, b: Rect, slack = 0) =>
+  (['x', 'y', 'width', 'height'] as const).every(k => Math.abs(a[k] - b[k]) <= slack)
+
 /** Whether the middle of the top edge, where the title bar is, lies on the monitor. */
-function isOn(r: Rect, { workArea: a }: PlaceableDisplay): boolean {
+export function isOn(r: Rect, { workArea: a }: PlaceableDisplay): boolean {
   const x = r.x + r.width / 2
   return x >= a.x && x < a.x + a.width && r.y >= a.y && r.y < a.y + a.height
 }
@@ -43,6 +48,7 @@ export function placeDisplay<T extends PlaceableDisplay>(
   const { target, secondMonitor } = displayPlacement(displays, home.id, preferredId)
   const fill = target !== null && secondMonitor
   if (!fill && win.isVisible() && !win.isFullScreen()) return home.id
+  if (fill && win.isVisible() && win.isFullScreen() && sameRect(win.getBounds(), target.bounds)) return target.id
   if (win.isMinimized()) win.restore()
   // Full screen from a maximized window ends up at the wrong place and size.
   if (win.isMaximized()) win.unmaximize()

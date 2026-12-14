@@ -1,7 +1,7 @@
 /** The parts of a BrowserWindow used here. */
 export interface WindowLike {
   once(event: 'ready-to-show', cb: () => void): unknown
-  on(event: 'resize' | 'resized' | 'moved' | 'closed', cb: () => void): unknown
+  on(event: 'resize' | 'resized' | 'moved' | 'close' | 'closed', cb: () => void): unknown
   close(): void
 }
 
@@ -9,7 +9,7 @@ interface Events {
   /** The window is ready to be placed on its monitor and shown. */
   onReady(): void
   onResize(): void
-  /** The user finished moving or resizing the window. */
+  /** The user finished moving or resizing the window, or is closing it. */
   onUserMoved(): void
   /** The window was closed some way other than stop(), e.g. with Alt+F4. */
   onClosed(): void
@@ -40,6 +40,7 @@ export class DisplayWindow<W extends WindowLike> {
     win.on('resize', whileCurrent(this.events.onResize))
     win.on('resized', whileCurrent(this.events.onUserMoved))
     win.on('moved', whileCurrent(this.events.onUserMoved))
+    win.on('close', whileCurrent(this.events.onUserMoved))
     win.on('closed', whileCurrent(() => {
       this.win = null
       this.events.onClosed()

@@ -56,7 +56,8 @@ describe('DisplayWindow', () => {
     display.start()
     windows[0].emit('resized')
     windows[0].emit('moved')
-    expect(events.onUserMoved).toHaveBeenCalledTimes(2)
+    windows[0].emit('close') // not every keyboard move is reported, so it is read once more here
+    expect(events.onUserMoved).toHaveBeenCalledTimes(3)
   })
 
   it('closes on stop without reporting it', () => {

@@ -7,16 +7,15 @@ import { describeMonitors, displayPlacement } from './displayPick'
 import { DisplayWindow } from './displayWindow'
 import { ExportJobs } from './export/exportJob'
 import createExportWorker from './export/exportWorker?nodeWorker'
+import { HomeMonitor } from './homeMonitor'
 import { registerIpc } from './ipc'
-import { placeDisplay, type Rect } from './placeDisplay'
+import { isOn, placeDisplay, sameRect, type Rect } from './placeDisplay'
 import { UserDb } from './userDb'
 import { createControlWindow, createDisplayWindow } from './windows'
 
 let control: BrowserWindow | null = null
 let preferredMonitorId: number | null = null
 let activeMonitorId: number | null = null
-/** The monitor the study window was last seen on. */
-let homeId: number | null = null
 /** Where the user last left the display as an ordinary window. */
 let windowBounds: Rect | null = null
 let saveWindowBounds: (bounds: Rect) => void = () => {}
@@ -30,12 +29,7 @@ function bibleDbPath(): string {
 const display = new DisplayWindow(createDisplayWindow, {
   onReady: reposition,
   onResize: sendDisplayInfo,
-  onUserMoved: () => {
-    const win = display.current
-    if (!win || win.isFullScreen() || win.isMaximized() || win.isMinimized()) return
-    windowBounds = win.getBounds()
-    saveWindowBounds(windowBounds)
-  },
+  onUserMoved: rememberWindow,
   onClosed: () => {
     endPresentingState()
     control?.webContents.send(IPC.evtPresentingEnded)
@@ -54,24 +48,30 @@ function homeDisplay(): Electron.Display {
   return screen.getDisplayMatching(control.isMinimized() ? control.getNormalBounds() : control.getBounds())
 }
 
-/** The study window moved. On a new monitor, the list changes, and a display in a window may now fill its monitor. */
-function onControlMoved(): void {
-  const id = homeDisplay().id
-  if (id === homeId) return
-  homeId = id
-  if (display.current && !display.current.isFullScreen()) reposition()
-  else sendDisplayInfo()
+// On a new monitor "this screen" changes, and the display may have to make room or may fill its monitor.
+const home = new HomeMonitor(() => homeDisplay().id, reposition)
+
+/** Remembers the display's place while it is an ordinary window on the study window's monitor. */
+function rememberWindow(): void {
+  const win = display.current
+  if (!win || !win.isVisible() || win.isFullScreen() || win.isMaximized() || win.isMinimized()) return
+  const bounds = win.getBounds()
+  if (!isOn(bounds, homeDisplay())) return
+  // Otherwise the window would grow by a pixel each time it is opened on a scaled monitor.
+  if (windowBounds && sameRect(bounds, windowBounds, 1)) return
+  windowBounds = bounds
+  saveWindowBounds(bounds)
 }
 
 function displayInfo(): DisplayInfo {
   const [width, height] = display.current?.getContentSize() ?? [1920, 1080]
   const displays = screen.getAllDisplays()
-  const home = homeDisplay().id
+  const homeId = homeDisplay().id
   return {
     width,
     height,
-    secondMonitor: displayPlacement(displays, home, preferredMonitorId).secondMonitor,
-    monitors: describeMonitors(displays, home),
+    secondMonitor: displayPlacement(displays, homeId, preferredMonitorId).secondMonitor,
+    monitors: describeMonitors(displays, homeId),
     chosenMonitorId: preferredMonitorId,
     activeMonitorId,
   }
@@ -82,11 +82,13 @@ function sendDisplayInfo(): void {
 }
 
 function reposition(): void {
+  home.seen()
   // Not presenting: there is nothing to move, but the list of monitors may have changed.
   if (!display.current) {
     sendDisplayInfo()
     return
   }
+  rememberWindow()
   activeMonitorId = placeDisplay(display.current, screen.getAllDisplays(), homeDisplay(), preferredMonitorId, windowBounds)
   sendDisplayInfo()
 }
@@ -150,6 +152,7 @@ if (!app.requestSingleInstanceLock()) {
       getDisplay: () => display.current,
       startPresenting: () => display.start(),
       stopPresenting: () => {
+        rememberWindow()
         display.stop()
         endPresentingState()
         sendDisplayInfo()
@@ -159,9 +162,10 @@ if (!app.requestSingleInstanceLock()) {
     })
 
     control = createControlWindow()
-    homeId = homeDisplay().id
-    control.on('move', onControlMoved)
+    home.seen()
+    control.on('move', () => home.moved())
     control.on('closed', () => {
+      home.stop()
       control = null
       app.quit()
     })

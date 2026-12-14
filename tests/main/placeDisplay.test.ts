@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { placeDisplay, type PlaceableWindow } from '../../src/main/placeDisplay'
+import { placeDisplay, sameRect, type PlaceableWindow } from '../../src/main/placeDisplay'
 
 type Rect = { x: number; y: number; width: number; height: number }
 
@@ -12,15 +12,19 @@ const ALL = [mon(1, 0, 1.5), mon(2, 1920), mon(3, 3840)]
 /** Like Windows: a move to a monitor with another scale resizes the window by the difference. */
 function fakeWindow(on: number) {
   let scale = ALL.find(m => m.id === on)!.scale
-  const state = { bounds: { x: 0, y: 0, width: 0, height: 0 } as Rect, full: false, shown: false, max: false }
+  const state = { bounds: { x: 0, y: 0, width: 0, height: 0 } as Rect, full: false, shown: false, max: false, switches: 0 }
   const win: PlaceableWindow = {
     isVisible: () => state.shown,
     isMaximized: () => state.max,
     unmaximize: () => void (state.max = false),
     isMinimized: () => false,
     restore: () => {},
+    getBounds: () => state.bounds,
     isFullScreen: () => state.full,
-    setFullScreen: full => void (state.full = full),
+    setFullScreen: full => {
+      state.full = full
+      state.switches++
+    },
     setBounds: r => {
       if (state.max) return // Windows keeps a maximized window where it is
       const next = ALL.find(m => r.x >= m.bounds.x && r.x < m.bounds.x + m.bounds.width)!.scale
@@ -31,6 +35,16 @@ function fakeWindow(on: number) {
   }
   return { win, state }
 }
+
+describe('sameRect', () => {
+  it('compares exactly, or with some slack', () => {
+    const r = { x: 0, y: 0, width: 800, height: 500 }
+    expect(sameRect(r, { ...r })).toBe(true)
+    expect(sameRect(r, { ...r, width: 801 })).toBe(false)
+    expect(sameRect(r, { ...r, width: 801 }, 1)).toBe(true)
+    expect(sameRect(r, { ...r, width: 802 }, 1)).toBe(false)
+  })
+})
 
 describe('placeDisplay', () => {
   it('fills the main monitor too, when the study window is on another one', () => {
@@ -66,6 +80,23 @@ describe('placeDisplay', () => {
     state.max = true
     placeDisplay(win, ALL, ALL[0], 1)
     expect(state.max).toBe(true)
+  })
+
+  it('does not flicker when the display already fills the right monitor', () => {
+    const { win, state } = fakeWindow(2)
+    placeDisplay(win, ALL, ALL[0], 2)
+    const before = state.switches
+    expect(placeDisplay(win, ALL, ALL[2], 2)).toBe(2) // the study window moved between the two others
+    expect(state.switches).toBe(before)
+  })
+
+  it('stops covering a monitor the study window has moved to', () => {
+    const { win, state } = fakeWindow(2)
+    placeDisplay(win, ALL, ALL[0], null)
+    expect(placeDisplay(win, ALL, ALL[1], null)).toBe(1)
+    expect(state.full).toBe(true)
+    expect(placeDisplay(win, ALL, ALL[0], 1)).toBe(1)
+    expect(state.full).toBe(false)
   })
 
   it('fills another monitor after the window was maximized', () => {
