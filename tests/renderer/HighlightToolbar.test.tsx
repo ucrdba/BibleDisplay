@@ -20,6 +20,12 @@ describe('HighlightToolbar', () => {
     expect(out).toContain('aria-label="Highlight #000000"')
   })
 
+  it('offers a custom color', () => {
+    const out = renderToStaticMarkup(<HighlightToolbar x={10} y={20} onHighlight={noop} onRemove={noop} onClose={noop} />)
+    expect(out).toContain('aria-label="Custom color"')
+    expect(out).toContain('Apply color')
+  })
+
   it('renders a Remove highlight button and a Close button', () => {
     const out = renderToStaticMarkup(<HighlightToolbar x={10} y={20} onHighlight={noop} onRemove={noop} onClose={noop} />)
     expect(out).toContain('Remove highlight')

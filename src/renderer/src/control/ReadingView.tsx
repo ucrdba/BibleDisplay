@@ -49,6 +49,8 @@ export function ReadingView({ groups, text, theme, marked, headings, onVerseNumb
                       className="reading__number"
                       title="Select this verse"
                       data-number={`${v.bookId}.${v.chapter}.${v.verse}`}
+                      // Shift+click must not stretch the browser's own text selection.
+                      onMouseDown={e => e.shiftKey && e.preventDefault()}
                       onClick={e => clickNumber(v, e)}
                     >
                       {showChapter ? `${v.chapter}:${v.verse}` : v.verse}

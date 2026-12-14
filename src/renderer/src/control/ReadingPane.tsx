@@ -1,0 +1,266 @@
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type RefObject } from 'react'
+import { chapterLabel, nextChapter, prevChapter, type ChapterRef } from '../../../shared/chapters'
+import type { ClickMods, VerseRef } from '../../../shared/pickerSelection'
+import { lookupTarget, pointInRects, type VersePoint } from '../../../shared/strongs'
+import type { ReadingText, ReadingViewMode, Theme } from '../../../shared/studyPrefs'
+import type { DisplayGroup, RefGroup, VerseRange } from '../../../shared/types'
+import { setHighlight } from '../verse/highlights'
+import { HighlightToolbar } from './HighlightToolbar'
+import { PreviewMenu } from './PreviewMenu'
+import { ReadingView } from './ReadingView'
+import { pointToVerseOffset, selectionToRanges, verseTextRange } from './selection'
+import type { ScrollRequest } from './useReading'
+
+interface Anchor {
+  x: number
+  y: number
+}
+
+const TOOLBAR_WIDTH = 480
+const TOOLBAR_HEIGHT = 40
+const MENU_WIDTH = 190
+const MENU_HEIGHT = 170
+
+interface Props {
+  chapter: ChapterRef
+  /** The open chapter's verses, or null until they have loaded. */
+  group: DisplayGroup | null
+  view: ReadingViewMode
+  passages: RefGroup[]
+  /** The selected verses, one group for each passage. */
+  selected: DisplayGroup[]
+  text: ReadingText
+  theme: Theme
+  target: ScrollRequest
+  error: string | null
+  notice: string | null
+  scrollerRef: RefObject<HTMLDivElement | null>
+  onView(view: ReadingViewMode): void
+  onChapter(chapter: ChapterRef): void
+  onPassage(passage: RefGroup): void
+  onRemove(i: number): void
+  onVerseNumber(verse: VerseRef, mods: ClickMods): void
+  /** Words dragged over, for highlighting; [] when nothing is. */
+  words: VerseRange[]
+  onWords(ranges: VerseRange[]): void
+  onHighlight(color: string): void
+  onRemoveHighlight(): void
+  strongsEnabled: boolean
+  strongsMark: VerseRange | null
+  onLookup(p: VersePoint): void
+  onSaveList(): void
+  onSaveText(): void
+  onPrint(): void
+  onAddRecent(): void
+  onClear(): void
+}
+
+/** The text node and offset under a screen point. */
+function caretAt(x: number, y: number): { node: Node; offset: number } | null {
+  const doc = document as Document & {
+    caretPositionFromPoint?(x: number, y: number): { offsetNode: Node; offset: number } | null
+    caretRangeFromPoint?(x: number, y: number): Range | null
+  }
+  const p = doc.caretPositionFromPoint?.(x, y)
+  if (p) return { node: p.offsetNode, offset: p.offset }
+  const r = doc.caretRangeFromPoint?.(x, y)
+  return r ? { node: r.startContainer, offset: r.startOffset } : null
+}
+
+export function ReadingPane(props: Props) {
+  const { chapter, group, view, passages, selected, text, theme, target, scrollerRef, strongsMark } = props
+  const menuRef = useRef<HTMLDivElement>(null)
+  const [anchor, setAnchor] = useState<Anchor | null>(null)
+  const [menu, setMenu] = useState<Anchor | null>(null)
+
+  const groups = view === 'selected' ? selected : group ? [group] : []
+  const verses = groups.flatMap(g => g.verses)
+  const before = prevChapter(chapter)
+  const after = nextChapter(chapter)
+
+  useLayoutEffect(() => {
+    const el = scrollerRef.current
+    if (!el) return
+    const v = target.verse
+    if (!v) el.scrollTop = 0
+    else el.querySelector(`[data-verse-key="${v.bookId}.${v.chapter}.${v.verse}"]`)?.scrollIntoView?.({ block: 'center' })
+  }, [target.n, view])
+
+  useEffect(() => {
+    if (!menu) return
+    const close = (e: MouseEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) setMenu(null)
+    }
+    window.addEventListener('mousedown', close)
+    return () => window.removeEventListener('mousedown', close)
+  }, [menu])
+
+  // Tint the looked-up word.
+  useEffect(() => {
+    const el = scrollerRef.current
+    const m = strongsMark
+    setHighlight(
+      'strongs-current',
+      el && m ? verseTextRange(el, `${m.bookId}.${m.chapter}.${m.verse}`, m.start, m.end) : null,
+    )
+  }, [strongsMark, group, selected, view, text, theme])
+
+  useEffect(() => () => {
+    setHighlight('strongs-hover', null)
+    setHighlight('strongs-current', null)
+  }, [])
+
+  // The word under the pointer, only if the pointer is really over it (not nearby blank space).
+  const wordUnder = (x: number, y: number) => {
+    const root = scrollerRef.current
+    const caret = root ? caretAt(x, y) : null
+    const p = root && caret ? pointToVerseOffset(root, caret.node, caret.offset) : null
+    const found = p ? lookupTarget(verses, p) : null
+    if (!root || !p || !found) return null
+    const { start, end } = found.kind === 'tagged' ? found.span : found
+    const range = verseTextRange(root, `${p.bookId}.${p.chapter}.${p.verse}`, start, end)
+    if (!range || !pointInRects(Array.from(range.getClientRects()), x, y)) return null
+    return { p, tagged: found.kind === 'tagged', range }
+  }
+
+  const handleMouseMove = (e: ReactMouseEvent<HTMLDivElement>) => {
+    const el = scrollerRef.current
+    if (!props.strongsEnabled || !el) return
+    const hit = wordUnder(e.clientX, e.clientY)
+    setHighlight('strongs-hover', hit?.tagged ? hit.range : null)
+    el.style.cursor = hit?.tagged ? 'pointer' : ''
+  }
+
+  const handleMouseUp = (e: ReactMouseEvent<HTMLDivElement>) => {
+    const sel = window.getSelection()
+    const el = scrollerRef.current
+    if (!sel || sel.rangeCount === 0 || sel.isCollapsed || !el) {
+      props.onWords([])
+      setAnchor(null)
+      // A click (no text dragged) looks up the word under the pointer.
+      const hit = e.button === 0 ? wordUnder(e.clientX, e.clientY) : null
+      if (hit) props.onLookup(hit.p)
+      return
+    }
+    const range = sel.getRangeAt(0)
+    const ranges = selectionToRanges(el, range)
+    props.onWords(ranges)
+    if (ranges.length === 0) {
+      setAnchor(null)
+      return
+    }
+    const rect = range.getBoundingClientRect()
+    const below = rect.bottom + 6
+    setAnchor({
+      x: Math.min(rect.left, Math.max(0, window.innerWidth - TOOLBAR_WIDTH)),
+      y: below + TOOLBAR_HEIGHT > window.innerHeight ? rect.top - 6 - TOOLBAR_HEIGHT : below,
+    })
+  }
+
+  const handleContextMenu = (e: ReactMouseEvent<HTMLDivElement>) => {
+    e.preventDefault()
+    setMenu({
+      x: Math.min(e.clientX, Math.max(0, window.innerWidth - MENU_WIDTH)),
+      y: Math.min(e.clientY, Math.max(0, window.innerHeight - MENU_HEIGHT)),
+    })
+  }
+
+  const viewButton = (value: ReadingViewMode, label: string) => (
+    <button
+      type="button"
+      className={view === value ? 'btn btn--primary' : 'btn'}
+      aria-pressed={view === value}
+      onClick={() => props.onView(value)}
+    >
+      {label}
+    </button>
+  )
+
+  return (
+    <main className="panel reading-pane">
+      <div className="reading-pane__bar">
+        <button type="button" className="btn" title="Previous chapter" disabled={!before} onClick={() => before && props.onChapter(before)}>
+          ‹ {before && chapterLabel(before)}
+        </button>
+        <h2 className="reading-pane__title">{view === 'selected' ? 'Selected verses' : chapterLabel(chapter)}</h2>
+        {props.notice && <span className="save-notice">{props.notice}</span>}
+        <div className="btn-group" role="group" aria-label="View">
+          {viewButton('chapter', 'Chapter')}
+          {viewButton('selected', 'Selected verses')}
+        </div>
+        <button type="button" className="btn" title="Next chapter" disabled={!after} onClick={() => after && props.onChapter(after)}>
+          {after && chapterLabel(after)} ›
+        </button>
+      </div>
+
+      {passages.length > 0 && (
+        <ul className="passages" aria-label="Selected passages">
+          {passages.map((p, i) => (
+            <li key={`${i}-${p.label}`}>
+              <button type="button" className="link-btn" title={`Go to ${p.label}`} onClick={() => props.onPassage(p)}>
+                {p.label}
+              </button>
+              <button type="button" className="icon-btn" title={`Remove ${p.label}`} onClick={() => props.onRemove(i)}>
+                ✕
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+      {props.error && (
+        <p className="error-text" role="alert">
+          {props.error}
+        </p>
+      )}
+
+      <div
+        className="reading-pane__scroll"
+        ref={scrollerRef}
+        onMouseUp={handleMouseUp}
+        onMouseMove={handleMouseMove}
+        onMouseLeave={() => setHighlight('strongs-hover', null)}
+        onContextMenu={handleContextMenu}
+      >
+        {view === 'selected' && selected.length === 0 ? (
+          <p className="muted">No verses selected. Type a reference, search, or pick verses in Browse.</p>
+        ) : (
+          <ReadingView
+            groups={groups}
+            text={text}
+            theme={theme}
+            marked={view === 'selected' ? [] : passages}
+            headings={view === 'selected'}
+            onVerseNumber={props.onVerseNumber}
+          />
+        )}
+      </div>
+
+      {props.words.length > 0 && anchor && (
+        <HighlightToolbar
+          x={anchor.x}
+          y={anchor.y}
+          onHighlight={props.onHighlight}
+          onRemove={props.onRemoveHighlight}
+          onClose={() => {
+            setAnchor(null)
+            props.onWords([])
+          }}
+        />
+      )}
+      {menu && (
+        <PreviewMenu
+          x={menu.x}
+          y={menu.y}
+          menuRef={menuRef}
+          canSave={passages.length > 0}
+          onClose={() => setMenu(null)}
+          onSaveList={props.onSaveList}
+          onSaveText={props.onSaveText}
+          onPrint={props.onPrint}
+          onAddRecent={props.onAddRecent}
+          onClear={props.onClear}
+        />
+      )}
+    </main>
+  )
+}

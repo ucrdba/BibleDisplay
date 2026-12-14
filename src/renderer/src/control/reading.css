@@ -49,3 +49,61 @@
 .reading__red {
   color: var(--red);
 }
+
+.reading-pane {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.reading-pane__bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.reading-pane__title {
+  flex: 1;
+  margin: 0;
+  font-size: 17px;
+  text-align: center;
+}
+
+.reading-pane__scroll {
+  flex: 1;
+  min-height: 0;
+  margin-top: 8px;
+  overflow-y: auto;
+  user-select: text;
+}
+
+.btn-group {
+  display: flex;
+}
+
+.btn-group .btn:first-child {
+  border-radius: 4px 0 0 4px;
+}
+
+.btn-group .btn:last-child {
+  border-left: none;
+  border-radius: 0 4px 4px 0;
+}
+
+.passages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 64px;
+  margin: 8px 0 0;
+  padding: 0;
+  overflow-y: auto;
+  list-style: none;
+}
+
+.passages li {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
