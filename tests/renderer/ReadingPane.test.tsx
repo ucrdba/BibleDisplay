@@ -73,6 +73,7 @@ describe('ReadingPane', () => {
 
   it('moves to the chapters either side and stops at the ends of the Bible', () => {
     const props = render()
+    expect(button('Previous chapter').nextElementSibling).toBe(button('Next chapter'))
     click('Next chapter')
     click('Previous chapter')
     expect(vi.mocked(props.onChapter).mock.calls).toEqual([[{ bookId: 43, chapter: 4 }], [{ bookId: 43, chapter: 2 }]])

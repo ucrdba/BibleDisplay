@@ -179,18 +179,20 @@ export function ReadingPane(props: Props) {
   return (
     <main className="panel reading-pane">
       <div className="reading-pane__bar">
-        <button type="button" className="btn" title="Previous chapter" disabled={!before} onClick={() => before && props.onChapter(before)}>
-          ‹ {before && chapterLabel(before)}
-        </button>
+        <div className="reading-pane__chapters">
+          <button type="button" className="btn" title="Previous chapter" disabled={!before} onClick={() => before && props.onChapter(before)}>
+            ‹ {before && chapterLabel(before)}
+          </button>
+          <button type="button" className="btn" title="Next chapter" disabled={!after} onClick={() => after && props.onChapter(after)}>
+            {after && chapterLabel(after)} ›
+          </button>
+        </div>
         <h2 className="reading-pane__title">{view === 'selected' ? 'Selected verses' : chapterLabel(chapter)}</h2>
         {props.notice && <span className="save-notice">{props.notice}</span>}
         <div className="btn-group" role="group" aria-label="View">
           {viewButton('chapter', 'Chapter')}
           {viewButton('selected', 'Selected verses')}
         </div>
-        <button type="button" className="btn" title="Next chapter" disabled={!after} onClick={() => after && props.onChapter(after)}>
-          {after && chapterLabel(after)} ›
-        </button>
       </div>
 
       {passages.length > 0 && (

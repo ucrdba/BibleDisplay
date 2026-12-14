@@ -79,7 +79,7 @@ only as described in 3.5.
 - When there is a selection, a row above the text lists its passages. Clicking one opens its chapter
   and scrolls to it, or in Selected verses view just scrolls to it. × removes it. Neither × nor
   **Clear** moves the open chapter.
-- Previous and next chapter buttons carry on across books and are disabled at Genesis 1 and
+- Previous and next chapter buttons are side by side, left of the title. They carry on across books and are disabled at Genesis 1 and
   Revelation 22.
 - A passage that spans chapters opens at its first chapter; its verses are marked in each chapter.
 - Clicking a word looks it up in Strong's. Dragging selects words to highlight. Both work in both

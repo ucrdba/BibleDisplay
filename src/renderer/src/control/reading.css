@@ -64,6 +64,15 @@
   gap: 8px;
 }
 
+.reading-pane__chapters {
+  display: flex;
+  gap: 4px;
+}
+
+.reading-pane__chapters .btn {
+  min-width: 100px; /* keeps Next mostly in place as the names change */
+}
+
 .reading-pane__title {
   flex: 1;
   margin: 0;
