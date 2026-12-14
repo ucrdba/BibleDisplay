@@ -24,6 +24,13 @@ describe('HelpPanel', () => {
     expect(out).toContain('<strong>Add to Recent</strong>')
   })
 
+  it('explains exporting the Bible', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
+    for (const text of ['Exporting the Bible', '<strong>Export…</strong>', 'Large print', 'PDF or plain text']) {
+      expect(out).toContain(text)
+    }
+  })
+
   it('explains clearing the Recent list', () => {
     const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
     expect(out).toContain('<strong>Clear list</strong> on the Recent tab')

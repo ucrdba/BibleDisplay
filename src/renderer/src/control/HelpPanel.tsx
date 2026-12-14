@@ -194,6 +194,14 @@ export function HelpPanel({ version, onClose }: Props) {
           the Clear button or Esc).
         </p>
 
+        <h3>Exporting the Bible</h3>
+        <p>
+          Click <strong>Export…</strong> at the top to save the whole Bible, any books you tick, or passages you type
+          (<code>ps 23, jn 3:16-18</code>) as a PDF or plain text. PDFs come in <strong>Standard</strong> or{' '}
+          <strong>Large print</strong>, with Jesus' words in red, and can include Strong's numbers after the words.
+          Nothing on the display changes while you export.
+        </p>
+
         <h3>Blank vs Clear</h3>
         <p>Blank hides the verses but keeps them (press B again to bring them back); Clear removes them.</p>
 

@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import type { ControlApi } from '../../../shared/api'
 import { bookById } from '../../../shared/books'
 import { toVerseList, toVerseText } from '../../../shared/exportVerses'
 import { EMPTY_SELECTION, clickSelection, contextSelection, joinSelected, type ListSelection } from '../../../shared/listSelection'
@@ -11,6 +12,7 @@ import { stepScale, type Styles } from '../../../shared/styles'
 import type { DisplayGroup, DisplayInfo, RefError, RefGroup, VerseRange } from '../../../shared/types'
 import { BrowsePanel } from './BrowsePanel'
 import './control.css'
+import { ExportPanel } from './ExportPanel'
 import { HelpPanel } from './HelpPanel'
 import { ImportedList } from './ImportedList'
 import { keyToAction } from './keys'
@@ -30,6 +32,7 @@ import { useBibleIndex } from './useBibleIndex'
 import { useSearch } from './useSearch'
 
 const api = () => window.bible.control
+const subscribeExportProgress: ControlApi['onExportProgress'] = cb => api().onExportProgress(cb)
 
 export function ControlScreen() {
   const index = useBibleIndex()
@@ -56,6 +59,7 @@ export function ControlScreen() {
     activeMonitorId: null,
   })
   const [helpOpen, setHelpOpen] = useState(false)
+  const [exportOpen, setExportOpen] = useState(false)
   const [panelCollapsed, setPanelCollapsed] = useState(false)
   const [browseCollapsed, setBrowseCollapsed] = useState(false)
   // Bumped whenever verses are shown some way other than the picker, so the picker jumps to them.
@@ -374,8 +378,8 @@ export function ControlScreen() {
     [imported, index],
   )
 
-  const latest = useRef({ styles, toggleBlank, updateStyles, clear, helpOpen, setHelpOpen, openSearch })
-  latest.current = { styles, toggleBlank, updateStyles, clear, helpOpen, setHelpOpen, openSearch }
+  const latest = useRef({ styles, toggleBlank, updateStyles, clear, helpOpen, setHelpOpen, exportOpen, openSearch })
+  latest.current = { styles, toggleBlank, updateStyles, clear, helpOpen, setHelpOpen, exportOpen, openSearch }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -385,6 +389,8 @@ export function ControlScreen() {
       const inputFocused = !!el && ['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)
       const action = keyToAction({ key: e.key, ctrlKey: e.ctrlKey, inputFocused })
       const cur = latest.current
+      // The Export window handles Esc itself; no other shortcut may reach the display from behind it.
+      if (cur.exportOpen) return
       if (cur.helpOpen) {
         if (action && (action.type === 'clear' || action.type === 'help')) {
           e.preventDefault()
@@ -414,6 +420,9 @@ export function ControlScreen() {
       <div className="control__bar">
         <button type="button" className="btn help-btn" title="Help (F1)" onClick={() => setHelpOpen(true)}>
           ? Help
+        </button>
+        <button type="button" className="btn help-btn" disabled={!index} onClick={() => setExportOpen(true)}>
+          Export…
         </button>
       </div>
       <div
@@ -544,6 +553,16 @@ export function ControlScreen() {
           )}
         </SidePanel>
       </div>
+      {exportOpen && index && (
+        <ExportPanel
+          index={index}
+          strongsAvailable={strongsAvailable}
+          onExport={request => api().exportBible(request)}
+          onCancel={() => void api().cancelExport()}
+          onProgress={subscribeExportProgress}
+          onClose={() => setExportOpen(false)}
+        />
+      )}
       {helpOpen && <HelpPanel version={__APP_VERSION__} onClose={() => setHelpOpen(false)} />}
     </div>
   )
