@@ -29,6 +29,11 @@ describe.skipIf(!existsSync(PATH))('resources/bible.db', () => {
     expect(text(1, 1, 1)).toBe('In the beginning God created the heaven and the earth.')
   })
 
+  it('has the typo in Matthew 5:30 corrected, with its red letters still covering the verse', () => {
+    expect(text(40, 5, 30)).toContain('cut it off, and cast it from thee')
+    expect(reds(40, 5, 30)).toEqual([{ start: 0, end: text(40, 5, 30).length }])
+  })
+
   it('marks words of Jesus', () => {
     const [r] = reds(41, 3, 3)
     expect(text(41, 3, 3).slice(r.start, r.end)).toBe('Stand forth.')
@@ -113,6 +118,6 @@ describe.skipIf(!hasStrongsTables)("resources/bible.db Strong's data", () => {
   })
 
   it('left the verse text exactly as it was', () => {
-    expect(verseChecksum(db)).toEqual({ count: 31102, sha256: 'b089fd537dd81d5ec186689dec27aa0b083e07421e3a5160f0975dc8e903970d' })
+    expect(verseChecksum(db)).toEqual({ count: 31102, sha256: '4048abc752c498aa0461d47fa8b2fe9ef317e4c73eef8ec77dbab0075fad8f76' })
   })
 })

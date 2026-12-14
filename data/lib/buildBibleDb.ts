@@ -32,6 +32,14 @@ CREATE TABLE red_letter (
 CREATE INDEX red_letter_verse ON red_letter (book_id, chapter, verse);
 `
 
+/** Typos in the source text. Each fix keeps the length the same, so red-letter positions stay right. */
+const CORRECTIONS = [{ osisBook: 'Matt', chapter: 5, verse: 30, wrong: 'cut if off', right: 'cut it off' }]
+
+function correctedText(v: ParsedVerse): string {
+  const fix = CORRECTIONS.find(c => c.osisBook === v.osisBook && c.chapter === v.chapter && c.verse === v.verse)
+  return fix ? v.text.replace(fix.wrong, fix.right) : v.text
+}
+
 export function buildBibleDb(verses: ParsedVerse[], outPath: string): void {
   const bookByOsis = new Map(BOOKS.map(b => [b.osis, b]))
   const db = new Database(outPath)
@@ -51,7 +59,7 @@ export function buildBibleDb(verses: ParsedVerse[], outPath: string): void {
       for (const v of verses) {
         const book = bookByOsis.get(v.osisBook)
         if (!book) continue
-        insertVerse.run(book.id, v.chapter, v.verse, v.text)
+        insertVerse.run(book.id, v.chapter, v.verse, correctedText(v))
         for (const s of v.redLetter) insertRed.run(book.id, v.chapter, v.verse, s.start, s.end)
       }
     })()

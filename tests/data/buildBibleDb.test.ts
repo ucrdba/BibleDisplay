@@ -22,6 +22,15 @@ describe('buildBibleDb', () => {
     expect(row.text).toContain('Stand forth.')
     db.close()
   })
+
+  it('corrects the source typo in Matthew 5:30', () => {
+    const path = join(mkdtempSync(join(tmpdir(), 'bible-')), 'bible.db')
+    const text = 'And if thy right hand offend thee, cut if off, and cast it from thee'
+    buildBibleDb([{ osisBook: 'Matt', chapter: 5, verse: 30, text, redLetter: [{ start: 0, end: text.length }] }], path)
+    const db = new Database(path, { readonly: true })
+    expect(db.prepare('SELECT text FROM verses').get()).toEqual({ text: text.replace('cut if off', 'cut it off') })
+    db.close()
+  })
 })
 
 describe('validateChapterCounts', () => {
