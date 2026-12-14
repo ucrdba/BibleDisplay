@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { IPC } from '../shared/ipc'
 import type { DisplayInfo } from '../shared/types'
 import { BibleDb } from './bibleDb'
-import { describeMonitors } from './displayPick'
+import { describeMonitors, displayPlacement } from './displayPick'
 import { DisplayWindow } from './displayWindow'
 import { ExportJobs } from './export/exportJob'
 import createExportWorker from './export/exportWorker?nodeWorker'
@@ -12,7 +12,6 @@ import { UserDb } from './userDb'
 import { createControlWindow, createDisplayWindow, placeDisplayWindow } from './windows'
 
 let control: BrowserWindow | null = null
-let secondMonitor = false
 let preferredMonitorId: number | null = null
 let activeMonitorId: number | null = null
 
@@ -25,16 +24,27 @@ function bibleDbPath(): string {
 const display = new DisplayWindow(createDisplayWindow, {
   onReady: reposition,
   onResize: sendDisplayInfo,
-  onClosed: () => control?.webContents.send(IPC.evtPresentingEnded),
+  onClosed: () => {
+    endPresentingState()
+    control?.webContents.send(IPC.evtPresentingEnded)
+    sendDisplayInfo()
+  },
 })
+
+/** Presenting has ended: the display's monitor is no longer known. */
+function endPresentingState(): void {
+  activeMonitorId = null
+}
 
 function displayInfo(): DisplayInfo {
   const [width, height] = display.current?.getContentSize() ?? [1920, 1080]
+  const displays = screen.getAllDisplays()
+  const primaryId = screen.getPrimaryDisplay().id
   return {
     width,
     height,
-    secondMonitor,
-    monitors: describeMonitors(screen.getAllDisplays(), screen.getPrimaryDisplay().id),
+    secondMonitor: displayPlacement(displays, primaryId, preferredMonitorId).secondMonitor,
+    monitors: describeMonitors(displays, primaryId),
     chosenMonitorId: preferredMonitorId,
     activeMonitorId,
   }
@@ -50,9 +60,7 @@ function reposition(): void {
     sendDisplayInfo()
     return
   }
-  const placed = placeDisplayWindow(display.current, preferredMonitorId)
-  secondMonitor = placed.secondMonitor
-  activeMonitorId = placed.monitorId
+  activeMonitorId = placeDisplayWindow(display.current, preferredMonitorId).monitorId
   sendDisplayInfo()
 }
 
@@ -112,7 +120,11 @@ if (!app.requestSingleInstanceLock()) {
       getControl: () => control,
       getDisplay: () => display.current,
       startPresenting: () => display.start(),
-      stopPresenting: () => display.stop(),
+      stopPresenting: () => {
+        display.stop()
+        endPresentingState()
+        sendDisplayInfo()
+      },
       displayInfo,
       setMonitor,
     })

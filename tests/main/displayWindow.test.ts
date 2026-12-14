@@ -61,6 +61,16 @@ describe('DisplayWindow', () => {
     display.stop() // nothing open: does nothing
   })
 
+  it('ignores late ready and resize events from a stopped window', () => {
+    display.start()
+    const stopped = windows[0]
+    display.stop()
+    stopped.emit('ready-to-show')
+    stopped.emit('resize')
+    expect(events.onReady).not.toHaveBeenCalled()
+    expect(events.onResize).not.toHaveBeenCalled()
+  })
+
   it('can start again while the old window is still closing', () => {
     display.start()
     display.stop()

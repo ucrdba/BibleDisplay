@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { describeMonitors, pickDisplay } from '../../src/main/displayPick'
+import { describeMonitors, displayPlacement, pickDisplay } from '../../src/main/displayPick'
 
 const d = (id: number, x: number) => ({ id, bounds: { x, y: 0, width: 1920, height: 1080 } })
 
@@ -35,5 +35,31 @@ describe('describeMonitors', () => {
       { id: 1, label: 'Monitor 2 — 1920×1080 (this screen)', primary: true },
       { id: 3, label: 'Monitor 3 — 1920×1080', primary: false },
     ])
+  })
+})
+
+describe('displayPlacement', () => {
+  it('is not a second monitor with only one display', () => {
+    const r = displayPlacement([d(1, 0)], 1, null)
+    expect(r.target).toBeNull()
+    expect(r.secondMonitor).toBe(false)
+  })
+
+  it('is a second monitor on automatic with two displays', () => {
+    const r = displayPlacement([d(1, 0), d(2, 1920)], 1, null)
+    expect(r.target?.id).toBe(2)
+    expect(r.secondMonitor).toBe(true)
+  })
+
+  it('is not a second monitor when the primary ("this screen") is chosen', () => {
+    const r = displayPlacement([d(1, 0), d(2, 1920)], 1, 1)
+    expect(r.target?.id).toBe(1)
+    expect(r.secondMonitor).toBe(false)
+  })
+
+  it('falls back to automatic when the chosen monitor is unplugged', () => {
+    const r = displayPlacement([d(1, 0), d(2, 1920)], 1, 99)
+    expect(r.target?.id).toBe(2)
+    expect(r.secondMonitor).toBe(true)
   })
 })

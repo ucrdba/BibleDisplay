@@ -1,6 +1,6 @@
 import { app, BrowserWindow, screen } from 'electron'
 import { join } from 'node:path'
-import { pickDisplay } from './displayPick'
+import { displayPlacement } from './displayPick'
 
 const PRELOAD = join(__dirname, '../preload/index.js')
 
@@ -73,15 +73,15 @@ export function createDisplayWindow(): BrowserWindow {
 export function placeDisplayWindow(
   win: BrowserWindow,
   preferredId: number | null,
-): { secondMonitor: boolean; monitorId: number | null } {
+): { monitorId: number } {
   const primary = screen.getPrimaryDisplay()
-  const target = pickDisplay(screen.getAllDisplays(), primary.id, preferredId)
+  const { target, secondMonitor } = displayPlacement(screen.getAllDisplays(), primary.id, preferredId)
   if (win.isFullScreen()) win.setFullScreen(false)
-  if (target && target.id !== primary.id) {
+  if (target && secondMonitor) {
     win.setBounds(target.bounds)
     win.setFullScreen(true)
     win.showInactive()
-    return { secondMonitor: true, monitorId: target.id }
+    return { monitorId: target.id }
   }
   const { x, y, width, height } = primary.workArea
   win.setBounds({
@@ -91,5 +91,5 @@ export function placeDisplayWindow(
     height: Math.round(height * 0.6),
   })
   win.showInactive()
-  return { secondMonitor: false, monitorId: primary.id }
+  return { monitorId: primary.id }
 }
