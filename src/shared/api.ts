@@ -1,6 +1,7 @@
 import type { ExportProgress, ExportRequest } from './exportSelection'
 import type { PanelName } from './panels'
 import type { SearchPrefs, VerseRow } from './search'
+import type { StudyPrefs } from './studyPrefs'
 import type { Styles } from './styles'
 import type {
   DisplayGroup,
@@ -27,6 +28,8 @@ export interface ControlApi {
   setStrongsOnDisplay(on: boolean): Promise<void>
   getSearchPrefs(): Promise<SearchPrefs>
   setSearchPrefs(prefs: SearchPrefs): Promise<void>
+  getStudyPrefs(): Promise<StudyPrefs>
+  setStudyPrefs(prefs: StudyPrefs): Promise<void>
   loadGroups(groups: RefGroup[]): Promise<DisplayGroup[]>
   getStyles(): Promise<Styles>
   setStyles(styles: Styles): Promise<void>

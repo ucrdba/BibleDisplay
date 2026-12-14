@@ -1,8 +1,9 @@
 import Database from 'better-sqlite3'
 import { existsSync, renameSync, rmSync } from 'node:fs'
 import { removeIndices } from '../shared/listSelection'
-import type { PanelName } from '../shared/panels'
+import { FOLDED_AT_FIRST, type PanelName } from '../shared/panels'
 import { DEFAULT_SEARCH_PREFS, normalizeSearchPrefs, type SearchPrefs } from '../shared/search'
+import { normalizeStudyPrefs, type StudyPrefs } from '../shared/studyPrefs'
 import { normalizeStyles, type Styles } from '../shared/styles'
 import type { Highlight, VerseRange, VerseSpan } from '../shared/types'
 
@@ -49,7 +50,16 @@ function connect(path: string): Database.Database {
 }
 
 // "settings" keeps its original key so existing saved choices survive.
-const PANEL_KEYS: Record<PanelName, string> = { settings: 'rightPanelCollapsed', browse: 'browsePanelCollapsed', strongs: 'strongsPanelCollapsed' }
+const PANEL_KEYS: Record<PanelName, string> = {
+  settings: 'rightPanelCollapsed',
+  find: 'findColumnCollapsed',
+  study: 'studyColumnCollapsed',
+  browse: 'browseSectionCollapsed',
+  search: 'searchSectionCollapsed',
+  lists: 'listsSectionCollapsed',
+  strongs: 'strongsPanelCollapsed',
+  display: 'displaySectionCollapsed',
+}
 
 export class UserDb {
   private constructor(private readonly db: Database.Database) {}
@@ -190,7 +200,7 @@ export class UserDb {
 
   getPanelCollapsed(panel: PanelName): boolean {
     const row = this.db.prepare('SELECT value FROM settings WHERE key = ?').get(PANEL_KEYS[panel]) as { value: string } | undefined
-    return row?.value === 'true'
+    return row ? row.value === 'true' : FOLDED_AT_FIRST.includes(panel)
   }
 
   setPanelCollapsed(panel: PanelName, collapsed: boolean): void {
@@ -208,6 +218,22 @@ export class UserDb {
     this.db
       .prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
       .run('strongsOnDisplay', JSON.stringify(on))
+  }
+
+  getStudyPrefs(): StudyPrefs {
+    const row = this.db.prepare('SELECT value FROM settings WHERE key = ?').get('study') as { value: string } | undefined
+    if (!row) return normalizeStudyPrefs(null)
+    try {
+      return normalizeStudyPrefs(JSON.parse(row.value))
+    } catch {
+      return normalizeStudyPrefs(null)
+    }
+  }
+
+  setStudyPrefs(prefs: StudyPrefs): void {
+    this.db
+      .prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+      .run('study', JSON.stringify(normalizeStudyPrefs(prefs)))
   }
 
   getSearchPrefs(): SearchPrefs {

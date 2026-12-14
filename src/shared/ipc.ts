@@ -7,6 +7,8 @@ export const IPC = {
   setStrongsOnDisplay: 'strongs:set-on-display',
   getSearchPrefs: 'search:get-prefs',
   setSearchPrefs: 'search:set-prefs',
+  getStudyPrefs: 'study:get-prefs',
+  setStudyPrefs: 'study:set-prefs',
   loadGroups: 'bible:load-groups',
   getStyles: 'styles:get',
   setStyles: 'styles:set',

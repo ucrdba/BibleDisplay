@@ -7,6 +7,7 @@ import { IPC } from '../shared/ipc'
 import { isPanelName } from '../shared/panels'
 import { decodeTextFile, IMPORT_MAX_BYTES, parseImportText } from '../shared/importList'
 import type { SearchPrefs } from '../shared/search'
+import type { StudyPrefs } from '../shared/studyPrefs'
 import type { Styles } from '../shared/styles'
 import type {
   DisplayInfo,
@@ -48,6 +49,8 @@ export function registerIpc(ctx: MainContext): void {
   ipcMain.handle(IPC.setStrongsOnDisplay, (_e, on: unknown) => ctx.user.setStrongsOnDisplay(on === true))
   ipcMain.handle(IPC.getSearchPrefs, () => ctx.user.getSearchPrefs())
   ipcMain.handle(IPC.setSearchPrefs, (_e, prefs: SearchPrefs) => ctx.user.setSearchPrefs(prefs))
+  ipcMain.handle(IPC.getStudyPrefs, () => ctx.user.getStudyPrefs())
+  ipcMain.handle(IPC.setStudyPrefs, (_e, prefs: StudyPrefs) => ctx.user.setStudyPrefs(prefs))
   ipcMain.handle(IPC.loadGroups, (_e, groups: RefGroup[]) => loadGroups(ctx.bible, ctx.user, groups))
   ipcMain.handle(IPC.getStyles, () => ctx.user.getStyles())
   ipcMain.handle(IPC.setStyles, (_e, styles: Styles) => {

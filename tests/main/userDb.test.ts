@@ -4,6 +4,8 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { UserDb } from '../../src/main/userDb'
+import { PANEL_NAMES } from '../../src/shared/panels'
+import { DEFAULT_STUDY_PREFS } from '../../src/shared/studyPrefs'
 import { DEFAULT_STYLES } from '../../src/shared/styles'
 
 const opened: UserDb[] = []
@@ -159,6 +161,36 @@ describe('UserDb panel collapse', () => {
     raw.prepare("INSERT INTO settings (key, value) VALUES ('rightPanelCollapsed', 'true')").run()
     raw.close()
     expect(open(path).getPanelCollapsed('settings')).toBe(true)
+  })
+})
+
+describe('UserDb study window', () => {
+  it('folds only the Lists section the first time', () => {
+    const db = open(newPath())
+    expect(PANEL_NAMES.filter(p => db.getPanelCollapsed(p))).toEqual(['lists'])
+    db.setPanelCollapsed('lists', false)
+    expect(db.getPanelCollapsed('lists')).toBe(false)
+  })
+
+  it('starts with the defaults and remembers changes across reopening', () => {
+    const path = newPath()
+    const db = open(path)
+    expect(db.getStudyPrefs()).toEqual(DEFAULT_STUDY_PREFS)
+    const changed = { ...DEFAULT_STUDY_PREFS, theme: 'dark' as const, chapter: { bookId: 43, chapter: 3 } }
+    db.setStudyPrefs(changed)
+    db.close()
+    opened.pop()
+    expect(open(path).getStudyPrefs()).toEqual(changed)
+  })
+
+  it('falls back to defaults when the stored value is damaged', () => {
+    const path = newPath()
+    open(path).close()
+    opened.pop()
+    const raw = new Database(path)
+    raw.prepare("INSERT INTO settings (key, value) VALUES ('study', '{nope')").run()
+    raw.close()
+    expect(open(path).getStudyPrefs()).toEqual(DEFAULT_STUDY_PREFS)
   })
 })
 

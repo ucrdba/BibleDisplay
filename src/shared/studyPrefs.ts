@@ -1,0 +1,55 @@
+import { FIRST_CHAPTER, normalizeChapter, type ChapterRef } from './chapters'
+
+export type Theme = 'light' | 'dark'
+export type ReadingViewMode = 'chapter' | 'selected'
+
+/** How the reading pane's text looks. Its colors come from the theme. */
+export interface ReadingText {
+  font: string
+  size: number
+  numbers: boolean
+  layout: 'paragraph' | 'lines'
+}
+
+/** Study window choices kept between sessions. */
+export interface StudyPrefs {
+  theme: Theme
+  view: ReadingViewMode
+  text: ReadingText
+  chapter: ChapterRef
+}
+
+export const READING_SIZE_MIN = 10
+export const READING_SIZE_MAX = 60
+const READING_SIZE_STEP = 2
+
+export const DEFAULT_STUDY_PREFS: StudyPrefs = {
+  theme: 'light',
+  view: 'chapter',
+  text: { font: 'Georgia', size: 18, numbers: true, layout: 'lines' },
+  chapter: FIRST_CHAPTER,
+}
+
+const clampSize = (n: number) => Math.min(READING_SIZE_MAX, Math.max(READING_SIZE_MIN, Math.round(n)))
+
+export const stepReadingSize = (size: number, dir: 1 | -1) => clampSize(size + dir * READING_SIZE_STEP)
+
+type Obj = Record<string, unknown>
+const obj = (v: unknown): Obj => (typeof v === 'object' && v !== null ? (v as Obj) : {})
+
+export function normalizeStudyPrefs(raw: unknown): StudyPrefs {
+  const D = DEFAULT_STUDY_PREFS
+  const r = obj(raw)
+  const t = obj(r.text)
+  return {
+    theme: r.theme === 'dark' ? 'dark' : 'light',
+    view: r.view === 'selected' ? 'selected' : 'chapter',
+    text: {
+      font: typeof t.font === 'string' && t.font.length > 0 ? t.font : D.text.font,
+      size: typeof t.size === 'number' && Number.isFinite(t.size) ? clampSize(t.size) : D.text.size,
+      numbers: typeof t.numbers === 'boolean' ? t.numbers : D.text.numbers,
+      layout: t.layout === 'paragraph' ? 'paragraph' : 'lines',
+    },
+    chapter: normalizeChapter(r.chapter),
+  }
+}
