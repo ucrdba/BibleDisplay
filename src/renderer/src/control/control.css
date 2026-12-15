@@ -992,3 +992,77 @@ input[type='color'] {
   margin: 2em;
   color: var(--error);
 }
+
+.maps {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  min-height: 0;
+}
+
+.maps__chapter {
+  padding: 4px 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.maps__heading {
+  margin: 6px 0 2px;
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.maps__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.maps__item {
+  display: block;
+  width: 100%;
+  padding: 2px 6px;
+  border: none;
+  border-radius: 3px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.maps__item:hover {
+  background: var(--hover);
+}
+
+.maps__item.is-selected {
+  background: var(--current);
+}
+
+.maps__source {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.maps__all {
+  flex: 1;
+  min-height: 80px;
+  overflow-y: auto;
+}
+
+.maps__preview img {
+  display: block;
+  width: 100%;
+  max-height: 160px;
+  object-fit: contain;
+  background: var(--bg);
+}
+
+.maps__actions {
+  display: flex;
+  gap: 6px;
+  margin-top: 4px;
+}
