@@ -15,6 +15,14 @@ const gb = (n: number) => `${(n / 1e9).toFixed(2)} GB`
 async function main() {
   const list = JSON.parse(readFileSync('resources/audio/librivox-files.json', 'utf8')) as LibrivoxList
 
+  if (!existsSync(PY)) {
+    console.error(
+      'Whisper is not set up. Run once:\n' +
+        '  py -3.11 -m venv data\\source\\audio\\.venv\n' +
+        '  data\\source\\audio\\.venv\\Scripts\\pip install faster-whisper',
+    )
+    process.exit(1)
+  }
   console.log('Downloading any missing LibriVox files…')
   const got = await downloadFiles({
     baseUrl: `https://archive.org/download/${list.item}`,
@@ -30,22 +38,14 @@ async function main() {
     process.exit(1)
   }
 
-  if (!existsSync(PY)) {
-    console.error(
-      'Whisper is not set up. Run once:\n' +
-        '  py -3.11 -m venv data\\source\\audio\\.venv\n' +
-        '  data\\source\\audio\\.venv\\Scripts\\pip install faster-whisper',
-    )
-    process.exit(1)
-  }
   mkdirSync(WORDS, { recursive: true })
   const wordsOf = (name: string) => join(WORDS, name.replace(/\.mp3$/, '.json'))
   for (const [i, f] of list.files.entries()) {
     if (existsSync(wordsOf(f.name))) continue
     console.log(`Transcribing ${i + 1}/${list.files.length}: ${f.name} (${f.title})`)
-    const run = spawnSync(PY, [join('data', 'audio', 'transcribe.py'), join(SRC, f.name), wordsOf(f.name)], { stdio: 'inherit' })
+    const run = spawnSync(PY, ['-I', join('data', 'audio', 'transcribe.py'), join(SRC, f.name), wordsOf(f.name)], { stdio: 'inherit' })
     if (run.status !== 0) {
-      console.error(`Whisper failed on ${f.name}`)
+      console.error(`Whisper failed on ${f.name}${run.error ? `: ${run.error.message}` : ''}`)
       process.exit(1)
     }
   }

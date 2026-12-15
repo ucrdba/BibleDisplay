@@ -59,6 +59,16 @@ export function numberAt(tokens: string[], i: number): { value: number; length: 
   return { value, length: j - i }
 }
 
+/** Whether the number at tokens[i] can be `n`; also tries it without a trailing ones-word, as in "twenty. One day". */
+function numberIs(tokens: string[], i: number, n: number): boolean {
+  const full = numberAt(tokens, i)
+  if (!full) return false
+  if (full.value === n) return true
+  if (full.length < 2) return false
+  const shorter = numberAt(tokens.slice(0, i + full.length - 1), i)
+  return shorter?.value === n
+}
+
 interface Token {
   text: string
   /** Index into the transcript's words. */
@@ -122,7 +132,7 @@ export function findChapterParts(
     }
     let found = -1
     for (let i = cursor; i < toks.length && found < 0; i++) {
-      if (ANNOUNCE.has(texts[i]) && numberAt(texts, i + 1)?.value === ref.chapter) found = i
+      if (ANNOUNCE.has(texts[i]) && numberIs(texts, i + 1, ref.chapter)) found = i
     }
     if (found < 0 && ref.chapter === 1) {
       const name = clean(bookById(ref.bookId).name.split(' ').at(-1)!)

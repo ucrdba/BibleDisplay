@@ -74,4 +74,21 @@ describe('findChapterParts', () => {
     const { parts } = findChapterParts(t, file(['Gen 1', 'Gen 2']), false)
     expect(parts['Gen 2'].start).toBeCloseTo(at(t, 'Chapter', 1) - LEAD, 1)
   })
+
+  it('reads "twenty" at a sentence end, and "twenty one" as 21', () => {
+    const t = transcript('Chapter twenty. One day it came. Chapter twenty one. Words.')
+    const { parts, problems } = findChapterParts(t, file(['Gen 20', 'Gen 21']), false)
+    expect(problems).toEqual([])
+    expect(parts['Gen 20'].start).toBe(0)
+    expect(parts['Gen 21'].start).toBeCloseTo(at(t, 'Chapter', 1) - LEAD, 1)
+  })
+
+  it('finds Psalm 119 written in words or digits', () => {
+    for (const text of ['Psalm one hundred and nineteen. Blessed are', 'Psalm 119. Blessed are']) {
+      const t = transcript(text)
+      const { parts, problems } = findChapterParts(t, file(['Ps 119']), false)
+      expect(problems).toEqual([])
+      expect(parts['Ps 119'].start).toBe(0)
+    }
+  })
 })
