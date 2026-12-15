@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ControlApi } from '../../../shared/api'
 import { DEFAULT_AUDIO_PREFS, nextSpeed, type AudioState } from '../../../shared/audio'
 import { bookById } from '../../../shared/books'
-import type { ChapterRef } from '../../../shared/chapters'
+import { sameChapter, type ChapterRef } from '../../../shared/chapters'
 import { toVerseList, toVerseText } from '../../../shared/exportVerses'
 import { EMPTY_SELECTION, clickSelection, contextSelection, joinSelected, type ListSelection } from '../../../shared/listSelection'
 import { toDisplayMap, type MapEntry } from '../../../shared/maps'
@@ -61,6 +61,13 @@ const api = () => window.bible.control
 /** Matches line-height in reading.css. */
 const READING_LINE_HEIGHT = 1.6
 const subscribeExportProgress: ControlApi['onExportProgress'] = cb => api().onExportProgress(cb)
+const TEXT_INPUTS = ['', 'text', 'search', 'number', 'email', 'url', 'tel', 'password']
+/** Text is typed here: a text box, not a slider, checkbox or button. */
+const isTextEntry = (el: Element | null) =>
+  !!el &&
+  ((el.tagName === 'INPUT' && TEXT_INPUTS.includes((el.getAttribute('type') ?? '').toLowerCase())) ||
+    el.tagName === 'TEXTAREA' ||
+    (el as HTMLElement).isContentEditable === true)
 
 export function ControlScreen() {
   const index = useBibleIndex()
@@ -184,10 +191,21 @@ export function ControlScreen() {
     if (reading.group) updatePrefs({ chapter: reading.chapter })
   }, [reading.chapter])
 
+  // The chapter auto-continue is opening, played until the reading pane has it (its text loads after the view switch).
+  const [advanceTo, setAdvanceTo] = useState<ChapterRef | null>(null)
+  const byHand = () => setAdvanceTo(null)
+  useEffect(() => {
+    if (advanceTo && sameChapter(advanceTo, reading.chapter)) setAdvanceTo(null)
+  }, [advanceTo, reading.chapter])
+  // The chapter could not be opened: play what the pane shows.
+  useEffect(() => {
+    if (reading.error) setAdvanceTo(null)
+  }, [reading.error])
   // The chapter being read; in Selected verses view, the chapter of the first selected passage.
   const first = selection.passages[0]
   const audioChapter: ChapterRef | null =
-    prefs.view === 'selected' ? (first ? { bookId: first.bookId, chapter: first.startChapter } : null) : reading.chapter
+    advanceTo ??
+    (prefs.view === 'selected' ? (first ? { bookId: first.bookId, chapter: first.startChapter } : null) : reading.chapter)
   const player = useChapterAudio({
     chapter: ready ? audioChapter : null,
     speed: audioPrefs.speed,
@@ -199,6 +217,7 @@ export function ControlScreen() {
       : '',
     // Auto-continue moves the reading pane on like the Next button would, but leaves a map in front where it is.
     onAdvance: next => {
+      setAdvanceTo(next)
       updatePrefs({ view: 'chapter' })
       reading.open(next)
     },
@@ -225,6 +244,7 @@ export function ControlScreen() {
   }, [searchHidden])
 
   const openAt = (p: RefGroup) => {
+    byHand()
     const chapter = { bookId: p.bookId, chapter: p.startChapter }
     reading.open(chapter, { ...chapter, verse: p.startVerse })
   }
@@ -246,6 +266,7 @@ export function ControlScreen() {
 
   // Opening a chapter to read never touches the selection.
   const readChapter = (chapter: ChapterRef) => {
+    byHand()
     toText()
     updatePrefs({ view: 'chapter' })
     reading.open(chapter)
@@ -258,6 +279,7 @@ export function ControlScreen() {
 
   // Verses were picked by clicking: show them as a reference in the verse box (not added to Recent).
   const picked = (text: string) => {
+    byHand()
     toText()
     resetListSel()
     setSearchSel(EMPTY_SELECTION)
@@ -528,7 +550,7 @@ export function ControlScreen() {
       if (e.defaultPrevented) return
       const el = document.activeElement
       const inputFocused = !!el && ['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)
-      const action = keyToAction({ key: e.key, ctrlKey: e.ctrlKey, inputFocused })
+      const action = keyToAction({ key: e.key, ctrlKey: e.ctrlKey, inputFocused, typing: isTextEntry(el) })
       const cur = latest.current
       // These windows handle Esc themselves; no other shortcut may act from behind them.
       if (cur.dialogOpen) return
@@ -702,10 +724,16 @@ export function ControlScreen() {
           error={reading.error ?? selection.error}
           notice={saveNotice}
           scrollerRef={paneRef}
-          onView={view => updatePrefs({ view })}
+          onView={view => {
+            byHand()
+            updatePrefs({ view })
+          }}
           onChapter={readChapter}
           onPassage={goToPassage}
-          onRemove={selection.remove}
+          onRemove={i => {
+            byHand()
+            selection.remove(i)
+          }}
           onVerseNumber={(verse, mods) => picked(selection.pick(verse, mods))}
           words={words}
           onWords={setWords}

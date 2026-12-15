@@ -14,6 +14,8 @@ export interface KeyInfo {
   key: string
   ctrlKey: boolean
   inputFocused: boolean
+  /** Text is being typed (a text box, not a slider or checkbox); when left out, any focused input counts. */
+  typing?: boolean
 }
 
 const scroll = (kind: 'lineUp' | 'lineDown' | 'pageUp' | 'pageDown' | 'home' | 'end'): KeyAction => ({
@@ -27,7 +29,7 @@ export function keyToAction(k: KeyInfo): KeyAction | null {
     if (k.key === '-' || k.key === '_') return { type: 'scale', dir: -1 }
     if (k.key === 'Enter') return { type: 'send' }
     if (k.key === 'f' || k.key === 'F') return { type: 'search' }
-    if (k.key === ' ' && !k.inputFocused) return { type: 'audio' }
+    if (k.key === ' ' && !(k.typing ?? k.inputFocused)) return { type: 'audio' }
     return null
   }
   if (k.key === 'PageUp') return scroll('pageUp')

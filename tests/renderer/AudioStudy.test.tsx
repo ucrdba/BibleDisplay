@@ -2,10 +2,11 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AudioState, ChapterAudio } from '../../src/shared/audio'
 import type { ChapterRef } from '../../src/shared/chapters'
+import type { RefGroup } from '../../src/shared/types'
 import { fakeAudios } from '../helpers/fakeAudio'
-import { FAKE_AUDIO_STATE } from '../helpers/fakeControlApi'
+import { FAKE_AUDIO_STATE, fakeGroups } from '../helpers/fakeControlApi'
 import { settle } from '../helpers/renderHook'
-import { button, click, closeStudyWindow, find, openStudyWindow, press, title } from '../helpers/studyWindow'
+import { button, click, closeStudyWindow, find, openStudyWindow, press, show, title } from '../helpers/studyWindow'
 
 vi.mock('../../src/renderer/src/control/useSearch', () => {
   const state = { status: 'done', total: 0, hits: [], note: null, retry: () => {} }
@@ -27,6 +28,15 @@ const audioFor = async (c: ChapterRef): Promise<ChapterAudio> => ({
 })
 const el = () => fakeAudios.at(-1)!
 const bar = () => find('.audio-bar')!
+const JOHN_3 = { bookId: 43, chapter: 3 }
+const JOHN_4 = { bookId: 43, chapter: 4 }
+
+/** Selected verses view with John 3:16 alone selected, while the chapter open for reading is still Genesis 1. */
+async function selectJohnOnly() {
+  await show('Gen 1:1; John 3:16')
+  await click(button('Selected verses'))
+  await click(find('.passages .icon-btn'))
+}
 
 describe('audio in the study window', () => {
   it('offers to set up audio when there is none', async () => {
@@ -67,6 +77,45 @@ describe('audio in the study window', () => {
     expect(getChapterAudio).toHaveBeenLastCalledWith({ bookId: 1, chapter: 2 })
     expect(el().paused).toBe(false)
     expect(api.present.mock.calls.length).toBe(sent)
+  })
+
+  it('Ctrl+Space still works after a click on the slider', async () => {
+    await openStudyWindow({ getAudioState: async () => READY, getChapterAudio: vi.fn(audioFor) })
+    await click(find('.audio-bar button[aria-label="Play"]'))
+    find('.audio-bar input[type="range"]')!.focus()
+    expect(document.activeElement).toBe(find('.audio-bar input[type="range"]'))
+    await press(' ', { ctrlKey: true })
+    expect(el().paused).toBe(true)
+  })
+
+  it('plays the chapter of the first selected passage in Selected verses view', async () => {
+    const getChapterAudio = vi.fn(audioFor)
+    await openStudyWindow({ getAudioState: async () => READY, getChapterAudio })
+    await selectJohnOnly()
+    expect(bar().textContent).toContain('John 3')
+    expect(getChapterAudio).toHaveBeenLastCalledWith(JOHN_3)
+  })
+
+  it('auto-continue from Selected verses view keeps playing into the next chapter', async () => {
+    const state: AudioState = { ...READY, prefs: { ...READY.prefs, autoContinue: true } }
+    const getChapterAudio = vi.fn(audioFor)
+    // John 4's text arrives late, as it can over IPC, so the pane is still on Genesis 1 for a while.
+    let release = () => {}
+    const late = new Promise<void>(r => (release = r))
+    const loadGroups = vi.fn(async (groups: RefGroup[]) => {
+      if (groups.some(g => g.bookId === 43 && g.startChapter === 4)) await late
+      return fakeGroups(groups)
+    })
+    const api = await openStudyWindow({ getAudioState: async () => state, getChapterAudio, loadGroups })
+    await selectJohnOnly()
+    await click(find('.audio-bar button[aria-label="Play"]'))
+    await settle(() => el().fire('ended'))
+    await settle(release)
+    await settle()
+    expect(title()).toBe('John 4')
+    expect(getChapterAudio).toHaveBeenLastCalledWith(JOHN_4)
+    expect(el().paused).toBe(false)
+    expect(api.present).not.toHaveBeenCalled()
   })
 
   it('saves a new speed', async () => {

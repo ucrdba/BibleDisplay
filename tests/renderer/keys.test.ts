@@ -58,4 +58,10 @@ describe('keyToAction', () => {
     expect(keyToAction({ key: ' ', ctrlKey: true, inputFocused: true })).toBeNull()
     expect(keyToAction({ key: ' ', ctrlKey: false, inputFocused: false })).toBeNull()
   })
+
+  it('plays and pauses audio with Ctrl+Space from a slider or checkbox, which is not typing', () => {
+    expect(keyToAction({ key: ' ', ctrlKey: true, inputFocused: true, typing: false })).toEqual({ type: 'audio' })
+    expect(keyToAction({ key: ' ', ctrlKey: true, inputFocused: true, typing: true })).toBeNull()
+    expect(keyToAction({ key: 'ArrowDown', ctrlKey: false, inputFocused: true, typing: false })).toBeNull()
+  })
 })
