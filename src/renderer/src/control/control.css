@@ -1066,3 +1066,56 @@ input[type='color'] {
   gap: 6px;
   margin-top: 4px;
 }
+
+.audio-settings {
+  max-width: 560px;
+}
+
+.audio-settings__voice {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.audio-settings__voice p {
+  flex-basis: 100%;
+  margin: 4px 0 0;
+}
+
+.audio-settings__section {
+  margin-top: 12px;
+}
+
+.audio-settings__folder,
+.audio-settings__download {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.audio-settings__path {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.audio-settings__download progress {
+  flex: 1;
+}
+
+.audio-settings__unmatched {
+  max-height: 120px;
+  margin: 4px 0;
+  overflow-y: auto;
+  font-size: 13px;
+}
+
+.audio-settings__continue {
+  display: block;
+  margin-top: 12px;
+}

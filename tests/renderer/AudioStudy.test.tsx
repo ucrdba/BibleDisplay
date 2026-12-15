@@ -123,4 +123,13 @@ describe('audio in the study window', () => {
     await click(find('.audio-bar button[aria-label="Speed 1×"]'))
     expect(api.setAudioPrefs).toHaveBeenCalledWith({ speed: 1.25 })
   })
+
+  it('opens Audio settings from the bar, looking at the folders again', async () => {
+    const api = await openStudyWindow()
+    await click(button('Set up audio…'))
+    expect(find('[role="dialog"][aria-label="Audio settings"]')).not.toBeNull()
+    expect(api.getAudioState).toHaveBeenLastCalledWith(true)
+    await click(button('Download (2.9 GB)'))
+    expect(api.startLibrivoxDownload).toHaveBeenCalled()
+  })
 })

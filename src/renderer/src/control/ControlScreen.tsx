@@ -19,6 +19,7 @@ import { themeVars } from '../../../shared/theme'
 import type { DisplayInfo, RefError, RefGroup, ScrollCommand, VerseRange } from '../../../shared/types'
 import { scrollTarget } from '../display/scroll'
 import { AudioBar } from './AudioBar'
+import { AudioSettings } from './AudioSettings'
 import { BrowsePanel } from './BrowsePanel'
 import './control.css'
 import { ExportPanel } from './ExportPanel'
@@ -816,6 +817,16 @@ export function ControlScreen() {
           chosenMonitorId={info.chosenMonitorId}
           onMonitor={chooseMonitor}
           onClose={() => setStyleOpen(false)}
+        />
+      )}
+      {audioOpen && audioState && (
+        <AudioSettings
+          state={audioState}
+          onPrefs={patch => void api().setAudioPrefs(patch).then(setAudioState)}
+          onChooseFolder={kind => void api().chooseAudioFolder(kind).then(setAudioState)}
+          onDownload={() => void api().startLibrivoxDownload()}
+          onCancel={() => void api().cancelLibrivoxDownload()}
+          onClose={() => setAudioOpen(false)}
         />
       )}
       {exportOpen && index && (
