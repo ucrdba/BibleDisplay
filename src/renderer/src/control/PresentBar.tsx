@@ -36,7 +36,7 @@ export function PresentBar({ presenting: p, onScroll, onScale }: Props) {
         />{' '}
         Follow
       </label>
-      <button type="button" className={p.blank ? 'btn btn--active' : 'btn'} title="Hide or show the verses on the display (B)" onClick={p.toggleBlank}>
+      <button type="button" className={p.blank ? 'btn btn--active' : 'btn'} title="Hide the verses and show the logo, or bring them back (B)" onClick={p.toggleBlank}>
         {p.blank ? 'Unblank' : 'Blank'}
       </button>
       <button type="button" className="btn" title="Scroll the display up" onClick={() => onScroll({ kind: 'pageUp' })}>

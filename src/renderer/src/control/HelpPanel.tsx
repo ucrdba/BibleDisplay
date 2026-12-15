@@ -340,13 +340,13 @@ export function HelpPanel({ version, onClose }: Props) {
           while presenting, and it is remembered. The display fills the monitor, except on the one this window is on (marked
           “this screen”), where it opens in a window you can move and resize. Its size and place are remembered.
         </p>
-        <p>While there are no verses on the display, it shows the Bible Display logo.</p>
+        <p>While there are no verses on the display, or it is blanked, it shows the Bible Display logo.</p>
         <ul>
           <li>
             <strong>Follow</strong> sends every change to the selected verses at once, until you untick it.
           </li>
           <li>
-            <strong>Blank</strong> empties the display for a moment, logo included; click it or press B again to bring them back.
+            <strong>Blank</strong> hides the verses for a moment and shows the logo; click it or press B again to bring them back.
           </li>
           <li>
             ▲ and ▼ scroll the display, and A− and A+ change its text size. The small picture under Display in the Study column

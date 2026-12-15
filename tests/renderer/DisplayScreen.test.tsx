@@ -50,8 +50,10 @@ afterEach(() => {
 
 describe('DisplayScreen logo', () => {
   it('does not flash while the window waits for its verses', async () => {
-    expect(logo()).toBeNull()
+    const seen = () => (host.querySelector('.display__content') as HTMLElement).style.visibility !== 'hidden'
+    expect(seen()).toBe(false)
     await act(async () => answer({ state: JOHN, styles: DEFAULT_STYLES }))
+    expect(seen()).toBe(true)
     expect(logo()).toBeNull()
     expect(host.textContent).toContain('Jesus wept.')
   })
@@ -63,5 +65,15 @@ describe('DisplayScreen logo', () => {
     expect(logo()).toBeNull()
     act(() => sendState(EMPTY))
     expect(logo()).not.toBeNull()
+  })
+
+  it('shows while blank, and the verses come back after', async () => {
+    await act(async () => answer({ state: JOHN, styles: DEFAULT_STYLES }))
+    act(() => sendState({ ...JOHN, blank: true }))
+    expect(logo()).not.toBeNull()
+    expect(host.textContent).not.toContain('Jesus wept.')
+    act(() => sendState(JOHN))
+    expect(logo()).toBeNull()
+    expect(host.textContent).toContain('Jesus wept.')
   })
 })

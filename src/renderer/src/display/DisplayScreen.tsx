@@ -8,8 +8,9 @@ import './display.css'
 import { lineHeightPx, scrollTarget } from './scroll'
 
 export function DisplayScreen() {
-  // Blank until the first state arrives, so the logo does not flash before the verses.
-  const [state, setState] = useState<DisplayState>({ groups: [], blank: true, strongs: null })
+  const [state, setState] = useState<DisplayState>({ groups: [], blank: false, strongs: null })
+  // Hidden until the first state arrives, so the logo does not flash before the verses.
+  const [loaded, setLoaded] = useState(false)
   const [styles, setStyles] = useState<Styles>(DEFAULT_STYLES)
   const scroller = useRef<HTMLDivElement>(null)
   const stylesRef = useRef(styles)
@@ -23,6 +24,7 @@ export function DisplayScreen() {
       api.onState(s => {
         gotState = true
         setState(s)
+        setLoaded(true)
       }),
       api.onStyles(st => {
         gotStyles = true
@@ -42,6 +44,7 @@ export function DisplayScreen() {
     ]
     void api.ready().then(r => {
       if (!gotState) setState(r.state)
+      setLoaded(true)
       if (!gotStyles) setStyles(r.styles)
     })
     return () => offs.forEach(off => off())
@@ -80,7 +83,9 @@ export function DisplayScreen() {
 
   return (
     <div className="display" style={{ background: styles.background }}>
-      <DisplayLayout groups={state.groups} styles={styles} blank={state.blank} strongs={state.strongs} versesRef={scroller} />
+      <div className="display__content" style={loaded ? undefined : { visibility: 'hidden' }}>
+        <DisplayLayout groups={state.groups} styles={styles} blank={state.blank} strongs={state.strongs} versesRef={scroller} />
+      </div>
     </div>
   )
 }

@@ -52,10 +52,15 @@ describe('the logo', () => {
     expect(out).toContain(`background:${DEFAULT_STYLES.background}`)
   })
 
-  it('makes way for verses, and Blank hides it too', () => {
+  it('makes way for verses', () => {
     expect(render()).not.toContain('display-logo')
-    expect(render({ blank: true })).not.toContain('display-logo')
-    expect(render({ groups: [], blank: true })).not.toContain('display-logo')
+  })
+
+  it('takes the place of the verses while blank', () => {
+    for (const out of [render({ blank: true }), render({ groups: [], blank: true })]) {
+      expect(out).toContain('display-logo')
+      expect(out).not.toContain('In the beginning')
+    }
   })
 })
 

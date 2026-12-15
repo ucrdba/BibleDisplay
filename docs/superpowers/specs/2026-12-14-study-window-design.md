@@ -98,7 +98,7 @@ only as described in 3.5.
 - The app starts with no display window. **Present** opens it on the chosen monitor and sends the
   selection. It always starts unblanked and with Follow off.
 - While there are no verses on the display, it shows the app's logo with "Bible Display" under it, on
-  the display's background and in its heading font and color. Verses replace it. Blank hides it too.
+  the display's background and in its heading font and color. Verses replace it. While blanked it shows the logo in place of the verses.
   (Added 2026-12-14 at the user's request, in place of an empty background.)
 - With more than one monitor connected, the toolbar has the list of monitors beside **Present**, also
   while presenting. It is the same choice as in Text style. (Added 2026-12-14 at the user's request.)
@@ -117,7 +117,7 @@ While presenting, **Present** is replaced by a bar under the toolbar:
 | `On display: …` | The passages on the display, or "nothing"; adds "(blank)" while blanked |
 | **Send to display**, Ctrl+Enter | Replaces what is on the display with the current selection |
 | **Follow** | Sends the selection now, then again whenever it changes |
-| **Blank**, B | Hides or shows the verses or the logo. Sending does not unblank |
+| **Blank**, B | Hides the verses and shows the logo, or brings them back. Sending does not unblank |
 | **▲ ▼** | Scroll the display by a page |
 | **A− A+** | Change the display's text size |
 | **Stop** | Ends presenting |

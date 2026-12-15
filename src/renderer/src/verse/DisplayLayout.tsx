@@ -47,17 +47,13 @@ function Band({ strongs, styles }: { strongs: DisplayStrongs; styles: Styles }) 
   )
 }
 
-/** What the projector shows (and the preview mirrors): the verses, and optionally a Strong's band under them; the logo when there are none. */
+/** What the projector shows (and the preview mirrors): the verses, and optionally a Strong's band under them; the logo when there are none, or while blank. */
 export function DisplayLayout({ groups, styles, blank, strongs, versesRef }: Props) {
   const showBand = strongs !== null && !blank && groups.length > 0
   return (
     <div className="display-layout">
       <div className="display-layout__verses" ref={versesRef}>
-        {groups.length === 0 && !blank ? (
-          <DisplayLogo styles={styles} />
-        ) : (
-          <VerseView groups={groups} styles={styles} blank={blank} />
-        )}
+        {groups.length === 0 || blank ? <DisplayLogo styles={styles} /> : <VerseView groups={groups} styles={styles} blank={false} />}
       </div>
       {showBand && strongs && <Band strongs={strongs} styles={styles} />}
     </div>
