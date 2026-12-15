@@ -1,5 +1,6 @@
 import Database from 'better-sqlite3'
 import { existsSync, renameSync, rmSync } from 'node:fs'
+import { normalizeAudioPrefs, type AudioPrefs } from '../shared/audio'
 import { removeIndices } from '../shared/listSelection'
 import { FOLDED_AT_FIRST, type PanelName } from '../shared/panels'
 import { DEFAULT_SEARCH_PREFS, normalizeSearchPrefs, type SearchPrefs } from '../shared/search'
@@ -257,6 +258,22 @@ export class UserDb {
     this.db
       .prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
       .run('study', JSON.stringify(normalizeStudyPrefs(prefs)))
+  }
+
+  getAudioPrefs(): AudioPrefs {
+    const row = this.db.prepare('SELECT value FROM settings WHERE key = ?').get('audio') as { value: string } | undefined
+    if (!row) return normalizeAudioPrefs(null)
+    try {
+      return normalizeAudioPrefs(JSON.parse(row.value))
+    } catch {
+      return normalizeAudioPrefs(null)
+    }
+  }
+
+  setAudioPrefs(prefs: AudioPrefs): void {
+    this.db
+      .prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+      .run('audio', JSON.stringify(normalizeAudioPrefs(prefs)))
   }
 
   getSearchPrefs(): SearchPrefs {

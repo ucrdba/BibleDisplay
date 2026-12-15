@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
 import { UserDb } from '../../src/main/userDb'
+import { DEFAULT_AUDIO_PREFS } from '../../src/shared/audio'
 import { PANEL_NAMES } from '../../src/shared/panels'
 import { DEFAULT_STUDY_PREFS } from '../../src/shared/studyPrefs'
 import { DEFAULT_STYLES } from '../../src/shared/styles'
@@ -267,5 +268,15 @@ describe("UserDb Strong's on display", () => {
     expect(again.getStrongsOnDisplay()).toBe(true)
     again.setStrongsOnDisplay(false)
     expect(again.getStrongsOnDisplay()).toBe(false)
+  })
+})
+
+describe('audio settings', () => {
+  it('starts with the defaults and keeps what is saved', () => {
+    const db = open(newPath())
+    expect(db.getAudioPrefs()).toEqual(DEFAULT_AUDIO_PREFS)
+    const prefs = { ...DEFAULT_AUDIO_PREFS, preferred: 'own' as const, ownFolder: 'C:\\Audio', ownName: 'Scourby', speed: 1.25 as const }
+    db.setAudioPrefs(prefs)
+    expect(db.getAudioPrefs()).toEqual(prefs)
   })
 })
