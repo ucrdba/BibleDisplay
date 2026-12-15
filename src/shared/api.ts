@@ -1,3 +1,5 @@
+import type { AudioPrefs, AudioSource, AudioState, ChapterAudio, DownloadState } from './audio'
+import type { ChapterRef } from './chapters'
 import type { ExportProgress, ExportRequest } from './exportSelection'
 import type { MapEntry } from './maps'
 import type { PanelName } from './panels'
@@ -33,6 +35,16 @@ export interface ControlApi {
   setStudyPrefs(prefs: StudyPrefs): Promise<void>
   /** The bundled maps; [] when there are none. */
   getMapCatalog(): Promise<MapEntry[]>
+  /** rescan: look at both folders again first (the Audio settings window does this when it opens). */
+  getAudioState(rescan?: boolean): Promise<AudioState>
+  /** Saves some audio settings; returns the new state. */
+  setAudioPrefs(patch: Partial<AudioPrefs>): Promise<AudioState>
+  /** Asks for a folder for that voice; returns the new state (unchanged if cancelled). */
+  chooseAudioFolder(kind: AudioSource): Promise<AudioState>
+  startLibrivoxDownload(): Promise<void>
+  cancelLibrivoxDownload(): Promise<void>
+  /** What plays for a chapter; null when neither voice has it. */
+  getChapterAudio(chapter: ChapterRef): Promise<ChapterAudio | null>
   loadGroups(groups: RefGroup[]): Promise<DisplayGroup[]>
   getStyles(): Promise<Styles>
   setStyles(styles: Styles): Promise<void>
@@ -65,6 +77,8 @@ export interface ControlApi {
   /** The display window was closed some way other than stopPresenting(). */
   onPresentingEnded(cb: () => void): Unsubscribe
   onExportProgress(cb: (progress: ExportProgress) => void): Unsubscribe
+  onAudioState(cb: (state: AudioState) => void): Unsubscribe
+  onDownloadProgress(cb: (download: DownloadState) => void): Unsubscribe
 }
 
 export interface DisplayApi {

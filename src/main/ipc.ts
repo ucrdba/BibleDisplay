@@ -1,7 +1,9 @@
 import { BrowserWindow as ElectronBrowserWindow, dialog, ipcMain, type BrowserWindow } from 'electron'
 import { basename } from 'node:path'
 import { readFile, writeFile } from 'node:fs/promises'
+import type { AudioPrefs } from '../shared/audio'
 import { createIndex } from '../shared/bibleIndex'
+import { normalizeChapter } from '../shared/chapters'
 import { normalizeExportRequest, suggestedFileName } from '../shared/exportSelection'
 import { IPC } from '../shared/ipc'
 import { isPanelName } from '../shared/panels'
@@ -20,6 +22,7 @@ import type {
   ScrollCommand,
   VerseRange,
 } from '../shared/types'
+import type { AudioService } from './audio/audioService'
 import type { BibleDb } from './bibleDb'
 import type { ExportJobs } from './export/exportJob'
 import { listFonts } from './fonts'
@@ -31,6 +34,7 @@ export interface MainContext {
   user: UserDb
   exports: ExportJobs
   maps: MapEntry[]
+  audio: AudioService
   getControl(): BrowserWindow | null
   getDisplay(): BrowserWindow | null
   startPresenting(): void
@@ -56,6 +60,26 @@ export function registerIpc(ctx: MainContext): void {
   ipcMain.handle(IPC.getStudyPrefs, () => ctx.user.getStudyPrefs())
   ipcMain.handle(IPC.setStudyPrefs, (_e, prefs: StudyPrefs) => ctx.user.setStudyPrefs(prefs))
   ipcMain.handle(IPC.getMapCatalog, () => ctx.maps)
+  ipcMain.handle(IPC.getAudioState, (_e, rescan: unknown) => (rescan === true ? ctx.audio.refresh() : ctx.audio.state()))
+  // setPrefs normalizes, so bad values from the window are replaced with defaults.
+  ipcMain.handle(IPC.setAudioPrefs, (_e, patch: unknown) =>
+    ctx.audio.setPrefs(typeof patch === 'object' && patch !== null ? (patch as Partial<AudioPrefs>) : {}),
+  )
+  ipcMain.handle(IPC.chooseAudioFolder, (_e, kind: unknown) =>
+    ctx.audio.chooseFolder(kind === 'own' ? 'own' : 'librivox', async start => {
+      const options: Electron.OpenDialogOptions = {
+        title: kind === 'own' ? 'Choose the folder with your recordings' : 'Choose where to keep the LibriVox reading',
+        defaultPath: start,
+        properties: ['openDirectory', 'createDirectory'],
+      }
+      const parent = ctx.getControl()
+      const pick = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options)
+      return pick.canceled || pick.filePaths.length === 0 ? null : pick.filePaths[0]
+    }),
+  )
+  ipcMain.handle(IPC.startLibrivoxDownload, () => ctx.audio.startDownload())
+  ipcMain.handle(IPC.cancelLibrivoxDownload, () => ctx.audio.cancelDownload())
+  ipcMain.handle(IPC.getChapterAudio, (_e, chapter: unknown) => ctx.audio.chapterAudio(normalizeChapter(chapter)))
   ipcMain.handle(IPC.loadGroups, (_e, groups: RefGroup[]) => loadGroups(ctx.bible, ctx.user, groups))
   ipcMain.handle(IPC.getStyles, () => ctx.user.getStyles())
   ipcMain.handle(IPC.setStyles, (_e, styles: Styles) => {

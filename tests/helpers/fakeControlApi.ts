@@ -1,5 +1,6 @@
 import { vi } from 'vitest'
 import type { ControlApi } from '../../src/shared/api'
+import { DEFAULT_AUDIO_PREFS, type AudioState, type ChapterAudio } from '../../src/shared/audio'
 import { BOOKS } from '../../src/shared/books'
 import type { MapEntry } from '../../src/shared/maps'
 import { FOLDED_AT_FIRST } from '../../src/shared/panels'
@@ -13,6 +14,14 @@ export const VERSES = 40
 export const COUNTS: VerseCounts = Object.fromEntries(BOOKS.map(b => [b.id, Array.from({ length: b.chapters }, () => VERSES)]))
 
 const TEXT = 'God so loved'
+
+export const FAKE_AUDIO_STATE: AudioState = {
+  prefs: DEFAULT_AUDIO_PREFS,
+  defaultLibrivoxFolder: 'C:\\Docs\\Bible Display Audio',
+  own: { count: 0, summary: 'No chapters found.', unmatched: [], duplicates: [] },
+  librivox: { count: 0, ready: false, totalBytes: 2904936924 },
+  download: { kind: 'idle' },
+}
 
 export function fakeGroups(groups: RefGroup[]): DisplayGroup[] {
   return groups.map(g => {
@@ -44,6 +53,12 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     getStudyPrefs: vi.fn(async () => DEFAULT_STUDY_PREFS),
     setStudyPrefs: vi.fn(async () => {}),
     getMapCatalog: vi.fn(async (): Promise<MapEntry[]> => []),
+    getAudioState: vi.fn(async () => FAKE_AUDIO_STATE),
+    setAudioPrefs: vi.fn(async () => FAKE_AUDIO_STATE),
+    chooseAudioFolder: vi.fn(async () => FAKE_AUDIO_STATE),
+    startLibrivoxDownload: vi.fn(async () => {}),
+    cancelLibrivoxDownload: vi.fn(async () => {}),
+    getChapterAudio: vi.fn(async (): Promise<ChapterAudio | null> => null),
     loadGroups: vi.fn(async (groups: RefGroup[]) => fakeGroups(groups)),
     getStyles: vi.fn(async () => DEFAULT_STYLES),
     setStyles: vi.fn(async () => {}),
@@ -74,6 +89,8 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     onScrollPos: vi.fn(() => nothing),
     onPresentingEnded: vi.fn((_cb: () => void) => nothing),
     onExportProgress: vi.fn(() => nothing),
+    onAudioState: vi.fn(() => nothing),
+    onDownloadProgress: vi.fn(() => nothing),
   } satisfies ControlApi
   const api = Object.assign(fake, overrides as object)
   ;(window as unknown as { bible: { control: ControlApi } }).bible = { control: api }

@@ -3,6 +3,10 @@ import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { IPC } from '../shared/ipc'
 import type { DisplayInfo } from '../shared/types'
+import { AudioLibrary, loadLibrivoxData } from './audio/audioLibrary'
+import { audioFilePath, serveAudio } from './audio/audioProtocol'
+import { AudioService } from './audio/audioService'
+import { downloadFiles } from './audio/librivoxDownload'
 import { BibleDb } from './bibleDb'
 import { describeMonitors, displayPlacement } from './displayPick'
 import { DisplayWindow } from './displayWindow'
@@ -32,8 +36,16 @@ function mapsDir(): string {
   return app.isPackaged ? join(process.resourcesPath, 'maps') : join(app.getAppPath(), 'resources', 'maps')
 }
 
-// Map pictures are served as bible-map://<id>/. The scheme must be registered before the app is ready.
-protocol.registerSchemesAsPrivileged([{ scheme: 'bible-map', privileges: { standard: true, secure: true, supportFetchAPI: true } }])
+function audioDir(): string {
+  return app.isPackaged ? join(process.resourcesPath, 'audio') : join(app.getAppPath(), 'resources', 'audio')
+}
+
+// Map pictures are served as bible-map://<id>/ and audio as bible-audio://<source>/<file>.
+// The schemes must be registered before the app is ready.
+protocol.registerSchemesAsPrivileged([
+  { scheme: 'bible-map', privileges: { standard: true, secure: true, supportFetchAPI: true } },
+  { scheme: 'bible-audio', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
+])
 
 const display = new DisplayWindow(createDisplayWindow, {
   onReady: reposition,
@@ -150,6 +162,22 @@ if (!app.requestSingleInstanceLock()) {
       return file ? net.fetch(pathToFileURL(file).toString()) : new Response('Not found', { status: 404 })
     })
 
+    const librivox = loadLibrivoxData(audioDir())
+    const audio = new AudioService({
+      store: user,
+      library: new AudioLibrary(librivox),
+      list: librivox.list,
+      defaultLibrivoxFolder: join(app.getPath('documents'), 'Bible Display Audio'),
+      download: downloadFiles,
+      onState: s => control?.webContents.send(IPC.evtAudioState, s),
+      onProgress: d => control?.webContents.send(IPC.evtDownloadProgress, d),
+    })
+    void audio.init().then(() => control?.webContents.send(IPC.evtAudioState, audio.state()))
+    protocol.handle('bible-audio', request => {
+      const file = audioFilePath(request.url, audio.folders())
+      return file ? serveAudio(file, request.headers.get('Range')) : new Response('Not found', { status: 404 })
+    })
+
     function setMonitor(id: number | null): void {
       preferredMonitorId = id
       user.setDisplayMonitorId(id)
@@ -157,11 +185,11 @@ if (!app.requestSingleInstanceLock()) {
     }
 
     const exports = new ExportJobs(bibleDbPath(), workerData => createExportWorker({ workerData }))
-    // Closing the app cancels an export and deletes its unfinished file before quitting.
+    // Closing the app cancels an export (deleting its unfinished file) and a download before quitting.
     app.on('before-quit', e => {
-      if (!exports.running) return
+      if (!exports.running && !audio.running) return
       e.preventDefault()
-      void exports.cancel().then(() => app.quit())
+      void Promise.all([exports.cancel(), audio.cancelDownload()]).then(() => app.quit())
     })
 
     registerIpc({
@@ -169,6 +197,7 @@ if (!app.requestSingleInstanceLock()) {
       user,
       exports,
       maps,
+      audio,
       getControl: () => control,
       getDisplay: () => display.current,
       startPresenting: () => display.start(),
