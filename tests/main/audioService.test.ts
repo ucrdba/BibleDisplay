@@ -1,4 +1,4 @@
-import { mkdtempSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, readdirSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
@@ -49,6 +49,24 @@ describe('AudioService', () => {
       return 'E:\\Audio'
     })
     expect(service.folders().librivox).toBe('E:\\Audio')
+  })
+
+  it('deletes only its own unfinished downloads at start', async () => {
+    const { service, def } = make()
+    mkdirSync(def, { recursive: true })
+    writeFileSync(join(def, 'bible_001_kjv_64kb.mp3.part'), 'half')
+    writeFileSync(join(def, 'other.zip.part'), 'a browser download')
+    await service.init()
+    expect(readdirSync(def)).toEqual(['other.zip.part'])
+  })
+
+  it('opens the folder picker for recordings in Documents when none is set', async () => {
+    const { service, def } = make()
+    const documents = join(def, '..')
+    await service.chooseFolder('own', async start => {
+      expect(start).toBe(documents)
+      return null
+    })
   })
 
   it('re-scans on request and tells the window', async () => {

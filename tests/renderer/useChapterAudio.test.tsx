@@ -242,6 +242,21 @@ describe('useChapterAudio', () => {
     expect(el().currentTime).toBe(70)
   })
 
+  it('keeps playing and shows the new name when only the voice text changes', async () => {
+    const getChapterAudio = vi.fn(async () => ({ ...ACTS_10, filling: true, voice: 'LibriVox (no Scourby recording)' }))
+    fakeControlApi({ getChapterAudio })
+    await render()
+    await settle(() => view.toggle())
+    el().currentTime = 70
+    tick()
+    getChapterAudio.mockResolvedValue({ ...ACTS_10, filling: true, voice: 'LibriVox (no McNeely recording)' })
+    await render({ libraryKey: 'recordings renamed' })
+    expect(view.status).toBe('playing')
+    expect(view.position).toBe(20)
+    expect(el().paused).toBe(false)
+    expect(view.audio!.voice).toBe('LibriVox (no McNeely recording)')
+  })
+
   it('starts the chapter over when the library change brings other audio', async () => {
     const getChapterAudio = vi.fn(async () => ACTS_10)
     fakeControlApi({ getChapterAudio })

@@ -3,8 +3,25 @@ import { existsSync, mkdtempSync, readdirSync, readFileSync, writeFileSync } fro
 import type { AddressInfo } from 'node:net'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { downloadFiles, removePartFiles, SPACE_MARGIN, type DownloadOptions } from '../../src/main/audio/librivoxDownload'
+
+/** How many renames of a finished file fail as if antivirus had locked it. */
+const lock = vi.hoisted(() => ({ failures: 0, calls: 0 }))
+vi.mock('node:fs/promises', async importOriginal => {
+  const real = await importOriginal<typeof import('node:fs/promises')>()
+  return {
+    ...real,
+    rename: async (from: string, to: string) => {
+      lock.calls++
+      if (lock.failures > 0) {
+        lock.failures--
+        throw Object.assign(new Error('EBUSY: resource busy or locked'), { code: 'EBUSY' })
+      }
+      return real.rename(from, to)
+    },
+  }
+})
 
 const A = Buffer.alloc(3000, 'a')
 const B = Buffer.alloc(5000, 'b')
@@ -44,6 +61,8 @@ afterEach(async () => {
   server = null
   seen = []
   plan = {}
+  lock.failures = 0
+  lock.calls = 0
 })
 
 const folder = () => mkdtempSync(join(tmpdir(), 'audio-'))
@@ -74,14 +93,15 @@ describe('downloadFiles', () => {
     expect(readdirSync(dir).sort()).toEqual(FILES.map(f => f.name))
   })
 
-  it('skips finished files and deletes leftover part files', async () => {
+  it('skips finished files and deletes its own leftover part files only', async () => {
     const dir = folder()
     writeFileSync(join(dir, FILES[0].name), A)
     writeFileSync(join(dir, `${FILES[1].name}.part`), 'half')
+    writeFileSync(join(dir, 'other.zip.part'), 'someone else')
     const { result } = await run({ folder: dir })
     expect(result).toEqual({ kind: 'done' })
     expect(seen).toEqual([FILES[1].name])
-    expect(readdirSync(dir).sort()).toEqual(FILES.map(f => f.name))
+    expect(readdirSync(dir).sort()).toEqual([...FILES.map(f => f.name), 'other.zip.part'])
   })
 
   it('downloads again a file of the wrong size', async () => {
@@ -149,6 +169,23 @@ describe('downloadFiles', () => {
     expect((result as { message: string }).message).toContain('Could not use the folder')
   })
 
+  it('waits out a briefly locked file instead of downloading it again', async () => {
+    lock.failures = 2
+    const { dir, result } = await run()
+    expect(result).toEqual({ kind: 'done' })
+    expect(seen).toEqual(FILES.map(f => f.name))
+    expect(lock.calls).toBe(4)
+    expect(readdirSync(dir).sort()).toEqual(FILES.map(f => f.name))
+  })
+
+  it('says why a request failed', async () => {
+    const fetchImpl = (async () => {
+      throw new TypeError('fetch failed', { cause: new Error('getaddrinfo ENOTFOUND archive.org') })
+    }) as unknown as typeof fetch
+    const { result } = await run({ fetchImpl, retryDelaysMs: [] })
+    expect(result).toEqual({ kind: 'error', message: `Could not download ${FILES[0].name}: fetch failed (getaddrinfo ENOTFOUND archive.org)` })
+  })
+
   it('creates the folder', async () => {
     const dir = join(folder(), 'new', 'place')
     const { result } = await run({ folder: dir })
@@ -158,12 +195,13 @@ describe('downloadFiles', () => {
 })
 
 describe('removePartFiles', () => {
-  it('deletes only part files, and ignores a missing folder', async () => {
+  it('deletes only the part files of the listed names, and ignores a missing folder', async () => {
     const dir = folder()
-    writeFileSync(join(dir, 'a.mp3.part'), 'x')
-    writeFileSync(join(dir, 'a.mp3'), 'x')
-    await removePartFiles(dir)
-    expect(readdirSync(dir)).toEqual(['a.mp3'])
-    await expect(removePartFiles(join(dir, 'missing'))).resolves.toBeUndefined()
+    writeFileSync(join(dir, `${FILES[0].name}.part`), 'x')
+    writeFileSync(join(dir, FILES[0].name), 'x')
+    writeFileSync(join(dir, 'other.zip.part'), 'x')
+    await removePartFiles(dir, FILES.map(f => f.name))
+    expect(readdirSync(dir).sort()).toEqual([FILES[0].name, 'other.zip.part'])
+    await expect(removePartFiles(join(dir, 'missing'), FILES.map(f => f.name))).resolves.toBeUndefined()
   })
 })

@@ -23,7 +23,7 @@ export function audioFilePath(url: string, folders: Record<AudioSource, string |
   } catch {
     return null
   }
-  if (/[\\/]/.test(name) || name.includes('..') || !/\.mp3$/i.test(name)) return null
+  if (/[\\/:*?"<>|]/.test(name) || name.includes('..') || !/\.mp3$/i.test(name)) return null
   return join(folder, name)
 }
 

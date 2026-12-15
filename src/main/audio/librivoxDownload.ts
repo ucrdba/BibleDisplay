@@ -1,6 +1,6 @@
 // Downloads a list of files into a folder, one at a time. No Electron here: the timing script uses it too.
 import { createWriteStream } from 'node:fs'
-import { mkdir, readdir, rename, rm, stat, statfs } from 'node:fs/promises'
+import { mkdir, rename, rm, stat, statfs } from 'node:fs/promises'
 import { join } from 'node:path'
 import { Readable, Transform } from 'node:stream'
 import { pipeline } from 'node:stream/promises'
@@ -39,7 +39,8 @@ export interface DownloadOptions {
   progressEveryMs?: number
   /** A download that receives nothing for this long is treated as failed and retried. Defaults to 30 s. */
   stallMs?: number
-  fetchImpl?: typeof fetch
+  /** Node's fetch by default; the app passes Electron's net.fetch, which honours the Windows proxy and certificates. */
+  fetchImpl?(url: string, init: RequestInit): Promise<Response>
   userAgent?: string
 }
 
@@ -56,15 +57,31 @@ async function sizeOf(path: string): Promise<number | null> {
   }
 }
 
-/** Deletes unfinished downloads left by a cut-off run. */
-export async function removePartFiles(folder: string): Promise<void> {
-  let names: string[]
-  try {
-    names = await readdir(folder)
-  } catch {
-    return
+/** Deletes the unfinished downloads of these files left by a cut-off run; other part files (a browser's, say) stay. */
+export async function removePartFiles(folder: string, names: string[]): Promise<void> {
+  await Promise.all(names.map(n => rm(join(folder, n + PART), { force: true }).catch(() => undefined)))
+}
+
+/** Antivirus may lock a newly written file for a moment; waits that out rather than downloading the file again. */
+const RENAME_RETRY_DELAYS_MS = [200, 200, 200, 200, 200]
+const LOCKED = new Set(['EPERM', 'EBUSY', 'EACCES'])
+
+async function renameWhenFree(from: string, to: string): Promise<void> {
+  for (let attempt = 0; ; attempt++) {
+    try {
+      return await rename(from, to)
+    } catch (e) {
+      if (attempt >= RENAME_RETRY_DELAYS_MS.length || !LOCKED.has((e as NodeJS.ErrnoException).code ?? '')) throw e
+      await new Promise(r => setTimeout(r, RENAME_RETRY_DELAYS_MS[attempt]))
+    }
   }
-  await Promise.all(names.filter(n => n.endsWith(PART)).map(n => rm(join(folder, n), { force: true })))
+}
+
+/** An error's message, with the underlying cause (fetch only says "fetch failed"). */
+function errorText(e: unknown): string {
+  const err = e as Error
+  const cause = err.cause instanceof Error ? err.cause.message : null
+  return cause ? `${err.message} (${cause})` : err.message
 }
 
 async function diskFree(folder: string): Promise<number> {
@@ -92,7 +109,7 @@ export async function downloadFiles(o: DownloadOptions): Promise<DownloadResult>
   let p: DownloadProgress
   try {
     await mkdir(o.folder, { recursive: true })
-    await removePartFiles(o.folder)
+    await removePartFiles(o.folder, o.files.map(f => f.name))
     const sizes = await Promise.all(o.files.map(f => sizeOf(join(o.folder, f.name))))
     done = o.files.map((f, i) => sizes[i] === f.size)
     p = {
@@ -150,7 +167,7 @@ export async function downloadFiles(o: DownloadOptions): Promise<DownloadResult>
       })
       await pipeline(Readable.fromWeb(res.body as unknown as WebReadableStream), count, createWriteStream(part), { signal })
       if (got !== f.size) throw new Error(`expected ${f.size} bytes, got ${got}`)
-      await rename(part, join(o.folder, f.name))
+      await renameWhenFree(part, join(o.folder, f.name))
     } finally {
       clearTimeout(timer)
     }
@@ -172,7 +189,7 @@ export async function downloadFiles(o: DownloadOptions): Promise<DownloadResult>
           // best effort: the next run deletes leftover part files
         }
         if (o.signal?.aborted) return { kind: 'canceled' }
-        if (attempt >= delays.length) return { kind: 'error', message: `Could not download ${f.name}: ${(e as Error).message}` }
+        if (attempt >= delays.length) return { kind: 'error', message: `Could not download ${f.name}: ${errorText(e)}` }
         try {
           await sleep(delays[attempt], o.signal)
         } catch {

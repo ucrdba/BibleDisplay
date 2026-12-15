@@ -168,7 +168,8 @@ if (!app.requestSingleInstanceLock()) {
       library: new AudioLibrary(librivox),
       list: librivox.list,
       defaultLibrivoxFolder: join(app.getPath('documents'), 'Bible Display Audio'),
-      download: downloadFiles,
+      // Chromium's network stack, so downloads go through the Windows proxy settings and certificate store.
+      download: o => downloadFiles({ ...o, fetchImpl: (url, init) => net.fetch(url, init) }),
       onState: s => control?.webContents.send(IPC.evtAudioState, s),
       onProgress: d => control?.webContents.send(IPC.evtDownloadProgress, d),
     })

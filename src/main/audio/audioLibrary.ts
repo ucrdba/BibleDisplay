@@ -66,10 +66,12 @@ export class AudioLibrary {
   constructor(private readonly data: LibrivoxData) {}
 
   async rescan(ownFolder: string | null, librivoxFolder: string): Promise<void> {
-    this.own = ownFolder ? scanRecordings(await fileNames(ownFolder)) : EMPTY_SCAN
+    const own = ownFolder ? scanRecordings(await fileNames(ownFolder)) : EMPTY_SCAN
     const present = new Set<string>()
     for (const f of this.data.list.files) if ((await sizeOf(join(librivoxFolder, f.name))) === f.size) present.add(f.name)
     const chapters = this.data.timings?.chapters ?? {}
+    // Both at once, so overlapping rescans never leave one voice from each.
+    this.own = own
     this.librivox = new Set(Object.keys(chapters).filter(k => chapters[k].every(p => present.has(p.file))))
   }
 

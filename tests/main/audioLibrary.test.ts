@@ -6,6 +6,25 @@ import { AudioLibrary, loadLibrivoxData, type LibrivoxData } from '../../src/mai
 import { DEFAULT_AUDIO_PREFS } from '../../src/shared/audio'
 import { BOOKS } from '../../src/shared/books'
 
+/** Folders whose reads wait until their gate opens, to run two rescans side by side; `reached` hears of each wait. */
+const gates = vi.hoisted(() => new Map<string, Promise<void>>())
+const reached = vi.hoisted(() => ({ fn: (_folder: string) => {} }))
+vi.mock('node:fs/promises', async importOriginal => {
+  const real = await importOriginal<typeof import('node:fs/promises')>()
+  const wait = async (path: string) => {
+    for (const [folder, gate] of gates) {
+      if (!path.startsWith(folder)) continue
+      reached.fn(folder)
+      await gate
+    }
+  }
+  return {
+    ...real,
+    readdir: (async (path: string, o?: never) => (await wait(path), real.readdir(path, o))) as typeof real.readdir,
+    stat: (async (path: string) => (await wait(path), real.stat(path))) as typeof real.stat,
+  }
+})
+
 const ref = (osis: string, chapter: number) => ({ bookId: BOOKS.find(b => b.osis === osis)!.id, chapter })
 const dir = () => mkdtempSync(join(tmpdir(), 'lib-'))
 
@@ -55,6 +74,35 @@ describe('AudioLibrary', () => {
     writeFileSync(join(lv, 'bible_103_kjv_64kb.mp3'), '123456')
     await lib.rescan(null, lv)
     expect(lib.summary().librivox.count).toBe(3)
+  })
+
+  it('keeps both voices from the same look at the folders when two overlap', async () => {
+    const ownA = dir()
+    writeFileSync(join(ownA, 'Acts 09.mp3'), 'x')
+    const lvA = dir()
+    writeFileSync(join(lvA, 'bible_102_kjv_64kb.mp3'), '1234')
+    const ownB = dir()
+    let openA!: () => void
+    let openB!: () => void
+    gates.set(lvA, new Promise(r => (openA = r)))
+    gates.set(ownB, new Promise(r => (openB = r)))
+    try {
+      const lib = new AudioLibrary(DATA)
+      const atLvA = new Promise<void>(r => (reached.fn = f => f === lvA && r()))
+      const first = lib.rescan(ownA, lvA)
+      // The first pass has read its own folder and is waiting on the LibriVox one.
+      await atLvA
+      const second = lib.rescan(ownB, dir())
+      openB()
+      await second
+      openA()
+      await first
+      expect(lib.summary().own.count).toBe(1)
+      expect(lib.summary().librivox.count).toBe(1)
+    } finally {
+      gates.clear()
+      reached.fn = () => {}
+    }
   })
 
   it('says what plays for a chapter, filling gaps from the other voice', async () => {

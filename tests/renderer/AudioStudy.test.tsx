@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { AudioState, ChapterAudio } from '../../src/shared/audio'
 import type { ChapterRef } from '../../src/shared/chapters'
+import { DEFAULT_STUDY_PREFS } from '../../src/shared/studyPrefs'
 import type { RefGroup } from '../../src/shared/types'
 import { fakeAudios } from '../helpers/fakeAudio'
 import { FAKE_AUDIO_STATE, fakeGroups } from '../helpers/fakeControlApi'
@@ -75,6 +76,27 @@ describe('audio in the study window', () => {
     await settle()
     expect(title()).toBe('Genesis 2')
     expect(getChapterAudio).toHaveBeenLastCalledWith({ bookId: 1, chapter: 2 })
+    expect(el().paused).toBe(false)
+    expect(api.present.mock.calls.length).toBe(sent)
+  })
+
+  it('auto-continue with Follow ticked sends nothing more to the display', async () => {
+    const state: AudioState = { ...READY, prefs: { ...READY.prefs, autoContinue: true } }
+    const getChapterAudio = vi.fn(audioFor)
+    const api = await openStudyWindow({
+      getAudioState: async () => state,
+      getChapterAudio,
+      getStudyPrefs: async () => ({ ...DEFAULT_STUDY_PREFS, follow: true }),
+    })
+    await show('jn 3:16')
+    await click(button('Present ▶'))
+    expect(find<HTMLInputElement>('.present-bar__follow input')!.checked).toBe(true)
+    const sent = api.present.mock.calls.length
+    await click(find('.audio-bar button[aria-label="Play"]'))
+    await settle(() => el().fire('ended'))
+    await settle()
+    expect(title()).toBe('John 4')
+    expect(getChapterAudio).toHaveBeenLastCalledWith(JOHN_4)
     expect(el().paused).toBe(false)
     expect(api.present.mock.calls.length).toBe(sent)
   })

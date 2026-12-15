@@ -1,3 +1,4 @@
+import { dirname } from 'node:path'
 import { normalizeAudioPrefs, type AudioPrefs, type AudioSource, type AudioState, type ChapterAudio, type DownloadState } from '../../shared/audio'
 import type { LibrivoxList } from '../../shared/audioTimings'
 import type { ChapterRef } from '../../shared/chapters'
@@ -13,6 +14,7 @@ export interface AudioServiceDeps {
   store: AudioPrefsStore
   library: AudioLibrary
   list: LibrivoxList
+  /** Inside the user's Documents folder. */
   defaultLibrivoxFolder: string
   download(o: DownloadOptions): Promise<DownloadResult>
   /** Settings, folders or the download's outcome changed. */
@@ -54,7 +56,7 @@ export class AudioService {
 
   /** Deletes unfinished downloads left by the last run, and looks at both folders. */
   async init(): Promise<void> {
-    await removePartFiles(this.folders().librivox!)
+    await removePartFiles(this.folders().librivox!, this.d.list.files.map(f => f.name))
     await this.rescan()
   }
 
@@ -89,7 +91,9 @@ export class AudioService {
   }
 
   async chooseFolder(kind: AudioSource, pick: (start: string) => Promise<string | null>): Promise<AudioState> {
-    const chosen = await pick(this.folders()[kind] ?? this.d.defaultLibrivoxFolder)
+    // With no folder yet, recordings start from Documents, and the download from its usual place there.
+    const start = this.folders()[kind] ?? (kind === 'own' ? dirname(this.d.defaultLibrivoxFolder) : this.d.defaultLibrivoxFolder)
+    const chosen = await pick(start)
     if (!chosen) return this.state()
     return this.setPrefs(kind === 'own' ? { ownFolder: chosen } : { librivoxFolder: chosen })
   }

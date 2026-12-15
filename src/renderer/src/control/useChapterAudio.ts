@@ -31,10 +31,9 @@ export interface ChapterAudioView {
   seek(t: number): void
 }
 
-/** The same voice and the same stretches of the same files. */
+/** The same stretches of the same files. The voice's wording may differ (recordings renamed): that alone keeps playing. */
 const sameAudio = (a: ChapterAudio, b: ChapterAudio) =>
   a.source === b.source &&
-  a.voice === b.voice &&
   a.parts.length === b.parts.length &&
   a.parts.every((p, i) => p.url === b.parts[i].url && p.start === b.parts[i].start && p.end === b.parts[i].end)
 
