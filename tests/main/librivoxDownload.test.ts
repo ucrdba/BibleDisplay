@@ -126,6 +126,29 @@ describe('downloadFiles', () => {
     expect(seen).toEqual([])
   })
 
+  it('treats a silent connection as a failed attempt and retries it', async () => {
+    plan[FILES[0].name] = ['stall', 'stall', 'stall', 'stall']
+    const { dir, result } = await run({ stallMs: 200 })
+    expect(result.kind).toBe('error')
+    expect(seen.filter(n => n === FILES[0].name)).toHaveLength(4)
+    expect(readdirSync(dir)).toEqual([])
+  })
+
+  it('recovers when a later attempt after a stall succeeds', async () => {
+    plan[FILES[0].name] = ['stall']
+    const { dir, result } = await run({ stallMs: 200 })
+    expect(result).toEqual({ kind: 'done' })
+    expect(readdirSync(dir).sort()).toEqual(FILES.map(f => f.name))
+  })
+
+  it('returns an error instead of rejecting when the folder cannot be created', async () => {
+    const file = join(folder(), 'plain')
+    writeFileSync(file, 'x')
+    const { result } = await run({ folder: join(file, 'sub') })
+    expect(result.kind).toBe('error')
+    expect((result as { message: string }).message).toContain('Could not use the folder')
+  })
+
   it('creates the folder', async () => {
     const dir = join(folder(), 'new', 'place')
     const { result } = await run({ folder: dir })
