@@ -6,3 +6,4 @@ release/
 data/source/
 *.db-journal
 .claude/worktrees/
+resources/maps/*.jpg

@@ -1,0 +1,1698 @@
+{
+  "version": 1,
+  "maps": [
+    {
+      "id": "biblica-holy-land",
+      "title": "The Holy Land (relief)",
+      "source": "biblica",
+      "period": "The Holy Land",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 2013,
+      "height": 3000,
+      "chapters": []
+    },
+    {
+      "id": "biblica-patriarchs",
+      "title": "The World of the Patriarchs",
+      "source": "biblica",
+      "period": "Patriarchs and Exodus",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2043,
+      "chapters": [
+        {
+          "bookId": 1,
+          "from": 11,
+          "to": 50,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-exodus",
+      "title": "The Exodus and Conquest of Canaan",
+      "source": "biblica",
+      "period": "Patriarchs and Exodus",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 2011,
+      "height": 3000,
+      "chapters": [
+        {
+          "bookId": 2,
+          "from": 12,
+          "to": 19,
+          "weight": 1
+        },
+        {
+          "bookId": 4,
+          "from": 10,
+          "to": 36,
+          "weight": 1
+        },
+        {
+          "bookId": 5,
+          "from": 1,
+          "to": 3,
+          "weight": 2
+        },
+        {
+          "bookId": 6,
+          "from": 1,
+          "to": 12,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-tribes",
+      "title": "The Twelve Tribes of Israel",
+      "source": "biblica",
+      "period": "Tribes and Judges",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 2011,
+      "height": 3000,
+      "chapters": [
+        {
+          "bookId": 6,
+          "from": 13,
+          "to": 21,
+          "weight": 1
+        },
+        {
+          "bookId": 7,
+          "from": 1,
+          "to": 21,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "biblica-united-kingdom",
+      "title": "The Kingdoms of Saul, David and Solomon",
+      "source": "biblica",
+      "period": "Kings and Prophets",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 2022,
+      "height": 3000,
+      "chapters": [
+        {
+          "bookId": 9,
+          "from": 9,
+          "to": 31,
+          "weight": 1
+        },
+        {
+          "bookId": 10,
+          "from": 1,
+          "to": 24,
+          "weight": 1
+        },
+        {
+          "bookId": 11,
+          "from": 1,
+          "to": 11,
+          "weight": 1
+        },
+        {
+          "bookId": 13,
+          "from": 10,
+          "to": 29,
+          "weight": 2
+        },
+        {
+          "bookId": 14,
+          "from": 1,
+          "to": 9,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "biblica-divided-kingdom",
+      "title": "The Kingdoms of Israel and Judah",
+      "source": "biblica",
+      "period": "Kings and Prophets",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 2022,
+      "height": 3000,
+      "chapters": [
+        {
+          "bookId": 11,
+          "from": 12,
+          "to": 22,
+          "weight": 1
+        },
+        {
+          "bookId": 12,
+          "from": 1,
+          "to": 17,
+          "weight": 1
+        },
+        {
+          "bookId": 14,
+          "from": 10,
+          "to": 28,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "biblica-prophets",
+      "title": "The Prophets of Judah and Israel",
+      "source": "biblica",
+      "period": "Kings and Prophets",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 2006,
+      "height": 3000,
+      "chapters": [
+        {
+          "bookId": 23,
+          "from": 1,
+          "to": 39,
+          "weight": 2
+        },
+        {
+          "bookId": 28,
+          "from": 1,
+          "to": 14,
+          "weight": 2
+        },
+        {
+          "bookId": 30,
+          "from": 1,
+          "to": 9,
+          "weight": 2
+        },
+        {
+          "bookId": 32,
+          "from": 1,
+          "to": 4,
+          "weight": 2
+        },
+        {
+          "bookId": 33,
+          "from": 1,
+          "to": 7,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "biblica-assyria",
+      "title": "The Assyrian Empire, about 700 BC",
+      "source": "biblica",
+      "period": "Empires and Exile",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2027,
+      "chapters": [
+        {
+          "bookId": 12,
+          "from": 15,
+          "to": 20,
+          "weight": 1
+        },
+        {
+          "bookId": 23,
+          "from": 36,
+          "to": 37,
+          "weight": 1
+        },
+        {
+          "bookId": 34,
+          "from": 1,
+          "to": 3,
+          "weight": 1
+        },
+        {
+          "bookId": 32,
+          "from": 1,
+          "to": 4,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "biblica-babylon",
+      "title": "The Babylonian Empire, about 600 BC",
+      "source": "biblica",
+      "period": "Empires and Exile",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2011,
+      "chapters": [
+        {
+          "bookId": 12,
+          "from": 24,
+          "to": 25,
+          "weight": 1
+        },
+        {
+          "bookId": 14,
+          "from": 36,
+          "to": 36,
+          "weight": 1
+        },
+        {
+          "bookId": 24,
+          "from": 39,
+          "to": 52,
+          "weight": 2
+        },
+        {
+          "bookId": 27,
+          "from": 1,
+          "to": 5,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-persia",
+      "title": "The Persian Empire, about 450 BC",
+      "source": "biblica",
+      "period": "Empires and Exile",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2010,
+      "chapters": [
+        {
+          "bookId": 15,
+          "from": 1,
+          "to": 10,
+          "weight": 1
+        },
+        {
+          "bookId": 16,
+          "from": 1,
+          "to": 13,
+          "weight": 1
+        },
+        {
+          "bookId": 17,
+          "from": 1,
+          "to": 10,
+          "weight": 1
+        },
+        {
+          "bookId": 27,
+          "from": 6,
+          "to": 12,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "biblica-early-spread",
+      "title": "The Early Spread of Christianity",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 2022,
+      "height": 3000,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 2,
+          "to": 2,
+          "weight": 2
+        },
+        {
+          "bookId": 44,
+          "from": 8,
+          "to": 12,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "biblica-paul-missionary-journeys",
+      "title": "Paul's Missionary Journeys",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2058,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 13,
+          "to": 28,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "biblica-roman-church",
+      "title": "The Roman Empire and the Early Church",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 1995,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 27,
+          "to": 28,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "biblica-roman-empire",
+      "title": "The Roman Empire",
+      "source": "biblica",
+      "period": "Life of Jesus",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 42,
+          "from": 2,
+          "to": 3,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "biblica-christianity-east",
+      "title": "Early Christianity in the East",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 2,
+          "to": 2,
+          "weight": 2
+        },
+        {
+          "bookId": 44,
+          "from": 8,
+          "to": 11,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "biblica-christianity-west",
+      "title": "Early Christianity in the West",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 1920,
+      "height": 2560,
+      "chapters": [
+        {
+          "bookId": 45,
+          "from": 1,
+          "to": 1,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "biblica-pauls-journeys",
+      "title": "Paul's Journeys",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 13,
+          "to": 28,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "biblica-antioch",
+      "title": "Antioch",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 1920,
+      "height": 2560,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 11,
+          "to": 11,
+          "weight": 2
+        },
+        {
+          "bookId": 44,
+          "from": 13,
+          "to": 15,
+          "weight": 2
+        },
+        {
+          "bookId": 48,
+          "from": 2,
+          "to": 2,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "biblica-athens",
+      "title": "Athens",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 3000,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 17,
+          "to": 17,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-corinth",
+      "title": "Corinth",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 1920,
+      "height": 2560,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 18,
+          "to": 18,
+          "weight": 1
+        },
+        {
+          "bookId": 46,
+          "from": 1,
+          "to": 16,
+          "weight": 2
+        },
+        {
+          "bookId": 47,
+          "from": 1,
+          "to": 13,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "biblica-ephesus",
+      "title": "Ephesus",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 19,
+          "to": 19,
+          "weight": 1
+        },
+        {
+          "bookId": 49,
+          "from": 1,
+          "to": 6,
+          "weight": 2
+        },
+        {
+          "bookId": 66,
+          "from": 2,
+          "to": 2,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "biblica-caesarea",
+      "title": "Caesarea",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 1920,
+      "height": 2560,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 10,
+          "to": 10,
+          "weight": 2
+        },
+        {
+          "bookId": 44,
+          "from": 23,
+          "to": 26,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-rome",
+      "title": "Rome",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 28,
+          "to": 28,
+          "weight": 2
+        },
+        {
+          "bookId": 45,
+          "from": 1,
+          "to": 16,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "biblica-acts-2",
+      "title": "Acts 2",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 1500,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 2,
+          "to": 2,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-acts-6",
+      "title": "Acts 6",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 1920,
+      "height": 1280,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 6,
+          "to": 7,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-acts-8",
+      "title": "Acts 8",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 1920,
+      "height": 2560,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 8,
+          "to": 8,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-acts-9",
+      "title": "Acts 9",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 1920,
+      "height": 2560,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 9,
+          "to": 9,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-acts-9-11",
+      "title": "Acts 9–11",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 1920,
+      "height": 2560,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 9,
+          "to": 11,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-acts-11",
+      "title": "Acts 11",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 1920,
+      "height": 2560,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 11,
+          "to": 11,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-acts-12",
+      "title": "Acts 12",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 1920,
+      "height": 1920,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 12,
+          "to": 12,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-acts-13",
+      "title": "Acts 13",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 13,
+          "to": 13,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-acts-14",
+      "title": "Acts 14",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 14,
+          "to": 14,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-acts-15",
+      "title": "Acts 15",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 1920,
+      "height": 2560,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 15,
+          "to": 15,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-acts-16",
+      "title": "Acts 16",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 16,
+          "to": 16,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-acts-16-18",
+      "title": "Acts 16–18",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 16,
+          "to": 18,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-acts-18",
+      "title": "Acts 18",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 18,
+          "to": 18,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-acts-19-20",
+      "title": "Acts 19–20",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 19,
+          "to": 20,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-acts-21",
+      "title": "Acts 21",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 21,
+          "to": 21,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-acts-23",
+      "title": "Acts 23",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 1920,
+      "height": 2560,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 23,
+          "to": 23,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-acts-27",
+      "title": "Acts 27",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 27,
+          "to": 27,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-acts-28",
+      "title": "Acts 28",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 1920,
+      "height": 2560,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 28,
+          "to": 28,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-letters",
+      "title": "The Letters: overview",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 45,
+          "from": 1,
+          "to": 16,
+          "weight": 2
+        },
+        {
+          "bookId": 46,
+          "from": 1,
+          "to": 16,
+          "weight": 2
+        },
+        {
+          "bookId": 47,
+          "from": 1,
+          "to": 13,
+          "weight": 2
+        },
+        {
+          "bookId": 48,
+          "from": 1,
+          "to": 6,
+          "weight": 2
+        },
+        {
+          "bookId": 49,
+          "from": 1,
+          "to": 6,
+          "weight": 2
+        },
+        {
+          "bookId": 50,
+          "from": 1,
+          "to": 4,
+          "weight": 2
+        },
+        {
+          "bookId": 51,
+          "from": 1,
+          "to": 4,
+          "weight": 2
+        },
+        {
+          "bookId": 52,
+          "from": 1,
+          "to": 5,
+          "weight": 2
+        },
+        {
+          "bookId": 53,
+          "from": 1,
+          "to": 3,
+          "weight": 2
+        },
+        {
+          "bookId": 54,
+          "from": 1,
+          "to": 6,
+          "weight": 2
+        },
+        {
+          "bookId": 55,
+          "from": 1,
+          "to": 4,
+          "weight": 2
+        },
+        {
+          "bookId": 56,
+          "from": 1,
+          "to": 3,
+          "weight": 2
+        },
+        {
+          "bookId": 57,
+          "from": 1,
+          "to": 1,
+          "weight": 2
+        },
+        {
+          "bookId": 58,
+          "from": 1,
+          "to": 13,
+          "weight": 2
+        },
+        {
+          "bookId": 59,
+          "from": 1,
+          "to": 5,
+          "weight": 2
+        },
+        {
+          "bookId": 60,
+          "from": 1,
+          "to": 5,
+          "weight": 2
+        },
+        {
+          "bookId": 61,
+          "from": 1,
+          "to": 3,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "biblica-romans",
+      "title": "Romans",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 45,
+          "from": 1,
+          "to": 16,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-corinthians",
+      "title": "Corinthians",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 46,
+          "from": 1,
+          "to": 16,
+          "weight": 1
+        },
+        {
+          "bookId": 47,
+          "from": 1,
+          "to": 13,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-galatians",
+      "title": "Galatians",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 48,
+          "from": 1,
+          "to": 6,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-philippians",
+      "title": "Philippians",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 50,
+          "from": 1,
+          "to": 4,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-colossians",
+      "title": "Colossians",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 51,
+          "from": 1,
+          "to": 4,
+          "weight": 1
+        },
+        {
+          "bookId": 57,
+          "from": 1,
+          "to": 1,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-thessalonians",
+      "title": "Thessalonians",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 52,
+          "from": 1,
+          "to": 5,
+          "weight": 1
+        },
+        {
+          "bookId": 53,
+          "from": 1,
+          "to": 3,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-timothy",
+      "title": "Timothy",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 54,
+          "from": 1,
+          "to": 6,
+          "weight": 1
+        },
+        {
+          "bookId": 55,
+          "from": 1,
+          "to": 4,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-titus",
+      "title": "Titus",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 56,
+          "from": 1,
+          "to": 3,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-peter",
+      "title": "Peter",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 3000,
+      "height": 2250,
+      "chapters": [
+        {
+          "bookId": 60,
+          "from": 1,
+          "to": 5,
+          "weight": 1
+        },
+        {
+          "bookId": 61,
+          "from": 1,
+          "to": 3,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "biblica-revelation",
+      "title": "Revelation",
+      "source": "biblica",
+      "period": "Acts and the Letters",
+      "credit": "Map: Biblica, Inc., open.bible, CC BY-SA 4.0",
+      "width": 1920,
+      "height": 2880,
+      "chapters": [
+        {
+          "bookId": 66,
+          "from": 1,
+          "to": 3,
+          "weight": 1
+        },
+        {
+          "bookId": 66,
+          "from": 4,
+          "to": 22,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "smith-before-israel",
+      "title": "Palestine before the coming of Israel",
+      "source": "smith1915",
+      "period": "Patriarchs and Exodus",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 960,
+      "height": 1528,
+      "chapters": [
+        {
+          "bookId": 1,
+          "from": 12,
+          "to": 50,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "smith-judges",
+      "title": "Israel's settlement and the Judges",
+      "source": "smith1915",
+      "period": "Tribes and Judges",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 960,
+      "height": 1530,
+      "chapters": [
+        {
+          "bookId": 6,
+          "from": 13,
+          "to": 24,
+          "weight": 2
+        },
+        {
+          "bookId": 7,
+          "from": 1,
+          "to": 21,
+          "weight": 1
+        },
+        {
+          "bookId": 8,
+          "from": 1,
+          "to": 4,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "smith-saul",
+      "title": "Palestine in the time of Saul",
+      "source": "smith1915",
+      "period": "Kings and Prophets",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 1871,
+      "height": 3000,
+      "chapters": [
+        {
+          "bookId": 9,
+          "from": 9,
+          "to": 31,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "smith-david-solomon",
+      "title": "Palestine under David and Solomon",
+      "source": "smith1915",
+      "period": "Kings and Prophets",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 960,
+      "height": 1524,
+      "chapters": [
+        {
+          "bookId": 10,
+          "from": 1,
+          "to": 24,
+          "weight": 1
+        },
+        {
+          "bookId": 11,
+          "from": 1,
+          "to": 11,
+          "weight": 1
+        },
+        {
+          "bookId": 13,
+          "from": 11,
+          "to": 29,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "smith-elijah-elisha",
+      "title": "Palestine in the times of Elijah and Elisha",
+      "source": "smith1915",
+      "period": "Kings and Prophets",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 960,
+      "height": 1539,
+      "chapters": [
+        {
+          "bookId": 11,
+          "from": 17,
+          "to": 22,
+          "weight": 1
+        },
+        {
+          "bookId": 12,
+          "from": 1,
+          "to": 13,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "smith-to-exile",
+      "title": "Palestine from 720 BC to the exile of Judah",
+      "source": "smith1915",
+      "period": "Empires and Exile",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 1883,
+      "height": 3000,
+      "chapters": [
+        {
+          "bookId": 12,
+          "from": 18,
+          "to": 25,
+          "weight": 1
+        },
+        {
+          "bookId": 14,
+          "from": 29,
+          "to": 36,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "smith-persians",
+      "title": "Palestine under the Persians",
+      "source": "smith1915",
+      "period": "Empires and Exile",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 1868,
+      "height": 3000,
+      "chapters": [
+        {
+          "bookId": 15,
+          "from": 1,
+          "to": 10,
+          "weight": 2
+        },
+        {
+          "bookId": 16,
+          "from": 1,
+          "to": 13,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "smith-maccabees",
+      "title": "Palestine under the Maccabees",
+      "source": "smith1915",
+      "period": "Empires and Exile",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 1887,
+      "height": 3000,
+      "chapters": []
+    },
+    {
+      "id": "smith-jannaeus",
+      "title": "Palestine under Alexander Jannaeus and Queen Alexandra",
+      "source": "smith1915",
+      "period": "Empires and Exile",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 960,
+      "height": 1543,
+      "chapters": []
+    },
+    {
+      "id": "smith-pompey",
+      "title": "Palestine after Pompey's rearrangement",
+      "source": "smith1915",
+      "period": "Empires and Exile",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 960,
+      "height": 1529,
+      "chapters": []
+    },
+    {
+      "id": "smith-antony",
+      "title": "Palestine under Mark Antony",
+      "source": "smith1915",
+      "period": "Empires and Exile",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 960,
+      "height": 1528,
+      "chapters": []
+    },
+    {
+      "id": "smith-herod",
+      "title": "Palestine under Herod the Great",
+      "source": "smith1915",
+      "period": "Life of Jesus",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 960,
+      "height": 1538,
+      "chapters": [
+        {
+          "bookId": 40,
+          "from": 2,
+          "to": 2,
+          "weight": 1
+        },
+        {
+          "bookId": 42,
+          "from": 1,
+          "to": 1,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "smith-time-of-christ",
+      "title": "Palestine in the time of Christ",
+      "source": "smith1915",
+      "period": "Life of Jesus",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 960,
+      "height": 1525,
+      "chapters": [
+        {
+          "bookId": 40,
+          "from": 1,
+          "to": 28,
+          "weight": 1
+        },
+        {
+          "bookId": 41,
+          "from": 1,
+          "to": 16,
+          "weight": 1
+        },
+        {
+          "bookId": 42,
+          "from": 1,
+          "to": 24,
+          "weight": 1
+        },
+        {
+          "bookId": 43,
+          "from": 1,
+          "to": 21,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "smith-procurators",
+      "title": "Palestine under the Roman procurators",
+      "source": "smith1915",
+      "period": "Life of Jesus",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 960,
+      "height": 1522,
+      "chapters": [
+        {
+          "bookId": 42,
+          "from": 3,
+          "to": 3,
+          "weight": 2
+        },
+        {
+          "bookId": 44,
+          "from": 1,
+          "to": 12,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "smith-agrippa-1",
+      "title": "Palestine in the time of Agrippa I",
+      "source": "smith1915",
+      "period": "Acts and the Letters",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 960,
+      "height": 1519,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 12,
+          "to": 12,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "smith-agrippa-2",
+      "title": "Palestine in the time of Agrippa II",
+      "source": "smith1915",
+      "period": "Acts and the Letters",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 960,
+      "height": 1542,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 25,
+          "to": 26,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "smith-paul",
+      "title": "St. Paul's travels",
+      "source": "smith1915",
+      "period": "Acts and the Letters",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 1280,
+      "height": 797,
+      "chapters": [
+        {
+          "bookId": 44,
+          "from": 13,
+          "to": 28,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "smith-seven-churches",
+      "title": "Asia Minor and the seven churches",
+      "source": "smith1915",
+      "period": "Acts and the Letters",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 1280,
+      "height": 797,
+      "chapters": [
+        {
+          "bookId": 66,
+          "from": 1,
+          "to": 3,
+          "weight": 1
+        }
+      ]
+    },
+    {
+      "id": "smith-expansion",
+      "title": "The expansion of Christianity",
+      "source": "smith1915",
+      "period": "Acts and the Letters",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 960,
+      "height": 778,
+      "chapters": []
+    },
+    {
+      "id": "smith-western-asia",
+      "title": "Western Asia, 4th to 2nd centuries BC",
+      "source": "smith1915",
+      "period": "Empires and Exile",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 1280,
+      "height": 811,
+      "chapters": [
+        {
+          "bookId": 27,
+          "from": 8,
+          "to": 8,
+          "weight": 2
+        },
+        {
+          "bookId": 27,
+          "from": 11,
+          "to": 11,
+          "weight": 2
+        }
+      ]
+    },
+    {
+      "id": "smith-eusebius",
+      "title": "Palestine in the 4th century (Eusebius and Jerome)",
+      "source": "smith1915",
+      "period": "The Holy Land",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 1818,
+      "height": 3000,
+      "chapters": []
+    },
+    {
+      "id": "smith-roads",
+      "title": "Palestine: hills and roads",
+      "source": "smith1915",
+      "period": "The Holy Land",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 1920,
+      "height": 2500,
+      "chapters": []
+    },
+    {
+      "id": "smith-phoenicia",
+      "title": "Phoenicia and Lebanon",
+      "source": "smith1915",
+      "period": "The Holy Land",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 1920,
+      "height": 2405,
+      "chapters": []
+    },
+    {
+      "id": "smith-galilee",
+      "title": "Galilee",
+      "source": "smith1915",
+      "period": "The Holy Land",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 3000,
+      "height": 2345,
+      "chapters": []
+    },
+    {
+      "id": "smith-samaria-judaea",
+      "title": "Samaria and Judaea",
+      "source": "smith1915",
+      "period": "The Holy Land",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 1920,
+      "height": 2503,
+      "chapters": []
+    },
+    {
+      "id": "smith-gilead-ammon",
+      "title": "Gilead and Ammon",
+      "source": "smith1915",
+      "period": "The Holy Land",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 3000,
+      "height": 2523,
+      "chapters": []
+    },
+    {
+      "id": "smith-negeb",
+      "title": "Beersheba and the Negeb",
+      "source": "smith1915",
+      "period": "The Holy Land",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 3000,
+      "height": 2496,
+      "chapters": []
+    },
+    {
+      "id": "smith-moab",
+      "title": "Moab and the Dead Sea",
+      "source": "smith1915",
+      "period": "The Holy Land",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 1920,
+      "height": 2431,
+      "chapters": []
+    },
+    {
+      "id": "smith-jerusalem",
+      "title": "Jerusalem at different periods",
+      "source": "smith1915",
+      "period": "The Holy Land",
+      "credit": "Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915",
+      "width": 3000,
+      "height": 2480,
+      "chapters": [
+        {
+          "bookId": 10,
+          "from": 5,
+          "to": 5,
+          "weight": 2
+        },
+        {
+          "bookId": 16,
+          "from": 2,
+          "to": 3,
+          "weight": 2
+        }
+      ]
+    }
+  ]
+}

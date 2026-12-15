@@ -16,9 +16,11 @@
     "test:watch": "cross-env ELECTRON_RUN_AS_NODE=1 electron node_modules/vitest/vitest.mjs",
     "import-kjv": "esbuild data/import-kjv.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --outfile=out/import-kjv.cjs && cross-env ELECTRON_RUN_AS_NODE=1 electron out/import-kjv.cjs",
     "import-strongs": "esbuild data/import-strongs.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --outfile=out/import-strongs.cjs && cross-env ELECTRON_RUN_AS_NODE=1 electron out/import-strongs.cjs",
+    "import-maps": "esbuild data/import-maps.ts --bundle --platform=node --format=cjs --external:sharp --outfile=out/import-maps.cjs && node out/import-maps.cjs",
+    "check-maps": "node scripts/check-maps.mjs",
     "icons": "node scripts/make-icons.mjs",
     "postinstall": "electron-rebuild -f -w better-sqlite3",
-    "dist": "npm version patch --no-git-tag-version && npm run build && electron-builder --win"
+    "dist": "node scripts/check-maps.mjs && npm version patch --no-git-tag-version && npm run build && electron-builder --win"
   },
   "dependencies": {
     "better-sqlite3": "^13.0.3",
@@ -43,6 +45,7 @@
     "png-to-ico": "^3.0.2",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
+    "sharp": "^0.35.6",
     "typescript": "^7.0.2",
     "vite": "^7.3.6",
     "vitest": "^5.0.2"
@@ -77,6 +80,15 @@
       {
         "from": "LICENSE.txt",
         "to": "LICENSE.txt"
+      },
+      {
+        "from": "MAPS-LICENSE.txt",
+        "to": "MAPS-LICENSE.txt"
+      },
+      {
+        "from": "resources/maps",
+        "to": "maps",
+        "filter": ["catalog.json", "*.jpg"]
       }
     ],
     "asarUnpack": [

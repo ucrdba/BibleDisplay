@@ -1,0 +1,26 @@
+Maps in Bible Display
+
+Bible Display includes maps from two sources. They are not covered by
+LICENSE.txt; the rest of Bible Display is.
+
+1. Biblica Open Bible Maps
+
+   Copyright (c) 2019 Biblica, Inc.
+   Licensed under the Creative Commons Attribution-ShareAlike 4.0
+   International License (CC BY-SA 4.0):
+   https://creativecommons.org/licenses/by-sa/4.0/
+
+   The original work by Biblica, Inc. is available for free at
+   www.biblica.com and open.bible.
+
+   Changes: each map was reduced in size (its longer side to at most
+   3000 pixels) and saved as a JPEG picture. Nothing else was changed.
+   These copies are shared under the same license.
+
+2. G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography
+   of the Holy Land (1915)
+
+   These maps are in the public domain. They were reduced in size and
+   saved as JPEG pictures.
+
+All the maps were taken from Wikimedia Commons (commons.wikimedia.org).
