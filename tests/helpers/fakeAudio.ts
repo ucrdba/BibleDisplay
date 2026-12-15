@@ -10,6 +10,7 @@ export class FakeAudio implements AudioLike {
   src = ''
   currentTime = 0
   playbackRate = 1
+  defaultPlaybackRate = 1
   preservesPitch = false
   duration = NaN
   paused = true
@@ -30,7 +31,11 @@ export class FakeAudio implements AudioLike {
     this.paused = true
   }
 
-  load() {}
+  /** Like a real element: loading a file resets the time and the rate. */
+  load() {
+    this.currentTime = 0
+    this.playbackRate = this.defaultPlaybackRate
+  }
 
   addEventListener(type: Ev, cb: () => void) {
     if (!this.listeners.has(type)) this.listeners.set(type, new Set())

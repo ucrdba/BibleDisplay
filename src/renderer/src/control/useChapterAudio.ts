@@ -31,6 +31,13 @@ export interface ChapterAudioView {
   seek(t: number): void
 }
 
+/** The same voice and the same stretches of the same files. */
+const sameAudio = (a: ChapterAudio, b: ChapterAudio) =>
+  a.source === b.source &&
+  a.voice === b.voice &&
+  a.parts.length === b.parts.length &&
+  a.parts.every((p, i) => p.url === b.parts[i].url && p.start === b.parts[i].start && p.end === b.parts[i].end)
+
 const TICK_MS = 50
 /** A part counts as finished this close to its end. */
 const END_SLACK = 0.02
@@ -48,7 +55,8 @@ export function useChapterAudio(o: ChapterAudioOptions): ChapterAudioView {
 
   // What the clock and the element's events need, always current. index: the part playing; loadedIndex: the part
   // whose file is in the element; pendingTime: where to go in that file once it has loaded.
-  const s = useRef({ audio, status, position, lengths, index: 0, loadedIndex: -1, pendingTime: 0, o })
+  // load: counts loads, so a play() that fails after the element moved on to another file is not taken as an error.
+  const s = useRef({ audio, status, position, lengths, index: 0, loadedIndex: -1, pendingTime: 0, load: 0, o })
   s.current.audio = audio
   s.current.status = status
   s.current.position = position
@@ -57,6 +65,8 @@ export function useChapterAudio(o: ChapterAudioOptions): ChapterAudioView {
 
   /** The key of the chapter auto-continue moved to; it starts by itself. */
   const continueInto = useRef<string | null>(null)
+  /** The chapter and set-up the element holds audio for, so a library change alone can keep it playing. */
+  const loadedFor = useRef('')
 
   /** Pauses only a playing element: pausing an idle one does nothing, and jsdom reports it as not implemented. */
   const stop = () => {
@@ -72,12 +82,25 @@ export function useChapterAudio(o: ChapterAudioOptions): ChapterAudioView {
       return
     }
     s.current.loadedIndex = index
+    s.current.load++
     el.src = a.parts[index].url
     el.load()
+    // Loading resets the rate to the default rate.
+    applySpeed()
+  }
+
+  const applySpeed = () => {
+    el.defaultPlaybackRate = s.current.o.speed
+    el.playbackRate = s.current.o.speed
   }
 
   const resume = () => {
-    void el.play().catch(() => setStatus('error'))
+    const load = s.current.load
+    void el.play().catch((e: unknown) => {
+      // A pause or a new file interrupts a pending play(); that is not a fault in the file.
+      if ((e as { name?: string } | null)?.name === 'AbortError' || load !== s.current.load) return
+      setStatus('error')
+    })
   }
 
   const play = (t: number) => {
@@ -85,7 +108,7 @@ export function useChapterAudio(o: ChapterAudioOptions): ChapterAudioView {
     if (!a) return
     const { index, fileTime } = locate(a.parts, s.current.lengths, t)
     loadPart(index, fileTime)
-    el.playbackRate = s.current.o.speed
+    applySpeed()
     resume()
     setStatus('playing')
   }
@@ -119,14 +142,22 @@ export function useChapterAudio(o: ChapterAudioOptions): ChapterAudioView {
   // Load the chapter's audio whenever the chapter or the library changes.
   const key = o.chapter ? chapterKey(o.chapter) : ''
   useEffect(() => {
-    stop()
     const autoplay = continueInto.current !== null && continueInto.current === key
     continueInto.current = null
-    setPosition(0)
-    setAudio(null)
-    s.current.audio = null
-    s.current.loadedIndex = -1
-    s.current.index = 0
+    const forKey = `${o.configured} ${key}`
+    // Only the library changed and this chapter's audio is in hand: keep playing if the audio is the same.
+    const keep = loadedFor.current === forKey && s.current.audio !== null && s.current.status !== 'error'
+    loadedFor.current = forKey
+    const reset = () => {
+      stop()
+      s.current.load++
+      setPosition(0)
+      setAudio(null)
+      s.current.audio = null
+      s.current.loadedIndex = -1
+      s.current.index = 0
+    }
+    if (!keep) reset()
     if (!o.chapter) {
       setStatus('none')
       return
@@ -135,23 +166,35 @@ export function useChapterAudio(o: ChapterAudioOptions): ChapterAudioView {
       setStatus('unset')
       return
     }
-    setStatus('loading')
+    if (!keep) setStatus('loading')
     let live = true
-    void window.bible.control.getChapterAudio(o.chapter).then(a => {
-      if (!live) return
-      s.current.audio = a
-      s.current.lengths = []
-      setAudio(a)
-      setLengths([])
-      if (!a) {
-        setStatus('none')
-        return
-      }
-      loadPart(0, a.parts[0].start)
-      // A part with no end needs its file's length before the bar can show it.
-      setStatus(a.parts.some(p => p.end === null) ? 'loading' : 'ready')
-      if (autoplay) play(0)
-    })
+    void window.bible.control
+      .getChapterAudio(o.chapter)
+      .then(a => {
+        if (!live) return
+        const cur = s.current.audio
+        if (keep && a && cur && sameAudio(a, cur)) {
+          s.current.audio = a
+          setAudio(a)
+          return
+        }
+        if (keep) reset()
+        s.current.audio = a
+        s.current.lengths = []
+        setAudio(a)
+        setLengths([])
+        if (!a) {
+          setStatus('none')
+          return
+        }
+        loadPart(0, a.parts[0].start)
+        // A part with no end needs its file's length before the bar can show it.
+        setStatus(a.parts.some(p => p.end === null) ? 'loading' : 'ready')
+        if (autoplay) play(0)
+      })
+      .catch(() => {
+        if (live) setStatus('error')
+      })
     return () => {
       live = false
     }
@@ -204,7 +247,7 @@ export function useChapterAudio(o: ChapterAudioOptions): ChapterAudioView {
   }, [status])
 
   useEffect(() => {
-    el.playbackRate = o.speed
+    applySpeed()
     el.preservesPitch = true
   }, [o.speed])
 
@@ -219,6 +262,8 @@ export function useChapterAudio(o: ChapterAudioOptions): ChapterAudioView {
     position,
     length,
     toggle: () => {
+      // Opening the chapter auto-continue asked for is the only thing that may start it by itself.
+      continueInto.current = null
       const cur = s.current.status
       if (cur === 'playing') {
         stop()

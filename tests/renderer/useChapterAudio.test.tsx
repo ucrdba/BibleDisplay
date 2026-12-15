@@ -183,4 +183,101 @@ describe('useChapterAudio', () => {
     expect(el().playbackRate).toBe(1.25)
     expect(el().preservesPitch).toBe(true)
   })
+
+  it('keeps the chosen speed when it moves into the next file', async () => {
+    fakeControlApi({ getChapterAudio: vi.fn(async () => ACTS_10) })
+    await render({ speed: 1.25 })
+    await settle(() => view.toggle())
+    el().currentTime = 90
+    tick()
+    expect(el().src).toBe('bible-audio://librivox/b.mp3')
+    expect(el().playbackRate).toBe(1.25)
+    await settle(() => view.seek(10))
+    expect(el().src).toBe('bible-audio://librivox/a.mp3')
+    expect(el().playbackRate).toBe(1.25)
+    await settle(() => view.toggle())
+    await settle(() => view.seek(50))
+    await settle(() => view.toggle())
+    expect(el().src).toBe('bible-audio://librivox/b.mp3')
+    expect(el().playbackRate).toBe(1.25)
+  })
+
+  it('takes an interrupted play() as no fault', async () => {
+    fakeControlApi({ getChapterAudio: vi.fn(async () => ACTS_10) })
+    await render()
+    el().play = () => Promise.reject(new DOMException('The play() request was interrupted', 'AbortError'))
+    await settle(() => view.toggle())
+    expect(view.status).toBe('playing')
+  })
+
+  it('says when play() fails on the file it is on', async () => {
+    fakeControlApi({ getChapterAudio: vi.fn(async () => ACTS_10) })
+    await render()
+    el().play = () => Promise.reject(new Error('cannot play'))
+    await settle(() => view.toggle())
+    expect(view.status).toBe('error')
+  })
+
+  it('ignores a play() that fails after another chapter was opened', async () => {
+    fakeControlApi({ getChapterAudio: vi.fn(async () => ACTS_10) })
+    await render()
+    let fail = (_e: Error) => {}
+    el().play = () => new Promise((_, reject) => (fail = reject))
+    await settle(() => view.toggle())
+    await render({ chapter: ref('Acts', 12) })
+    await settle(() => fail(new Error('gone')))
+    expect(view.status).toBe('ready')
+  })
+
+  it('keeps playing when the library changes but the chapter sounds the same', async () => {
+    fakeControlApi({ getChapterAudio: vi.fn(async () => ({ ...ACTS_10, parts: [...ACTS_10.parts] })) })
+    await render()
+    await settle(() => view.toggle())
+    el().currentTime = 70
+    tick()
+    await render({ libraryKey: 'more downloaded' })
+    expect(view.status).toBe('playing')
+    expect(view.position).toBe(20)
+    expect(el().paused).toBe(false)
+    expect(el().currentTime).toBe(70)
+  })
+
+  it('starts the chapter over when the library change brings other audio', async () => {
+    const getChapterAudio = vi.fn(async () => ACTS_10)
+    fakeControlApi({ getChapterAudio })
+    await render()
+    await settle(() => view.toggle())
+    el().currentTime = 70
+    tick()
+    getChapterAudio.mockResolvedValue(OWN)
+    await render({ libraryKey: 'own folder chosen' })
+    expect(view.audio).toBe(OWN)
+    expect(view.position).toBe(0)
+    expect(el().paused).toBe(true)
+    expect(el().src).toBe('bible-audio://own/x.mp3')
+  })
+
+  it('says when the chapter audio cannot be found out', async () => {
+    fakeControlApi({ getChapterAudio: vi.fn(async () => Promise.reject(new Error('no'))) })
+    await render()
+    expect(view.status).toBe('error')
+  })
+
+  it('does not start a chapter by itself unless it is the one auto-continue moved to', async () => {
+    const getChapterAudio = vi.fn(async () => ACTS_10)
+    fakeControlApi({ getChapterAudio })
+    await render({ autoContinue: true })
+    await settle(() => view.toggle())
+    el().currentTime = 90
+    tick()
+    await settle(() => el().fire('loadedmetadata'))
+    el().currentTime = 30
+    tick()
+    expect(advance).toHaveBeenCalledWith(ref('Acts', 11))
+    const plays = el().plays
+    await render({ chapter: ref('Acts', 12) })
+    await render({ chapter: ref('Acts', 11) })
+    expect(el().plays).toBe(plays)
+    expect(view.status).toBe('ready')
+  })
 })

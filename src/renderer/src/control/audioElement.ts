@@ -3,6 +3,8 @@ export interface AudioLike {
   src: string
   currentTime: number
   playbackRate: number
+  /** What playbackRate goes back to when a file loads. */
+  defaultPlaybackRate: number
   preservesPitch: boolean
   readonly duration: number
   readonly paused: boolean
