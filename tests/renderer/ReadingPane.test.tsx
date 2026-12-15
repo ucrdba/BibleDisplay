@@ -30,6 +30,7 @@ const defaults = (): PaneProps => ({
   words: [], onWords: vi.fn(), onHighlight: vi.fn(), onRemoveHighlight: vi.fn(),
   strongsEnabled: true, strongsMark: null, onLookup: vi.fn(),
   onSaveList: vi.fn(), onSaveText: vi.fn(), onPrint: vi.fn(), onAddRecent: vi.fn(), onClear: vi.fn(),
+  mapTitle: null, front: 'text', onFront: vi.fn(), onCloseMap: vi.fn(), map: null,
 })
 
 function render(patch: Partial<PaneProps> = {}): PaneProps {

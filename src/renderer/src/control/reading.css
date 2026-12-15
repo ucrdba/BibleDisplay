@@ -116,3 +116,49 @@
   border: 1px solid var(--border);
   border-radius: 4px;
 }
+
+.reading-pane__text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.reading-pane__text[hidden] {
+  display: none;
+}
+
+.reading-pane__map {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  margin-top: 6px;
+}
+
+.reading-tabs {
+  display: flex;
+  gap: 2px;
+  border-bottom: 1px solid var(--border);
+}
+
+.reading-tabs__map {
+  display: flex;
+  align-items: center;
+}
+
+.reading-tabs__tab {
+  margin-bottom: -1px;
+  padding: 4px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px 4px 0 0;
+  background: var(--button);
+  color: var(--text);
+  font: inherit;
+  cursor: pointer;
+}
+
+.reading-tabs__tab[aria-selected='true'] {
+  border-bottom-color: var(--panel);
+  background: var(--panel);
+  font-weight: 600;
+}

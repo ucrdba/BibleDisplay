@@ -1,8 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type RefObject } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react'
 import { chapterLabel, nextChapter, prevChapter, type ChapterRef } from '../../../shared/chapters'
 import type { ClickMods, VerseRef } from '../../../shared/pickerSelection'
 import { lookupTarget, pointInRects, type VersePoint } from '../../../shared/strongs'
-import type { ReadingText, ReadingViewMode, Theme } from '../../../shared/studyPrefs'
+import type { ReadingFront, ReadingText, ReadingViewMode, Theme } from '../../../shared/studyPrefs'
 import type { DisplayGroup, RefGroup, VerseRange } from '../../../shared/types'
 import { setHighlight } from '../verse/highlights'
 import { HighlightToolbar } from './HighlightToolbar'
@@ -53,6 +53,13 @@ interface Props {
   onPrint(): void
   onAddRecent(): void
   onClear(): void
+  /** The open map's title, or null when no map is open (then there are no tabs). */
+  mapTitle: string | null
+  front: ReadingFront
+  onFront(front: ReadingFront): void
+  onCloseMap(): void
+  /** The map viewer, shown while the map tab is in front. */
+  map: ReactNode
 }
 
 /** The text node and offset under a screen point. */
@@ -77,6 +84,7 @@ export function ReadingPane(props: Props) {
   const verses = groups.flatMap(g => g.verses)
   const before = prevChapter(chapter)
   const after = nextChapter(chapter)
+  const showMap = props.mapTitle !== null && props.front === 'map'
 
   useLayoutEffect(() => {
     const el = scrollerRef.current
@@ -178,63 +186,94 @@ export function ReadingPane(props: Props) {
 
   return (
     <main className="panel reading-pane">
-      <div className="reading-pane__bar">
-        <div className="reading-pane__chapters">
-          <button type="button" className="btn" title="Previous chapter" disabled={!before} onClick={() => before && props.onChapter(before)}>
-            ‹ {before && chapterLabel(before)}
+      {props.mapTitle !== null && (
+        <div className="reading-tabs" role="tablist" aria-label="Reading pane">
+          <button
+            type="button"
+            role="tab"
+            className="reading-tabs__tab"
+            aria-selected={!showMap}
+            onClick={() => props.onFront('text')}
+          >
+            {view === 'selected' ? 'Selected verses' : chapterLabel(chapter)}
           </button>
-          <button type="button" className="btn" title="Next chapter" disabled={!after} onClick={() => after && props.onChapter(after)}>
-            {after && chapterLabel(after)} ›
-          </button>
+          <span className="reading-tabs__map">
+            <button
+              type="button"
+              role="tab"
+              className="reading-tabs__tab"
+              aria-selected={showMap}
+              onClick={() => props.onFront('map')}
+            >
+              Map: {props.mapTitle}
+            </button>
+            <button type="button" className="icon-btn" aria-label="Close map" title="Close map" onClick={props.onCloseMap}>
+              ✕
+            </button>
+          </span>
         </div>
-        <h2 className="reading-pane__title">{view === 'selected' ? 'Selected verses' : chapterLabel(chapter)}</h2>
-        {props.notice && <span className="save-notice">{props.notice}</span>}
-        <div className="btn-group" role="group" aria-label="View">
-          {viewButton('chapter', 'Chapter')}
-          {viewButton('selected', 'Selected verses')}
+      )}
+      {showMap && <div className="reading-pane__map">{props.map}</div>}
+
+      <div className="reading-pane__text" hidden={showMap}>
+        <div className="reading-pane__bar">
+          <div className="reading-pane__chapters">
+            <button type="button" className="btn" title="Previous chapter" disabled={!before} onClick={() => before && props.onChapter(before)}>
+              ‹ {before && chapterLabel(before)}
+            </button>
+            <button type="button" className="btn" title="Next chapter" disabled={!after} onClick={() => after && props.onChapter(after)}>
+              {after && chapterLabel(after)} ›
+            </button>
+          </div>
+          <h2 className="reading-pane__title">{view === 'selected' ? 'Selected verses' : chapterLabel(chapter)}</h2>
+          {props.notice && <span className="save-notice">{props.notice}</span>}
+          <div className="btn-group" role="group" aria-label="View">
+            {viewButton('chapter', 'Chapter')}
+            {viewButton('selected', 'Selected verses')}
+          </div>
         </div>
-      </div>
 
-      {passages.length > 0 && (
-        <ul className="passages" aria-label="Selected passages">
-          {passages.map((p, i) => (
-            <li key={`${i}-${p.label}`}>
-              <button type="button" className="link-btn" title={`Go to ${p.label}`} onClick={() => props.onPassage(p)}>
-                {p.label}
-              </button>
-              <button type="button" className="icon-btn" title={`Remove ${p.label}`} onClick={() => props.onRemove(i)}>
-                ✕
-              </button>
-            </li>
-          ))}
-        </ul>
-      )}
-      {props.error && (
-        <p className="error-text" role="alert">
-          {props.error}
-        </p>
-      )}
-
-      <div
-        className="reading-pane__scroll"
-        ref={scrollerRef}
-        onMouseUp={handleMouseUp}
-        onMouseMove={handleMouseMove}
-        onMouseLeave={() => setHighlight('strongs-hover', null)}
-        onContextMenu={handleContextMenu}
-      >
-        {view === 'selected' && selected.length === 0 ? (
-          <p className="muted">No verses selected. Type a reference, search, or pick verses in Browse.</p>
-        ) : (
-          <ReadingView
-            groups={groups}
-            text={text}
-            theme={theme}
-            marked={view === 'selected' ? [] : passages}
-            headings={view === 'selected'}
-            onVerseNumber={props.onVerseNumber}
-          />
+        {passages.length > 0 && (
+          <ul className="passages" aria-label="Selected passages">
+            {passages.map((p, i) => (
+              <li key={`${i}-${p.label}`}>
+                <button type="button" className="link-btn" title={`Go to ${p.label}`} onClick={() => props.onPassage(p)}>
+                  {p.label}
+                </button>
+                <button type="button" className="icon-btn" title={`Remove ${p.label}`} onClick={() => props.onRemove(i)}>
+                  ✕
+                </button>
+              </li>
+            ))}
+          </ul>
         )}
+        {props.error && (
+          <p className="error-text" role="alert">
+            {props.error}
+          </p>
+        )}
+
+        <div
+          className="reading-pane__scroll"
+          ref={scrollerRef}
+          onMouseUp={handleMouseUp}
+          onMouseMove={handleMouseMove}
+          onMouseLeave={() => setHighlight('strongs-hover', null)}
+          onContextMenu={handleContextMenu}
+        >
+          {view === 'selected' && selected.length === 0 ? (
+            <p className="muted">No verses selected. Type a reference, search, or pick verses in Browse.</p>
+          ) : (
+            <ReadingView
+              groups={groups}
+              text={text}
+              theme={theme}
+              marked={view === 'selected' ? [] : passages}
+              headings={view === 'selected'}
+              onVerseNumber={props.onVerseNumber}
+            />
+          )}
+        </div>
       </div>
 
       {props.words.length > 0 && anchor && (

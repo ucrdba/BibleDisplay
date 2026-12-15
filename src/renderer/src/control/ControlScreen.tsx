@@ -4,6 +4,7 @@ import { bookById } from '../../../shared/books'
 import type { ChapterRef } from '../../../shared/chapters'
 import { toVerseList, toVerseText } from '../../../shared/exportVerses'
 import { EMPTY_SELECTION, clickSelection, contextSelection, joinSelected, type ListSelection } from '../../../shared/listSelection'
+import type { MapEntry } from '../../../shared/maps'
 import { parseReferences } from '../../../shared/parser'
 import { toReferenceText, type ClickMods, type VerseRef } from '../../../shared/pickerSelection'
 import { buildPrintHtml } from '../../../shared/printHtml'
@@ -30,6 +31,8 @@ import { ReferenceInput } from './ReferenceInput'
 import { SearchPanel } from './SearchPanel'
 import { Section } from './Section'
 import { SidePanel } from './SidePanel'
+import { MapsPanel } from './MapsPanel'
+import { MapViewer } from './MapViewer'
 import { StrongsPanel } from './StrongsPanel'
 import { displayStrongs, followLink, goBack, INITIAL_STRONGS, showLookup, type StrongsState, type StrongsView } from './strongsState'
 import { TextStyleDialog } from './TextStyleDialog'
@@ -38,6 +41,7 @@ import { usePresenting } from './usePresenting'
 import { useReading } from './useReading'
 import { useSearch } from './useSearch'
 import { useSelection } from './useSelection'
+import { useMapTab } from './useMapTab'
 import { usePanels, useStudyPrefs } from './useStudyPrefs'
 
 const api = () => window.bible.control
@@ -54,6 +58,11 @@ export function ControlScreen() {
   const { prefs: savedPrefs, update: updatePrefs } = useStudyPrefs()
   const prefs = savedPrefs ?? DEFAULT_STUDY_PREFS
   const { folded, fold } = usePanels()
+  const [maps, setMaps] = useState<MapEntry[] | null>(null)
+  const mapTab = useMapTab(maps, savedPrefs, updatePrefs)
+  const mapFront = mapTab.front === 'map' && mapTab.entry !== null
+  // Choosing or reading verses shows the text.
+  const toText = () => mapTab.setFront('text')
   const paneRef = useRef<HTMLDivElement>(null)
   const [recent, setRecent] = useState<string[]>([])
   const [imported, setImported] = useState<string[]>([])
@@ -101,6 +110,7 @@ export function ControlScreen() {
   useEffect(() => {
     const a = api()
     void a.getStyles().then(setStyles)
+    void a.getMapCatalog().then(setMaps, () => setMaps([]))
     void a.getSearchPrefs().then(setSearchPrefs)
     void a.listRecent().then(setRecent)
     void a.listImported().then(setImported)
@@ -148,6 +158,7 @@ export function ControlScreen() {
     if (result.groups.length === 0) return
     setWords([])
     if (!(await selection.set(result.groups))) return
+    toText()
     openAt(result.groups[0])
     if (!recordRecent) return
     resetListSel()
@@ -157,6 +168,7 @@ export function ControlScreen() {
 
   // Opening a chapter to read never touches the selection.
   const readChapter = (chapter: ChapterRef) => {
+    toText()
     updatePrefs({ view: 'chapter' })
     reading.open(chapter)
   }
@@ -168,6 +180,7 @@ export function ControlScreen() {
 
   // Verses were picked by clicking: show them as a reference in the verse box (not added to Recent).
   const picked = (text: string) => {
+    toText()
     resetListSel()
     setSearchSel(EMPTY_SELECTION)
     setInput(text)
@@ -402,8 +415,8 @@ export function ControlScreen() {
     window.getSelection()?.removeAllRanges()
     setWords([])
   }
-  const latest = useRef({ presenting, clear, helpOpen, dialogOpen, openSearch, scrollPane, stepText, words, dropWords })
-  latest.current = { presenting, clear, helpOpen, dialogOpen, openSearch, scrollPane, stepText, words, dropWords }
+  const latest = useRef({ presenting, clear, helpOpen, dialogOpen, openSearch, scrollPane, stepText, words, dropWords, mapFront, toText })
+  latest.current = { presenting, clear, helpOpen, dialogOpen, openSearch, scrollPane, stepText, words, dropWords, mapFront, toText }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -427,7 +440,9 @@ export function ControlScreen() {
       if (action.type === 'scroll') cur.scrollPane(action.cmd)
       else if (action.type === 'scale') cur.stepText(action.dir)
       else if (action.type === 'clear') {
-        if (cur.words.length > 0) cur.dropWords()
+        // Esc first brings the text forward from the map, then drops dragged words, then clears.
+        if (cur.mapFront) cur.toText()
+        else if (cur.words.length > 0) cur.dropWords()
         else cur.clear()
       }
       else if (action.type === 'help') setHelpOpen(true)
@@ -588,6 +603,11 @@ export function ControlScreen() {
           onPrint={() => void print()}
           onAddRecent={() => void addShownToRecent()}
           onClear={clear}
+          mapTitle={mapTab.entry?.title ?? null}
+          front={mapTab.front}
+          onFront={mapTab.setFront}
+          onCloseMap={mapTab.close}
+          map={mapTab.entry && <MapViewer map={mapTab.entry} view={mapTab.view} onView={mapTab.setView} />}
         />
 
         <SidePanel side="right" label="Study" className="panel--side" collapsed={folded.study} onToggle={() => fold('study', !folded.study)}>
@@ -602,6 +622,11 @@ export function ControlScreen() {
                 scrollTop={scrollTop}
                 onScroll={cmd => api().scroll(cmd)}
               />
+            </Section>
+          )}
+          {maps && maps.length > 0 && (
+            <Section title="Maps" folded={folded.maps} onFold={f => fold('maps', f)}>
+              <MapsPanel maps={maps} chapter={reading.chapter} presenting={false} onOpen={mapTab.open} onShow={mapTab.open} />
             </Section>
           )}
           <Section title="Strong's" folded={folded.strongs} onFold={f => fold('strongs', f)}>
