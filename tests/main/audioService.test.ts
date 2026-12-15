@@ -3,7 +3,7 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { AudioLibrary } from '../../src/main/audio/audioLibrary'
-import { AudioService } from '../../src/main/audio/audioService'
+import { AudioService, rendererAudioPatch } from '../../src/main/audio/audioService'
 import type { DownloadOptions, DownloadResult } from '../../src/main/audio/librivoxDownload'
 import { DEFAULT_AUDIO_PREFS, type AudioPrefs, type AudioState, type DownloadState } from '../../src/shared/audio'
 
@@ -18,16 +18,17 @@ function make(download: (o: DownloadOptions) => Promise<DownloadResult> = async 
   const progress: DownloadState[] = []
   const def = join(mkdtempSync(join(tmpdir(), 'svc-')), 'Bible Display Audio')
   const fn = vi.fn(download)
+  const library = new AudioLibrary({ list: LIST, timings: null })
   const service = new AudioService({
     store: { getAudioPrefs: () => saved, setAudioPrefs: p => (saved = p) },
-    library: new AudioLibrary({ list: LIST, timings: null }),
+    library,
     list: LIST,
     defaultLibrivoxFolder: def,
     download: fn,
     onState: s => states.push(s),
     onProgress: d => progress.push(d),
   })
-  return { service, saved: () => saved, states, progress, def, download: fn }
+  return { service, saved: () => saved, states, progress, def, download: fn, library }
 }
 
 describe('AudioService', () => {
@@ -102,11 +103,30 @@ describe('AudioService', () => {
     expect(service.running).toBe(false)
   })
 
+  it('always finishes the job, even when looking at the folders afterwards fails', async () => {
+    const { service, library } = make(endless)
+    service.startDownload()
+    vi.spyOn(library, 'rescan').mockRejectedValue(new Error('disk gone'))
+    await expect(service.cancelDownload()).resolves.toBeUndefined()
+    expect(service.running).toBe(false)
+    expect(service.state().download).toEqual({ kind: 'error', message: 'disk gone' })
+  })
+
   it('does not start a second download while one runs', async () => {
     const { service, download } = make(endless)
     service.startDownload()
     service.startDownload()
     expect(download).toHaveBeenCalledTimes(1)
     await service.cancelDownload()
+  })
+})
+
+describe('rendererAudioPatch', () => {
+  it('lets the window clear a folder but never set one', () => {
+    expect(rendererAudioPatch({ ownFolder: 'C:\\Windows', librivoxFolder: 'D:\\x', speed: 1.5 })).toEqual({ speed: 1.5 })
+    expect(rendererAudioPatch({ ownFolder: null, librivoxFolder: null })).toEqual({ ownFolder: null, librivoxFolder: null })
+    expect(rendererAudioPatch({ ownFolder: undefined, preferred: 'own' })).toEqual({ preferred: 'own' })
+    expect(rendererAudioPatch(null)).toEqual({})
+    expect(rendererAudioPatch('x')).toEqual({})
   })
 })

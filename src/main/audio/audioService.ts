@@ -23,6 +23,14 @@ export interface AudioServiceDeps {
 
 const gb = (n: number) => `${(n / 1e9).toFixed(1)} GB`
 
+/** A settings change from the window. It may clear a folder, but folders are only set through the folder dialog. */
+export function rendererAudioPatch(raw: unknown): Partial<AudioPrefs> {
+  if (typeof raw !== 'object' || raw === null) return {}
+  const patch = { ...(raw as Partial<AudioPrefs>) }
+  for (const k of ['ownFolder', 'librivoxFolder'] as const) if (patch[k] !== null) delete patch[k]
+  return patch
+}
+
 /** The audio settings, the two folders, and the LibriVox download. */
 export class AudioService {
   private download: DownloadState = { kind: 'idle' }
@@ -97,10 +105,10 @@ export class AudioService {
     this.abort = abort
     this.download = { kind: 'running', filesDone: 0, filesTotal: this.d.list.files.length, bytesDone: 0, bytesTotal: 0 }
     this.changed()
+    // The job never rejects, so cancelling it (e.g. when the app quits) always finishes.
     this.job = (async () => {
-      let result: DownloadResult
       try {
-        result = await this.d.download({
+        const result = await this.d.download({
           baseUrl: `https://archive.org/download/${this.d.list.item}`,
           folder: this.folders().librivox!,
           files: this.d.list.files,
@@ -110,17 +118,22 @@ export class AudioService {
             this.d.onProgress(this.download)
           },
         })
+        this.download =
+          result.kind === 'no-space'
+            ? { kind: 'error', message: `Not enough free space: it needs ${gb(result.needed)} and the drive has ${gb(result.free)} free.` }
+            : result
+        await this.rescan()
       } catch (e) {
-        result = { kind: 'error', message: (e as Error).message }
+        this.download = { kind: 'error', message: (e as Error).message }
+      } finally {
+        this.abort = null
+        this.job = null
       }
-      this.download =
-        result.kind === 'no-space'
-          ? { kind: 'error', message: `Not enough free space: it needs ${gb(result.needed)} and the drive has ${gb(result.free)} free.` }
-          : result
-      this.abort = null
-      this.job = null
-      await this.rescan()
-      this.changed()
+      try {
+        this.changed()
+      } catch (e) {
+        console.error('The audio state could not be sent:', e)
+      }
     })()
   }
 

@@ -34,7 +34,8 @@ export const DEFAULT_AUDIO_PREFS: AudioPrefs = {
 
 type Obj = Record<string, unknown>
 const obj = (v: unknown): Obj => (typeof v === 'object' && v !== null ? (v as Obj) : {})
-const folder = (v: unknown) => (typeof v === 'string' && v.trim() !== '' ? v : null)
+// Only a full path: C:\ or C:/, \\server\share, or /. A relative one could point anywhere.
+const folder = (v: unknown) => (typeof v === 'string' && /^(?:[A-Za-z]:[\\/]|\\\\|\/)/.test(v) ? v : null)
 
 export function normalizeAudioPrefs(raw: unknown): AudioPrefs {
   const r = obj(raw)

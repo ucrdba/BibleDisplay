@@ -121,6 +121,15 @@ describe('audio settings', () => {
     expect(normalizeAudioPrefs({ ownName: 'x'.repeat(60) }).ownName).toHaveLength(40)
   })
 
+  it('keeps a folder only when it is a full path', () => {
+    for (const f of ['C:\\Audio', 'd:/Audio', '\\\\server\\share', '/home/me/audio']) {
+      expect(normalizeAudioPrefs({ ownFolder: f, librivoxFolder: f })).toMatchObject({ ownFolder: f, librivoxFolder: f })
+    }
+    for (const f of ['..\\..', 'Audio', '.\\x', 'C:Audio']) {
+      expect(normalizeAudioPrefs({ ownFolder: f, librivoxFolder: f })).toMatchObject({ ownFolder: null, librivoxFolder: null })
+    }
+  })
+
   it('steps through the speeds', () => {
     expect([0.75, 1, 1.25, 1.5].map(s => nextSpeed(s as 1))).toEqual([1, 1.25, 1.5, 0.75])
   })

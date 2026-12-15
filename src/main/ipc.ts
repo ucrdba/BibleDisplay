@@ -1,7 +1,6 @@
 import { BrowserWindow as ElectronBrowserWindow, dialog, ipcMain, type BrowserWindow } from 'electron'
 import { basename } from 'node:path'
 import { readFile, writeFile } from 'node:fs/promises'
-import type { AudioPrefs } from '../shared/audio'
 import { createIndex } from '../shared/bibleIndex'
 import { normalizeChapter } from '../shared/chapters'
 import { normalizeExportRequest, suggestedFileName } from '../shared/exportSelection'
@@ -22,7 +21,7 @@ import type {
   ScrollCommand,
   VerseRange,
 } from '../shared/types'
-import type { AudioService } from './audio/audioService'
+import { rendererAudioPatch, type AudioService } from './audio/audioService'
 import type { BibleDb } from './bibleDb'
 import type { ExportJobs } from './export/exportJob'
 import { listFonts } from './fonts'
@@ -61,10 +60,8 @@ export function registerIpc(ctx: MainContext): void {
   ipcMain.handle(IPC.setStudyPrefs, (_e, prefs: StudyPrefs) => ctx.user.setStudyPrefs(prefs))
   ipcMain.handle(IPC.getMapCatalog, () => ctx.maps)
   ipcMain.handle(IPC.getAudioState, (_e, rescan: unknown) => (rescan === true ? ctx.audio.refresh() : ctx.audio.state()))
-  // setPrefs normalizes, so bad values from the window are replaced with defaults.
-  ipcMain.handle(IPC.setAudioPrefs, (_e, patch: unknown) =>
-    ctx.audio.setPrefs(typeof patch === 'object' && patch !== null ? (patch as Partial<AudioPrefs>) : {}),
-  )
+  // setPrefs normalizes, so bad values from the window are replaced with defaults. Folders come only from the dialog.
+  ipcMain.handle(IPC.setAudioPrefs, (_e, patch: unknown) => ctx.audio.setPrefs(rendererAudioPatch(patch)))
   ipcMain.handle(IPC.chooseAudioFolder, (_e, kind: unknown) =>
     ctx.audio.chooseFolder(kind === 'own' ? 'own' : 'librivox', async start => {
       const options: Electron.OpenDialogOptions = {

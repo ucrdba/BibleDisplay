@@ -172,7 +172,10 @@ if (!app.requestSingleInstanceLock()) {
       onState: s => control?.webContents.send(IPC.evtAudioState, s),
       onProgress: d => control?.webContents.send(IPC.evtDownloadProgress, d),
     })
-    void audio.init().then(() => control?.webContents.send(IPC.evtAudioState, audio.state()))
+    void audio
+      .init()
+      .then(() => control?.webContents.send(IPC.evtAudioState, audio.state()))
+      .catch(e => console.error('The audio folders could not be read:', e))
     protocol.handle('bible-audio', request => {
       const file = audioFilePath(request.url, audio.folders())
       return file ? serveAudio(file, request.headers.get('Range')) : new Response('Not found', { status: 404 })
@@ -189,7 +192,9 @@ if (!app.requestSingleInstanceLock()) {
     app.on('before-quit', e => {
       if (!exports.running && !audio.running) return
       e.preventDefault()
-      void Promise.all([exports.cancel(), audio.cancelDownload()]).then(() => app.quit())
+      void Promise.all([exports.cancel(), audio.cancelDownload()])
+        .catch(err => console.error('Stopping work before quitting failed:', err))
+        .finally(() => app.quit())
     })
 
     registerIpc({
