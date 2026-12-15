@@ -35,7 +35,7 @@ export function HelpPanel({ version, onClose }: Props) {
         <p className="muted">
           Bible Display — version {version}
           <br />© 2026 Landmark Missionary Church of Banning CA. Free to install, use, and share; may not be sold.
-          See LICENSE.txt. The King James Version text is in the public domain.
+          See LICENSE.txt. The King James Version text is in the public domain. The maps have their own terms: see MAPS-LICENSE.txt.
         </p>
         <button type="button" className="icon-btn help-close" aria-label="Close help" autoFocus onClick={onClose}>
           ✕
@@ -296,6 +296,32 @@ export function HelpPanel({ version, onClose }: Props) {
           word, pronunciation, derivation, definition, and KJV renderings). Click a number such as H430 in an entry to open it;
           Back returns. To put the entry on the display too, tick <strong>Show on display</strong>: it is sent with the verses
           and appears in a band under them, with the word tinted.
+        </p>
+
+        <h3>Maps</h3>
+        <p>
+          The <strong>Maps</strong> section in the Study column has 81 Bible maps. While you read a chapter that has maps,
+          they are listed first, under <strong>For</strong> and the chapter&apos;s name. Below them are all the maps by period;
+          type in the box to find one by name.
+        </p>
+        <ul>
+          <li>
+            Click a map to see a small picture of it. <strong>Open</strong>, or a double-click, opens it in a tab beside the
+            chapter in the reading pane.
+          </li>
+          <li>
+            Turn the mouse wheel to zoom and drag to move around. + and − zoom too, and ⤢ shows the whole map. Click the
+            chapter&apos;s tab, or press Esc, to go back to the text; ✕ closes the map.
+          </li>
+          <li>
+            While presenting, <strong>Send to display</strong> sends what is in front of you: the map just as you see it, or
+            the selected verses. <strong>Show on display</strong> opens a map and sends it at once. With Follow on, the
+            display moves with you.
+          </li>
+        </ul>
+        <p className="muted">
+          The Biblica maps are © 2019 Biblica, Inc., under CC BY-SA 4.0. The maps from G. A. Smith&apos;s atlas (1915) are in
+          the public domain. See MAPS-LICENSE.txt.
         </p>
 
         <h3>Saving and printing</h3>

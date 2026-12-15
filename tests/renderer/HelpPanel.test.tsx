@@ -107,4 +107,11 @@ describe('HelpPanel', () => {
     const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
     for (const text of ['live preview', 'right panel', 'Search tab', 'Hide settings']) expect(out).not.toContain(text)
   })
+
+  it('explains maps and where their terms are', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
+    for (const text of ['<h3>Maps</h3>', 'For', '<strong>Open</strong>', '<strong>Show on display</strong>', 'MAPS-LICENSE.txt', 'Biblica', '1915']) {
+      expect(out).toContain(text)
+    }
+  })
 })
