@@ -4,7 +4,9 @@ import { bookById } from '../../../shared/books'
 import type { ChapterRef } from '../../../shared/chapters'
 import { toVerseList, toVerseText } from '../../../shared/exportVerses'
 import { EMPTY_SELECTION, clickSelection, contextSelection, joinSelected, type ListSelection } from '../../../shared/listSelection'
-import type { MapEntry } from '../../../shared/maps'
+import { toDisplayMap, type MapEntry } from '../../../shared/maps'
+import { WHOLE_VIEW } from '../../../shared/mapView'
+import { NOTHING_SHOWN, type Shown } from '../../../shared/presenting'
 import { parseReferences } from '../../../shared/parser'
 import { toReferenceText, type ClickMods, type VerseRef } from '../../../shared/pickerSelection'
 import { buildPrintHtml } from '../../../shared/printHtml'
@@ -89,7 +91,27 @@ export function ControlScreen() {
   const [strongsMark, setStrongsMark] = useState<VerseRange | null>(null)
   const [strongsOnDisplay, setStrongsOnDisplay] = useState(false)
   const shownStrongs = useMemo(() => displayStrongs(strongs, strongsOnDisplay, strongsMark), [strongs, strongsOnDisplay, strongsMark])
-  const presenting = usePresenting({ passages: selection.passages, groups: selection.groups, strongs: shownStrongs, map: null })
+  // What Send, Present and Follow use: the map when its tab is in front, otherwise the selected verses.
+  const shownMap = useMemo(
+    () => (mapFront && mapTab.entry ? toDisplayMap(mapTab.entry, mapTab.view) : null),
+    [mapFront, mapTab.entry, mapTab.view],
+  )
+  const inFront = useMemo<Shown>(
+    () =>
+      shownMap
+        ? { ...NOTHING_SHOWN, map: shownMap }
+        : { passages: selection.passages, groups: selection.groups, strongs: shownStrongs, map: null },
+    [shownMap, selection.passages, selection.groups, shownStrongs],
+  )
+  const presenting = usePresenting(inFront)
+  // Show on display: opens the map and sends it in one step.
+  const showMapNow = (id: string) => {
+    const entry = maps?.find(m => m.id === id)
+    if (!entry) return
+    const view = mapTab.entry?.id === id ? mapTab.view : WHOLE_VIEW
+    mapTab.open(id)
+    presenting.showNow({ ...NOTHING_SHOWN, map: toDisplayMap(entry, view) })
+  }
   const [scrollTop, setScrollTop] = useState(0)
   const [words, setWords] = useState<VerseRange[]>([])
   const [saveNotice, setSaveNotice] = useState<string | null>(null)
@@ -503,7 +525,7 @@ export function ControlScreen() {
           />
         )}
         {!presenting.presenting && (
-          <button type="button" className="btn btn--primary" title="Show the selected verses on the display" onClick={presenting.start}>
+          <button type="button" className="btn btn--primary" title="Show the selected verses, or the open map, on the display" onClick={presenting.start}>
             Present ▶
           </button>
         )}
@@ -627,7 +649,7 @@ export function ControlScreen() {
           )}
           {maps && maps.length > 0 && (
             <Section title="Maps" folded={folded.maps} onFold={f => fold('maps', f)}>
-              <MapsPanel maps={maps} chapter={reading.chapter} presenting={false} onOpen={mapTab.open} onShow={mapTab.open} />
+              <MapsPanel maps={maps} chapter={reading.chapter} presenting={presenting.presenting} onOpen={mapTab.open} onShow={showMapNow} />
             </Section>
           )}
           <Section title="Strong's" folded={folded.strongs} onFold={f => fold('strongs', f)}>

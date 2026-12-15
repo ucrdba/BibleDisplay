@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { NOTHING_SHOWN, toDisplayState, wouldChange, type Shown } from '../../../shared/presenting'
 
+/** Follow sends map moves at most this often. */
+export const FOLLOW_MAP_MS = 100
+
 export interface Presenting {
   presenting: boolean
   follow: boolean
@@ -12,6 +15,8 @@ export interface Presenting {
   start(): void
   stop(): void
   send(): void
+  /** Shows something other than what is in front, at once (Show on display). */
+  showNow(shown: Shown): void
   setFollow(on: boolean): void
   toggleBlank(): void
   /** Reloads the verses already on the display, e.g. after a highlight. Never sends anything new. */
@@ -48,9 +53,31 @@ export function usePresenting(next: Shown): Presenting {
 
   useEffect(() => window.bible.control.onPresentingEnded(ended), [ended])
 
+  // Follow: verses go at once; a map being zoomed or dragged goes at most every FOLLOW_MAP_MS, ending with the latest view.
+  const nextRef = useRef(next)
+  nextRef.current = next
+  const followRef = useRef(follow)
+  followRef.current = follow
+  const followTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const lastFollow = useRef(0)
   useEffect(() => {
-    if (follow) put(next, live.current.blank)
-  }, [follow, next.groups, next.strongs])
+    if (!follow || followTimer.current) return
+    const go = () => {
+      followTimer.current = null
+      if (!followRef.current || !live.current.presenting) return
+      lastFollow.current = Date.now()
+      put(nextRef.current, live.current.blank)
+    }
+    const wait = nextRef.current.map ? lastFollow.current + FOLLOW_MAP_MS - Date.now() : 0
+    if (wait > 0) followTimer.current = setTimeout(go, wait)
+    else go()
+  }, [follow, next.groups, next.strongs, next.map])
+  useEffect(
+    () => () => {
+      if (followTimer.current) clearTimeout(followTimer.current)
+    },
+    [],
+  )
 
   return {
     presenting,
@@ -76,6 +103,9 @@ export function usePresenting(next: Shown): Presenting {
     },
     send: () => {
       if (live.current.presenting) put(next, live.current.blank)
+    },
+    showNow: shown => {
+      if (live.current.presenting) put(shown, live.current.blank)
     },
     setFollow,
     toggleBlank: () => {
