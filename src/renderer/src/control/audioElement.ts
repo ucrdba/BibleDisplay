@@ -1,0 +1,21 @@
+/** The part of an <audio> element the player uses. */
+export interface AudioLike {
+  src: string
+  currentTime: number
+  playbackRate: number
+  preservesPitch: boolean
+  readonly duration: number
+  readonly paused: boolean
+  play(): Promise<void>
+  pause(): void
+  load(): void
+  addEventListener(type: 'loadedmetadata' | 'error' | 'ended', cb: () => void): void
+  removeEventListener(type: 'loadedmetadata' | 'error' | 'ended', cb: () => void): void
+}
+
+/** A new <audio> element. Tests replace this module. */
+export function createAudioElement(): AudioLike {
+  const a = new Audio()
+  a.preload = 'metadata'
+  return a
+}

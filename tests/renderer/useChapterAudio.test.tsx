@@ -1,0 +1,186 @@
+// @vitest-environment jsdom
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useChapterAudio, type ChapterAudioOptions, type ChapterAudioView } from '../../src/renderer/src/control/useChapterAudio'
+import type { ChapterAudio } from '../../src/shared/audio'
+import { BOOKS } from '../../src/shared/books'
+import type { ChapterRef } from '../../src/shared/chapters'
+import { fakeAudios } from '../helpers/fakeAudio'
+import { fakeControlApi } from '../helpers/fakeControlApi'
+import { settle } from '../helpers/renderHook'
+
+vi.mock('../../src/renderer/src/control/audioElement', async () => {
+  const { FakeAudio } = await import('../helpers/fakeAudio')
+  return { createAudioElement: () => new FakeAudio() }
+})
+
+const ref = (osis: string, chapter: number): ChapterRef => ({ bookId: BOOKS.find(b => b.osis === osis)!.id, chapter })
+const ACTS_10: ChapterAudio = {
+  source: 'librivox',
+  filling: false,
+  voice: 'LibriVox',
+  parts: [
+    { url: 'bible-audio://librivox/a.mp3', start: 50, end: 90 },
+    { url: 'bible-audio://librivox/b.mp3', start: 3, end: 30 },
+  ],
+}
+const OWN: ChapterAudio = { source: 'own', filling: false, voice: 'Scourby', parts: [{ url: 'bible-audio://own/x.mp3', start: 0, end: null }] }
+
+let root: Root
+let view: ChapterAudioView
+let opts: ChapterAudioOptions
+const advance = vi.fn()
+
+function Host() {
+  view = useChapterAudio(opts)
+  return null
+}
+
+async function render(patch: Partial<ChapterAudioOptions> = {}) {
+  opts = { ...opts, ...patch }
+  await settle(() => root.render(<Host />))
+}
+
+const el = () => fakeAudios.at(-1)!
+/** Lets the player's 50 ms clock run. */
+const tick = (ms = 50) => act(() => vi.advanceTimersByTime(ms))
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
+  fakeAudios.length = 0
+  advance.mockReset()
+  opts = { chapter: ref('Acts', 10), speed: 1, autoContinue: false, configured: true, libraryKey: '', onAdvance: advance }
+  root = createRoot(document.createElement('div'))
+})
+
+afterEach(() => {
+  act(() => root.unmount())
+  vi.useRealTimers()
+})
+
+describe('useChapterAudio', () => {
+  it('loads the chapter, ready to play, and knows its length', async () => {
+    const api = fakeControlApi({ getChapterAudio: vi.fn(async () => ACTS_10) })
+    await render()
+    expect(api.getChapterAudio).toHaveBeenCalledWith(ref('Acts', 10))
+    expect(view.status).toBe('ready')
+    expect(view.length).toBe(67)
+    expect(view.position).toBe(0)
+    expect(el().paused).toBe(true)
+  })
+
+  it('says when nothing is set up, or when no voice has the chapter', async () => {
+    fakeControlApi()
+    await render({ configured: false })
+    expect(view.status).toBe('unset')
+    await render({ configured: true, libraryKey: 'set up' })
+    expect(view.status).toBe('none')
+  })
+
+  it('plays from the chapter start, crosses into the second file, and stops at the end', async () => {
+    fakeControlApi({ getChapterAudio: vi.fn(async () => ACTS_10) })
+    await render()
+    await settle(() => view.toggle())
+    expect(el().src).toBe('bible-audio://librivox/a.mp3')
+    expect(el().currentTime).toBe(50)
+    expect(el().paused).toBe(false)
+    expect(view.status).toBe('playing')
+
+    el().currentTime = 60
+    tick()
+    expect(view.position).toBe(10)
+
+    el().currentTime = 90
+    tick()
+    expect(el().src).toBe('bible-audio://librivox/b.mp3')
+    await settle(() => el().fire('loadedmetadata'))
+    expect(el().currentTime).toBe(3)
+    expect(el().paused).toBe(false)
+
+    el().currentTime = 30
+    tick()
+    expect(el().paused).toBe(true)
+    expect(view.status).toBe('ready')
+    expect(view.position).toBe(0)
+    expect(advance).not.toHaveBeenCalled()
+  })
+
+  it('pauses and carries on from the same spot', async () => {
+    fakeControlApi({ getChapterAudio: vi.fn(async () => ACTS_10) })
+    await render()
+    await settle(() => view.toggle())
+    el().currentTime = 70
+    tick()
+    await settle(() => view.toggle())
+    expect(view.status).toBe('paused')
+    expect(el().paused).toBe(true)
+    await settle(() => view.toggle())
+    expect(el().currentTime).toBe(70)
+    expect(view.status).toBe('playing')
+  })
+
+  it('jumps within the chapter', async () => {
+    fakeControlApi({ getChapterAudio: vi.fn(async () => ACTS_10) })
+    await render()
+    await settle(() => view.toggle())
+    await settle(() => view.seek(50))
+    expect(el().src).toBe('bible-audio://librivox/b.mp3')
+    await settle(() => el().fire('loadedmetadata'))
+    expect(el().currentTime).toBe(13)
+    expect(view.position).toBe(50)
+  })
+
+  it('goes on into the next chapter when auto-continue is on', async () => {
+    const getChapterAudio = vi.fn(async () => ACTS_10)
+    fakeControlApi({ getChapterAudio })
+    await render({ autoContinue: true })
+    await settle(() => view.toggle())
+    el().currentTime = 90
+    tick()
+    await settle(() => el().fire('loadedmetadata'))
+    el().currentTime = 30
+    tick()
+    expect(advance).toHaveBeenCalledWith(ref('Acts', 11))
+    const plays = el().plays
+    await render({ chapter: ref('Acts', 11) })
+    expect(getChapterAudio).toHaveBeenLastCalledWith(ref('Acts', 11))
+    expect(el().plays).toBe(plays + 1)
+    expect(view.status).toBe('playing')
+  })
+
+  it('stops, and does not start again, when you open another chapter', async () => {
+    fakeControlApi({ getChapterAudio: vi.fn(async () => ACTS_10) })
+    await render()
+    await settle(() => view.toggle())
+    const plays = el().plays
+    await render({ chapter: ref('Acts', 12) })
+    expect(el().paused).toBe(true)
+    expect(el().plays).toBe(plays)
+    expect(view.status).toBe('ready')
+  })
+
+  it("learns an own recording's length from the file", async () => {
+    fakeControlApi({ getChapterAudio: vi.fn(async () => OWN) })
+    await render()
+    expect(view.status).toBe('loading')
+    el().duration = 245.5
+    await settle(() => el().fire('loadedmetadata'))
+    expect(view.status).toBe('ready')
+    expect(view.length).toBe(245.5)
+  })
+
+  it('says when a file cannot be played', async () => {
+    fakeControlApi({ getChapterAudio: vi.fn(async () => ACTS_10) })
+    await render()
+    await settle(() => el().fire('error'))
+    expect(view.status).toBe('error')
+  })
+
+  it('plays at the chosen speed with the pitch kept', async () => {
+    fakeControlApi({ getChapterAudio: vi.fn(async () => ACTS_10) })
+    await render({ speed: 1.25 })
+    expect(el().playbackRate).toBe(1.25)
+    expect(el().preservesPitch).toBe(true)
+  })
+})
