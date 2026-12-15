@@ -60,6 +60,8 @@ interface Props {
   onCloseMap(): void
   /** The map viewer, shown while the map tab is in front. */
   map: ReactNode
+  /** The audio bar, always at the bottom of the pane (also when a map is in front). */
+  audio?: ReactNode
 }
 
 /** The text node and offset under a screen point. */
@@ -275,6 +277,7 @@ export function ReadingPane(props: Props) {
           )}
         </div>
       </div>
+      {props.audio}
 
       {props.words.length > 0 && anchor && (
         <HighlightToolbar

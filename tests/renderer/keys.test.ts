@@ -52,4 +52,10 @@ describe('keyToAction', () => {
     expect(k('F', false, true)).toEqual({ type: 'search' })
     expect(k('f')).toBeNull()
   })
+
+  it('plays and pauses audio with Ctrl+Space, but not while typing', () => {
+    expect(keyToAction({ key: ' ', ctrlKey: true, inputFocused: false })).toEqual({ type: 'audio' })
+    expect(keyToAction({ key: ' ', ctrlKey: true, inputFocused: true })).toBeNull()
+    expect(keyToAction({ key: ' ', ctrlKey: false, inputFocused: false })).toBeNull()
+  })
 })

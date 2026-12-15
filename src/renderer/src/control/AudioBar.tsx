@@ -1,0 +1,86 @@
+import type { AudioSpeed } from '../../../shared/audio'
+import { chapterLabel, type ChapterRef } from '../../../shared/chapters'
+import type { ChapterAudioView } from './useChapterAudio'
+
+interface Props {
+  /** The chapter the bar plays; null when there is none. */
+  chapter: ChapterRef | null
+  player: ChapterAudioView
+  speed: AudioSpeed
+  onSpeed(): void
+  onSettings(): void
+}
+
+/** "3:12", or "1:02:05" past an hour. */
+export function formatTime(t: number): string {
+  const s = Math.max(0, Math.floor(t))
+  const h = Math.floor(s / 3600)
+  const m = Math.floor((s % 3600) / 60)
+  const sec = String(s % 60).padStart(2, '0')
+  return h > 0 ? `${h}:${String(m).padStart(2, '0')}:${sec}` : `${m}:${sec}`
+}
+
+/** The slim player under the reading pane. */
+export function AudioBar({ chapter, player, speed, onSpeed, onSettings }: Props) {
+  if (player.status === 'unset') {
+    return (
+      <div className="audio-bar" role="group" aria-label="Audio">
+        <button type="button" className="btn" onClick={onSettings}>
+          Set up audio…
+        </button>
+      </div>
+    )
+  }
+  const playing = player.status === 'playing'
+  const canPlay = player.status === 'ready' || player.status === 'playing' || player.status === 'paused'
+  const message =
+    player.status === 'none'
+      ? chapter
+        ? `No recording for ${chapterLabel(chapter)}`
+        : 'No chapter to play'
+      : player.status === 'error'
+        ? "Can't play this recording"
+        : null
+  return (
+    <div className="audio-bar" role="group" aria-label="Audio">
+      <button
+        type="button"
+        className="btn audio-bar__play"
+        aria-label={playing ? 'Pause' : 'Play'}
+        title={playing ? 'Pause (Ctrl+Space)' : 'Play (Ctrl+Space)'}
+        disabled={!canPlay}
+        onClick={player.toggle}
+      >
+        {playing ? '⏸' : '▶'}
+      </button>
+      {chapter && <span className="audio-bar__chapter">{chapterLabel(chapter)}</span>}
+      {message ? (
+        <span className="audio-bar__message">{message}</span>
+      ) : (
+        <>
+          <input
+            type="range"
+            className="audio-bar__progress"
+            aria-label="Position in the chapter"
+            min={0}
+            max={player.length}
+            step={0.1}
+            value={Math.min(player.position, player.length)}
+            disabled={!canPlay || player.length === 0}
+            onChange={e => player.seek(Number(e.target.value))}
+          />
+          <span className="audio-bar__time">
+            {formatTime(player.position)} / {player.length > 0 ? formatTime(player.length) : '–:––'}
+          </span>
+        </>
+      )}
+      <button type="button" className="btn" aria-label={`Speed ${speed}×`} title="Reading speed" onClick={onSpeed}>
+        {speed}×
+      </button>
+      {player.audio && <span className="audio-bar__voice">{player.audio.voice}</span>}
+      <button type="button" className="icon-btn" aria-label="Audio settings" title="Audio settings" onClick={onSettings}>
+        ⚙
+      </button>
+    </div>
+  )
+}

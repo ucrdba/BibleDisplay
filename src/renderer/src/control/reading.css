@@ -162,3 +162,41 @@
   background: var(--panel);
   font-weight: 600;
 }
+
+.audio-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border);
+}
+
+.audio-bar__play {
+  min-width: 36px;
+}
+
+.audio-bar__progress {
+  flex: 1;
+  min-width: 80px;
+}
+
+.audio-bar__chapter,
+.audio-bar__time,
+.audio-bar__voice,
+.audio-bar__message {
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.audio-bar__voice,
+.audio-bar__message {
+  flex-shrink: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--muted);
+}
+
+.audio-bar__message {
+  flex: 1;
+}

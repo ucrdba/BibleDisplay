@@ -8,6 +8,7 @@ export type KeyAction =
   | { type: 'help' }
   | { type: 'search' }
   | { type: 'send' }
+  | { type: 'audio' }
 
 export interface KeyInfo {
   key: string
@@ -26,6 +27,7 @@ export function keyToAction(k: KeyInfo): KeyAction | null {
     if (k.key === '-' || k.key === '_') return { type: 'scale', dir: -1 }
     if (k.key === 'Enter') return { type: 'send' }
     if (k.key === 'f' || k.key === 'F') return { type: 'search' }
+    if (k.key === ' ' && !k.inputFocused) return { type: 'audio' }
     return null
   }
   if (k.key === 'PageUp') return scroll('pageUp')

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { ControlApi } from '../../../shared/api'
+import { DEFAULT_AUDIO_PREFS, nextSpeed, type AudioState } from '../../../shared/audio'
 import { bookById } from '../../../shared/books'
 import type { ChapterRef } from '../../../shared/chapters'
 import { toVerseList, toVerseText } from '../../../shared/exportVerses'
@@ -17,6 +18,7 @@ import { stepScale, type Styles } from '../../../shared/styles'
 import { themeVars } from '../../../shared/theme'
 import type { DisplayInfo, RefError, RefGroup, ScrollCommand, VerseRange } from '../../../shared/types'
 import { scrollTarget } from '../display/scroll'
+import { AudioBar } from './AudioBar'
 import { BrowsePanel } from './BrowsePanel'
 import './control.css'
 import { ExportPanel } from './ExportPanel'
@@ -47,6 +49,7 @@ import {
 } from './strongsState'
 import { TextStyleDialog } from './TextStyleDialog'
 import { useBibleIndex } from './useBibleIndex'
+import { useChapterAudio } from './useChapterAudio'
 import { usePresenting } from './usePresenting'
 import { useReading } from './useReading'
 import { useSearch } from './useSearch'
@@ -94,6 +97,8 @@ export function ControlScreen() {
   const [helpOpen, setHelpOpen] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
   const [styleOpen, setStyleOpen] = useState(false)
+  const [audioState, setAudioState] = useState<AudioState | null>(null)
+  const [audioOpen, setAudioOpen] = useState(false)
   const [strongsAvailable, setStrongsAvailable] = useState(false)
   const [strongs, setStrongs] = useState<StrongsState>(INITIAL_STRONGS)
   const [strongsMark, setStrongsMark] = useState<VerseRange | null>(null)
@@ -160,6 +165,16 @@ export function ControlScreen() {
     return () => offs.forEach(off => off())
   }, [])
 
+  useEffect(() => {
+    void api().getAudioState().then(setAudioState)
+    const offs = [
+      api().onAudioState(setAudioState),
+      api().onDownloadProgress(download => setAudioState(s => (s ? { ...s, download } : s))),
+    ]
+    return () => offs.forEach(off => off())
+  }, [])
+  const audioPrefs = audioState?.prefs ?? DEFAULT_AUDIO_PREFS
+
   // Reopen the last chapter read.
   const ready = index !== null && savedPrefs !== null
   useEffect(() => {
@@ -168,6 +183,31 @@ export function ControlScreen() {
   useEffect(() => {
     if (reading.group) updatePrefs({ chapter: reading.chapter })
   }, [reading.chapter])
+
+  // The chapter being read; in Selected verses view, the chapter of the first selected passage.
+  const first = selection.passages[0]
+  const audioChapter: ChapterRef | null =
+    prefs.view === 'selected' ? (first ? { bookId: first.bookId, chapter: first.startChapter } : null) : reading.chapter
+  const player = useChapterAudio({
+    chapter: ready ? audioChapter : null,
+    speed: audioPrefs.speed,
+    autoContinue: audioPrefs.autoContinue,
+    configured: audioState !== null && (audioState.prefs.ownFolder !== null || audioState.librivox.count > 0),
+    // Not speed or auto-continue: changing those must not restart the chapter.
+    libraryKey: audioState
+      ? [audioPrefs.preferred, audioPrefs.ownName, audioPrefs.ownFolder, audioPrefs.librivoxFolder, audioState.own.count, audioState.librivox.count].join('|')
+      : '',
+    // Auto-continue moves the reading pane on like the Next button would, but leaves a map in front where it is.
+    onAdvance: next => {
+      updatePrefs({ view: 'chapter' })
+      reading.open(next)
+    },
+  })
+  const openAudioSettings = () => {
+    setAudioOpen(true)
+    void api().getAudioState(true).then(setAudioState)
+  }
+  const stepSpeed = () => void api().setAudioPrefs({ speed: nextSpeed(audioPrefs.speed) }).then(setAudioState)
 
   // Words dragged in the text are only good for the text they came from.
   useEffect(() => setWords([]), [reading.chapter, reading.group, selection.groups, prefs.view])
@@ -447,7 +487,7 @@ export function ControlScreen() {
 
   const chooseMonitor = (id: number | null) => void api().setDisplayMonitor(id)
   const otherTheme = prefs.theme === 'dark' ? 'light' : 'dark'
-  const dialogOpen = exportOpen || styleOpen
+  const dialogOpen = exportOpen || styleOpen || audioOpen
   // Esc first drops dragged words (and their toolbar); only the next Esc clears.
   const dropWords = () => {
     window.getSelection()?.removeAllRanges()
@@ -465,6 +505,7 @@ export function ControlScreen() {
     dropWords,
     mapFront,
     toText,
+    toggleAudio: player.toggle,
   })
   latest.current = {
     presenting,
@@ -478,6 +519,7 @@ export function ControlScreen() {
     dropWords,
     mapFront,
     toText,
+    toggleAudio: player.toggle,
   }
 
   useEffect(() => {
@@ -510,6 +552,7 @@ export function ControlScreen() {
       else if (action.type === 'help') setHelpOpen(true)
       else if (action.type === 'search') cur.openSearch()
       else if (action.type === 'send') cur.presenting.send()
+      else if (action.type === 'audio') cur.toggleAudio()
       else cur.presenting.toggleBlank()
     }
     window.addEventListener('keydown', onKey)
@@ -682,6 +725,11 @@ export function ControlScreen() {
           onCloseMap={mapTab.close}
           map={
             mapTab.entry && <MapViewer key={mapTab.entry.id} map={mapTab.entry} view={mapTab.view} onView={mapTab.setView} />
+          }
+          audio={
+            audioState && (
+              <AudioBar chapter={audioChapter} player={player} speed={audioPrefs.speed} onSpeed={stepSpeed} onSettings={openAudioSettings} />
+            )
           }
         />
 
