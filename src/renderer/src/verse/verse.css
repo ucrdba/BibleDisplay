@@ -113,3 +113,25 @@
 .strongs-band .strongs-ref {
   padding: 0;
 }
+
+.map-display {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+
+.map-display__img {
+  position: absolute;
+  left: 0;
+  top: 0;
+  max-width: none;
+  transform-origin: 0 0;
+}
+
+.map-display__credit {
+  position: absolute;
+  right: 0.8em;
+  bottom: 0.5em;
+  font-size: 14px;
+  opacity: 0.6;
+}

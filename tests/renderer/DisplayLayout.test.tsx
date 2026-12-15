@@ -2,7 +2,10 @@ import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { bandStyle, DisplayLayout } from '../../src/renderer/src/verse/DisplayLayout'
 import { DEFAULT_STYLES } from '../../src/shared/styles'
+import { toDisplayMap, type DisplayMap } from '../../src/shared/maps'
+import { WHOLE_VIEW } from '../../src/shared/mapView'
 import type { DisplayGroup, DisplayStrongs } from '../../src/shared/types'
+import { ACTS_13, sizedResizeObserver } from '../helpers/fakeMaps'
 
 const GROUPS: DisplayGroup[] = [
   {
@@ -14,9 +17,9 @@ const STRONGS: DisplayStrongs = {
   entry: { id: 'H430', lemma: 'x', xlit: 'elohiym', pron: "el-o-heem'", derivation: 'plural of H433;', definition: 'gods', kjvDef: 'God' },
   mark: { bookId: 1, chapter: 1, verse: 1, start: 17, end: 20 },
 }
-const render = (opts: { groups?: DisplayGroup[]; blank?: boolean; strongs?: DisplayStrongs | null } = {}) =>
+const render = (opts: { groups?: DisplayGroup[]; blank?: boolean; strongs?: DisplayStrongs | null; map?: DisplayMap | null } = {}) =>
   renderToStaticMarkup(
-    <DisplayLayout groups={opts.groups ?? GROUPS} styles={DEFAULT_STYLES} blank={opts.blank ?? false} strongs={opts.strongs ?? null} />,
+    <DisplayLayout groups={opts.groups ?? GROUPS} styles={DEFAULT_STYLES} blank={opts.blank ?? false} strongs={opts.strongs ?? null} map={opts.map ?? null} />,
   )
 
 describe('DisplayLayout', () => {
@@ -39,6 +42,19 @@ describe('DisplayLayout', () => {
   it('hides the band when blank or when no verses are shown', () => {
     expect(render({ strongs: STRONGS, blank: true })).not.toContain('strongs-band')
     expect(render({ strongs: STRONGS, groups: [] })).not.toContain('strongs-band')
+  })
+
+  it('shows a map instead of the verses and the band, and the logo while blank', () => {
+    Object.assign(globalThis, { ResizeObserver: sizedResizeObserver(1920, 1080) })
+    const map = toDisplayMap(ACTS_13, WHOLE_VIEW)
+    const out = render({ map, strongs: STRONGS })
+    expect(out).toContain('map-display')
+    expect(out).toContain(ACTS_13.credit)
+    expect(out).not.toContain('In the beginning')
+    expect(out).not.toContain('strongs-band')
+    const blank = render({ map, blank: true })
+    expect(blank).toContain('display-logo')
+    expect(blank).not.toContain('map-display')
   })
 })
 

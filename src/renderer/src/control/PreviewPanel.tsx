@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type { DisplayMap } from '../../../shared/maps'
 import type { Styles } from '../../../shared/styles'
 import type { DisplayGroup, DisplayInfo, DisplayStrongs, ScrollCommand } from '../../../shared/types'
 import { DisplayLayout } from '../verse/DisplayLayout'
@@ -24,6 +25,8 @@ interface Props {
   onScroll(cmd: ScrollCommand): void
   /** The Strong's entry the display shows in its band (mirrored here). */
   strongs: DisplayStrongs | null
+  /** The map on the display, mirrored here. */
+  map: DisplayMap | null
 }
 
 export function previewScale(panel: Size, display: Size): number {
@@ -40,6 +43,7 @@ export function PreviewPanel({
   scrollTop,
   onScroll,
   strongs,
+  map,
 }: Props) {
   const outer = useRef<HTMLDivElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
@@ -63,7 +67,7 @@ export function PreviewPanel({
 
   useEffect(() => {
     if (versesEl.current) versesEl.current.scrollTop = scrollTop
-  }, [scrollTop, groups, strongs])
+  }, [scrollTop, groups, strongs, map])
 
   // Measure the verses area so the scrollbar beside the preview matches it.
   useLayoutEffect(() => {
@@ -78,7 +82,7 @@ export function PreviewPanel({
     ro.observe(el)
     if (el.firstElementChild) ro.observe(el.firstElementChild)
     return () => ro.disconnect()
-  }, [groups, strongs, styles, blank, info])
+  }, [groups, strongs, map, styles, blank, info])
 
   const k = previewScale({ width: Math.max(0, panel.width - BAR_SPACE), height: panel.height }, info)
 
@@ -114,7 +118,7 @@ export function PreviewPanel({
       'strongs-preview',
       viewport.current && m && !blank ? verseTextRange(viewport.current, `${m.bookId}.${m.chapter}.${m.verse}`, m.start, m.end) : null,
     )
-  }, [strongs, groups, blank, styles])
+  }, [strongs, groups, map, blank, styles])
 
   useEffect(() => () => setHighlight('strongs-preview', null), [])
 
@@ -131,7 +135,7 @@ export function PreviewPanel({
             ref={viewport}
             style={{ width: info.width, height: info.height, transform: `scale(${k})` }}
           >
-            <DisplayLayout groups={groups} styles={styles} blank={blank} strongs={strongs} versesRef={versesEl} />
+            <DisplayLayout groups={groups} styles={styles} blank={blank} strongs={strongs} map={map} versesRef={versesEl} />
           </div>
         </div>
         <div

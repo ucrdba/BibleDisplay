@@ -89,7 +89,7 @@ export function ControlScreen() {
   const [strongsMark, setStrongsMark] = useState<VerseRange | null>(null)
   const [strongsOnDisplay, setStrongsOnDisplay] = useState(false)
   const shownStrongs = useMemo(() => displayStrongs(strongs, strongsOnDisplay, strongsMark), [strongs, strongsOnDisplay, strongsMark])
-  const presenting = usePresenting({ passages: selection.passages, groups: selection.groups, strongs: shownStrongs })
+  const presenting = usePresenting({ passages: selection.passages, groups: selection.groups, strongs: shownStrongs, map: null })
   const [scrollTop, setScrollTop] = useState(0)
   const [words, setWords] = useState<VerseRange[]>([])
   const [saveNotice, setSaveNotice] = useState<string | null>(null)
@@ -616,6 +616,7 @@ export function ControlScreen() {
               <PreviewPanel
                 groups={presenting.shown.groups}
                 strongs={presenting.shown.strongs}
+                map={presenting.shown.map}
                 styles={styles}
                 blank={presenting.blank}
                 info={info}

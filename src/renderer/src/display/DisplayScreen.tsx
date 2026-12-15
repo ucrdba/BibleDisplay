@@ -8,7 +8,7 @@ import './display.css'
 import { lineHeightPx, scrollTarget } from './scroll'
 
 export function DisplayScreen() {
-  const [state, setState] = useState<DisplayState>({ groups: [], blank: false, strongs: null })
+  const [state, setState] = useState<DisplayState>({ groups: [], blank: false, strongs: null, map: null })
   // Hidden until the first state arrives, so the logo does not flash before the verses.
   const [loaded, setLoaded] = useState(false)
   const [styles, setStyles] = useState<Styles>(DEFAULT_STYLES)
@@ -84,7 +84,7 @@ export function DisplayScreen() {
   return (
     <div className="display" style={{ background: styles.background }}>
       <div className="display__content" style={loaded ? undefined : { visibility: 'hidden' }}>
-        <DisplayLayout groups={state.groups} styles={styles} blank={state.blank} strongs={state.strongs} versesRef={scroller} />
+        <DisplayLayout groups={state.groups} styles={styles} blank={state.blank} strongs={state.strongs} map={state.map} versesRef={scroller} />
       </div>
     </div>
   )

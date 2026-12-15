@@ -1,8 +1,10 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from 'react'
+import type { DisplayMap } from '../../../shared/maps'
 import { fontStack, type Styles } from '../../../shared/styles'
 import type { DisplayGroup, DisplayStrongs } from '../../../shared/types'
 import { StrongsEntryView } from '../control/StrongsEntryView'
 import { DisplayLogo } from './DisplayLogo'
+import { MapDisplay } from './MapDisplay'
 import { VerseView } from './VerseView'
 
 interface Props {
@@ -10,6 +12,8 @@ interface Props {
   styles: Styles
   blank: boolean
   strongs: DisplayStrongs | null
+  /** A map to show instead of the verses, or null. */
+  map: DisplayMap | null
   /** The scrolling verses element (scroll commands, scroll reports, the tint). */
   versesRef?: Ref<HTMLDivElement>
 }
@@ -47,13 +51,20 @@ function Band({ strongs, styles }: { strongs: DisplayStrongs; styles: Styles }) 
   )
 }
 
-/** What the projector shows (and the preview mirrors): the verses, and optionally a Strong's band under them; the logo when there are none, or while blank. */
-export function DisplayLayout({ groups, styles, blank, strongs, versesRef }: Props) {
-  const showBand = strongs !== null && !blank && groups.length > 0
+/** What the projector shows (and the preview mirrors): the verses, and optionally a Strong's band under them; the logo when there are none, or while blank; a map instead of the verses when one is sent. */
+export function DisplayLayout({ groups, styles, blank, strongs, map, versesRef }: Props) {
+  const showBand = strongs !== null && !blank && !map && groups.length > 0
+  const showLogo = blank || (!map && groups.length === 0)
   return (
     <div className="display-layout">
       <div className="display-layout__verses" ref={versesRef}>
-        {groups.length === 0 || blank ? <DisplayLogo styles={styles} /> : <VerseView groups={groups} styles={styles} blank={false} />}
+        {showLogo ? (
+          <DisplayLogo styles={styles} />
+        ) : map ? (
+          <MapDisplay key={map.id} map={map} styles={styles} />
+        ) : (
+          <VerseView groups={groups} styles={styles} blank={false} />
+        )}
       </div>
       {showBand && strongs && <Band strongs={strongs} styles={styles} />}
     </div>

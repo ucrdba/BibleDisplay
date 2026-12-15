@@ -296,7 +296,7 @@ describe('usePresenting.refresh', () => {
     const { createIndex } = await import('../../src/shared/bibleIndex')
     const shownFor = (text: string) => {
       const refs: RefGroup[] = parseReferences(text, createIndex(COUNTS)).groups
-      return { passages: refs, groups: fakeGroups(refs), strongs: null }
+      return { passages: refs, groups: fakeGroups(refs), strongs: null, map: null }
     }
     const waiting: (() => void)[] = []
     const api = fakeControlApi({
@@ -338,7 +338,7 @@ describe('usePresenting.refresh', () => {
     const api = fakeControlApi({
       loadGroups: (groups: RefGroup[]) => new Promise<DisplayGroup[]>(resolve => waiting.push(() => resolve(fakeGroups(groups)))),
     })
-    const next = { passages: refs, groups: fakeGroups(refs), strongs: null }
+    const next = { passages: refs, groups: fakeGroups(refs), strongs: null, map: null }
     const h = renderHook(() => usePresenting(next))
     await settle(() => h.current.start())
     api.present.mockClear()
@@ -355,7 +355,7 @@ describe('usePresenting.refresh', () => {
     const { usePresenting } = await import('../../src/renderer/src/control/usePresenting')
     const failures: ((e: Error) => void)[] = []
     fakeControlApi({ startPresenting: () => new Promise<void>((_, reject) => failures.push(reject)) })
-    const h = renderHook(() => usePresenting({ passages: [], groups: [], strongs: null }))
+    const h = renderHook(() => usePresenting({ passages: [], groups: [], strongs: null, map: null }))
     await settle(() => h.current.start())
     expect(h.current.presenting).toBe(true)
     await settle(() => failures[0](new Error('no window')))

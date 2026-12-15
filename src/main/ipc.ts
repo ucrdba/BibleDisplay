@@ -40,7 +40,7 @@ export interface MainContext {
 }
 
 export function registerIpc(ctx: MainContext): void {
-  let state: DisplayState = { groups: [], blank: false, strongs: null }
+  let state: DisplayState = { groups: [], blank: false, strongs: null, map: null }
   const toDisplay = (channel: string, payload: unknown) => ctx.getDisplay()?.webContents.send(channel, payload)
 
   ipcMain.handle(IPC.verseCounts, () => ctx.bible.verseCounts())

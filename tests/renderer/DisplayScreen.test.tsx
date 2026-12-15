@@ -6,7 +6,7 @@ import { DisplayScreen } from '../../src/renderer/src/display/DisplayScreen'
 import { DEFAULT_STYLES } from '../../src/shared/styles'
 import type { DisplayState } from '../../src/shared/types'
 
-const EMPTY: DisplayState = { groups: [], blank: false, strongs: null }
+const EMPTY: DisplayState = { groups: [], blank: false, strongs: null, map: null }
 const JOHN: DisplayState = {
   ...EMPTY,
   groups: [
@@ -27,6 +27,7 @@ const logo = () => host.querySelector('.display-logo')
 beforeEach(async () => {
   ;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true
   Element.prototype.scrollTo = vi.fn() as never
+  Object.assign(globalThis, { ResizeObserver: class { observe() {} disconnect() {} } })
   const display = {
     onState: (cb: typeof sendState) => {
       sendState = cb
@@ -75,5 +76,13 @@ describe('DisplayScreen logo', () => {
     act(() => sendState(JOHN))
     expect(logo()).toBeNull()
     expect(host.textContent).toContain('Jesus wept.')
+  })
+
+  it('shows a map sent to it', async () => {
+    await act(async () => answer({ state: EMPTY, styles: DEFAULT_STYLES }))
+    act(() => sendState({ ...EMPTY, map: { id: 'biblica-acts-13', title: 'Acts 13', credit: 'Map: credit', width: 4000, height: 3000, view: { cx: 0.5, cy: 0.5, w: 1, h: 1 } } }))
+    expect(host.querySelector('.map-display')).not.toBeNull()
+    expect(logo()).toBeNull()
+    expect(host.textContent).toContain('Map: credit')
   })
 })

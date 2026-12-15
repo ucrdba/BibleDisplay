@@ -1,3 +1,5 @@
+import type { DisplayMap } from './maps'
+
 export interface Book {
   id: number
   name: string
@@ -113,6 +115,8 @@ export interface DisplayState {
   blank: boolean
   /** The Strong's entry to show in a band under the verses, or null. */
   strongs: DisplayStrongs | null
+  /** A map to show instead of the verses, or null. */
+  map: DisplayMap | null
 }
 
 export interface MonitorInfo {
