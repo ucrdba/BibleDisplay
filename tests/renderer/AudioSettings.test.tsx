@@ -92,6 +92,50 @@ describe('AudioSettings', () => {
     expect(h.onPrefs).toHaveBeenCalledWith({ autoContinue: true })
   })
 
+  const nameBox = () => host.querySelector<HTMLInputElement>('input[aria-label="Name of your recordings"]')!
+  const typeName = (value: string) => {
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(nameBox(), value)
+      nameBox().dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    act(() => nameBox().dispatchEvent(new FocusEvent('focusout', { bubbles: true })))
+  }
+  const withName = (ownName: string): AudioState => ({ ...FAKE_AUDIO_STATE, prefs: { ...FAKE_AUDIO_STATE.prefs, ownName } })
+
+  it('follows the saved name when the state changes', () => {
+    render(withName('Scourby'))
+    expect(nameBox().value).toBe('Scourby')
+    act(() => root!.render(<AudioSettings state={withName('Dewey')} {...handlers()} />))
+    expect(nameBox().value).toBe('Dewey')
+  })
+
+  it('saves the trimmed name', () => {
+    const h = render(FAKE_AUDIO_STATE)
+    typeName('Scourby ')
+    expect(h.onPrefs).toHaveBeenCalledWith({ ownName: 'Scourby' })
+  })
+
+  it('tidies the box when the trimmed name is already saved', () => {
+    const h = render(withName('Scourby'))
+    typeName('Scourby ')
+    expect(h.onPrefs).not.toHaveBeenCalled()
+    expect(nameBox().value).toBe('Scourby')
+  })
+
+  it('shows the default name again after the box is cleared', () => {
+    const h = render(withName('Scourby'))
+    typeName('')
+    expect(h.onPrefs).toHaveBeenCalledWith({ ownName: '' })
+    act(() => root!.render(<AudioSettings state={FAKE_AUDIO_STATE} {...h} />))
+    expect(nameBox().value).toBe(FAKE_AUDIO_STATE.prefs.ownName)
+  })
+
+  it('leaves out the sizes while the total is not known yet', () => {
+    render({ ...FAKE_AUDIO_STATE, download: { kind: 'running', filesDone: 0, filesTotal: 127, bytesDone: 0, bytesTotal: 0 } })
+    expect(text()).toContain('Downloading 0 of 127')
+    expect(text()).not.toContain(' GB of ')
+  })
+
   it('closes with Esc or the close button', () => {
     const h = render(FAKE_AUDIO_STATE)
     act(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))

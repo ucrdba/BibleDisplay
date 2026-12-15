@@ -32,8 +32,13 @@ export function AudioSettings({ state, onPrefs, onChooseFolder, onDownload, onCa
     return () => window.removeEventListener('keydown', onKey, true)
   }, [onClose])
 
+  // Main tidies the name (trim, length, default when empty), so follow what it saved.
+  useEffect(() => setName(prefs.ownName), [prefs.ownName])
+
   const saveName = () => {
-    if (name.trim() !== prefs.ownName) onPrefs({ ownName: name })
+    const trimmed = name.trim()
+    if (trimmed === prefs.ownName) setName(trimmed)
+    else onPrefs({ ownName: trimmed })
   }
 
   return (
@@ -72,7 +77,8 @@ export function AudioSettings({ state, onPrefs, onChooseFolder, onDownload, onCa
             <div className="audio-settings__download">
               <progress max={download.bytesTotal || 1} value={download.bytesDone} />
               <span>
-                Downloading {download.filesDone} of {download.filesTotal} — {gb(download.bytesDone)} of {gb(download.bytesTotal)}
+                Downloading {download.filesDone} of {download.filesTotal}
+                {download.bytesTotal > 0 && ` — ${gb(download.bytesDone)} of ${gb(download.bytesTotal)}`}
               </span>
               <button type="button" className="btn" onClick={onCancel}>
                 Cancel
