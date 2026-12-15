@@ -97,7 +97,7 @@ later follow-along work.
 
 ### 4.3 Check
 
-`scripts/check-audio-timings.mjs` (also run by `npm run dist`, like `check-maps`) fails unless:
+`scripts/check-audio.ts` (`npm run check-audio`, also run by `npm run dist`, like `check-maps`) fails unless:
 - all 1,189 chapters are present;
 - each file's chapters are exactly the ones its LibriVox section title names, in Bible order;
 - in each file, every `start` < `end`, and parts do not overlap;

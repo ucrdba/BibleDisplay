@@ -342,7 +342,8 @@ export function HelpPanel({ version, onClose }: Props) {
           <li>
             <strong>Set up audio…</strong> (or <strong>⚙</strong>) opens Audio settings. <strong>Download</strong> fetches the
             free LibriVox reading, read by Michael Armenta (2.9 GB), once into a folder you choose; after that it works without
-            the internet. If the download stops, press it again and it carries on where it left off.
+            the internet. If the download stops, press it again: the files already downloaded are kept, and the file that was cut
+            off starts again.
           </li>
           <li>
             <strong>My recordings</strong>: choose a folder of chapter recordings you own, one MP3 per chapter, named like{' '}
