@@ -143,11 +143,12 @@ export function useChapterAudio(o: ChapterAudioOptions): ChapterAudioView {
   const key = o.chapter ? chapterKey(o.chapter) : ''
   useEffect(() => {
     const autoplay = continueInto.current !== null && continueInto.current === key
-    continueInto.current = null
     const forKey = `${o.configured} ${key}`
     // Only the library changed and this chapter's audio is in hand: keep playing if the audio is the same.
     const keep = loadedFor.current === forKey && s.current.audio !== null && s.current.status !== 'error'
     loadedFor.current = forKey
+    // A library change alone leaves a pending auto-continue for the chapter it is going to.
+    if (!keep) continueInto.current = null
     const reset = () => {
       stop()
       s.current.load++
@@ -193,7 +194,10 @@ export function useChapterAudio(o: ChapterAudioOptions): ChapterAudioView {
         if (autoplay) play(0)
       })
       .catch(() => {
-        if (live) setStatus('error')
+        if (!live) return
+        // On a library change the element may still be playing; the player cannot pause it once in 'error'.
+        stop()
+        setStatus('error')
       })
     return () => {
       live = false

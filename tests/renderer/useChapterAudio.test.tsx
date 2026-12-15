@@ -257,6 +257,18 @@ describe('useChapterAudio', () => {
     expect(el().src).toBe('bible-audio://own/x.mp3')
   })
 
+  it('stops playing when the library changes and the chapter audio cannot be found out', async () => {
+    const getChapterAudio = vi.fn(async (): Promise<ChapterAudio | null> => ACTS_10)
+    fakeControlApi({ getChapterAudio })
+    await render()
+    await settle(() => view.toggle())
+    expect(el().paused).toBe(false)
+    getChapterAudio.mockRejectedValue(new Error('no'))
+    await render({ libraryKey: 'folder gone' })
+    expect(view.status).toBe('error')
+    expect(el().paused).toBe(true)
+  })
+
   it('says when the chapter audio cannot be found out', async () => {
     fakeControlApi({ getChapterAudio: vi.fn(async () => Promise.reject(new Error('no'))) })
     await render()
