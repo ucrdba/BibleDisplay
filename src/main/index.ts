@@ -1,5 +1,6 @@
-import { app, dialog, Menu, screen, type BrowserWindow } from 'electron'
+import { app, dialog, Menu, net, protocol, screen, type BrowserWindow } from 'electron'
 import { join } from 'node:path'
+import { pathToFileURL } from 'node:url'
 import { IPC } from '../shared/ipc'
 import type { DisplayInfo } from '../shared/types'
 import { BibleDb } from './bibleDb'
@@ -9,6 +10,7 @@ import { ExportJobs } from './export/exportJob'
 import createExportWorker from './export/exportWorker?nodeWorker'
 import { HomeMonitor } from './homeMonitor'
 import { registerIpc } from './ipc'
+import { loadMapCatalog, mapIdFromUrl, mapPicturePath } from './mapCatalog'
 import { isOn, placeDisplay, sameRect, type Rect } from './placeDisplay'
 import { UserDb } from './userDb'
 import { createControlWindow, createDisplayWindow } from './windows'
@@ -25,6 +27,13 @@ function bibleDbPath(): string {
     ? join(process.resourcesPath, 'bible.db')
     : join(app.getAppPath(), 'resources', 'bible.db')
 }
+
+function mapsDir(): string {
+  return app.isPackaged ? join(process.resourcesPath, 'maps') : join(app.getAppPath(), 'resources', 'maps')
+}
+
+// Map pictures are served as bible-map://<id>/. The scheme must be registered before the app is ready.
+protocol.registerSchemesAsPrivileged([{ scheme: 'bible-map', privileges: { standard: true, secure: true, supportFetchAPI: true } }])
 
 const display = new DisplayWindow(createDisplayWindow, {
   onReady: reposition,
@@ -135,6 +144,12 @@ if (!app.requestSingleInstanceLock()) {
     windowBounds = user.getDisplayWindowBounds()
     saveWindowBounds = b => user.setDisplayWindowBounds(b)
 
+    const maps = loadMapCatalog(mapsDir())
+    protocol.handle('bible-map', request => {
+      const file = mapPicturePath(mapsDir(), maps, mapIdFromUrl(request.url))
+      return file ? net.fetch(pathToFileURL(file).toString()) : new Response('Not found', { status: 404 })
+    })
+
     function setMonitor(id: number | null): void {
       preferredMonitorId = id
       user.setDisplayMonitorId(id)
@@ -153,6 +168,7 @@ if (!app.requestSingleInstanceLock()) {
       bible,
       user,
       exports,
+      maps,
       getControl: () => control,
       getDisplay: () => display.current,
       startPresenting: () => display.start(),

@@ -9,6 +9,7 @@ export const IPC = {
   setSearchPrefs: 'search:set-prefs',
   getStudyPrefs: 'study:get-prefs',
   setStudyPrefs: 'study:set-prefs',
+  getMapCatalog: 'maps:catalog',
   loadGroups: 'bible:load-groups',
   getStyles: 'styles:get',
   setStyles: 'styles:set',

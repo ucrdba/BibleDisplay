@@ -6,6 +6,7 @@ import { normalizeExportRequest, suggestedFileName } from '../shared/exportSelec
 import { IPC } from '../shared/ipc'
 import { isPanelName } from '../shared/panels'
 import { decodeTextFile, IMPORT_MAX_BYTES, parseImportText } from '../shared/importList'
+import type { MapEntry } from '../shared/maps'
 import type { SearchPrefs } from '../shared/search'
 import type { StudyPrefs } from '../shared/studyPrefs'
 import type { Styles } from '../shared/styles'
@@ -29,6 +30,7 @@ export interface MainContext {
   bible: BibleDb
   user: UserDb
   exports: ExportJobs
+  maps: MapEntry[]
   getControl(): BrowserWindow | null
   getDisplay(): BrowserWindow | null
   startPresenting(): void
@@ -53,6 +55,7 @@ export function registerIpc(ctx: MainContext): void {
   ipcMain.handle(IPC.setSearchPrefs, (_e, prefs: SearchPrefs) => ctx.user.setSearchPrefs(prefs))
   ipcMain.handle(IPC.getStudyPrefs, () => ctx.user.getStudyPrefs())
   ipcMain.handle(IPC.setStudyPrefs, (_e, prefs: StudyPrefs) => ctx.user.setStudyPrefs(prefs))
+  ipcMain.handle(IPC.getMapCatalog, () => ctx.maps)
   ipcMain.handle(IPC.loadGroups, (_e, groups: RefGroup[]) => loadGroups(ctx.bible, ctx.user, groups))
   ipcMain.handle(IPC.getStyles, () => ctx.user.getStyles())
   ipcMain.handle(IPC.setStyles, (_e, styles: Styles) => {

@@ -1,4 +1,5 @@
 import type { ExportProgress, ExportRequest } from './exportSelection'
+import type { MapEntry } from './maps'
 import type { PanelName } from './panels'
 import type { SearchPrefs, VerseRow } from './search'
 import type { StudyPrefs } from './studyPrefs'
@@ -30,6 +31,8 @@ export interface ControlApi {
   setSearchPrefs(prefs: SearchPrefs): Promise<void>
   getStudyPrefs(): Promise<StudyPrefs>
   setStudyPrefs(prefs: StudyPrefs): Promise<void>
+  /** The bundled maps; [] when there are none. */
+  getMapCatalog(): Promise<MapEntry[]>
   loadGroups(groups: RefGroup[]): Promise<DisplayGroup[]>
   getStyles(): Promise<Styles>
   setStyles(styles: Styles): Promise<void>

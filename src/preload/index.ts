@@ -20,6 +20,7 @@ const api: BibleApi = {
     setSearchPrefs: prefs => ipcRenderer.invoke(IPC.setSearchPrefs, prefs),
     getStudyPrefs: () => ipcRenderer.invoke(IPC.getStudyPrefs),
     setStudyPrefs: prefs => ipcRenderer.invoke(IPC.setStudyPrefs, prefs),
+    getMapCatalog: () => ipcRenderer.invoke(IPC.getMapCatalog),
     loadGroups: groups => ipcRenderer.invoke(IPC.loadGroups, groups),
     getStyles: () => ipcRenderer.invoke(IPC.getStyles),
     setStyles: styles => ipcRenderer.invoke(IPC.setStyles, styles),

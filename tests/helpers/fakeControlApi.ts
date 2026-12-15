@@ -1,6 +1,7 @@
 import { vi } from 'vitest'
 import type { ControlApi } from '../../src/shared/api'
 import { BOOKS } from '../../src/shared/books'
+import type { MapEntry } from '../../src/shared/maps'
 import { FOLDED_AT_FIRST } from '../../src/shared/panels'
 import { DEFAULT_SEARCH_PREFS } from '../../src/shared/search'
 import { DEFAULT_STUDY_PREFS } from '../../src/shared/studyPrefs'
@@ -42,6 +43,7 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     setSearchPrefs: vi.fn(async () => {}),
     getStudyPrefs: vi.fn(async () => DEFAULT_STUDY_PREFS),
     setStudyPrefs: vi.fn(async () => {}),
+    getMapCatalog: vi.fn(async (): Promise<MapEntry[]> => []),
     loadGroups: vi.fn(async (groups: RefGroup[]) => fakeGroups(groups)),
     getStyles: vi.fn(async () => DEFAULT_STYLES),
     setStyles: vi.fn(async () => {}),
