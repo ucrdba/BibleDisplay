@@ -11,7 +11,7 @@ describe('normalizeStudyPrefs', () => {
 
   it('keeps good values', () => {
     const prefs = {
-      theme: 'dark', view: 'selected', text: { font: 'Arial', size: 24, numbers: false, layout: 'paragraph' }, chapter: { bookId: 43, chapter: 3 }, map: null, front: 'text',
+      theme: 'dark', view: 'selected', text: { font: 'Arial', size: 24, numbers: false, layout: 'paragraph' }, chapter: { bookId: 43, chapter: 3 }, map: null, front: 'text', follow: false,
     }
     expect(normalizeStudyPrefs(prefs)).toEqual(prefs)
   })
@@ -50,5 +50,21 @@ describe('normalizeStudyPrefs: the map tab', () => {
     expect(normalizeStudyPrefs({ map: { id: 'x', view: { cx: 9 } }, front: 'map' })).toMatchObject({ map: null, front: 'text' })
     expect(normalizeStudyPrefs({ front: 'map' }).front).toBe('text')
     expect(normalizeStudyPrefs({ map: { id: 'x', view }, front: 'sideways' }).front).toBe('text')
+  })
+})
+
+describe('normalizeStudyPrefs: Follow', () => {
+  it('is ticked by default', () => {
+    expect(DEFAULT_STUDY_PREFS.follow).toBe(true)
+    expect(normalizeStudyPrefs({}).follow).toBe(true)
+  })
+
+  it('keeps a saved choice of true or false', () => {
+    expect(normalizeStudyPrefs({ follow: false }).follow).toBe(false)
+    expect(normalizeStudyPrefs({ follow: true }).follow).toBe(true)
+  })
+
+  it('is ticked when the saved value is not a boolean', () => {
+    for (const bad of ['no', 0, null, {}]) expect(normalizeStudyPrefs({ follow: bad }).follow).toBe(true)
   })
 })

@@ -4,6 +4,12 @@ import { NOTHING_SHOWN, toDisplayState, wouldChange, type Shown } from '../../..
 /** Follow sends map moves at most this often. */
 export const FOLLOW_MAP_MS = 100
 
+/** Whether Follow is on, and how to change it. The caller keeps it, so it outlasts Stop and restarts. */
+export interface FollowState {
+  follow: boolean
+  setFollow(on: boolean): void
+}
+
 export interface Presenting {
   presenting: boolean
   follow: boolean
@@ -27,9 +33,9 @@ export interface Presenting {
  * The only code that tells the display what to show. It keeps its own snapshot, so changes to the
  * selection (`next`) stay private until they are sent, or Follow is on.
  */
-export function usePresenting(next: Shown): Presenting {
+export function usePresenting(next: Shown, followState: FollowState): Presenting {
   const [presenting, setPresenting] = useState(false)
-  const [follow, setFollow] = useState(false)
+  const { follow, setFollow } = followState
   const [blank, setBlank] = useState(false)
   const [shown, setShown] = useState<Shown>(NOTHING_SHOWN)
   const live = useRef({ presenting: false, blank: false, shown: NOTHING_SHOWN })
@@ -46,7 +52,6 @@ export function usePresenting(next: Shown): Presenting {
   const ended = useCallback(() => {
     live.current = { presenting: false, blank: false, shown: NOTHING_SHOWN }
     setPresenting(false)
-    setFollow(false)
     setBlank(false)
     setShown(NOTHING_SHOWN)
   }, [])

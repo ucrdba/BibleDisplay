@@ -30,6 +30,8 @@ export interface StudyPrefs {
   chapter: ChapterRef
   map: OpenMap | null
   front: ReadingFront
+  /** Send every change to the display at once while presenting. */
+  follow: boolean
 }
 
 export const READING_SIZE_MIN = 10
@@ -43,6 +45,7 @@ export const DEFAULT_STUDY_PREFS: StudyPrefs = {
   chapter: FIRST_CHAPTER,
   map: null,
   front: 'text',
+  follow: true,
 }
 
 const clampSize = (n: number) => Math.min(READING_SIZE_MAX, Math.max(READING_SIZE_MIN, Math.round(n)))
@@ -71,5 +74,6 @@ export function normalizeStudyPrefs(raw: unknown): StudyPrefs {
     chapter: normalizeChapter(r.chapter),
     map,
     front: map && r.front === 'map' ? 'map' : 'text',
+    follow: typeof r.follow === 'boolean' ? r.follow : D.follow,
   }
 }

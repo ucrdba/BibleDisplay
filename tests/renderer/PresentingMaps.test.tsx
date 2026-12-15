@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ControlApi } from '../../src/shared/api'
 import type { DisplayState } from '../../src/shared/types'
 import { ACTS_13, SAMPLE_MAPS, sizedResizeObserver } from '../helpers/fakeMaps'
+import { DEFAULT_STUDY_PREFS } from '../../src/shared/studyPrefs'
 import { settle } from '../helpers/renderHook'
 import { all, button, click, closeStudyWindow, find, openStudyWindow, press, show } from '../helpers/studyWindow'
 
@@ -26,7 +27,12 @@ const mapItem = (title: string) => all('.maps__all .maps__item').find(b => b.tex
 const viewer = () => find('.map-viewer')!
 
 async function open(overrides: Partial<ControlApi> = {}) {
-  const api = await openStudyWindow({ ...withMaps, ...overrides })
+  const api = await openStudyWindow({
+    ...withMaps,
+    // Follow is ticked by default, so these tests start with it off, as a user who unticked it would.
+    getStudyPrefs: async () => ({ ...DEFAULT_STUDY_PREFS, follow: false }),
+    ...overrides,
+  })
   // The map viewer measures itself as 800 x 600.
   Object.assign(globalThis, { ResizeObserver: sizedResizeObserver(800, 600) })
   return api

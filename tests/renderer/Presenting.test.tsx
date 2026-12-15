@@ -2,6 +2,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import type { ControlApi } from '../../src/shared/api'
 import type { DisplayGroup, DisplayState, RefGroup } from '../../src/shared/types'
+import { DEFAULT_STUDY_PREFS } from '../../src/shared/studyPrefs'
 import { fakeGroups } from '../helpers/fakeControlApi'
 import { settle } from '../helpers/renderHook'
 import { all, button, click, clickWord, closeStudyWindow, dragWord, find, openStudyWindow, passages, press, show, type, VERSE_BOX } from '../helpers/studyWindow'
@@ -13,6 +14,11 @@ vi.mock('../../src/renderer/src/control/useSearch', () => {
 })
 
 afterEach(closeStudyWindow)
+
+// Follow is ticked by default, so these tests start with it off, as a user who unticked it would.
+const FOLLOW_OFF = { follow: false, setFollow: () => {} }
+const openWith = (overrides: Partial<ControlApi> = {}) =>
+  openStudyWindow({ getStudyPrefs: async () => ({ ...DEFAULT_STUDY_PREFS, follow: false }), ...overrides })
 
 type Api = Awaited<ReturnType<typeof openStudyWindow>>
 const lastSent = (api: Api) => (api.present.mock.lastCall as unknown as [DisplayState])[0]
@@ -68,7 +74,7 @@ async function studyPrivately() {
 
 describe('before presenting', () => {
   it('opens no display and sends it nothing', async () => {
-    const api = await openStudyWindow(linkedEntries)
+    const api = await openWith(linkedEntries)
     await studyPrivately()
     await press('Enter', { ctrlKey: true })
     await press('b')
@@ -81,7 +87,7 @@ describe('before presenting', () => {
 
 describe('with Follow off', () => {
   it('sends the selected verses before opening the display', async () => {
-    const api = await openStudyWindow()
+    const api = await openWith()
     await show('jn 3:16')
     await click(button('Present ▶'))
     expect(sentLabels(api)).toEqual(['John 3:16'])
@@ -91,7 +97,7 @@ describe('with Follow off', () => {
   })
 
   it('never changes the display while the user reads, searches and selects', async () => {
-    const api = await openStudyWindow(linkedEntries)
+    const api = await openWith(linkedEntries)
     await presentJohn316(api)
     await studyPrivately()
     expect(api.present).not.toHaveBeenCalled()
@@ -101,7 +107,7 @@ describe('with Follow off', () => {
   })
 
   it('sends on request, and shows when there is something to send', async () => {
-    const api = await openStudyWindow()
+    const api = await openWith()
     await presentJohn316(api)
     expect(button('Send to display')!.className).toBe('btn')
     await show('ps 23')
@@ -112,7 +118,7 @@ describe('with Follow off', () => {
   })
 
   it('sends with Ctrl+Enter from the verse box without submitting what is typed there', async () => {
-    const api = await openStudyWindow()
+    const api = await openWith()
     await presentJohn316(api)
     await show('ps 23')
     await type(VERSE_BOX, 'gen 1:1')
@@ -122,7 +128,7 @@ describe('with Follow off', () => {
   })
 
   it('empties the display when nothing is selected', async () => {
-    const api = await openStudyWindow()
+    const api = await openWith()
     await presentJohn316(api)
     await press('Escape')
     await press('Enter', { ctrlKey: true })
@@ -131,7 +137,7 @@ describe('with Follow off', () => {
   })
 
   it('stays blank when new verses are sent', async () => {
-    const api = await openStudyWindow()
+    const api = await openWith()
     await presentJohn316(api)
     ;(document.activeElement as HTMLElement).blur()
     await press('b')
@@ -146,7 +152,7 @@ describe('with Follow off', () => {
 
 describe('highlights', () => {
   it('are not sent with an unsent selection', async () => {
-    const api = await openStudyWindow()
+    const api = await openWith()
     await presentJohn316(api)
     await show('ps 23')
     await click(button('Go to Psalms 23'))
@@ -158,7 +164,7 @@ describe('highlights', () => {
   })
 
   it('reach the display when their verses are on it', async () => {
-    const api = await openStudyWindow()
+    const api = await openWith()
     await presentJohn316(api)
     await dragWord('43.3.16')
     const highlight = { id: 1, start: 0, end: 3, color: '#ffd84a' }
@@ -172,7 +178,7 @@ describe('highlights', () => {
   })
 
   it('leave the display as it was when its verses cannot be reloaded', async () => {
-    const api = await openStudyWindow()
+    const api = await openWith()
     await presentJohn316(api)
     await dragWord('43.3.16')
     api.loadGroups.mockRejectedValue(new Error('disk gone'))
@@ -185,7 +191,7 @@ describe('highlights', () => {
 
 describe("Strong's", () => {
   it('goes to the display at the next send, only when Show on display is ticked', async () => {
-    const api = await openStudyWindow()
+    const api = await openWith()
     await presentJohn316(api)
     await clickWord('43.3.16')
     expect(button('Send to display')!.className).toBe('btn')
@@ -197,7 +203,7 @@ describe("Strong's", () => {
   })
 
   it('goes to the display at once with Follow on', async () => {
-    const api = await openStudyWindow()
+    const api = await openWith()
     await presentJohn316(api)
     await click(follow())
     await click(find('.strongs-panel__display input'))
@@ -208,7 +214,7 @@ describe("Strong's", () => {
 
 describe('with Follow on', () => {
   it('sends the selection at once, then every change, including clearing it', async () => {
-    const api = await openStudyWindow()
+    const api = await openWith()
     await presentJohn316(api)
     await show('ps 23')
     await click(follow())
@@ -221,7 +227,7 @@ describe('with Follow on', () => {
   })
 
   it('still keeps reading other chapters private', async () => {
-    const api = await openStudyWindow()
+    const api = await openWith()
     await presentJohn316(api)
     await click(follow())
     api.present.mockClear()
@@ -234,7 +240,7 @@ describe('Esc with dragged words', () => {
   const toolbar = () => find('[aria-label="Highlight selected words"]')
 
   it('only drops the words: the selection and the live display stay, and the next Esc clears', async () => {
-    const api = await openStudyWindow()
+    const api = await openWith()
     await presentJohn316(api)
     await click(follow())
     api.present.mockClear()
@@ -251,7 +257,7 @@ describe('Esc with dragged words', () => {
   })
 
   it('also from inside the verse box, which keeps its text', async () => {
-    const api = await openStudyWindow()
+    const api = await openWith()
     await presentJohn316(api)
     await click(follow())
     api.present.mockClear()
@@ -265,8 +271,8 @@ describe('Esc with dragged words', () => {
 })
 
 describe('ending', () => {
-  it('stops, and starts again unblanked with Follow off', async () => {
-    const api = await openStudyWindow()
+  it('stops, and starts again unblanked, with Follow as it was', async () => {
+    const api = await openWith()
     await presentJohn316(api)
     await click(follow())
     await click(button('Blank'))
@@ -274,12 +280,20 @@ describe('ending', () => {
     expect(api.stopPresenting).toHaveBeenCalled()
     expect(find('.present-bar')).toBeNull()
     await click(button('Present ▶'))
-    expect(follow().checked).toBe(false)
+    expect(follow().checked).toBe(true)
     expect(lastSent(api).blank).toBe(false)
   })
 
+  it('starts again with Follow off when it was off', async () => {
+    const api = await openWith()
+    await presentJohn316(api)
+    await click(button('Stop'))
+    await click(button('Present ▶'))
+    expect(follow().checked).toBe(false)
+  })
+
   it('notices when the display window is closed', async () => {
-    const api = await openStudyWindow()
+    const api = await openWith()
     await presentJohn316(api)
     await settle(() => api.onPresentingEnded.mock.calls[0][0]())
     expect(find('.present-bar')).toBeNull()
@@ -303,7 +317,7 @@ describe('usePresenting.refresh', () => {
       loadGroups: (groups: RefGroup[]) => new Promise<DisplayGroup[]>(resolve => waiting.push(() => resolve(fakeGroups(groups)))),
     })
     let next = shownFor('jn 3:16')
-    const h = renderHook(() => usePresenting(next))
+    const h = renderHook(() => usePresenting(next, FOLLOW_OFF))
     await settle(() => h.current.start())
     next = shownFor('ps 23') // selected, but not sent
     api.present.mockClear()
@@ -339,7 +353,7 @@ describe('usePresenting.refresh', () => {
       loadGroups: (groups: RefGroup[]) => new Promise<DisplayGroup[]>(resolve => waiting.push(() => resolve(fakeGroups(groups)))),
     })
     const next = { passages: refs, groups: fakeGroups(refs), strongs: null, map: null }
-    const h = renderHook(() => usePresenting(next))
+    const h = renderHook(() => usePresenting(next, FOLLOW_OFF))
     await settle(() => h.current.start())
     api.present.mockClear()
     await settle(() => void h.current.refresh())
@@ -355,7 +369,7 @@ describe('usePresenting.refresh', () => {
     const { usePresenting } = await import('../../src/renderer/src/control/usePresenting')
     const failures: ((e: Error) => void)[] = []
     fakeControlApi({ startPresenting: () => new Promise<void>((_, reject) => failures.push(reject)) })
-    const h = renderHook(() => usePresenting({ passages: [], groups: [], strongs: null, map: null }))
+    const h = renderHook(() => usePresenting({ passages: [], groups: [], strongs: null, map: null }, FOLLOW_OFF))
     await settle(() => h.current.start())
     expect(h.current.presenting).toBe(true)
     await settle(() => failures[0](new Error('no window')))
@@ -374,7 +388,7 @@ describe('the display preview', () => {
   const position = () => find('.preview .display-layout__verses')!.scrollTop
 
   it('starts at the top for each new display window', async () => {
-    const api = await openStudyWindow()
+    const api = await openWith()
     await presentJohn316(api)
     await settle(() => (api.onScrollPos.mock.calls[0] as unknown as [(top: number) => void])[0](120))
     expect(position()).toBe(120)
@@ -386,7 +400,7 @@ describe('the display preview', () => {
 
 describe('shortcuts and the bar', () => {
   it('sends with Ctrl+Enter from the search box', async () => {
-    const api = await openStudyWindow()
+    const api = await openWith()
     await presentJohn316(api)
     await show('ps 23')
     await press('f', { ctrlKey: true })
@@ -395,7 +409,7 @@ describe('shortcuts and the bar', () => {
   })
 
   it('ignores Ctrl+Enter and B while the Text style window is open', async () => {
-    const api = await openStudyWindow()
+    const api = await openWith()
     await presentJohn316(api)
     await show('ps 23')
     await click(button('Text style'))
@@ -406,7 +420,7 @@ describe('shortcuts and the bar', () => {
   })
 
   it('scrolls and resizes the display from the bar', async () => {
-    const api = await openStudyWindow()
+    const api = await openWith()
     await presentJohn316(api)
     await click(button('Scroll the display down'))
     expect(api.scroll).toHaveBeenLastCalledWith({ kind: 'pageDown' })
@@ -434,7 +448,7 @@ describe('the monitor list next to Present', () => {
   const list = () => find<HTMLSelectElement>('.toolbar select')
 
   it('chooses any monitor, before and while presenting', async () => {
-    const api = await openStudyWindow(info(monitors))
+    const api = await openWith(info(monitors))
     expect([...list()!.options].map(o => o.value)).toEqual(['auto', '1', '7', '9'])
     expect(list()!.value).toBe('7')
     await choose('9')
@@ -448,7 +462,7 @@ describe('the monitor list next to Present', () => {
   })
 
   it('is left out with only one monitor', async () => {
-    await openStudyWindow(info(monitors.slice(0, 1)))
+    await openWith(info(monitors.slice(0, 1)))
     expect(list()).toBeNull()
   })
 
@@ -459,4 +473,36 @@ describe('the monitor list next to Present', () => {
       el.value = value
       el.dispatchEvent(new Event('change', { bubbles: true }))
     })
+})
+
+describe('Follow is a saved setting', () => {
+  it('starts ticked with the default settings', async () => {
+    const api = await openStudyWindow()
+    await presentJohn316(api)
+    expect(follow().checked).toBe(true)
+    expect(button('Send to display')!.disabled).toBe(true)
+  })
+
+  it('saves the choice when it is ticked or unticked', async () => {
+    const api = await openStudyWindow()
+    await presentJohn316(api)
+    await click(follow())
+    expect(api.setStudyPrefs).toHaveBeenLastCalledWith(expect.objectContaining({ follow: false }))
+    await click(follow())
+    expect(api.setStudyPrefs).toHaveBeenLastCalledWith(expect.objectContaining({ follow: true }))
+  })
+
+  it('keeps a remembered choice of Follow off, and sends nothing before presenting', async () => {
+    const api = await openWith()
+    await show('jn 3:16')
+    expect(api.present).not.toHaveBeenCalled()
+    await click(button('Present ▶'))
+    expect(follow().checked).toBe(false)
+  })
+
+  it('sends nothing before presenting, even with Follow ticked', async () => {
+    const api = await openStudyWindow()
+    await show('jn 3:16')
+    expect(api.present).not.toHaveBeenCalled()
+  })
 })

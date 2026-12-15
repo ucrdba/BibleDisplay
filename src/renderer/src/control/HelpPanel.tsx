@@ -372,7 +372,8 @@ export function HelpPanel({ version, onClose }: Props) {
         <p>While there are no verses on the display, or it is blanked, it shows the Bible Display logo.</p>
         <ul>
           <li>
-            <strong>Follow</strong> sends every change to the selected verses at once, until you untick it.
+            <strong>Follow</strong> starts ticked: every change to the selected verses goes to the display at once. Untick it to
+            keep your reading private until you Send. Your choice is remembered.
           </li>
           <li>
             <strong>Blank</strong> hides the verses for a moment and shows the logo; click it or press B again to bring them back.

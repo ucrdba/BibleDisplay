@@ -114,7 +114,10 @@ export function ControlScreen() {
         : { passages: selection.passages, groups: selection.groups, strongs: shownStrongs, map: null },
     [shownMap, selection.passages, selection.groups, shownStrongs],
   )
-  const presenting = usePresenting(inFront)
+  const presenting = usePresenting(inFront, {
+    follow: prefs.follow,
+    setFollow: follow => updatePrefs({ follow }),
+  })
   // Show on display: opens the map and sends it in one step.
   const showMapNow = (id: string) => {
     const entry = maps?.find(m => m.id === id)

@@ -36,7 +36,7 @@ Read, search and study the KJV Bible in one window, and show verses on a second 
 ### Presenting
 
 - **Present** opens the display on your second monitor (or in a window, with only one) and shows the selected verses. With more than one monitor connected, choose which one in the list beside **Present** (or under **Text style → Display**), also while presenting. It fills the monitor, except on the one the study window is on, where it opens in a window you can move and resize. While there are no verses on it, the display shows the Bible Display logo.
-- Reading and searching then stay private. **Send to display** or **Ctrl+Enter** replaces what is on the display; tick **Follow** to send every change at once.
+- Reading and searching then stay private. **Send to display** or **Ctrl+Enter** replaces what is on the display; **Follow** starts ticked and sends every change at once; untick it to keep your reading private until you send. The choice is remembered.
 - **Blank** or **B** hides the verses for a moment and shows the logo. **▲ ▼** scroll the display, as does the mouse wheel over its small picture. **A− A+** change its text size.
 - Tick **Show on display** in Strong's to send the open entry too, in a band under the verses, with the word tinted.
 - **Stop** closes the display, so that monitor shows the Windows desktop. For a short pause use **Blank**.
