@@ -191,6 +191,16 @@ describe('UserDb panel collapse', () => {
     expect(again.getPanelCollapsed('find')).toBe(false)
   })
 
+  it('starts with the Maps section open and remembers it', () => {
+    const path = newPath()
+    const db = open(path)
+    expect(db.getPanelCollapsed('maps')).toBe(false)
+    db.setPanelCollapsed('maps', true)
+    db.close()
+    opened.pop()
+    expect(open(path).getPanelCollapsed('maps')).toBe(true)
+  })
+
 })
 
 describe('UserDb study window', () => {

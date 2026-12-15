@@ -58,6 +58,7 @@ const PANEL_KEYS: Record<PanelName, string> = {
   lists: 'listsSectionCollapsed',
   strongs: 'strongsSectionCollapsed',
   display: 'displaySectionCollapsed',
+  maps: 'mapsSectionCollapsed',
 }
 
 export class UserDb {

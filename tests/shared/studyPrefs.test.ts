@@ -11,7 +11,7 @@ describe('normalizeStudyPrefs', () => {
 
   it('keeps good values', () => {
     const prefs = {
-      theme: 'dark', view: 'selected', text: { font: 'Arial', size: 24, numbers: false, layout: 'paragraph' }, chapter: { bookId: 43, chapter: 3 },
+      theme: 'dark', view: 'selected', text: { font: 'Arial', size: 24, numbers: false, layout: 'paragraph' }, chapter: { bookId: 43, chapter: 3 }, map: null, front: 'text',
     }
     expect(normalizeStudyPrefs(prefs)).toEqual(prefs)
   })
@@ -28,5 +28,27 @@ describe('stepReadingSize', () => {
     expect(stepReadingSize(18, -1)).toBe(16)
     expect(stepReadingSize(60, 1)).toBe(60)
     expect(stepReadingSize(10, -1)).toBe(10)
+  })
+})
+
+describe('normalizeStudyPrefs: the map tab', () => {
+  const view = { cx: 0.3, cy: 0.6, w: 0.5, h: 0.4 }
+
+  it('starts with no map and the text in front', () => {
+    expect(DEFAULT_STUDY_PREFS.map).toBeNull()
+    expect(DEFAULT_STUDY_PREFS.front).toBe('text')
+  })
+
+  it('keeps an open map, its view and the tab in front', () => {
+    const p = normalizeStudyPrefs({ map: { id: 'biblica-acts-13', view }, front: 'map' })
+    expect(p.map).toEqual({ id: 'biblica-acts-13', view })
+    expect(p.front).toBe('map')
+  })
+
+  it('drops a map with a bad id or view, and puts the text in front without a map', () => {
+    expect(normalizeStudyPrefs({ map: { id: '', view }, front: 'map' })).toMatchObject({ map: null, front: 'text' })
+    expect(normalizeStudyPrefs({ map: { id: 'x', view: { cx: 9 } }, front: 'map' })).toMatchObject({ map: null, front: 'text' })
+    expect(normalizeStudyPrefs({ front: 'map' }).front).toBe('text')
+    expect(normalizeStudyPrefs({ map: { id: 'x', view }, front: 'sideways' }).front).toBe('text')
   })
 })

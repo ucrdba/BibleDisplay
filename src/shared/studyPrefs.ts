@@ -1,7 +1,18 @@
 import { FIRST_CHAPTER, normalizeChapter, type ChapterRef } from './chapters'
+import type { MapView } from './maps'
+import { normalizeMapView } from './mapView'
 
 export type Theme = 'light' | 'dark'
 export type ReadingViewMode = 'chapter' | 'selected'
+
+/** What the reading pane shows: the text, or the open map. */
+export type ReadingFront = 'text' | 'map'
+
+/** The map open in the reading pane, and the part of it being looked at. */
+export interface OpenMap {
+  id: string
+  view: MapView
+}
 
 /** How the reading pane's text looks. Its colors come from the theme. */
 export interface ReadingText {
@@ -17,6 +28,8 @@ export interface StudyPrefs {
   view: ReadingViewMode
   text: ReadingText
   chapter: ChapterRef
+  map: OpenMap | null
+  front: ReadingFront
 }
 
 export const READING_SIZE_MIN = 10
@@ -28,6 +41,8 @@ export const DEFAULT_STUDY_PREFS: StudyPrefs = {
   view: 'chapter',
   text: { font: 'Georgia', size: 18, numbers: true, layout: 'lines' },
   chapter: FIRST_CHAPTER,
+  map: null,
+  front: 'text',
 }
 
 const clampSize = (n: number) => Math.min(READING_SIZE_MAX, Math.max(READING_SIZE_MIN, Math.round(n)))
@@ -41,6 +56,9 @@ export function normalizeStudyPrefs(raw: unknown): StudyPrefs {
   const D = DEFAULT_STUDY_PREFS
   const r = obj(raw)
   const t = obj(r.text)
+  const m = obj(r.map)
+  const view = normalizeMapView(m.view)
+  const map = typeof m.id === 'string' && m.id !== '' && view ? { id: m.id, view } : null
   return {
     theme: r.theme === 'dark' ? 'dark' : 'light',
     view: r.view === 'selected' ? 'selected' : 'chapter',
@@ -51,5 +69,7 @@ export function normalizeStudyPrefs(raw: unknown): StudyPrefs {
       layout: t.layout === 'paragraph' ? 'paragraph' : 'lines',
     },
     chapter: normalizeChapter(r.chapter),
+    map,
+    front: map && r.front === 'map' ? 'map' : 'text',
   }
 }
