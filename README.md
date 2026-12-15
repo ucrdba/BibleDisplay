@@ -41,6 +41,11 @@ Read, search and study the KJV Bible in one window, and show verses on a second 
 - Tick **Show on display** in Strong's to send the open entry too, in a band under the verses, with the word tinted.
 - **Stop** closes the display, so that monitor shows the Windows desktop. For a short pause use **Blank**.
 
+### Listening
+
+- The bar under the reading pane plays the chapter being read: **▶/⏸** or **Ctrl+Space**, drag to jump, speed 0.75×–1.5×. Opening another chapter stops it; **Auto-continue** goes on into the next chapter. Audio never changes the display.
+- **⚙ Audio settings**: download the free LibriVox KJV reading (Michael Armenta, public domain, 2.9 GB) once into a folder you choose (`Documents\Bible Display Audio` unless you change it), and/or choose a folder of your own chapter recordings (`Genesis 01.mp3`, `Psalm 023.mp3`, `Jude.mp3`…). Pick the preferred voice; the other reads the chapters it lacks. See `AUDIO-LICENSE.txt`.
+
 ## License
 
 Copyright © 2026 Landmark Missionary Church of Banning CA. Free to install, use, copy, and share; may not be sold or modified. See [LICENSE.txt](LICENSE.txt). The King James Version text is in the public domain.
@@ -60,6 +65,17 @@ npm run dist         # bump the patch version, then build the Windows installer 
 `resources/bible.db` is generated from the public-domain KJV OSIS file at
 https://github.com/seven1m/open-bibles (`eng-kjv.osis.xml`). To regenerate it, save that file as
 `data/source/eng-kjv.osis.xml` and run `npm run import-kjv`.
+
+### Rebuilding the audio timing table
+
+`resources/audio/librivox-files.json` (the LibriVox files and their chapters) comes from `npm run import-librivox-list`.
+`resources/audio/librivox-timings.json` (where each chapter starts) comes from `npm run import-audio-timings`, which
+downloads the reading into `data/source/audio/` and finds the chapter announcements with Whisper. Set Whisper up once:
+
+    py -3.11 -m venv data\source\audio\.venv
+    data\source\audio\.venv\Scripts\pip install faster-whisper
+
+Corrections go in `data/audio/timing-fixes.json`. `npm run check-audio` checks both files (`npm run dist` runs it).
 
 ### Adding Strong's numbers and dictionaries
 

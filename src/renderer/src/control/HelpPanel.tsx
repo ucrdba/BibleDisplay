@@ -145,8 +145,14 @@ export function HelpPanel({ version, onClose }: Props) {
           <li>
             <kbd>Ctrl</kbd>+<kbd>F</kbd> = search
           </li>
+          <li>
+            <kbd>Ctrl</kbd>+<kbd>Space</kbd> = play or pause the chapter&apos;s audio
+          </li>
         </ul>
-        <p>Note: B, arrows, Home/End work when the cursor is not in a text box. Ctrl+Enter and B work only while presenting.</p>
+        <p>
+          Note: B, arrows, Home/End and Ctrl+Space work when the cursor is not in a text box. Ctrl+Enter and B work only while
+          presenting.
+        </p>
 
         <h3>Imported and Recent lists</h3>
         <p>
@@ -326,6 +332,36 @@ export function HelpPanel({ version, onClose }: Props) {
           The Biblica maps are © 2019 Biblica, Inc., under CC BY-SA 4.0. The maps from G. A. Smith&apos;s atlas (1915) are in
           the public domain. See MAPS-LICENSE.txt.
         </p>
+
+        <h3>Listening to the Bible</h3>
+        <p>
+          The bar at the bottom of the reading pane reads the chapter you are reading aloud. The sound comes from this computer,
+          never from the display, and the display does not change.
+        </p>
+        <ul>
+          <li>
+            <strong>Set up audio…</strong> (or <strong>⚙</strong>) opens Audio settings. <strong>Download</strong> fetches the
+            free LibriVox reading, read by Michael Armenta (2.9 GB), once into a folder you choose; after that it works without
+            the internet. If the download stops, press it again and it carries on where it left off.
+          </li>
+          <li>
+            <strong>My recordings</strong>: choose a folder of chapter recordings you own, one MP3 per chapter, named like{' '}
+            <code>Genesis 01.mp3</code>, <code>Psalm 023.mp3</code> or <code>Jude.mp3</code>, and give them a name, such as
+            Scourby. Files that could not be matched to a chapter are listed there.
+          </li>
+          <li>
+            <strong>Preferred voice</strong>: when it has no recording of a chapter, the other voice reads it, and the bar says
+            so.
+          </li>
+          <li>
+            <strong>▶</strong> / <strong>⏸</strong> or <strong>Ctrl+Space</strong> plays and pauses. Drag the bar to jump.
+            The speed button steps through 0.75×, 1×, 1.25× and 1.5×.
+          </li>
+          <li>
+            Opening another chapter stops the reading. With <strong>Auto-continue</strong> ticked, it goes on into the next
+            chapter and the text moves with it.
+          </li>
+        </ul>
 
         <h3>Saving and printing</h3>
         <p>

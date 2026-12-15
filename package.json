@@ -23,7 +23,7 @@
     "check-audio": "esbuild scripts/check-audio.ts --bundle --platform=node --format=cjs --outfile=out/check-audio.cjs && node out/check-audio.cjs",
     "icons": "node scripts/make-icons.mjs",
     "postinstall": "electron-rebuild -f -w better-sqlite3",
-    "dist": "node scripts/check-maps.mjs && npm version patch --no-git-tag-version && npm run build && electron-builder --win"
+    "dist": "node scripts/check-maps.mjs && npm run check-audio && npm version patch --no-git-tag-version && npm run build && electron-builder --win"
   },
   "dependencies": {
     "better-sqlite3": "^13.0.3",
@@ -87,6 +87,18 @@
       {
         "from": "MAPS-LICENSE.txt",
         "to": "MAPS-LICENSE.txt"
+      },
+      {
+        "from": "resources/audio/librivox-files.json",
+        "to": "audio/librivox-files.json"
+      },
+      {
+        "from": "resources/audio/librivox-timings.json",
+        "to": "audio/librivox-timings.json"
+      },
+      {
+        "from": "AUDIO-LICENSE.txt",
+        "to": "AUDIO-LICENSE.txt"
       },
       {
         "from": "resources/maps",

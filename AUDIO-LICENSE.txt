@@ -1,0 +1,14 @@
+Bible Display — audio
+
+The LibriVox reading
+  "Bible (KJV), Complete", read by Michael Armenta for LibriVox (https://librivox.org/), is in the
+  public domain. Bible Display downloads it, when you ask it to, from the Internet Archive
+  (https://archive.org/details/bible_kjv_complete_2001_librivox) onto your computer.
+
+The chapter timing table
+  The table of where each chapter starts in the LibriVox files is part of Bible Display and is
+  covered by LICENSE.txt.
+
+Your own recordings
+  Recordings you choose under "My recordings" stay where they are. Bible Display only plays them;
+  it never copies, uploads or shares them. You are responsible for having the right to use them.

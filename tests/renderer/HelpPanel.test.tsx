@@ -114,4 +114,11 @@ describe('HelpPanel', () => {
       expect(out).toContain(text)
     }
   })
+
+  it('explains listening to the Bible', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
+    for (const text of ['Listening to the Bible', 'Ctrl+Space', 'LibriVox', 'Michael Armenta', 'My recordings', 'Auto-continue', 'Genesis 01.mp3']) {
+      expect(out).toContain(text)
+    }
+  })
 })
