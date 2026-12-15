@@ -1,6 +1,22 @@
-import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent, type WheelEvent as ReactWheelEvent } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type PointerEvent as ReactPointerEvent,
+  type WheelEvent as ReactWheelEvent,
+} from 'react'
 import { mapUrl, type MapEntry, type MapView } from '../../../shared/maps'
-import { cameraToView, cameraTransform, panBy, viewToCamera, WHOLE_VIEW, zoomAt, type Camera, type Point, type Size } from '../../../shared/mapView'
+import {
+  cameraToView,
+  cameraTransform,
+  panBy,
+  viewToCamera,
+  WHOLE_VIEW,
+  zoomAt,
+  type Camera,
+  type Point,
+  type Size,
+} from '../../../shared/mapView'
 
 interface Props {
   map: MapEntry
@@ -18,12 +34,12 @@ export function MapViewer({ map, view, onView }: Props) {
   const [failed, setFailed] = useState(false)
   const drag = useRef<Point | null>(null)
 
-  useEffect(() => setFailed(false), [map.id])
-
   useEffect(() => {
     const el = box.current
     if (!el) return
-    const ro = new ResizeObserver(([entry]) => setSize({ width: entry.contentRect.width, height: entry.contentRect.height }))
+    const ro = new ResizeObserver(([entry]) =>
+      setSize({ width: entry.contentRect.width, height: entry.contentRect.height }),
+    )
     ro.observe(el)
     return () => ro.disconnect()
   }, [])
@@ -35,6 +51,7 @@ export function MapViewer({ map, view, onView }: Props) {
   }
 
   const handleWheel = (e: ReactWheelEvent<HTMLDivElement>) => {
+    if (e.deltaY === 0) return
     const r = e.currentTarget.getBoundingClientRect()
     zoom(e.deltaY < 0 ? WHEEL_STEP : 1 / WHEEL_STEP, { x: e.clientX - r.left, y: e.clientY - r.top })
   }

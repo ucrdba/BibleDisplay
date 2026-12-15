@@ -115,6 +115,25 @@ describe('maps and the display', () => {
     expect(lastSent(api)).toMatchObject({ map: null, groups: [{ label: 'John 3:16' }] })
   })
 
+  describe.each([
+    ['Follow is turned off', async () => click(find('.present-bar__follow input'))],
+    ['Stop is pressed', async () => click(button('Stop'))],
+  ])('when %s with a map send pending', (_name, act) => {
+    it('nothing more is sent', async () => {
+      const api = await open()
+      await openMap('Acts 13')
+      await click(button('Present ▶'))
+      await click(find('.present-bar__follow input'))
+      await wait(150)
+      await click(button('Zoom in'))
+      await click(button('Zoom in'))
+      api.present.mockClear()
+      await act()
+      await wait(150)
+      expect(api.present).not.toHaveBeenCalled()
+    })
+  })
+
   it('Show on display opens the map and sends it, and is offered only while presenting', async () => {
     const api = await open()
     await click(mapItem('Acts 13'))

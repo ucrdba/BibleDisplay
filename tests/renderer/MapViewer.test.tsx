@@ -50,6 +50,12 @@ describe('MapViewer', () => {
     expect(v.w).toBeCloseTo(1 / 1.2)
   })
 
+  it('ignores a wheel event without vertical movement', () => {
+    render()
+    fire(viewer(), new WheelEvent('wheel', { bubbles: true, deltaX: 40, deltaY: 0, clientX: 400, clientY: 300 }))
+    expect(onView).not.toHaveBeenCalled()
+  })
+
   it('moves the map when dragged', () => {
     render()
     fire(viewer(), new MouseEvent('pointerdown', { bubbles: true, clientX: 100, clientY: 100 }))

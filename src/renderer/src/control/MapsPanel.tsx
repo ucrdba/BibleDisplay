@@ -4,8 +4,8 @@ import { filterMaps, groupByPeriod, MAP_SOURCE_LABEL, mapsForChapter, mapUrl, ty
 
 interface Props {
   maps: MapEntry[]
-  /** The chapter open in the reading pane: its maps are listed first. */
-  chapter: ChapterRef
+  /** The chapter open in the reading pane (null in the selected-verses view): its maps are listed first. */
+  chapter: ChapterRef | null
   presenting: boolean
   onOpen(id: string): void
   onShow(id: string): void
@@ -15,7 +15,7 @@ interface Props {
 export function MapsPanel({ maps, chapter, presenting, onOpen, onShow }: Props) {
   const [filter, setFilter] = useState('')
   const [selected, setSelected] = useState<string | null>(null)
-  const forChapter = mapsForChapter(maps, chapter)
+  const forChapter = chapter ? mapsForChapter(maps, chapter) : []
   const groups = groupByPeriod(filterMaps(maps, filter))
   const chosen = maps.find(m => m.id === selected) ?? null
 
@@ -40,7 +40,7 @@ export function MapsPanel({ maps, chapter, presenting, onOpen, onShow }: Props) 
 
   return (
     <div className="maps">
-      {forChapter.length > 0 && (
+      {chapter && forChapter.length > 0 && (
         <div className="maps__chapter">
           <h4 className="maps__heading">For {chapterLabel(chapter)}</h4>
           <ul className="maps__list">{forChapter.map(item)}</ul>

@@ -100,4 +100,25 @@ describe('the map tab', () => {
     expect(find('.reading-tabs')).toBeNull()
     expect(api.setStudyPrefs).toHaveBeenLastCalledWith(expect.objectContaining({ map: null, front: 'text' }))
   })
+
+  it('keeps the remembered map when the catalog cannot be read', async () => {
+    const view = { cx: 0.5, cy: 0.5, w: 1, h: 1 }
+    const api = await openStudyWindow({
+      getMapCatalog: async () => {
+        throw new Error('unreadable')
+      },
+      getStudyPrefs: async () => ({ ...DEFAULT_STUDY_PREFS, map: { id: ACTS_13.id, view }, front: 'map' }),
+    })
+    await settle()
+    expect(find('section[aria-label="Maps"]')).toBeNull()
+    expect((api.setStudyPrefs.mock.calls as unknown[][]).some(c => (c[0] as { map: unknown }).map === null)).toBe(false)
+  })
+
+  it('suggests no chapter maps in the selected-verses view', async () => {
+    await openStudyWindow(withMaps)
+    await show('acts 13')
+    expect(find('.maps__chapter')).not.toBeNull()
+    await click(button('Selected verses'))
+    expect(find('.maps__chapter')).toBeNull()
+  })
 })

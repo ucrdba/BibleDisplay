@@ -11,7 +11,7 @@ let host: HTMLDivElement
 const onOpen = vi.fn()
 const onShow = vi.fn()
 
-function render(chapter: ChapterRef, presenting = false) {
+function render(chapter: ChapterRef | null, presenting = false) {
   act(() => root.render(<MapsPanel maps={SAMPLE_MAPS} chapter={chapter} presenting={presenting} onOpen={onOpen} onShow={onShow} />))
 }
 const texts = (selector: string) => [...host.querySelectorAll(selector)].map(e => e.textContent)
@@ -46,6 +46,12 @@ describe('MapsPanel', () => {
   it('shows no chapter part when no map is tagged with the chapter', () => {
     render({ bookId: 1, chapter: 1 })
     expect(host.querySelector('.maps__chapter')).toBeNull()
+  })
+
+  it('shows no chapter part without a chapter', () => {
+    render(null)
+    expect(host.querySelector('.maps__chapter')).toBeNull()
+    expect(texts('.maps__all .maps__item')).not.toHaveLength(0)
   })
 
   it('filters all maps by title, but not the chapter part', () => {

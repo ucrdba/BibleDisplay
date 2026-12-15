@@ -36,7 +36,15 @@ import { SidePanel } from './SidePanel'
 import { MapsPanel } from './MapsPanel'
 import { MapViewer } from './MapViewer'
 import { StrongsPanel } from './StrongsPanel'
-import { displayStrongs, followLink, goBack, INITIAL_STRONGS, showLookup, type StrongsState, type StrongsView } from './strongsState'
+import {
+  displayStrongs,
+  followLink,
+  goBack,
+  INITIAL_STRONGS,
+  showLookup,
+  type StrongsState,
+  type StrongsView,
+} from './strongsState'
 import { TextStyleDialog } from './TextStyleDialog'
 import { useBibleIndex } from './useBibleIndex'
 import { usePresenting } from './usePresenting'
@@ -90,7 +98,10 @@ export function ControlScreen() {
   const [strongs, setStrongs] = useState<StrongsState>(INITIAL_STRONGS)
   const [strongsMark, setStrongsMark] = useState<VerseRange | null>(null)
   const [strongsOnDisplay, setStrongsOnDisplay] = useState(false)
-  const shownStrongs = useMemo(() => displayStrongs(strongs, strongsOnDisplay, strongsMark), [strongs, strongsOnDisplay, strongsMark])
+  const shownStrongs = useMemo(
+    () => displayStrongs(strongs, strongsOnDisplay, strongsMark),
+    [strongs, strongsOnDisplay, strongsMark],
+  )
   // What Send, Present and Follow use: the map when its tab is in front, otherwise the selected verses.
   const shownMap = useMemo(
     () => (mapFront && mapTab.entry ? toDisplayMap(mapTab.entry, mapTab.view) : null),
@@ -132,7 +143,9 @@ export function ControlScreen() {
   useEffect(() => {
     const a = api()
     void a.getStyles().then(setStyles)
-    void a.getMapCatalog().then(setMaps, () => setMaps([]))
+    void a.getMapCatalog().then(setMaps, () => {
+      // Unreadable catalog: no Maps section, and the remembered map is kept.
+    })
     void a.getSearchPrefs().then(setSearchPrefs)
     void a.listRecent().then(setRecent)
     void a.listImported().then(setImported)
@@ -437,8 +450,32 @@ export function ControlScreen() {
     window.getSelection()?.removeAllRanges()
     setWords([])
   }
-  const latest = useRef({ presenting, clear, helpOpen, dialogOpen, openSearch, scrollPane, stepText, words, dropWords, mapFront, toText })
-  latest.current = { presenting, clear, helpOpen, dialogOpen, openSearch, scrollPane, stepText, words, dropWords, mapFront, toText }
+  const latest = useRef({
+    presenting,
+    clear,
+    helpOpen,
+    dialogOpen,
+    openSearch,
+    scrollPane,
+    stepText,
+    words,
+    dropWords,
+    mapFront,
+    toText,
+  })
+  latest.current = {
+    presenting,
+    clear,
+    helpOpen,
+    dialogOpen,
+    openSearch,
+    scrollPane,
+    stepText,
+    words,
+    dropWords,
+    mapFront,
+    toText,
+  }
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -525,7 +562,12 @@ export function ControlScreen() {
           />
         )}
         {!presenting.presenting && (
-          <button type="button" className="btn btn--primary" title="Show the selected verses, or the open map, on the display" onClick={presenting.start}>
+          <button
+            type="button"
+            className="btn btn--primary"
+            title="Show the selected verses, or the open map, on the display"
+            onClick={presenting.start}
+          >
             Present ▶
           </button>
         )}
@@ -542,7 +584,13 @@ export function ControlScreen() {
       )}
 
       <div className={`columns${folded.find ? ' columns--find-folded' : ''}${folded.study ? ' columns--study-folded' : ''}`}>
-        <SidePanel side="left" label="Find" className="panel--side" collapsed={folded.find} onToggle={() => fold('find', !folded.find)}>
+        <SidePanel
+          side="left"
+          label="Find"
+          className="panel--side"
+          collapsed={folded.find}
+          onToggle={() => fold('find', !folded.find)}
+        >
           <Section title="Browse" folded={folded.browse} onFold={f => fold('browse', f)}>
             <BrowsePanel
               index={index}
@@ -629,10 +677,18 @@ export function ControlScreen() {
           front={mapTab.front}
           onFront={mapTab.setFront}
           onCloseMap={mapTab.close}
-          map={mapTab.entry && <MapViewer map={mapTab.entry} view={mapTab.view} onView={mapTab.setView} />}
+          map={
+            mapTab.entry && <MapViewer key={mapTab.entry.id} map={mapTab.entry} view={mapTab.view} onView={mapTab.setView} />
+          }
         />
 
-        <SidePanel side="right" label="Study" className="panel--side" collapsed={folded.study} onToggle={() => fold('study', !folded.study)}>
+        <SidePanel
+          side="right"
+          label="Study"
+          className="panel--side"
+          collapsed={folded.study}
+          onToggle={() => fold('study', !folded.study)}
+        >
           {presenting.presenting && styles && (
             <Section title="Display" className="section--display" folded={folded.display} onFold={f => fold('display', f)}>
               <PreviewPanel
@@ -649,7 +705,13 @@ export function ControlScreen() {
           )}
           {maps && maps.length > 0 && (
             <Section title="Maps" folded={folded.maps} onFold={f => fold('maps', f)}>
-              <MapsPanel maps={maps} chapter={reading.chapter} presenting={presenting.presenting} onOpen={mapTab.open} onShow={showMapNow} />
+              <MapsPanel
+                maps={maps}
+                chapter={prefs.view === 'chapter' ? reading.chapter : null}
+                presenting={presenting.presenting}
+                onOpen={mapTab.open}
+                onShow={showMapNow}
+              />
             </Section>
           )}
           <Section title="Strong's" folded={folded.strongs} onFold={f => fold('strongs', f)}>

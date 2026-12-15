@@ -318,6 +318,9 @@ export function HelpPanel({ version, onClose }: Props) {
             the selected verses. <strong>Show on display</strong> opens a map and sends it at once. With Follow on, the
             display moves with you.
           </li>
+          <li>
+            While a map is on the display, the scroll (▲ ▼) and text-size (A− A+) buttons are greyed out.
+          </li>
         </ul>
         <p className="muted">
           The Biblica maps are © 2019 Biblica, Inc., under CC BY-SA 4.0. The maps from G. A. Smith&apos;s atlas (1915) are in
