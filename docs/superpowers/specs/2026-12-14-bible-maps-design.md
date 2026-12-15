@@ -12,10 +12,12 @@ clicking place names in verses comes later with its own design.
 ## 2. Scope
 
 **In scope**
-- About 120 maps bundled in the installer: the 57 Biblica Open Bible Maps on Wikimedia Commons, and
-  the maps among the 66 files of G. A. Smith's *Atlas of the Historical Geography of the Holy Land*
-  (1915) there. Files that are not maps (title pages, indexes) and exact duplicates are left out;
-  `maps.json` (4.1) fixes the final list.
+- 81 maps bundled in the installer: the 52 Biblica Open Bible Maps on Wikimedia Commons (all
+  CC BY-SA 4.0), and 29 maps of G. A. Smith's *Atlas of the Historical Geography of the Holy Land*
+  (1915), drawn by J. G. Bartholomew (public domain). Of the Smith files, the ones named as the 1915
+  edition are used, the sharpest where there are several; library scans are used only for maps with
+  no such file. Duplicates and maps of later times (the Crusades, Constantine, the modern state) are
+  left out. `maps.json` (4.1) holds the final list.
 - A **Maps** section in the Study column: maps for the chapter being read, and all maps by period.
 - A map tab in the reading pane, with zoom and drag.
 - Showing a map on the display through Present, Send and Follow.
@@ -121,7 +123,7 @@ changes the display until they send it.
 ### 3.7 Credit lines
 
 - Biblica: `Map: Biblica, Inc., open.bible, CC BY-SA 4.0`.
-- Smith: `Map: G. A. Smith, Atlas of the Historical Geography of the Holy Land, 1915`.
+- Smith: `Map: G. A. Smith and J. G. Bartholomew, Atlas of the Historical Geography of the Holy Land, 1915`.
 
 ## 4. Design
 
@@ -132,9 +134,7 @@ changes the display until they send it.
   chapter tags.
 - `npm run import-maps` (`data/import-maps.ts`), following `import-kjv` and `import-strongs`:
   1. For each entry, asks the Commons API for the file's license and stops with an error if it is not
-     the entry's expected one. Commons marks 52 Biblica files CC BY-SA 4.0 and 5 public domain or
-     no restrictions; all Biblica maps are still credited and noticed as CC BY-SA 4.0, which is how
-     Biblica publishes them.
+     the entry's expected one.
   2. Downloads the original once into `data/source/maps/` (not in git), with a descriptive
      User-Agent and no personal details.
   3. Shrinks it so its longer side is at most 3000 pixels, and writes `resources/maps/<id>.jpg` at
@@ -158,14 +158,15 @@ changes the display until they send it.
 | `control/useMapTab.ts` | The open map, its view, which tab is in front; remembered |
 | `verse/MapDisplay.tsx` | The map as the display and its small picture draw it, with the credit line |
 
-A **map view** is `{ mapId, cx, cy, span }`: the centre of the visible part as fractions of the map's
-width and height, and the visible part's larger side as a fraction of the map's matching side. The
-display recomputes the scale from this and its own size, so the view survives different screen
-shapes and resolutions.
+A **map view** is `{ cx, cy, w, h }`: the centre of the part being looked at, and its width and
+height, all as fractions of the map's width and height. The display chooses the largest scale at
+which all of that part fits its own screen, centred on it, so the view survives different screen
+shapes and resolutions. What the display receives (`DisplayMap`) is the map's id, title, credit and
+size with the view, so the display needs no catalog.
 
 ### 4.3 Changes to existing units
 
-- `DisplayState` gains `map: MapView | null`. When it is set, `DisplayLayout` draws `MapDisplay`
+- `DisplayState` gains `map: DisplayMap | null`. When it is set, `DisplayLayout` draws `MapDisplay`
   instead of the verses and hides the Strong's band; Blank still shows the logo.
 - `shared/presenting.ts`: a `Shown` snapshot may hold a map view; `wouldChange` and `shownLabel`
   include it.
@@ -180,7 +181,7 @@ shapes and resolutions.
 
 - Missing or unreadable catalog: the Maps section is hidden; nothing else changes.
 - A catalog entry that fails validation is left out, the rest load.
-- Missing picture: the map tab and the Display picture say it could not be loaded; the display shows
+- Missing picture: the map tab says it could not be loaded; the display and its small picture show
   the logo.
 - A remembered map that no longer exists in the catalog is forgotten at startup.
 
