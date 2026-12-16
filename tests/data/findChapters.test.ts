@@ -75,19 +75,147 @@ describe('findChapterParts', () => {
   it('finds a chapter whose heading Whisper left out by its opening words, starting in the pause before them', () => {
     // As in Genesis 14: "…unto the Lord." then a pause where "Chapter 14" was read, then verse 1.
     const words = [
-      { word: 'Chapter', start: 0, end: 0.5 },
-      { word: '13.', start: 0.6, end: 1 },
-      { word: 'unto', start: 2, end: 2.5 },
-      { word: 'the', start: 2.6, end: 3 },
-      { word: 'Lord.', start: 3.1, end: 3.5 },
+      ...'Chapter 13. And Abram went up out of Egypt, and built there an altar unto the Lord.'
+        .split(' ')
+        .map((word, i) => ({ word, start: i * 0.2, end: i * 0.2 + 0.15 })),
       ...'And it came to pass in the days of Amrafel, king of Shinar'.split(' ').map((word, i) => ({ word, start: 6 + i, end: 6.8 + i })),
     ]
     const t = { duration: 30, words }
     const opening = (key: string) => (key === 'Gen 14' ? 'And it came to pass in the days of Amraphel king of Shinar, Arioch king of Ellasar' : undefined)
     const { parts, problems } = findChapterParts(t, file(['Gen 13', 'Gen 14']), false, opening)
     expect(problems).toEqual([])
-    expect(parts['Gen 14'].start).toBeCloseTo(3.6, 1)
+    expect(parts['Gen 14'].start).toBeCloseTo(3.5, 1)
     expect(parts['Gen 13'].end).toBe(parts['Gen 14'].start)
+  })
+
+  it('prefers a heading to an earlier chapter that opens with the same words', () => {
+    // Exodus 13:1 and 14:1 are both "And the LORD spake unto Moses, saying".
+    const t = transcript(
+      'Chapter 13. And the Lord spake unto Moses, saying, Speak unto the children of Israel. Words. ' +
+        'Chapter 14. And the Lord spake unto Moses, saying, Speak unto the children of Israel. Words.',
+    )
+    const opening = (key: string) => (key === 'Exod 14' ? 'And the LORD spake unto Moses, saying, Speak unto the children of Israel' : undefined)
+    const { parts, problems } = findChapterParts(t, file(['Exod 13', 'Exod 14']), false, opening)
+    expect(problems).toEqual([])
+    expect(parts['Exod 14'].start).toBeCloseTo(at(t, 'Chapter', 1) - LEAD, 1)
+  })
+
+  it('passes over a heading Whisper made up, which the chapter opening does not follow', () => {
+    // Genesis: "…knowing good and evil. Chapter 4 And when the woman saw" is 3:6; chapter 4 opens "And Adam knew Eve".
+    const t = transcript('Chapter 3. Now the serpent. Chapter 4 And when the woman saw. Words. Chapter 4 And Adam knew Eve his wife; and she conceived, and bare Cain, and said.')
+    const opening = (key: string) => (key === 'Gen 4' ? 'And Adam knew Eve his wife; and she conceived, and bare Cain' : undefined)
+    const { parts, problems } = findChapterParts(t, file(['Gen 3', 'Gen 4']), false, opening)
+    expect(problems).toEqual([])
+    expect(parts['Gen 4'].start).toBeCloseTo(at(t, 'Chapter', 2) - LEAD, 1)
+  })
+
+  it('confirms a psalm heading when its title comes before verse 1', () => {
+    // "Psalm 38. A Psalm of David, to bring to remembrance. O LORD, rebuke me not…"; Whisper also wrote a stray "38." in Psalm 37.
+    const t = transcript(
+      'Psalm 37. Fret not thyself. 38. Rest in the Lord, and wait. Words. ' +
+        'Psalm 38. A Psalm of David, to bring to remembrance. O Lord, rebuke me not in thy wrath, neither chasten me in thy hot displeasure.',
+    )
+    const opening = (key: string) => (key === 'Ps 38' ? 'O LORD, rebuke me not in thy wrath: neither chasten me' : undefined)
+    const { parts, problems } = findChapterParts(t, file(['Ps 37', 'Ps 38']), false, opening)
+    expect(problems).toEqual([])
+    expect(parts['Ps 38'].start).toBeCloseTo(at(t, 'Psalm', 1) - LEAD, 1)
+  })
+
+  it('tells apart a chapter opening from a verse that begins much the same', () => {
+    // Leviticus 16:2 begins much like 17:1; sixteen words differ where ten do not.
+    const t = transcript(
+      'Chapter 16. And the Lord spake unto Moses after the death of the two sons of Aaron when they offered before the Lord and died. ' +
+        'And the Lord spake unto Moses, Speak unto Aaron thy brother, that he come not at all times into the holy place.',
+    )
+    const opening = (key: string) =>
+      key === 'Lev 17' ? 'And the LORD spake unto Moses, saying, Speak unto Aaron, and unto his sons, and unto all the children of Israel' : undefined
+    const { problems } = findChapterParts(t, file(['Lev 16', 'Lev 17']), false, opening)
+    expect(problems).toEqual(['Lev 17: announcement not found in bible_001_kjv_64kb.mp3'])
+  })
+
+  it('confirms a heading when Whisper got only most of the opening right', () => {
+    // As Whisper wrote Psalm 38: "my wrath", "chasing", "hottest".
+    const t = transcript(
+      'Psalm 37. Fret not thyself because of evildoers. Words of the song. ' +
+        '38 O Lord, rebuke me not in my wrath, neither chasing me in thy hottest pleasure, for thine arrows stick fast in me.',
+    )
+    const opening = (key: string) =>
+      key === 'Ps 38' ? 'O LORD, rebuke me not in thy wrath: neither chasten me in thy hot displeasure. For thine arrows stick fast in me' : undefined
+    const { parts, problems } = findChapterParts(t, file(['Ps 37', 'Ps 38']), false, opening)
+    expect(problems).toEqual([])
+    expect(parts['Ps 38'].start).toBeCloseTo(at(t, '38') - LEAD, 1)
+  })
+
+  it('confirms a heading when Whisper got the first word of the opening wrong', () => {
+    // Psalm 44:1 "We have heard with our ears" came out "Yea, have heard…"; a stray "44." came earlier, at Psalm 42:2.
+    const t = transcript(
+      'Psalm 42. As the hart panteth. 44. My soul thirsteth for God. Words. ' +
+        '44. Yea, have heard with our ears, O God, our fathers have told us what work thou didst in their days.',
+    )
+    const opening = (key: string) =>
+      key === 'Ps 44' ? 'We have heard with our ears, O God, our fathers have told us, what work thou didst in their days' : undefined
+    const { parts, problems } = findChapterParts(t, file(['Ps 42', 'Ps 44']), false, opening)
+    expect(problems).toEqual([])
+    expect(parts['Ps 44'].start).toBeCloseTo(at(t, '44.', 1) - LEAD, 1)
+  })
+
+  it("ends a file's last chapter where the next chapter is read too", () => {
+    // File 029, "1 Samuel Ch. 18 - 25", goes on to read chapter 26, which the next file reads again.
+    const t = transcript(
+      'Chapter 25 And Samuel died; and all the Israelites were gathered together. Words. ' +
+        'Chapter 26 And the Ziphites came unto Saul to Gibeah, saying, Doth not David hide himself in the hill.',
+    )
+    const opening = (key: string) =>
+      key === '1Sam 26' ? 'And the Ziphites came unto Saul to Gibeah, saying, Doth not David hide himself in the hill of Hachilah' : undefined
+    const { parts, problems } = findChapterParts(t, file(['1Sam 25']), false, opening)
+    expect(problems).toEqual([])
+    expect(parts['1Sam 25'].end).toBeCloseTo(at(t, 'Chapter', 1) - LEAD, 1)
+  })
+
+  it('reads a number with no full stop when the chapter opening follows it', () => {
+    const t = transcript('Chapter 15. Words of the chapter go here, and more of them. 16 Then went Samson to Gaza, and saw there an harlot, and went in unto her.')
+    const opening = (key: string) => (key === 'Judg 16' ? 'Then went Samson to Gaza, and saw there an harlot, and went in unto her.' : undefined)
+    const { parts, problems } = findChapterParts(t, file(['Judg 15', 'Judg 16']), false, opening)
+    expect(problems).toEqual([])
+    expect(parts['Judg 16'].start).toBeCloseTo(at(t, '16') - LEAD, 1)
+  })
+
+  it('does not take a number with no full stop alone for a heading', () => {
+    const t = transcript('Chapter 15. And he slew 16 men of them. Words.')
+    const { problems } = findChapterParts(t, file(['Judg 15', 'Judg 16']), false)
+    expect(problems).toEqual(['Judg 16: announcement not found in bible_001_kjv_64kb.mp3'])
+  })
+
+  it('starts a chapter found by its opening at the wrong number Whisper wrote before it', () => {
+    // Psalm 43 came out as "41. Judge me, O God…".
+    const t = transcript('Psalm 42. As the hart panteth after the water brooks, so panteth my soul. 41. Judge me, O God, and plead my cause against an ungodly nation.')
+    const opening = (key: string) => (key === 'Ps 43' ? 'Judge me, O God, and plead my cause against an ungodly nation' : undefined)
+    const { parts, problems } = findChapterParts(t, file(['Ps 42', 'Ps 43']), false, opening)
+    expect(problems).toEqual([])
+    expect(parts['Ps 43'].start).toBeCloseTo(at(t, '41.') - LEAD, 1)
+  })
+
+  it('does not start a chapter within the first words of the one before', () => {
+    // Amos 7:1 and 8:1 both begin "Thus hath the Lord GOD shewed unto me".
+    const t = transcript('Chapter 7 Thus hath the Lord God shewed unto me, and behold. Words.')
+    const opening = (key: string) => (key === 'Amos 8' ? 'Thus hath the Lord GOD shewed unto me: and behold a basket of summer fruit' : undefined)
+    const { problems } = findChapterParts(t, file(['Amos 7', 'Amos 8']), false, opening)
+    expect(problems).toEqual(['Amos 8: announcement not found in bible_001_kjv_64kb.mp3'])
+  })
+
+  it('looks for a missing heading by its opening words only before the next chapter heading', () => {
+    // Chapter 14's heading was left out; chapter 15 has the same opening, and must not be taken for 14.
+    const t = transcript(
+      'Chapter 13. These are the words of the chapter, more than a few of them, as chapters have. ' +
+        'And the Lord spake unto Moses, saying, Go. Chapter 15. And the Lord spake unto Moses, saying, Go.',
+    )
+    const pauseAt = t.words.findIndex(w => w.word === 'have.') + 1
+    t.words = t.words.map((w, i) => (i >= pauseAt ? { ...w, start: w.start + 2, end: w.end + 2 } : w))
+    const opening = (key: string) => (key === 'Exod 14' || key === 'Exod 15' ? 'And the LORD spake unto Moses, saying, Go' : undefined)
+    const { parts, problems } = findChapterParts(t, file(['Exod 13', 'Exod 14', 'Exod 15']), false, opening)
+    expect(problems).toEqual([])
+    expect(parts['Exod 14'].start).toBeLessThan(at(t, 'Chapter', 1))
+    expect(parts['Exod 15'].start).toBeCloseTo(at(t, 'Chapter', 1) - LEAD, 1)
   })
 
   it('does not take a chapter whose opening only shares its first words', () => {

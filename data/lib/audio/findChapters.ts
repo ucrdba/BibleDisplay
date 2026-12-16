@@ -1,5 +1,6 @@
-import { parseChapterKey } from '../../../src/shared/audio'
+import { chapterKey, parseChapterKey } from '../../../src/shared/audio'
 import type { LibrivoxFile, TimingPart } from '../../../src/shared/audioTimings'
+import { bookById } from '../../../src/shared/books'
 
 export interface Word {
   word: string
@@ -120,21 +121,28 @@ function afterNotice(t: Transcript, toks: Token[]): number {
   return t.words.length > 0 ? Math.max(0, t.words[0].start - LEAD) : 0
 }
 
+/** A number as Whisper writes a heading's: digits or capital Roman numerals, perhaps with a full stop. */
+const NUMBER_WORD = /^(\d+|[IVXLC]+)([.:]?)$/
+
 /**
- * A heading Whisper wrote without "Chapter" or "Psalm": the number alone, with its full stop, starting the file
- * or a sentence ("…God of Jacob. 82. God standeth"). Roman numerals count only in capitals ("XXIX."), so the
- * pronoun "I" is never taken for one.
+ * A heading Whisper wrote without "Chapter" or "Psalm": the number alone starting the file or a sentence ("…God of
+ * Jacob. 82. God standeth"). It needs its full stop unless `loose` ("years. 16 Then went Samson"), which is only
+ * trusted when the chapter's opening follows. Roman numerals count only in capitals ("XXIX."), so the pronoun "I"
+ * is never taken for one.
  */
-function bareHeadingIs(t: Transcript, word: number, n: number): boolean {
-  const w = t.words[word].word
-  const m = /^(\d+|[IVXLC]+)[.:]$/.exec(w)
-  if (!m) return false
+function bareHeadingIs(t: Transcript, word: number, n: number, loose: boolean): boolean {
+  const m = NUMBER_WORD.exec(t.words[word].word)
+  if (!m || (!loose && !m[2])) return false
   if (word > 0 && !/[.?!:;]["')]*$/.test(t.words[word - 1].word)) return false
   return /^\d+$/.test(m[1]) ? Number(m[1]) === n : romanValue(m[1].toLowerCase()) === n
 }
 
 /** How many words of a chapter's opening are compared with the transcript. */
-const OPENING = 10
+const OPENING = 16
+/** How far after a heading its chapter's opening may start: a psalm's title ("A Psalm of David…") comes first. */
+const TITLE_ROOM = 30
+/** No chapter is shorter than this many words, so the next one's opening words are not looked for sooner. */
+const SHORTEST = 12
 
 /** The first words of a chapter's text, as tokens like the transcript's. */
 export function openingTokens(text: string): string[] {
@@ -157,21 +165,26 @@ function similar(a: string, b: string): boolean {
   return row[b.length] <= allowed
 }
 
-/**
- * Whether the chapter's opening words start at token i: its first word must match, and most of the rest in
- * order (Whisper may add, drop or misspell a word). Openings shared by several chapters ("And the LORD spake unto
- * Moses, saying") differ within the ten words compared.
- */
-function openingAt(texts: string[], i: number, opening: string[]): boolean {
-  if (opening.length === 0 || !similar(texts[i], opening[0])) return false
-  const window = texts.slice(i, i + opening.length + 3)
+/** How many words of the opening, in order, the transcript has between tokens from and to. */
+function openingMatches(texts: string[], from: number, to: number, opening: string[]): number {
+  const window = texts.slice(from, to)
   let row = new Array<number>(window.length + 1).fill(0)
   for (const want of opening) {
     const next = [0]
     for (let j = 1; j <= window.length; j++) next[j] = similar(want, window[j - 1]) ? row[j - 1] + 1 : Math.max(row[j], next[j - 1])
     row = next
   }
-  return row[window.length] >= Math.ceil(opening.length * 0.8)
+  return row[window.length]
+}
+
+/**
+ * Whether the chapter's opening words start at token i: its first word must match, and 80% of them in order
+ * (Whisper may add, drop or misspell a word). Openings shared by several chapters ("And the LORD spake unto Moses,
+ * saying") differ within the sixteen words compared.
+ */
+function openingAt(texts: string[], i: number, opening: string[]): boolean {
+  if (opening.length === 0 || !similar(texts[i], opening[0])) return false
+  return openingMatches(texts, i, i + opening.length + 3, opening) >= Math.ceil(opening.length * 0.8)
 }
 
 /** Just before "End of section …" near the end of the file; the file's end when it is not found. */
@@ -201,6 +214,57 @@ export function findChapterParts(
   const starts: { key: string; at: number }[] = []
   const problems: string[] = []
   let cursor = 0
+  /** Where chapter `previous` was found: the next chapter's opening is not looked for in its first few words. */
+  let previous = -SHORTEST
+  const firstOfWord = (i: number) => i === 0 || toks[i - 1].word !== toks[i].word
+  const isHeading = (i: number, n: number, loose: boolean): boolean =>
+    (ANNOUNCE.has(texts[i]) && numberIs(texts, i + 1, n)) || (firstOfWord(i) && bareHeadingIs(t, toks[i].word, n, loose))
+  /** The first heading for chapter n from token `from` on ("Chapter 14", "Psalm 82", "CHAPTER IX.", "82."); -1 if none. */
+  const headingFrom = (n: number, from: number, loose = false): number => {
+    for (let i = from; i < toks.length; i++) if (isHeading(i, n, loose)) return i
+    return -1
+  }
+  /**
+   * How many tokens after a heading at i its opening words start (after its number, and a psalm's title); -1 if not
+   * soon. With the heading for evidence, 70% of the opening will do, and the first word may be wrong ("Yea, have
+   * heard" for "We have heard").
+   */
+  const openingAfter = (i: number, words: string[]): number => {
+    if (words.length === 0) return -1
+    const enough = Math.ceil(words.length * 0.7)
+    for (let j = i + 1; j <= i + TITLE_ROOM && j < toks.length; j++) {
+      if (openingMatches(texts, j, j + words.length + 3, words) >= enough) return j - i
+    }
+    return -1
+  }
+  /**
+   * A heading for chapter n that its opening words follow, as Whisper sometimes makes one up mid-chapter; of
+   * several, the one the opening follows soonest. -1 if none.
+   */
+  const confirmedHeading = (n: number, from: number, words: string[]): number => {
+    let found = -1
+    let nearest = Infinity
+    for (let i = headingFrom(n, from, true); i >= 0; i = headingFrom(n, i + 1, true)) {
+      const d = openingAfter(i, words)
+      if (d >= 0 && d < nearest) {
+        found = i
+        nearest = d
+      }
+    }
+    return found
+  }
+  const openingOf = (bookId: number, chapter: number): string[] =>
+    chapter > bookById(bookId).chapters ? [] : openingTokens(opening(chapterKey({ bookId, chapter })) ?? '')
+  /** When a chapter is found by its opening words: at the heading Whisper wrote with a wrong number ("41. Judge me"),
+   * or else just after the word before, as the heading was read in the pause between. */
+  const startBefore = (w: number): number => {
+    if (w > 0 && NUMBER_WORD.test(t.words[w - 1].word)) {
+      const h = w > 1 && ANNOUNCE.has(clean(t.words[w - 2].word)) ? w - 2 : w - 1
+      return Math.max(0, t.words[h].start - LEAD)
+    }
+    const before = w > 0 ? t.words[w - 1].end + 0.1 : 0
+    return Math.max(before, t.words[w].start - 3)
+  }
   file.chapters.forEach((key, n) => {
     if (n === 0 && continued) {
       starts.push({ key, at: afterNotice(t, toks) })
@@ -211,21 +275,27 @@ export function findChapterParts(
       problems.push(`${key}: not a chapter`)
       return
     }
-    const words = openingTokens(opening(key) ?? '')
-    let found = -1
-    let at = 0
-    for (let i = cursor; i < toks.length && found < 0; i++) {
-      const word = toks[i].word
-      const firstOfWord = i === 0 || toks[i - 1].word !== word
-      if ((ANNOUNCE.has(texts[i]) && numberIs(texts, i + 1, ref.chapter)) || (firstOfWord && bareHeadingIs(t, word, ref.chapter))) {
-        found = i
-        at = Math.max(0, t.words[word].start - LEAD)
-      } else if (firstOfWord && openingAt(texts, i, words)) {
-        // The heading was read in the pause before the opening words, so start just after the word before it.
-        found = i
-        const before = word > 0 ? t.words[word - 1].end + 0.1 : 0
-        at = Math.max(before, t.words[word].start - 3)
+    const words = openingOf(ref.bookId, ref.chapter)
+    let found = confirmedHeading(ref.chapter, cursor, words)
+    let at = found < 0 ? 0 : Math.max(0, t.words[toks[found].word].start - LEAD)
+    if (found < 0) {
+      // Whisper left the heading out: look for the chapter's opening words, but only before the next chapter's
+      // heading, as chapters often open alike ("And the LORD spake unto Moses, saying").
+      const next = confirmedHeading(ref.chapter + 1, cursor, openingOf(ref.bookId, ref.chapter + 1))
+      const nextHeading = next >= 0 ? next : headingFrom(ref.chapter + 1, cursor)
+      const limit = nextHeading < 0 ? toks.length : nextHeading
+      for (let i = Math.max(cursor, previous + SHORTEST); i < limit && found < 0; i++) {
+        if (firstOfWord(i) && openingAt(texts, i, words)) {
+          found = i
+          at = startBefore(toks[i].word)
+        }
       }
+    }
+    const first = headingFrom(ref.chapter, cursor)
+    if (found < 0 && first >= 0) {
+      // Neither the opening after a heading nor on its own: Whisper garbled it, so trust the first heading.
+      found = first
+      at = Math.max(0, t.words[toks[first].word].start - LEAD)
     }
     if (found < 0) {
       problems.push(`${key}: announcement not found in ${file.name}`)
@@ -233,8 +303,16 @@ export function findChapterParts(
     }
     starts.push({ key, at })
     cursor = found + 1
+    previous = found
   })
-  const end = beforeEnd(t, toks)
+  let end = beforeEnd(t, toks)
+  // A file sometimes goes on to read the next file's first chapter too (1 Samuel 26 is read twice): the last chapter
+  // ends where that chapter's heading is.
+  const last = parseChapterKey(file.chapters.at(-1) ?? '')
+  if (last && starts.length > 0) {
+    const extra = confirmedHeading(last.chapter + 1, cursor, openingOf(last.bookId, last.chapter + 1))
+    if (extra >= 0) end = Math.min(end, Math.max(0, t.words[toks[extra].word].start - LEAD))
+  }
   const parts: Record<string, TimingPart> = {}
   starts.forEach((s, i) => {
     parts[s.key] = { file: file.name, start: round1(s.at), end: round1(i + 1 < starts.length ? starts[i + 1].at : end) }
