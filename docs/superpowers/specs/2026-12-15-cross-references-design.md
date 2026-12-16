@@ -92,6 +92,9 @@ gives the same list.
 
 ## 8. The panel (`CrossRefsPanel.tsx`)
 
+> Changed later by `2026-12-15-settings-window-design.md`: a row click now shows the reference (it becomes
+> the selection, so Follow decides the display) or, in Add mode, adds it; **+** is hidden in Add mode.
+
 A **Cross-references** section in the side panel, beside Strong's, Maps and Search.
 
 Which verse it shows (`crossRefVerse`, in the study window, not saved):
