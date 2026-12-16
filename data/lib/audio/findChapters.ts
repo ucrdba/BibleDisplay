@@ -1,4 +1,4 @@
-import { chapterKey, parseChapterKey } from '../../../src/shared/audio'
+import { chapterKey, NOT_RECORDED, parseChapterKey } from '../../../src/shared/audio'
 import type { LibrivoxFile, TimingPart } from '../../../src/shared/audioTimings'
 import { bookById } from '../../../src/shared/books'
 
@@ -127,8 +127,9 @@ const NUMBER_WORD = /^(\d+|[IVXLC]+)([.:]?)$/
 /**
  * A heading Whisper wrote without "Chapter" or "Psalm": the number alone starting the file or a sentence ("…God of
  * Jacob. 82. God standeth"). It needs its full stop unless `loose` ("years. 16 Then went Samson"), which is only
- * trusted when the chapter's opening follows. Roman numerals count only in capitals ("XXIX."), so the pronoun "I"
- * is never taken for one.
+ * trusted when the chapter's opening follows. Roman numerals count only in capitals ("XXIX."); the pronoun "I" can
+ * still be a candidate for chapter 1 when `loose` (a sentence-initial "I"), and is accepted only when chapter 1's
+ * opening follows it.
  */
 function bareHeadingIs(t: Transcript, word: number, n: number, loose: boolean): boolean {
   const m = NUMBER_WORD.exec(t.words[word].word)
@@ -253,6 +254,11 @@ export function findChapterParts(
     }
     return found
   }
+  /** The next chapter of the book that the recording has after `chapter`; null when there is none. */
+  const nextRecorded = (bookId: number, chapter: number): number | null => {
+    for (let c = chapter + 1; c <= bookById(bookId).chapters; c++) if (!NOT_RECORDED.includes(chapterKey({ bookId, chapter: c }))) return c
+    return null
+  }
   const openingOf = (bookId: number, chapter: number): string[] =>
     chapter > bookById(bookId).chapters ? [] : openingTokens(opening(chapterKey({ bookId, chapter })) ?? '')
   /** When a chapter is found by its opening words: at the heading Whisper wrote with a wrong number ("41. Judge me"),
@@ -280,9 +286,11 @@ export function findChapterParts(
     let at = found < 0 ? 0 : Math.max(0, t.words[toks[found].word].start - LEAD)
     if (found < 0) {
       // Whisper left the heading out: look for the chapter's opening words, but only before the next chapter's
-      // heading, as chapters often open alike ("And the LORD spake unto Moses, saying").
-      const next = confirmedHeading(ref.chapter + 1, cursor, openingOf(ref.bookId, ref.chapter + 1))
-      const nextHeading = next >= 0 ? next : headingFrom(ref.chapter + 1, cursor)
+      // heading, as chapters often open alike ("And the LORD spake unto Moses, saying"). The next chapter is the next one
+      // in the file: a chapter the recording leaves out (2 Chronicles 4) is not there to be looked for.
+      const after = file.chapters[n + 1] === undefined ? null : parseChapterKey(file.chapters[n + 1])
+      const next = after ? confirmedHeading(after.chapter, cursor, openingOf(after.bookId, after.chapter)) : -1
+      const nextHeading = next >= 0 || !after ? next : headingFrom(after.chapter, cursor)
       const limit = nextHeading < 0 ? toks.length : nextHeading
       for (let i = Math.max(cursor, previous + SHORTEST); i < limit && found < 0; i++) {
         if (firstOfWord(i) && openingAt(texts, i, words)) {
@@ -309,8 +317,9 @@ export function findChapterParts(
   // A file sometimes goes on to read the next file's first chapter too (1 Samuel 26 is read twice): the last chapter
   // ends where that chapter's heading is.
   const last = parseChapterKey(file.chapters.at(-1) ?? '')
-  if (last && starts.length > 0) {
-    const extra = confirmedHeading(last.chapter + 1, cursor, openingOf(last.bookId, last.chapter + 1))
+  const afterLast = last ? nextRecorded(last.bookId, last.chapter) : null
+  if (last && afterLast !== null && starts.length > 0) {
+    const extra = confirmedHeading(afterLast, cursor, openingOf(last.bookId, afterLast))
     if (extra >= 0) end = Math.min(end, Math.max(0, t.words[toks[extra].word].start - LEAD))
   }
   const parts: Record<string, TimingPart> = {}

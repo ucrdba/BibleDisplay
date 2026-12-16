@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import type { AudioState, ChapterAudio } from '../../src/shared/audio'
+import { LIBRIVOX_CHAPTERS, type AudioState, type ChapterAudio } from '../../src/shared/audio'
 import type { ChapterRef } from '../../src/shared/chapters'
 import { DEFAULT_STUDY_PREFS } from '../../src/shared/studyPrefs'
 import type { RefGroup } from '../../src/shared/types'
@@ -20,7 +20,7 @@ vi.mock('../../src/renderer/src/control/audioElement', async () => {
 
 afterEach(closeStudyWindow)
 
-const READY: AudioState = { ...FAKE_AUDIO_STATE, librivox: { ...FAKE_AUDIO_STATE.librivox, count: 1189, ready: true } }
+const READY: AudioState = { ...FAKE_AUDIO_STATE, librivox: { ...FAKE_AUDIO_STATE.librivox, count: LIBRIVOX_CHAPTERS, ready: true } }
 const audioFor = async (c: ChapterRef): Promise<ChapterAudio> => ({
   source: 'librivox',
   filling: false,

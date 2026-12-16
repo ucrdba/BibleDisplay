@@ -112,7 +112,12 @@ export function checkTimings(table: TimingTable, list: LibrivoxList): string[] {
       problems.push(`${f.name}: chapters ${order.join(', ') || 'none'} do not match ${f.chapters.join(', ')}`)
     }
     for (let i = 1; i < found.length; i++) {
-      if (found[i].part.start < found[i - 1].part.end - 0.001) problems.push(`${found[i].key}: overlaps ${found[i - 1].key} in ${f.name}`)
+      const { key, part } = found[i]
+      const before = found[i - 1]
+      if (part.start < before.part.end - 0.001) problems.push(`${key}: overlaps ${before.key} in ${f.name}`)
+      else if (part.start > before.part.end + 0.05) {
+        problems.push(`${key}: starts at ${part.start}, but ${before.key} ends at ${before.part.end} in ${f.name}`)
+      }
     }
   }
   return problems

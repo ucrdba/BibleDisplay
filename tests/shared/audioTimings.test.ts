@@ -97,6 +97,12 @@ describe('checkTimings', () => {
     expect(out).toContain('Gen 3')
   })
 
+  it('finds a gap between two chapters of one file', () => {
+    const t = sampleTimings(list)
+    t.chapters['Gen 2'][0].start = 130
+    expect(checkTimings(t, list)).toEqual([`Gen 2: starts at 130, but Gen 1 ends at 100 in ${list.files[0].name}`])
+  })
+
   it('finds an unknown file, a wrong source, and a split that should not be', () => {
     const t = sampleTimings(list)
     t.source = 'other'
