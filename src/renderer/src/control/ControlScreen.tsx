@@ -824,7 +824,9 @@ export function ControlScreen() {
             />
           </Section>
           <Section title="Cross-references" folded={folded.crossrefs} onFold={f => fold('crossrefs', f)}>
-            <CrossRefsPanel verse={crossRefVerse} view={crossRefs} onOpen={openCrossRef} onAdd={addCrossRef} />
+            <CrossRefsPanel
+              key={crossRefVerse ? `${crossRefVerse.bookId}.${crossRefVerse.chapter}.${crossRefVerse.verse}` : 'none'}
+              verse={crossRefVerse} view={crossRefs} onOpen={openCrossRef} onAdd={addCrossRef} />
           </Section>
         </SidePanel>
       </div>

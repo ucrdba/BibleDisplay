@@ -22,7 +22,7 @@ const MANY = Array.from({ length: 23 }, (_, i) => ref(5, i + 1))
 
 function render(verse: VerseRef | null, view: Partial<CrossRefsView>) {
   act(() =>
-    root.render(<CrossRefsPanel verse={verse} view={{ status: 'ready', refs: [], retry, ...view }} onOpen={onOpen} onAdd={onAdd} />),
+    root.render(<CrossRefsPanel key={verse ? `${verse.bookId}.${verse.chapter}.${verse.verse}` : 'none'} verse={verse} view={{ status: 'ready', refs: [], retry, ...view }} onOpen={onOpen} onAdd={onAdd} />),
   )
 }
 const rows = () => [...host.querySelectorAll('.crossrefs__item')]

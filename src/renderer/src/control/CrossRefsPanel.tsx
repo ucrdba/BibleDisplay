@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { CROSSREFS_SHOWN } from '../../../shared/crossRefs'
 import { spanLabel } from '../../../shared/parser'
 import type { VerseRef } from '../../../shared/pickerSelection'
@@ -8,7 +8,7 @@ import type { CrossRefsView } from './useCrossRefs'
 export const CROSSREFS_SOURCE = 'https://www.openbible.info/labs/cross-references/'
 
 interface Props {
-  /** The verse whose references are listed, or null before one is chosen. */
+  /** The verse whose references are listed, or null before one is chosen. Render with a key per verse so "Show all" starts fresh. */
   verse: VerseRef | null
   view: CrossRefsView
   onOpen(target: VerseSpan): void
@@ -20,7 +20,6 @@ const verseLabel = (v: VerseRef) => spanLabel({ bookId: v.bookId, startChapter: 
 export function CrossRefsPanel({ verse, view, onOpen, onAdd }: Props) {
   const [all, setAll] = useState(false)
   const key = verse ? verseLabel(verse) : ''
-  useEffect(() => setAll(false), [key])
 
   let body: ReactNode
   if (!verse) body = <p className="muted">Click a verse number to see its cross-references.</p>

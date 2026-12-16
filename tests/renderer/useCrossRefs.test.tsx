@@ -58,6 +58,28 @@ describe('useCrossRefs', () => {
     expect(hook!.current).toMatchObject({ status: 'ready', refs: [ref(8)] })
   })
 
+  it("never shows the previous verse's references for the new verse, not even for one render", async () => {
+    const getCrossRefs = vi
+      .fn()
+      .mockImplementationOnce(async () => [ref(8)])
+      .mockImplementationOnce(() => new Promise<CrossRef[]>(() => {}))
+    fakeControlApi({ getCrossRefs })
+    const seen: Array<{ verse: VerseRef | null; status: string; refs: CrossRef[] }> = []
+    hook = renderHook(() => {
+      const [verse, choose] = useState<VerseRef | null>(J316)
+      const view = useCrossRefs(verse)
+      seen.push({ verse, status: view.status, refs: view.refs })
+      return { ...view, choose }
+    })
+    await settle()
+    expect(hook!.current).toMatchObject({ status: 'ready', refs: [ref(8)] })
+    seen.length = 0
+    await settle(() => hook!.current.choose(J317))
+    const forNew = seen.filter(s => s.verse === J317)
+    expect(forNew.length).toBeGreaterThan(0)
+    for (const s of forNew) expect(s).toMatchObject({ status: 'loading', refs: [] })
+  })
+
   it('ignores an answer for a verse that is no longer chosen', async () => {
     let answerFirst: (r: CrossRef[]) => void = () => {}
     const getCrossRefs = vi
