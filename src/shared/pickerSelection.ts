@@ -136,13 +136,13 @@ export function pickerClick(
   mods: ClickMods,
   anchor: VerseRef | null,
   index: BibleIndex,
-  /** A plain click adds the verse instead of replacing the selection. */
+  /** A plain click adds the verse, and Shift+click adds the range, instead of replacing the selection. */
   adds = false,
 ): { passages: Passage[]; anchor: VerseRef | null } {
   const usable = anchor && anchor.bookId === v.bookId ? anchor : null
   if (mods.shift && usable) {
     const range = rangeOf(usable, v)
-    return { passages: mods.ctrl ? addRange(passages, range, index) : [range], anchor: usable }
+    return { passages: mods.ctrl || adds ? addRange(passages, range, index) : [range], anchor: usable }
   }
   if (mods.ctrl) return { passages: toggleVerse(passages, v, index), anchor: v }
   if (adds) return { passages: addRange(passages, span(v.bookId, v, v), index), anchor: v }

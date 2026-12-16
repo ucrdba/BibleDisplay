@@ -136,10 +136,16 @@ describe('pickerClick', () => {
     expect(pickerClick([P(3, 16, 3, 18)], J(3, 17), none, null, fakeIndex, true)).toEqual({ passages: [P(3, 16, 3, 18)], anchor: J(3, 17) })
   })
 
-  it('with adds, Ctrl and Shift work as without it', () => {
+  it('with adds, Ctrl works as without it', () => {
     const start = [P(3, 16, 3, 16), P(3, 20, 3, 20)]
     expect(pickerClick(start, J(3, 16), ctrl, J(3, 20), fakeIndex, true)).toEqual(pickerClick(start, J(3, 16), ctrl, J(3, 20), fakeIndex))
-    expect(pickerClick(start, J(3, 25), shift, J(3, 20), fakeIndex, true)).toEqual(pickerClick(start, J(3, 25), shift, J(3, 20), fakeIndex))
+  })
+
+  it('with adds, Shift+click adds the range and keeps what was there', () => {
+    expect(pickerClick([P(3, 16, 3, 16), P(3, 20, 3, 20)], J(4, 2), shift, J(3, 25), fakeIndex, true)).toEqual({
+      passages: [P(3, 16, 3, 16), P(3, 20, 3, 20), P(3, 25, 4, 2)],
+      anchor: J(3, 25),
+    })
   })
 
   it('click shows only that verse', () => {

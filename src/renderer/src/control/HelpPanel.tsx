@@ -417,7 +417,7 @@ export function HelpPanel({ version, onClose }: Props) {
           </li>
           <li>
             <strong>A verse in Browse</strong>: <strong>Select only that verse</strong> or{' '}
-            <strong>Add it to the selection</strong>. Ctrl+click and Shift+click work as before.
+            <strong>Add it to the selection</strong>. With Add, Shift+click adds the range too; Ctrl+click works as before.
           </li>
           <li>
             In Add mode, a plain click on something already selected never removes it; use ✕ beside a passage in the list above the
