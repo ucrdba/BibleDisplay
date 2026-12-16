@@ -49,6 +49,20 @@ describe('cross-references in the study window', () => {
     expect(api.addRecent).not.toHaveBeenCalledWith('Rom 5:8')
   })
 
+  it('with Follow off, a click changes the selection but sends nothing to the display', async () => {
+    const api = await openStudyWindow({ getCrossRefs: vi.fn(refsFor) })
+    await show('John 3:16')
+    await click(button('Present ▶'))
+    const follow = all('label').find(l => l.textContent?.includes('Follow'))!.querySelector<HTMLInputElement>('input')!
+    await click(follow)
+    expect(follow.checked).toBe(false)
+    const sent = api.present.mock.calls.length
+    await click(panel().querySelector<HTMLElement>('.crossrefs__open'))
+    expect(title()).toBe('Romans 5')
+    expect(passages()).toEqual(['Romans 5:8'])
+    expect(api.present.mock.calls.length).toBe(sent)
+  })
+
   it('+ adds a reference to the selection, and the display follows', async () => {
     const api = await openStudyWindow({ getCrossRefs: vi.fn(refsFor) })
     await show('John 3:16')

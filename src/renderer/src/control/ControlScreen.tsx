@@ -294,6 +294,7 @@ export function ControlScreen() {
     } else addCrossRef(t)
   }
   const addCrossRef = (t: VerseSpan) => {
+    setWords([])
     picked(selection.add({ ...t, whole: false }))
     openAt(t)
   }
@@ -401,6 +402,7 @@ export function ControlScreen() {
     if (!index) return
     const groups = parseReferences(text, index).groups
     if (groups.length === 0) return
+    setWords([])
     let boxText = ''
     for (const g of groups) boxText = selection.add(g)
     setCrossRefVerse({ bookId: groups[0].bookId, chapter: groups[0].startChapter, verse: groups[0].startVerse })

@@ -28,7 +28,7 @@ Read, search and study the KJV Bible in one window, and show verses on a second 
 ### Studying
 
 - Strong's: click a word in the text to see its Strong's Hebrew or Greek entry; click H/G numbers in an entry to follow them, and **Back** to return.
-- **Cross-references**: the verses related to the verse you last clicked or showed, ranked by OpenBible.info's votes. Click one to show it (with Follow on it goes to the display); **+** adds it to the selection. See `CROSSREFS-LICENSE.txt`.
+- **Cross-references**: the verses related to the verse you last clicked or showed, ranked by OpenBible.info's votes. Click one to show it (with Follow on it goes to the display); **+** adds it to the selection (or, if Settings makes a click add it, the click does and **+** is hidden). See `CROSSREFS-LICENSE.txt`.
 - **Settings** (top row): choose whether clicking a cross-reference, a search result or a verse in Browse replaces the selection or adds to it, and whether the audio goes on to the next chapter.
 - **Maps**: 81 Bible maps (Biblica Open Bible Maps and G. A. Smith's 1915 atlas). The maps for the chapter you are reading are listed first; open one in a tab, zoom and drag, and send it to the display. See `MAPS-LICENSE.txt` for their terms. To rebuild the map pictures: `npm run import-maps`.
 - Highlight: drag across words, then pick a color in the toolbar that pops up. **Remove highlight** clears the selected part.

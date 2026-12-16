@@ -416,10 +416,13 @@ export function HelpPanel({ version, onClose }: Props) {
             selection becomes what you clicked) or <strong>Add it to the selection</strong>.
           </li>
           <li>
-            <strong>A verse in Browse</strong>: <strong>Select only that verse</strong> or <strong>Add it to the selection</strong>.
-            Ctrl+click and Shift+click work as before.
+            <strong>A verse in Browse</strong>: <strong>Select only that verse</strong> or{' '}
+            <strong>Add it to the selection</strong>. Ctrl+click and Shift+click work as before.
           </li>
-          <li>In Add mode, a plain click on something already selected never removes it; use ✕ beside a passage in the list above the text, or Ctrl+click a verse.</li>
+          <li>
+            In Add mode, a plain click on something already selected never removes it; use ✕ beside a passage in the list above the
+            text, or Ctrl+click a verse.
+          </li>
           <li>
             <strong>Go on to the next chapter when one ends</strong> is the same choice as in Audio settings.
           </li>
