@@ -3,6 +3,7 @@ import { basename } from 'node:path'
 import { readFile, writeFile } from 'node:fs/promises'
 import { createIndex } from '../shared/bibleIndex'
 import { normalizeChapter } from '../shared/chapters'
+import { toVerseRef } from '../shared/crossRefs'
 import { normalizeExportRequest, suggestedFileName } from '../shared/exportSelection'
 import { IPC } from '../shared/ipc'
 import { isPanelName } from '../shared/panels'
@@ -52,6 +53,11 @@ export function registerIpc(ctx: MainContext): void {
   ipcMain.handle(IPC.getStrongsEntry, (_e, id: unknown) =>
     typeof id === 'string' && /^[HG]\d+$/.test(id) ? ctx.bible.strongsEntry(id) : null,
   )
+  ipcMain.handle(IPC.getCrossRefs, (_e, raw: unknown) => {
+    const verse = toVerseRef(raw)
+    if (verse) return ctx.bible.crossRefs(verse)
+    return ctx.bible.hasCrossRefs ? [] : null
+  })
   ipcMain.handle(IPC.getStrongsOnDisplay, () => ctx.user.getStrongsOnDisplay())
   ipcMain.handle(IPC.setStrongsOnDisplay, (_e, on: unknown) => ctx.user.setStrongsOnDisplay(on === true))
   ipcMain.handle(IPC.getSearchPrefs, () => ctx.user.getSearchPrefs())

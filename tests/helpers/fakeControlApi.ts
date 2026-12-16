@@ -2,6 +2,7 @@ import { vi } from 'vitest'
 import type { ControlApi } from '../../src/shared/api'
 import { DEFAULT_AUDIO_PREFS, type AudioState, type ChapterAudio } from '../../src/shared/audio'
 import { BOOKS } from '../../src/shared/books'
+import type { CrossRef } from '../../src/shared/crossRefs'
 import type { MapEntry } from '../../src/shared/maps'
 import { FOLDED_AT_FIRST } from '../../src/shared/panels'
 import { DEFAULT_SEARCH_PREFS } from '../../src/shared/search'
@@ -46,6 +47,7 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     allVerses: vi.fn(async () => []),
     hasStrongs: vi.fn(async () => true),
     getStrongsEntry: vi.fn(async (id: string) => ({ id, lemma: 'x', xlit: 'theos', pron: '', derivation: '', definition: `about ${id}`, kjvDef: '' })),
+    getCrossRefs: vi.fn(async (): Promise<CrossRef[] | null> => []),
     getStrongsOnDisplay: vi.fn(async () => false),
     setStrongsOnDisplay: vi.fn(async () => {}),
     getSearchPrefs: vi.fn(async () => DEFAULT_SEARCH_PREFS),

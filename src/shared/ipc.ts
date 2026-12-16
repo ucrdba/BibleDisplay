@@ -3,6 +3,7 @@ export const IPC = {
   allVerses: 'bible:all-verses',
   hasStrongs: 'strongs:available',
   getStrongsEntry: 'strongs:entry',
+  getCrossRefs: 'crossrefs:get',
   getStrongsOnDisplay: 'strongs:get-on-display',
   setStrongsOnDisplay: 'strongs:set-on-display',
   getSearchPrefs: 'search:get-prefs',

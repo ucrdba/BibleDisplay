@@ -1,8 +1,10 @@
 import type { AudioPrefs, AudioSource, AudioState, ChapterAudio, DownloadState } from './audio'
 import type { ChapterRef } from './chapters'
+import type { CrossRef } from './crossRefs'
 import type { ExportProgress, ExportRequest } from './exportSelection'
 import type { MapEntry } from './maps'
 import type { PanelName } from './panels'
+import type { VerseRef } from './pickerSelection'
 import type { SearchPrefs, VerseRow } from './search'
 import type { StudyPrefs } from './studyPrefs'
 import type { Styles } from './styles'
@@ -27,6 +29,8 @@ export interface ControlApi {
   allVerses(): Promise<VerseRow[]>
   hasStrongs(): Promise<boolean>
   getStrongsEntry(id: string): Promise<StrongsEntry | null>
+  /** The verse's cross-references, most votes first; null when the Bible database has none. */
+  getCrossRefs(verse: VerseRef): Promise<CrossRef[] | null>
   getStrongsOnDisplay(): Promise<boolean>
   setStrongsOnDisplay(on: boolean): Promise<void>
   getSearchPrefs(): Promise<SearchPrefs>
