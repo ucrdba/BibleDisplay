@@ -61,7 +61,8 @@ Rules:
 2. Drop rows with votes ≤ 0.
 3. Drop rows whose from-verse or any target verse is not in the KJV text in `bible.db` (count and report them).
 4. Drop a reference to its own from-verse (a target range that starts and ends on the from-verse).
-5. A range whose end comes before its start is unreadable (rule 1).
+5. A range whose end comes before its start is unreadable (rule 1). A range that runs into another book (18 rows,
+   e.g. `2Chr.36.22-Ezra.1.3`) is dropped and counted.
 6. Duplicates (same from-verse and same target range) are merged, keeping the higher vote count.
 7. The script prints: rows read, kept, and dropped by reason.
 
@@ -83,7 +84,7 @@ gives the same list.
 
 - `getCrossRefs(verse: VerseRef): Promise<CrossRef[] | null>` on the control API. `null` means the table is
   missing (an older `bible.db`).
-- `CrossRef` (in `src/shared/`): `{ target: VerseRange; text: string }`, where `text` is the KJV text of the
+- `CrossRef` (in `src/shared/crossRefs.ts`): `{ target: VerseSpan; text: string }`, where `text` is the KJV text of the
   whole target (verses joined with a space, without verse numbers).
 - One SQL query per call: the from-verse's rows in the §6 order, joined to the verse text. The argument is
   validated (a real book, chapter and verse) before the query; an invalid one returns `[]`.
@@ -95,7 +96,8 @@ A **Cross-references** section in the side panel, beside Strong's, Maps and Sear
 
 Which verse it shows (`crossRefVerse`, in the study window, not saved):
 
-- The verse whose number was last clicked in the reading pane (any click: plain, Ctrl or Shift).
+- The verse whose number was last clicked in the reading pane, or the verse last clicked in Browse (any
+  click: plain, Ctrl or Shift).
 - When a reference is typed and **Show** is pressed (or a Recent or Imported entry, or a search hit, is
   shown), the first verse of what was shown.
 - Otherwise it keeps its verse. Opening another chapter by Browse or Prev/Next does not change it.
@@ -104,12 +106,13 @@ Contents:
 
 - Heading: "Cross-references: John 3:16".
 - The first 10 references in §6 order. Each row: the reference in the app's usual style ("Romans 5:8",
-  "1 John 4:9–10", "Matthew 5:48–6:1"), then the start of its text on one line, cut with "…"; the whole text
+  "1 John 4:9-10", "Matthew 5:48-6:1", the same labels the verse list uses), then the start of its text on one line, cut with "…"; the whole text
   as a tooltip; and a **+** button (aria-label "Add Romans 5:8 to the selection").
 - If there are more than 10: **Show all (23)**, which expands the list; then **Show fewer**. It goes back to
   10 when the verse changes.
-- Clicking a row opens the target's chapter in the reading pane at the target, with the target marked, the
-  same way a search hit opens. Reading never sends anything to the display.
+- Clicking a row opens the target's chapter in the reading pane (Chapter view), scrolled to the target's
+  first verse, as Browse opens a chapter. It does not change the selection, so it never sends anything to
+  the display.
 - **+** adds the target as one more passage at the end of the selection (as picking verses would). If it is
   already in the selection, nothing changes. If presenting with Follow ticked, the display updates as for any
   selection change.
@@ -118,8 +121,8 @@ Contents:
   - no references: "No cross-references for 3 John 1:15."
   - table missing: "Cross-references aren't available in this copy."
   - lookup failed: "Couldn't load cross-references." and a **Retry** button.
-- A line at the bottom: "Cross references: OpenBible.info (CC BY)", linking to the OpenBible page in the
-  user's browser.
+- A line at the bottom: "Cross references: OpenBible.info (CC BY)", with the OpenBible page's address as its
+  tooltip (plain text, like the map credits; the app has no way to open web links).
 - A late answer for a verse that is no longer chosen is ignored (`useCrossRefs.ts`).
 
 ## 9. Help, README and license
@@ -139,8 +142,8 @@ Contents:
 - The query (§7): order and tie-break, the text of a range, an invalid verse, the missing table.
 - The check script (§5): passes on a good table, fails on each missing condition.
 - The panel: list of 10, Show all / Show fewer, the four empty states, Retry, + aria-labels.
-- The study window: clicking a verse number fills the panel; Show follows the first shown verse; Browse does
-  not change it; a row opens the chapter at the target; + adds a passage once; with Follow ticked, opening a
+- The study window: clicking a verse number fills the panel; Show follows the first shown verse; opening a
+  chapter with Browse or Prev/Next does not change it; a row opens the chapter at the target; + adds a passage once; with Follow ticked, opening a
   row sends nothing and + does; a late answer is ignored.
 - The real app, with the user watching: John 3:16, a verse with a range target, a verse with none, + while
   presenting.
