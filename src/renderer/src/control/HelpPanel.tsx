@@ -419,7 +419,7 @@ export function HelpPanel({ version, onClose }: Props) {
             <strong>A verse in Browse</strong>: <strong>Select only that verse</strong> or <strong>Add it to the selection</strong>.
             Ctrl+click and Shift+click work as before.
           </li>
-          <li>Clicking something already selected never removes it; use the × in the verse list.</li>
+          <li>In Add mode, a plain click on something already selected never removes it; use ✕ beside a passage in the list above the text, or Ctrl+click a verse.</li>
           <li>
             <strong>Go on to the next chapter when one ends</strong> is the same choice as in Audio settings.
           </li>
