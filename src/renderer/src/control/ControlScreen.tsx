@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ControlApi } from '../../../shared/api'
 import { DEFAULT_AUDIO_PREFS, nextSpeed, type AudioState } from '../../../shared/audio'
 import { bookById } from '../../../shared/books'
@@ -25,6 +25,7 @@ import { CrossRefsPanel } from './CrossRefsPanel'
 import './control.css'
 import { ExportPanel } from './ExportPanel'
 import { HelpPanel } from './HelpPanel'
+import { SettingsDialog } from './SettingsDialog'
 import { ImportedList } from './ImportedList'
 import { keyToAction } from './keys'
 import { ListTabs, type ListTab } from './ListTabs'
@@ -107,6 +108,8 @@ export function ControlScreen() {
   const [helpOpen, setHelpOpen] = useState(false)
   const [exportOpen, setExportOpen] = useState(false)
   const [styleOpen, setStyleOpen] = useState(false)
+  const [settingsOpen, setSettingsOpen] = useState(false)
+  const closeSettings = useCallback(() => setSettingsOpen(false), [])
   const [audioState, setAudioState] = useState<AudioState | null>(null)
   const [audioOpen, setAudioOpen] = useState(false)
   const [strongsAvailable, setStrongsAvailable] = useState(false)
@@ -249,19 +252,19 @@ export function ControlScreen() {
     if (!searchHidden && search.status === 'unavailable') search.retry()
   }, [searchHidden])
 
-  const openAt = (p: RefGroup) => {
+  const openAt = (p: VerseSpan) => {
     byHand()
     const chapter = { bookId: p.bookId, chapter: p.startChapter }
     reading.open(chapter, { ...chapter, verse: p.startVerse })
   }
 
-  const show = async (text: string, recordRecent = true) => {
+  const show = async (text: string, recordRecent = true, followVerse = true) => {
     if (!index) return
     const result = parseReferences(text, index)
     setErrors(result.errors)
     if (result.groups.length === 0) return
     const firstGroup = result.groups[0]
-    setCrossRefVerse({ bookId: firstGroup.bookId, chapter: firstGroup.startChapter, verse: firstGroup.startVerse })
+    if (followVerse) setCrossRefVerse({ bookId: firstGroup.bookId, chapter: firstGroup.startChapter, verse: firstGroup.startVerse })
     setWords([])
     if (!(await selection.set(result.groups))) return
     toText()
@@ -280,14 +283,20 @@ export function ControlScreen() {
     reading.open(chapter)
   }
 
-  // Opening a cross-reference reads it; it never touches the selection.
-  const openCrossRef = (t: VerseSpan) => {
-    byHand()
-    toText()
-    updatePrefs({ view: 'chapter' })
-    reading.open({ bookId: t.bookId, chapter: t.startChapter }, { bookId: t.bookId, chapter: t.startChapter, verse: t.startVerse })
+  // A cross-reference click shows it instead (Follow decides the display) or adds it, by the user's choice.
+  // Either way the Cross-references list stays on the verse it was listing.
+  const clickCrossRef = (t: VerseSpan) => {
+    if (prefs.clicks.crossRef === 'show') {
+      const text = toReferenceText([{ ...t, whole: false }])
+      resetListSel()
+      setInput(text)
+      void show(text, false, false)
+    } else addCrossRef(t)
   }
-  const addCrossRef = (t: VerseSpan) => picked(selection.add({ ...t, whole: false }))
+  const addCrossRef = (t: VerseSpan) => {
+    picked(selection.add({ ...t, whole: false }))
+    openAt(t)
+  }
 
   const goToPassage = (p: RefGroup) => {
     if (prefs.view === 'chapter') openAt(p)
@@ -306,7 +315,7 @@ export function ControlScreen() {
 
   const pickInBrowse = (verse: VerseRef, mods: ClickMods) => {
     setCrossRefVerse(verse)
-    picked(selection.pick(verse, mods))
+    picked(selection.pick(verse, mods, prefs.clicks.browse === 'add'))
     if (prefs.view === 'chapter') reading.scrollTo(verse)
     // Selected verses view: the verse is not in the pane until the new selection has loaded.
     else void selection.whenLoaded().then(ok => ok && reading.scrollTo(verse))
@@ -380,7 +389,25 @@ export function ControlScreen() {
     resetListSel()
     setInput(text)
     setErrors([])
+    if (prefs.clicks.search === 'add') {
+      addHits(text)
+      return
+    }
     void show(text, false)
+  }
+
+  // Search results that add: each highlighted result joins the selection; nothing is removed.
+  const addHits = (text: string) => {
+    if (!index) return
+    const groups = parseReferences(text, index).groups
+    if (groups.length === 0) return
+    let boxText = ''
+    for (const g of groups) boxText = selection.add(g)
+    setCrossRefVerse({ bookId: groups[0].bookId, chapter: groups[0].startChapter, verse: groups[0].startVerse })
+    byHand()
+    toText()
+    setInput(boxText)
+    openAt(groups[0])
   }
 
   const clickSearch = (index: number, mods: ClickMods) => {
@@ -527,7 +554,7 @@ export function ControlScreen() {
 
   const chooseMonitor = (id: number | null) => void api().setDisplayMonitor(id)
   const otherTheme = prefs.theme === 'dark' ? 'light' : 'dark'
-  const dialogOpen = exportOpen || styleOpen || audioOpen
+  const dialogOpen = exportOpen || styleOpen || audioOpen || settingsOpen
   // Esc first drops dragged words (and their toolbar); only the next Esc clears.
   const dropWords = () => {
     window.getSelection()?.removeAllRanges()
@@ -634,6 +661,9 @@ export function ControlScreen() {
         </button>
         <button type="button" className="btn" disabled={!index} onClick={() => setExportOpen(true)}>
           Export…
+        </button>
+        <button type="button" className="btn" onClick={() => setSettingsOpen(true)}>
+          Settings
         </button>
         <button type="button" className="btn" title="Help (F1)" onClick={() => setHelpOpen(true)}>
           ? Help
@@ -826,7 +856,12 @@ export function ControlScreen() {
           <Section title="Cross-references" folded={folded.crossrefs} onFold={f => fold('crossrefs', f)}>
             <CrossRefsPanel
               key={crossRefVerse ? `${crossRefVerse.bookId}.${crossRefVerse.chapter}.${crossRefVerse.verse}` : 'none'}
-              verse={crossRefVerse} view={crossRefs} onOpen={openCrossRef} onAdd={addCrossRef} />
+              verse={crossRefVerse}
+              view={crossRefs}
+              showAdd={prefs.clicks.crossRef === 'show'}
+              onOpen={clickCrossRef}
+              onAdd={addCrossRef}
+            />
           </Section>
         </SidePanel>
       </div>
@@ -862,6 +897,15 @@ export function ControlScreen() {
           onCancel={() => void api().cancelExport()}
           onProgress={subscribeExportProgress}
           onClose={() => setExportOpen(false)}
+        />
+      )}
+      {settingsOpen && (
+        <SettingsDialog
+          clicks={prefs.clicks}
+          autoContinue={audioPrefs.autoContinue}
+          onClicks={clicks => updatePrefs({ clicks })}
+          onAutoContinue={on => void api().setAudioPrefs({ autoContinue: on }).then(setAudioState)}
+          onClose={closeSettings}
         />
       )}
       {helpOpen && <HelpPanel version={__APP_VERSION__} onClose={() => setHelpOpen(false)} />}

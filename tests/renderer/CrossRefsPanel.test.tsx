@@ -20,9 +20,9 @@ const ref = (chapter: number, verse: number, endVerse = verse): CrossRef => ({
 })
 const MANY = Array.from({ length: 23 }, (_, i) => ref(5, i + 1))
 
-function render(verse: VerseRef | null, view: Partial<CrossRefsView>) {
+function render(verse: VerseRef | null, view: Partial<CrossRefsView>, showAdd = true) {
   act(() =>
-    root.render(<CrossRefsPanel key={verse ? `${verse.bookId}.${verse.chapter}.${verse.verse}` : 'none'} verse={verse} view={{ status: 'ready', refs: [], retry, ...view }} onOpen={onOpen} onAdd={onAdd} />),
+    root.render(<CrossRefsPanel key={verse ? `${verse.bookId}.${verse.chapter}.${verse.verse}` : 'none'} verse={verse} view={{ status: 'ready', refs: [], retry, ...view }} showAdd={showAdd} onOpen={onOpen} onAdd={onAdd} />),
   )
 }
 const rows = () => [...host.querySelectorAll('.crossrefs__item')]
@@ -70,6 +70,11 @@ describe('CrossRefsPanel', () => {
     click(button('Add Romans 8:32-33 to the selection'))
     expect(onAdd).toHaveBeenCalledWith(ref(8, 32, 33).target)
     expect(onOpen).toHaveBeenCalledTimes(1)
+  })
+
+  it('hides + when a click already adds', () => {
+    render(J316, { refs: [ref(5, 8)] }, false)
+    expect(host.querySelector('.crossrefs__add')).toBeNull()
   })
 
   it('says what to do, or why there is nothing', () => {

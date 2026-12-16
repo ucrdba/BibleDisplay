@@ -11,13 +11,15 @@ interface Props {
   /** The verse whose references are listed, or null before one is chosen. Render with a key per verse so "Show all" starts fresh. */
   verse: VerseRef | null
   view: CrossRefsView
+  /** False when a click on a reference already adds it, so + is not needed. */
+  showAdd: boolean
   onOpen(target: VerseSpan): void
   onAdd(target: VerseSpan): void
 }
 
 const verseLabel = (v: VerseRef) => spanLabel({ bookId: v.bookId, startChapter: v.chapter, startVerse: v.verse, endChapter: v.chapter, endVerse: v.verse })
 
-export function CrossRefsPanel({ verse, view, onOpen, onAdd }: Props) {
+export function CrossRefsPanel({ verse, view, showAdd, onOpen, onAdd }: Props) {
   const [all, setAll] = useState(false)
   const key = verse ? verseLabel(verse) : ''
 
@@ -48,9 +50,11 @@ export function CrossRefsPanel({ verse, view, onOpen, onAdd }: Props) {
                   <span className="crossrefs__ref">{label}</span>
                   <span className="crossrefs__text">{r.text}</span>
                 </button>
-                <button type="button" className="icon-btn crossrefs__add" aria-label={`Add ${label} to the selection`} title="Add to the selection" onClick={() => onAdd(r.target)}>
-                  +
-                </button>
+                {showAdd && (
+                  <button type="button" className="icon-btn crossrefs__add" aria-label={`Add ${label} to the selection`} title="Add to the selection" onClick={() => onAdd(r.target)}>
+                    +
+                  </button>
+                )}
               </li>
             )
           })}

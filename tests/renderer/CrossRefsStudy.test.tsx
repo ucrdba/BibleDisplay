@@ -36,15 +36,17 @@ describe('cross-references in the study window', () => {
     expect(api.getCrossRefs).toHaveBeenLastCalledWith({ bookId: 43, chapter: 3, verse: 16 })
   })
 
-  it('opens a reference without changing the selection or the display', async () => {
+  it('a click shows the reference instead, keeps the list, and Follow sends it', async () => {
     const api = await openStudyWindow({ getCrossRefs: vi.fn(refsFor) })
     await show('John 3:16')
     await click(button('Present ▶'))
     const sent = api.present.mock.calls.length
     await click(panel().querySelector<HTMLElement>('.crossrefs__open'))
     expect(title()).toBe('Romans 5')
-    expect(passages()).toEqual(['John 3:16'])
-    expect(api.present.mock.calls.length).toBe(sent)
+    expect(passages()).toEqual(['Romans 5:8'])
+    expect(api.present.mock.calls.length).toBeGreaterThan(sent)
+    expect(panel().querySelector('.crossrefs__title')!.textContent).toBe('Cross-references: John 3:16')
+    expect(api.addRecent).not.toHaveBeenCalledWith('Rom 5:8')
   })
 
   it('+ adds a reference to the selection, and the display follows', async () => {
