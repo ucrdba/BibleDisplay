@@ -16,6 +16,7 @@
     "test:watch": "cross-env ELECTRON_RUN_AS_NODE=1 electron node_modules/vitest/vitest.mjs",
     "import-kjv": "esbuild data/import-kjv.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --outfile=out/import-kjv.cjs && cross-env ELECTRON_RUN_AS_NODE=1 electron out/import-kjv.cjs",
     "import-strongs": "esbuild data/import-strongs.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --outfile=out/import-strongs.cjs && cross-env ELECTRON_RUN_AS_NODE=1 electron out/import-strongs.cjs",
+    "import-crossrefs": "esbuild data/import-crossrefs.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --outfile=out/import-crossrefs.cjs && cross-env ELECTRON_RUN_AS_NODE=1 electron out/import-crossrefs.cjs",
     "import-maps": "esbuild data/import-maps.ts --bundle --platform=node --format=cjs --external:sharp --outfile=out/import-maps.cjs && node out/import-maps.cjs",
     "check-maps": "node scripts/check-maps.mjs",
     "import-librivox-list": "esbuild data/import-librivox-list.ts --bundle --platform=node --format=cjs --outfile=out/import-librivox-list.cjs && node out/import-librivox-list.cjs",
