@@ -1,0 +1,95 @@
+import { useEffect } from 'react'
+import type { ClickPrefs } from '../../../shared/studyPrefs'
+
+interface Props {
+  clicks: ClickPrefs
+  autoContinue: boolean
+  onClicks(clicks: ClickPrefs): void
+  onAutoContinue(on: boolean): void
+  onClose(): void
+}
+
+type Choice<K extends keyof ClickPrefs> = { value: ClickPrefs[K]; label: string }
+
+const GROUPS: { [K in keyof ClickPrefs]: { label: string; choices: Choice<K>[] } } = {
+  crossRef: {
+    label: 'A cross-reference',
+    choices: [
+      { value: 'show', label: 'Show it instead' },
+      { value: 'add', label: 'Add it to the selection' },
+    ],
+  },
+  search: {
+    label: 'A search result',
+    choices: [
+      { value: 'show', label: 'Show it instead' },
+      { value: 'add', label: 'Add it to the selection' },
+    ],
+  },
+  browse: {
+    label: 'A verse in Browse',
+    choices: [
+      { value: 'only', label: 'Select only that verse' },
+      { value: 'add', label: 'Add it to the selection' },
+    ],
+  },
+}
+
+const KEYS = Object.keys(GROUPS) as (keyof ClickPrefs)[]
+
+/** Choices about how the study window behaves. Every change is saved at once. */
+export function SettingsDialog({ clicks, autoContinue, onClicks, onAutoContinue, onClose }: Props) {
+  // Runs before the study window's own key handler, so Esc only closes this window.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return
+      e.preventDefault()
+      e.stopPropagation()
+      onClose()
+    }
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
+  }, [onClose])
+
+  return (
+    <div className="help-overlay" role="dialog" aria-modal="true" aria-label="Settings">
+      <div className="help-panel settings">
+        <h2>Settings</h2>
+        <button type="button" className="icon-btn help-close" aria-label="Close settings" onClick={onClose}>
+          ✕
+        </button>
+
+        <h3>When I click…</h3>
+        {KEYS.map(key => (
+          <fieldset key={key} className="settings__group" aria-label={GROUPS[key].label}>
+            <legend>{GROUPS[key].label}:</legend>
+            {(GROUPS[key].choices as Choice<typeof key>[]).map(c => (
+              <label key={c.value}>
+                <input
+                  type="radio"
+                  name={`settings-${key}`}
+                  value={c.value}
+                  checked={clicks[key] === c.value}
+                  onChange={() => onClicks({ ...clicks, [key]: c.value })}
+                />{' '}
+                {c.label}
+              </label>
+            ))}
+          </fieldset>
+        ))}
+
+        <h3>Audio</h3>
+        <label className="settings__check">
+          <input type="checkbox" checked={autoContinue} onChange={e => onAutoContinue(e.target.checked)} /> Go on to the next chapter
+          when one ends
+        </label>
+
+        <div className="settings__actions">
+          <button type="button" className="btn" autoFocus onClick={onClose}>
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+  )
+}

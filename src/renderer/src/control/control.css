@@ -1176,3 +1176,32 @@ input[type='color'] {
   margin: 8px 0 0;
   font-size: 12px;
 }
+
+.settings h3 {
+  margin: 16px 0 6px;
+}
+
+.settings__group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 8px;
+  padding: 0;
+  border: none;
+}
+
+.settings__group legend {
+  width: 100%;
+  padding: 0;
+  font-weight: 600;
+}
+
+.settings__check {
+  display: block;
+}
+
+.settings__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}
