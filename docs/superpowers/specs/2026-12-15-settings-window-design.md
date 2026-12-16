@@ -50,9 +50,11 @@ before this change, except for the cross-reference click (see §4).
 
 ## 4. What each choice does
 
-The common rule in every mode: a click also opens the passage in the reading pane, scrolled to its first
-verse, in Chapter view, with the text in front. Changing the selection is what reaches the display,
-and Follow decides that as it does everywhere else.
+The common rule in every mode: a click also opens the passage in the reading pane at its first verse, with
+the text in front, the way a search hit opens today (Browse keeps scrolling to the clicked verse, as now).
+Changing the selection is what reaches the display, and Follow decides that as it does everywhere else.
+Clicking a cross-reference never changes which verse the Cross-references section lists, so the list stays
+put while the user works down it.
 
 **Show it instead** / **Select only that verse** (the defaults):
 - *Cross-reference:* the reference becomes the whole selection, and the reading pane opens at it, the
