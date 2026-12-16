@@ -126,4 +126,12 @@ describe('HelpPanel', () => {
       expect(out).toContain(text)
     }
   })
+
+  it('explains Settings and what a cross-reference click does', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
+    for (const text of ['<h3>Settings</h3>', 'Show it instead', 'Add it to the selection', 'Select only that verse', 'Go on to the next chapter']) {
+      expect(out).toContain(text)
+    }
+    expect(out).not.toContain('That never changes the selection or the display')
+  })
 })

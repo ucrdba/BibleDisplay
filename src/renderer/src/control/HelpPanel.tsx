@@ -311,9 +311,13 @@ export function HelpPanel({ version, onClose }: Props) {
           first 10 are listed and <strong>Show all</strong> lists the rest.
         </p>
         <ul>
-          <li>Click a reference to read it in the reading pane. That never changes the selection or the display.</li>
           <li>
-            <strong>+</strong> adds it to the selection, so you can present it next to the verse you started from.
+            Click a reference to show it instead of the selected verses, the way a search result is shown. With Follow on it goes
+            to the display at once; the list stays on the verse you started from.
+          </li>
+          <li>
+            <strong>+</strong> adds it to the selection, so you can present it next to the verse you started from. In{' '}
+            <strong>Settings</strong> you can make a click add it instead; the <strong>+</strong> buttons are then hidden.
           </li>
         </ul>
         <p className="muted">Cross references: OpenBible.info, licensed under CC BY 4.0.</p>
@@ -401,6 +405,25 @@ export function HelpPanel({ version, onClose }: Props) {
           <strong>Large print</strong>, with Jesus' words in red, and can include Strong's numbers after the words.
           Nothing on the display changes while you export.
         </p>
+
+        <h3>Settings</h3>
+        <p>
+          <strong>Settings</strong> (top row) chooses what a click does. Every change is saved at once.
+        </p>
+        <ul>
+          <li>
+            <strong>A cross-reference</strong> and <strong>a search result</strong>: <strong>Show it instead</strong> (the
+            selection becomes what you clicked) or <strong>Add it to the selection</strong>.
+          </li>
+          <li>
+            <strong>A verse in Browse</strong>: <strong>Select only that verse</strong> or <strong>Add it to the selection</strong>.
+            Ctrl+click and Shift+click work as before.
+          </li>
+          <li>Clicking something already selected never removes it; use the × in the verse list.</li>
+          <li>
+            <strong>Go on to the next chapter when one ends</strong> is the same choice as in Audio settings.
+          </li>
+        </ul>
 
         <h3>Text style</h3>
         <p>
