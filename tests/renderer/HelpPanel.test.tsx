@@ -121,4 +121,9 @@ describe('HelpPanel', () => {
       expect(out).toContain(text)
     }
   })
+
+  it('names the chapters the LibriVox reading leaves out', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
+    expect(out).toContain('leaves out Exodus 22, 2 Chronicles 4 and 8, and Job 14')
+  })
 })

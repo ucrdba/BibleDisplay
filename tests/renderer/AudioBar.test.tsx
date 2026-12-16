@@ -22,12 +22,12 @@ function view(patch: Partial<ChapterAudioView> = {}): ChapterAudioView {
   }
 }
 
-function render(player: ChapterAudioView, extra: { onSpeed?: () => void; onSettings?: () => void } = {}) {
+function render(player: ChapterAudioView, extra: { onSpeed?: () => void; onSettings?: () => void; chapter?: typeof ACTS_13 } = {}) {
   host = document.createElement('div')
   root = createRoot(host)
   act(() =>
     root!.render(
-      <AudioBar chapter={ACTS_13} player={player} speed={1.25} onSpeed={extra.onSpeed ?? vi.fn()} onSettings={extra.onSettings ?? vi.fn()} />,
+      <AudioBar chapter={extra.chapter ?? ACTS_13} player={player} speed={1.25} onSpeed={extra.onSpeed ?? vi.fn()} onSettings={extra.onSettings ?? vi.fn()} />,
     ),
   )
 }
@@ -88,6 +88,12 @@ describe('AudioBar', () => {
     act(() => setUp.click())
     expect(onSettings).toHaveBeenCalled()
     expect(btn('Play')).toBeNull()
+  })
+
+  it('says when the LibriVox reading leaves the chapter out', () => {
+    render(view({ status: 'none', audio: null }), { chapter: { bookId: BOOKS.find(b => b.osis === 'Job')!.id, chapter: 14 } })
+    expect(host.textContent).toContain("Job 14 isn't in the LibriVox reading")
+    expect(btn('Play')!.disabled).toBe(true)
   })
 
   it('says when no voice has the chapter, or a file will not play', () => {

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { TOTAL_CHAPTERS, type AudioPrefs, type AudioSource, type AudioState } from '../../../shared/audio'
+import { LIBRIVOX_CHAPTERS, type AudioPrefs, type AudioSource, type AudioState } from '../../../shared/audio'
 
 interface Props {
   state: AudioState
@@ -85,12 +85,12 @@ export function AudioSettings({ state, onPrefs, onChooseFolder, onDownload, onCa
               </button>
             </div>
           ) : librivox.ready ? (
-            <p>Ready: all {count(TOTAL_CHAPTERS)} chapters</p>
+            <p>Ready: all {count(LIBRIVOX_CHAPTERS)} chapters in the reading</p>
           ) : (
             <div className="audio-settings__download">
               {librivox.count > 0 && (
                 <span>
-                  {count(librivox.count)} of {count(TOTAL_CHAPTERS)} chapters downloaded.
+                  {count(librivox.count)} of {count(LIBRIVOX_CHAPTERS)} chapters downloaded.
                 </span>
               )}
               <button type="button" className="btn btn--primary" onClick={onDownload}>

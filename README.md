@@ -44,7 +44,7 @@ Read, search and study the KJV Bible in one window, and show verses on a second 
 ### Listening
 
 - The bar under the reading pane plays the chapter being read: **▶/⏸** or **Ctrl+Space**, drag to jump, speed 0.75×–1.5×. Opening another chapter stops it; **Auto-continue** goes on into the next chapter. Audio never changes the display.
-- **⚙ Audio settings**: download the free LibriVox KJV reading (Michael Armenta, public domain, 2.9 GB) once into a folder you choose (`Documents\Bible Display Audio` unless you change it); if it stops, press **Download** again: files already downloaded are kept, and the file that was cut off starts again. Or choose a folder of your own chapter recordings (`Genesis 01.mp3`, `Psalm 023.mp3`, `Jude.mp3`…). Pick the preferred voice; the other reads the chapters it lacks. See `AUDIO-LICENSE.txt`.
+- **⚙ Audio settings**: download the free LibriVox KJV reading (Michael Armenta, public domain, 2.9 GB) once into a folder you choose (`Documents\Bible Display Audio` unless you change it); if it stops, press **Download** again: files already downloaded are kept, and the file that was cut off starts again. Or choose a folder of your own chapter recordings (`Genesis 01.mp3`, `Psalm 023.mp3`, `Jude.mp3`…). Pick the preferred voice; the other reads the chapters it lacks. The LibriVox reading leaves out Exodus 22, 2 Chronicles 4 and 8, and Job 14. See `AUDIO-LICENSE.txt`.
 
 ## License
 

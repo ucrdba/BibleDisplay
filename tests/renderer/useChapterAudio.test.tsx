@@ -149,6 +149,23 @@ describe('useChapterAudio', () => {
     expect(view.status).toBe('playing')
   })
 
+  it('stops at a chapter with no audio when auto-continue moves into it', async () => {
+    const getChapterAudio = vi.fn(async (c: { chapter: number }) => (c.chapter === 10 ? ACTS_10 : null))
+    fakeControlApi({ getChapterAudio })
+    await render({ autoContinue: true })
+    await settle(() => view.toggle())
+    el().currentTime = 90
+    tick()
+    await settle(() => el().fire('loadedmetadata'))
+    el().currentTime = 30
+    tick()
+    expect(advance).toHaveBeenCalledTimes(1)
+    await render({ chapter: ref('Acts', 11) })
+    expect(view.status).toBe('none')
+    tick(1000)
+    expect(advance).toHaveBeenCalledTimes(1)
+  })
+
   it('stops, and does not start again, when you open another chapter', async () => {
     fakeControlApi({ getChapterAudio: vi.fn(async () => ACTS_10) })
     await render()

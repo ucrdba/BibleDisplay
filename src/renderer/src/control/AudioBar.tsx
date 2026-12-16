@@ -1,4 +1,4 @@
-import type { AudioSpeed } from '../../../shared/audio'
+import { chapterKey, NOT_RECORDED, type AudioSpeed } from '../../../shared/audio'
 import { chapterLabel, type ChapterRef } from '../../../shared/chapters'
 import type { ChapterAudioView } from './useChapterAudio'
 
@@ -36,7 +36,9 @@ export function AudioBar({ chapter, player, speed, onSpeed, onSettings }: Props)
   const message =
     player.status === 'none'
       ? chapter
-        ? `No recording for ${chapterLabel(chapter)}`
+        ? NOT_RECORDED.includes(chapterKey(chapter))
+          ? `${chapterLabel(chapter)} isn't in the LibriVox reading`
+          : `No recording for ${chapterLabel(chapter)}`
         : 'No chapter to play'
       : player.status === 'error'
         ? "Can't play this recording"

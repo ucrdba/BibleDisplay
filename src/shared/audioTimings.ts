@@ -1,3 +1,4 @@
+import { NOT_RECORDED } from './audio'
 import { BOOKS } from './books'
 
 /** One LibriVox file: several chapters read one after another. */
@@ -39,11 +40,17 @@ const FILE_NAME = /^bible_\d{3}_kjv_64kb\.mp3$/
 export const allChapterKeys = (): string[] =>
   BOOKS.flatMap(b => Array.from({ length: b.chapters }, (_, i) => `${b.osis} ${i + 1}`))
 
-/** Problems with the file list; [] when every chapter is in exactly one file, or two for the split ones. */
+/** The chapters the LibriVox reading has, in Bible order. */
+const recordedChapterKeys = (): string[] => allChapterKeys().filter(k => !NOT_RECORDED.includes(k))
+
+/**
+ * Problems with the file list; [] when every chapter the reading has is in exactly one file, or two for the split
+ * ones.
+ */
 export function checkLibrivoxList(list: LibrivoxList): string[] {
   const problems: string[] = []
-  const all = allChapterKeys()
-  const known = new Set(all)
+  const all = recordedChapterKeys()
+  const known = new Set(allChapterKeys())
   const seen: string[] = []
   list.files.forEach((f, i) => {
     if (!FILE_NAME.test(f.name)) problems.push(`${f.name}: not a LibriVox file name`)
@@ -51,6 +58,10 @@ export function checkLibrivoxList(list: LibrivoxList): string[] {
     if (f.chapters.length === 0) problems.push(`${f.name}: no chapters`)
     f.chapters.forEach((key, n) => {
       if (!known.has(key)) problems.push(`${f.name}: unknown chapter ${key}`)
+      if (NOT_RECORDED.includes(key)) {
+        problems.push(`${f.name}: lists ${key}, which is not in the recording`)
+        return
+      }
       // A chapter carried over from the previous file is listed again; count it once.
       const carried = n === 0 && i > 0 && list.files[i - 1].chapters.at(-1) === key
       if (carried && !SPLIT_CHAPTERS.includes(key)) problems.push(`${key}: split across files, which is not expected`)
@@ -75,7 +86,8 @@ export function checkTimings(table: TimingTable, list: LibrivoxList): string[] {
   if (table.source !== TIMING_SOURCE) problems.push(`source is "${table.source}", expected "${TIMING_SOURCE}"`)
   const files = new Map(list.files.map(f => [f.name, f]))
   const byFile = new Map<string, { key: string; part: TimingPart }[]>()
-  for (const key of allChapterKeys()) {
+  for (const key of NOT_RECORDED) if (key in table.chapters) problems.push(`${key}: has timings, but it is not in the recording`)
+  for (const key of recordedChapterKeys()) {
     const parts = table.chapters[key]
     if (!Array.isArray(parts) || parts.length === 0) {
       problems.push(`${key}: missing`)

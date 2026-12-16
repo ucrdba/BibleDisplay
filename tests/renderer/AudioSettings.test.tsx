@@ -50,11 +50,11 @@ describe('AudioSettings', () => {
   })
 
   it('says when the reading is ready, or partly there, or what went wrong', () => {
-    render({ ...FAKE_AUDIO_STATE, librivox: { count: 1189, ready: true, totalBytes: 2.9e9 } })
-    expect(text()).toContain('Ready: all 1,189 chapters')
+    render({ ...FAKE_AUDIO_STATE, librivox: { count: 1185, ready: true, totalBytes: 2.9e9 } })
+    expect(text()).toContain('Ready: all 1,185 chapters in the reading')
     act(() => root!.unmount())
     render({ ...FAKE_AUDIO_STATE, librivox: { count: 1000, ready: false, totalBytes: 2.9e9 }, download: { kind: 'error', message: 'Could not download x' } })
-    expect(text()).toContain('1,000 of 1,189 chapters downloaded.')
+    expect(text()).toContain('1,000 of 1,185 chapters downloaded.')
     expect(button('Download the rest')).toBeDefined()
     expect(host.querySelector('[role="alert"]')!.textContent).toBe('Could not download x')
   })

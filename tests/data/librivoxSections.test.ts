@@ -27,6 +27,12 @@ describe('sectionChapters', () => {
     expect(sectionChapters('bible_103_kjv_64kb.mp3', 'Acts Ch. 10 - 20')![0]).toBe('Acts 11')
   })
 
+  it('leaves out the chapters the reading skips', () => {
+    expect(sectionChapters('bible_007_kjv_64kb.mp3', 'Exodus Ch. 11 - 22')!.at(-1)).toBe('Exod 21')
+    expect(sectionChapters('bible_044_kjv_64kb.mp3', '2 Chronicles Ch. 1 - 16')).not.toContain('2Chr 4')
+    expect(sectionChapters('bible_050_kjv_64kb.mp3', 'Job Ch. 1 - 22')).toHaveLength(21)
+  })
+
   it('reads every other title as it is', () => {
     expect(sectionChapters('bible_018_kjv_64kb.mp3', 'Deuteronomy Ch.12 - 25')!.at(-1)).toBe('Deut 25')
     expect(sectionChapters('bible_001_kjv_64kb.mp3', 'Introduction')).toBeNull()

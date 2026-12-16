@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { NOT_RECORDED } from '../../src/shared/audio'
 import { allChapterKeys, checkLibrivoxList, checkTimings, type LibrivoxList, type TimingTable } from '../../src/shared/audioTimings'
 
 const KEYS = allChapterKeys()
 
-/** A list shaped like the real one: one file per book, and Deuteronomy and Acts in two files each. */
+/** A list shaped like the real one: one file per book, Deuteronomy and Acts in two files each, and no chapter the reading leaves out. */
 function sampleList(): LibrivoxList {
   const files: LibrivoxList['files'] = []
   let current: string[] = []
@@ -15,7 +16,7 @@ function sampleList(): LibrivoxList {
       current = []
     }
     book = b
-    current.push(key)
+    if (!NOT_RECORDED.includes(key)) current.push(key)
     if (key === 'Deut 25' || key === 'Acts 10') {
       files.push({ name: '', size: 1, title: '', chapters: current })
       current = []
@@ -44,6 +45,13 @@ describe('allChapterKeys', () => {
 describe('checkLibrivoxList', () => {
   it('passes a complete list', () => {
     expect(checkLibrivoxList(sampleList())).toEqual([])
+  })
+
+  it('reports a chapter the reading leaves out when a file lists it', () => {
+    const list = sampleList()
+    const i = list.files.findIndex(f => f.chapters.includes('Job 13'))
+    list.files[i].chapters.splice(list.files[i].chapters.indexOf('Job 13') + 1, 0, 'Job 14')
+    expect(checkLibrivoxList(list)).toContain(`${list.files[i].name}: lists Job 14, which is not in the recording`)
   })
 
   it('reports a chapter listed in two files', () => {
@@ -98,6 +106,13 @@ describe('checkTimings', () => {
     expect(out).toContain('source')
     expect(out).toContain('nope.mp3')
     expect(out).toContain('Lev 1')
+  })
+
+  it('passes with no timings for the chapters the reading leaves out, and reports any it is given', () => {
+    const t = sampleTimings(list)
+    expect(NOT_RECORDED.some(k => k in t.chapters)).toBe(false)
+    t.chapters['Exod 22'] = [{ ...t.chapters['Exod 21'][0] }]
+    expect(checkTimings(t, list)).toContain('Exod 22: has timings, but it is not in the recording')
   })
 
   it('wants each chapter in one part, as none is split across files', () => {

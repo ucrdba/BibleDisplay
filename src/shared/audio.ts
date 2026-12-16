@@ -9,6 +9,13 @@ export type AudioSpeed = (typeof AUDIO_SPEEDS)[number]
 
 export const DEFAULT_OWN_NAME = 'My recordings'
 export const TOTAL_CHAPTERS = 1189
+/**
+ * Chapters the LibriVox reading leaves out: in the recording, Exodus 21 runs to the end of its file and the next
+ * starts at 23, and 2 Chronicles goes from 3 to 5 and from 7 to 9, and Job from 13 to 15.
+ */
+export const NOT_RECORDED = ['Exod 22', '2Chr 4', '2Chr 8', 'Job 14']
+/** How many chapters the LibriVox reading has. */
+export const LIBRIVOX_CHAPTERS = TOTAL_CHAPTERS - NOT_RECORDED.length
 const NAME_MAX = 40
 
 /** Audio choices kept between sessions. */

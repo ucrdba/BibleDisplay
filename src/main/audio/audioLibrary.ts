@@ -5,9 +5,9 @@ import {
   audioUrl,
   chapterKey,
   coverageSummary,
+  LIBRIVOX_CHAPTERS,
   pickSource,
   scanRecordings,
-  TOTAL_CHAPTERS,
   voiceText,
   type AudioPrefs,
   type AudioState,
@@ -86,7 +86,7 @@ export class AudioLibrary {
       },
       librivox: {
         count: this.librivox.size,
-        ready: this.librivox.size === TOTAL_CHAPTERS,
+        ready: this.librivox.size === LIBRIVOX_CHAPTERS,
         totalBytes: this.data.list.files.reduce((n, f) => n + f.size, 0),
       },
     }

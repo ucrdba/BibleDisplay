@@ -1,0 +1,8300 @@
+{
+ "source": "librivox-10501",
+ "chapters": {
+  "Gen 1": [
+   {
+    "file": "bible_001_kjv_64kb.mp3",
+    "start": 26.7,
+    "end": 398.8
+   }
+  ],
+  "Gen 2": [
+   {
+    "file": "bible_001_kjv_64kb.mp3",
+    "start": 398.8,
+    "end": 660.9
+   }
+  ],
+  "Gen 3": [
+   {
+    "file": "bible_001_kjv_64kb.mp3",
+    "start": 660.9,
+    "end": 965.3
+   }
+  ],
+  "Gen 4": [
+   {
+    "file": "bible_001_kjv_64kb.mp3",
+    "start": 965.3,
+    "end": 1261.7
+   }
+  ],
+  "Gen 5": [
+   {
+    "file": "bible_001_kjv_64kb.mp3",
+    "start": 1261.7,
+    "end": 1495.4
+   }
+  ],
+  "Gen 6": [
+   {
+    "file": "bible_001_kjv_64kb.mp3",
+    "start": 1495.4,
+    "end": 1753.9
+   }
+  ],
+  "Gen 7": [
+   {
+    "file": "bible_001_kjv_64kb.mp3",
+    "start": 1753.9,
+    "end": 2013.5
+   }
+  ],
+  "Gen 8": [
+   {
+    "file": "bible_001_kjv_64kb.mp3",
+    "start": 2013.5,
+    "end": 2266.5
+   }
+  ],
+  "Gen 9": [
+   {
+    "file": "bible_001_kjv_64kb.mp3",
+    "start": 2266.5,
+    "end": 2558.5
+   }
+  ],
+  "Gen 10": [
+   {
+    "file": "bible_001_kjv_64kb.mp3",
+    "start": 2558.5,
+    "end": 2810.4
+   }
+  ],
+  "Gen 11": [
+   {
+    "file": "bible_001_kjv_64kb.mp3",
+    "start": 2810.4,
+    "end": 3093.5
+   }
+  ],
+  "Gen 12": [
+   {
+    "file": "bible_001_kjv_64kb.mp3",
+    "start": 3093.5,
+    "end": 3339.5
+   }
+  ],
+  "Gen 13": [
+   {
+    "file": "bible_001_kjv_64kb.mp3",
+    "start": 3339.5,
+    "end": 3536.6
+   }
+  ],
+  "Gen 14": [
+   {
+    "file": "bible_001_kjv_64kb.mp3",
+    "start": 3536.6,
+    "end": 3822.4
+   }
+  ],
+  "Gen 15": [
+   {
+    "file": "bible_002_kjv_64kb.mp3",
+    "start": 17.4,
+    "end": 236.8
+   }
+  ],
+  "Gen 16": [
+   {
+    "file": "bible_002_kjv_64kb.mp3",
+    "start": 236.8,
+    "end": 439.9
+   }
+  ],
+  "Gen 17": [
+   {
+    "file": "bible_002_kjv_64kb.mp3",
+    "start": 439.9,
+    "end": 759.1
+   }
+  ],
+  "Gen 18": [
+   {
+    "file": "bible_002_kjv_64kb.mp3",
+    "start": 759.1,
+    "end": 1165.7
+   }
+  ],
+  "Gen 19": [
+   {
+    "file": "bible_002_kjv_64kb.mp3",
+    "start": 1165.7,
+    "end": 1661
+   }
+  ],
+  "Gen 20": [
+   {
+    "file": "bible_002_kjv_64kb.mp3",
+    "start": 1661,
+    "end": 1915.8
+   }
+  ],
+  "Gen 21": [
+   {
+    "file": "bible_002_kjv_64kb.mp3",
+    "start": 1915.8,
+    "end": 2298.3
+   }
+  ],
+  "Gen 22": [
+   {
+    "file": "bible_002_kjv_64kb.mp3",
+    "start": 2298.3,
+    "end": 2613.3
+   }
+  ],
+  "Gen 23": [
+   {
+    "file": "bible_002_kjv_64kb.mp3",
+    "start": 2613.3,
+    "end": 2854
+   }
+  ],
+  "Gen 24": [
+   {
+    "file": "bible_002_kjv_64kb.mp3",
+    "start": 2854,
+    "end": 3606.5
+   }
+  ],
+  "Gen 25": [
+   {
+    "file": "bible_003_kjv_64kb.mp3",
+    "start": 30.8,
+    "end": 388.3
+   }
+  ],
+  "Gen 26": [
+   {
+    "file": "bible_003_kjv_64kb.mp3",
+    "start": 388.3,
+    "end": 811.8
+   }
+  ],
+  "Gen 27": [
+   {
+    "file": "bible_003_kjv_64kb.mp3",
+    "start": 811.8,
+    "end": 1424.2
+   }
+  ],
+  "Gen 28": [
+   {
+    "file": "bible_003_kjv_64kb.mp3",
+    "start": 1424.2,
+    "end": 1699.1
+   }
+  ],
+  "Gen 29": [
+   {
+    "file": "bible_003_kjv_64kb.mp3",
+    "start": 1699.1,
+    "end": 2103.1
+   }
+  ],
+  "Gen 30": [
+   {
+    "file": "bible_003_kjv_64kb.mp3",
+    "start": 2103.1,
+    "end": 2617.6
+   }
+  ],
+  "Gen 31": [
+   {
+    "file": "bible_003_kjv_64kb.mp3",
+    "start": 2617.6,
+    "end": 3278
+   }
+  ],
+  "Gen 32": [
+   {
+    "file": "bible_003_kjv_64kb.mp3",
+    "start": 3278,
+    "end": 3662.3
+   }
+  ],
+  "Gen 33": [
+   {
+    "file": "bible_004_kjv_64kb.mp3",
+    "start": 18.4,
+    "end": 246.1
+   }
+  ],
+  "Gen 34": [
+   {
+    "file": "bible_004_kjv_64kb.mp3",
+    "start": 246.1,
+    "end": 605.6
+   }
+  ],
+  "Gen 35": [
+   {
+    "file": "bible_004_kjv_64kb.mp3",
+    "start": 605.6,
+    "end": 908.1
+   }
+  ],
+  "Gen 36": [
+   {
+    "file": "bible_004_kjv_64kb.mp3",
+    "start": 908.1,
+    "end": 1325.2
+   }
+  ],
+  "Gen 37": [
+   {
+    "file": "bible_004_kjv_64kb.mp3",
+    "start": 1325.2,
+    "end": 1759.2
+   }
+  ],
+  "Gen 38": [
+   {
+    "file": "bible_004_kjv_64kb.mp3",
+    "start": 1759.2,
+    "end": 2150.3
+   }
+  ],
+  "Gen 39": [
+   {
+    "file": "bible_004_kjv_64kb.mp3",
+    "start": 2150.3,
+    "end": 2425.7
+   }
+  ],
+  "Gen 40": [
+   {
+    "file": "bible_004_kjv_64kb.mp3",
+    "start": 2425.7,
+    "end": 2681.5
+   }
+  ],
+  "Gen 41": [
+   {
+    "file": "bible_004_kjv_64kb.mp3",
+    "start": 2681.5,
+    "end": 3281.2
+   }
+  ],
+  "Gen 42": [
+   {
+    "file": "bible_004_kjv_64kb.mp3",
+    "start": 3281.2,
+    "end": 3714.7
+   }
+  ],
+  "Gen 43": [
+   {
+    "file": "bible_004_kjv_64kb.mp3",
+    "start": 3714.7,
+    "end": 4137.7
+   }
+  ],
+  "Gen 44": [
+   {
+    "file": "bible_005_kjv_64kb.mp3",
+    "start": 19,
+    "end": 368.8
+   }
+  ],
+  "Gen 45": [
+   {
+    "file": "bible_005_kjv_64kb.mp3",
+    "start": 368.8,
+    "end": 706.2
+   }
+  ],
+  "Gen 46": [
+   {
+    "file": "bible_005_kjv_64kb.mp3",
+    "start": 706.2,
+    "end": 1072.3
+   }
+  ],
+  "Gen 47": [
+   {
+    "file": "bible_005_kjv_64kb.mp3",
+    "start": 1072.3,
+    "end": 1500.1
+   }
+  ],
+  "Gen 48": [
+   {
+    "file": "bible_005_kjv_64kb.mp3",
+    "start": 1500.1,
+    "end": 1804.7
+   }
+  ],
+  "Gen 49": [
+   {
+    "file": "bible_005_kjv_64kb.mp3",
+    "start": 1804.7,
+    "end": 2179.1
+   }
+  ],
+  "Gen 50": [
+   {
+    "file": "bible_005_kjv_64kb.mp3",
+    "start": 2179.1,
+    "end": 2513.2
+   }
+  ],
+  "Exod 1": [
+   {
+    "file": "bible_006_kjv_64kb.mp3",
+    "start": 18.9,
+    "end": 232.5
+   }
+  ],
+  "Exod 2": [
+   {
+    "file": "bible_006_kjv_64kb.mp3",
+    "start": 232.5,
+    "end": 532.7
+   }
+  ],
+  "Exod 3": [
+   {
+    "file": "bible_006_kjv_64kb.mp3",
+    "start": 532.7,
+    "end": 893.8
+   }
+  ],
+  "Exod 4": [
+   {
+    "file": "bible_006_kjv_64kb.mp3",
+    "start": 893.8,
+    "end": 1299.4
+   }
+  ],
+  "Exod 5": [
+   {
+    "file": "bible_006_kjv_64kb.mp3",
+    "start": 1299.4,
+    "end": 1577.3
+   }
+  ],
+  "Exod 6": [
+   {
+    "file": "bible_006_kjv_64kb.mp3",
+    "start": 1577.3,
+    "end": 1949.5
+   }
+  ],
+  "Exod 7": [
+   {
+    "file": "bible_006_kjv_64kb.mp3",
+    "start": 1949.5,
+    "end": 2271.2
+   }
+  ],
+  "Exod 8": [
+   {
+    "file": "bible_006_kjv_64kb.mp3",
+    "start": 2271.2,
+    "end": 2713.9
+   }
+  ],
+  "Exod 9": [
+   {
+    "file": "bible_006_kjv_64kb.mp3",
+    "start": 2713.9,
+    "end": 3164.6
+   }
+  ],
+  "Exod 10": [
+   {
+    "file": "bible_006_kjv_64kb.mp3",
+    "start": 3164.6,
+    "end": 3597.2
+   }
+  ],
+  "Exod 11": [
+   {
+    "file": "bible_007_kjv_64kb.mp3",
+    "start": 19.3,
+    "end": 171.3
+   }
+  ],
+  "Exod 12": [
+   {
+    "file": "bible_007_kjv_64kb.mp3",
+    "start": 171.3,
+    "end": 805
+   }
+  ],
+  "Exod 13": [
+   {
+    "file": "bible_007_kjv_64kb.mp3",
+    "start": 805,
+    "end": 1102
+   }
+  ],
+  "Exod 14": [
+   {
+    "file": "bible_007_kjv_64kb.mp3",
+    "start": 1102,
+    "end": 1548.3
+   }
+  ],
+  "Exod 15": [
+   {
+    "file": "bible_007_kjv_64kb.mp3",
+    "start": 1548.3,
+    "end": 1893.8
+   }
+  ],
+  "Exod 16": [
+   {
+    "file": "bible_007_kjv_64kb.mp3",
+    "start": 1893.8,
+    "end": 2354
+   }
+  ],
+  "Exod 17": [
+   {
+    "file": "bible_007_kjv_64kb.mp3",
+    "start": 2354,
+    "end": 2561.8
+   }
+  ],
+  "Exod 18": [
+   {
+    "file": "bible_007_kjv_64kb.mp3",
+    "start": 2561.8,
+    "end": 2875.8
+   }
+  ],
+  "Exod 19": [
+   {
+    "file": "bible_007_kjv_64kb.mp3",
+    "start": 2875.8,
+    "end": 3197
+   }
+  ],
+  "Exod 20": [
+   {
+    "file": "bible_007_kjv_64kb.mp3",
+    "start": 3197,
+    "end": 3440.1
+   }
+  ],
+  "Exod 21": [
+   {
+    "file": "bible_007_kjv_64kb.mp3",
+    "start": 3440.1,
+    "end": 3794.5
+   }
+  ],
+  "Exod 23": [
+   {
+    "file": "bible_008_kjv_64kb.mp3",
+    "start": 20.6,
+    "end": 359.6
+   }
+  ],
+  "Exod 24": [
+   {
+    "file": "bible_008_kjv_64kb.mp3",
+    "start": 359.6,
+    "end": 587.6
+   }
+  ],
+  "Exod 25": [
+   {
+    "file": "bible_008_kjv_64kb.mp3",
+    "start": 587.6,
+    "end": 961
+   }
+  ],
+  "Exod 26": [
+   {
+    "file": "bible_008_kjv_64kb.mp3",
+    "start": 961,
+    "end": 1316.4
+   }
+  ],
+  "Exod 27": [
+   {
+    "file": "bible_008_kjv_64kb.mp3",
+    "start": 1316.4,
+    "end": 1523.1
+   }
+  ],
+  "Exod 28": [
+   {
+    "file": "bible_008_kjv_64kb.mp3",
+    "start": 1523.1,
+    "end": 2043.9
+   }
+  ],
+  "Exod 29": [
+   {
+    "file": "bible_008_kjv_64kb.mp3",
+    "start": 2043.9,
+    "end": 2579.3
+   }
+  ],
+  "Exod 30": [
+   {
+    "file": "bible_008_kjv_64kb.mp3",
+    "start": 2579.3,
+    "end": 2994.2
+   }
+  ],
+  "Exod 31": [
+   {
+    "file": "bible_008_kjv_64kb.mp3",
+    "start": 2994.2,
+    "end": 3190.8
+   }
+  ],
+  "Exod 32": [
+   {
+    "file": "bible_008_kjv_64kb.mp3",
+    "start": 3190.8,
+    "end": 3691.7
+   }
+  ],
+  "Exod 33": [
+   {
+    "file": "bible_008_kjv_64kb.mp3",
+    "start": 3691.7,
+    "end": 4022.7
+   }
+  ],
+  "Exod 34": [
+   {
+    "file": "bible_009_kjv_64kb.mp3",
+    "start": 19.3,
+    "end": 469.9
+   }
+  ],
+  "Exod 35": [
+   {
+    "file": "bible_009_kjv_64kb.mp3",
+    "start": 469.9,
+    "end": 862.1
+   }
+  ],
+  "Exod 36": [
+   {
+    "file": "bible_009_kjv_64kb.mp3",
+    "start": 862.1,
+    "end": 1218.6
+   }
+  ],
+  "Exod 37": [
+   {
+    "file": "bible_009_kjv_64kb.mp3",
+    "start": 1218.6,
+    "end": 1496.8
+   }
+  ],
+  "Exod 38": [
+   {
+    "file": "bible_009_kjv_64kb.mp3",
+    "start": 1496.8,
+    "end": 1827.9
+   }
+  ],
+  "Exod 39": [
+   {
+    "file": "bible_009_kjv_64kb.mp3",
+    "start": 1827.9,
+    "end": 2248.3
+   }
+  ],
+  "Exod 40": [
+   {
+    "file": "bible_009_kjv_64kb.mp3",
+    "start": 2248.3,
+    "end": 2613.4
+   }
+  ],
+  "Lev 1": [
+   {
+    "file": "bible_010_kjv_64kb.mp3",
+    "start": 19.9,
+    "end": 207.5
+   }
+  ],
+  "Lev 2": [
+   {
+    "file": "bible_010_kjv_64kb.mp3",
+    "start": 207.5,
+    "end": 391.3
+   }
+  ],
+  "Lev 3": [
+   {
+    "file": "bible_010_kjv_64kb.mp3",
+    "start": 391.3,
+    "end": 575.7
+   }
+  ],
+  "Lev 4": [
+   {
+    "file": "bible_010_kjv_64kb.mp3",
+    "start": 575.7,
+    "end": 958.7
+   }
+  ],
+  "Lev 5": [
+   {
+    "file": "bible_010_kjv_64kb.mp3",
+    "start": 958.7,
+    "end": 1208.6
+   }
+  ],
+  "Lev 6": [
+   {
+    "file": "bible_010_kjv_64kb.mp3",
+    "start": 1208.6,
+    "end": 1559.9
+   }
+  ],
+  "Lev 7": [
+   {
+    "file": "bible_010_kjv_64kb.mp3",
+    "start": 1559.9,
+    "end": 2023.3
+   }
+  ],
+  "Lev 8": [
+   {
+    "file": "bible_010_kjv_64kb.mp3",
+    "start": 2023.3,
+    "end": 2451.2
+   }
+  ],
+  "Lev 9": [
+   {
+    "file": "bible_010_kjv_64kb.mp3",
+    "start": 2451.2,
+    "end": 2735.7
+   }
+  ],
+  "Lev 10": [
+   {
+    "file": "bible_010_kjv_64kb.mp3",
+    "start": 2735.7,
+    "end": 3035.6
+   }
+  ],
+  "Lev 11": [
+   {
+    "file": "bible_010_kjv_64kb.mp3",
+    "start": 3035.6,
+    "end": 3550.5
+   }
+  ],
+  "Lev 12": [
+   {
+    "file": "bible_011_kjv_64kb.mp3",
+    "start": 19.1,
+    "end": 120.8
+   }
+  ],
+  "Lev 13": [
+   {
+    "file": "bible_011_kjv_64kb.mp3",
+    "start": 120.8,
+    "end": 812.3
+   }
+  ],
+  "Lev 14": [
+   {
+    "file": "bible_011_kjv_64kb.mp3",
+    "start": 812.3,
+    "end": 1425.2
+   }
+  ],
+  "Lev 15": [
+   {
+    "file": "bible_011_kjv_64kb.mp3",
+    "start": 1425.2,
+    "end": 1795.4
+   }
+  ],
+  "Lev 16": [
+   {
+    "file": "bible_011_kjv_64kb.mp3",
+    "start": 1795.4,
+    "end": 2252.4
+   }
+  ],
+  "Lev 17": [
+   {
+    "file": "bible_011_kjv_64kb.mp3",
+    "start": 2252.4,
+    "end": 2481.1
+   }
+  ],
+  "Lev 18": [
+   {
+    "file": "bible_011_kjv_64kb.mp3",
+    "start": 2481.1,
+    "end": 2785.4
+   }
+  ],
+  "Lev 19": [
+   {
+    "file": "bible_011_kjv_64kb.mp3",
+    "start": 2785.4,
+    "end": 3193.3
+   }
+  ],
+  "Lev 20": [
+   {
+    "file": "bible_011_kjv_64kb.mp3",
+    "start": 3193.3,
+    "end": 3541.2
+   }
+  ],
+  "Lev 21": [
+   {
+    "file": "bible_011_kjv_64kb.mp3",
+    "start": 3541.2,
+    "end": 3793.9
+   }
+  ],
+  "Lev 22": [
+   {
+    "file": "bible_011_kjv_64kb.mp3",
+    "start": 3793.9,
+    "end": 4161.2
+   }
+  ],
+  "Lev 23": [
+   {
+    "file": "bible_012_kjv_64kb.mp3",
+    "start": 17,
+    "end": 535.6
+   }
+  ],
+  "Lev 24": [
+   {
+    "file": "bible_012_kjv_64kb.mp3",
+    "start": 535.6,
+    "end": 781
+   }
+  ],
+  "Lev 25": [
+   {
+    "file": "bible_012_kjv_64kb.mp3",
+    "start": 781,
+    "end": 1433.8
+   }
+  ],
+  "Lev 26": [
+   {
+    "file": "bible_012_kjv_64kb.mp3",
+    "start": 1433.8,
+    "end": 1983.6
+   }
+  ],
+  "Lev 27": [
+   {
+    "file": "bible_012_kjv_64kb.mp3",
+    "start": 1983.6,
+    "end": 2375.9
+   }
+  ],
+  "Num 1": [
+   {
+    "file": "bible_013_kjv_64kb.mp3",
+    "start": 17.6,
+    "end": 547.2
+   }
+  ],
+  "Num 2": [
+   {
+    "file": "bible_013_kjv_64kb.mp3",
+    "start": 547.2,
+    "end": 879.5
+   }
+  ],
+  "Num 3": [
+   {
+    "file": "bible_013_kjv_64kb.mp3",
+    "start": 879.5,
+    "end": 1464.3
+   }
+  ],
+  "Num 4": [
+   {
+    "file": "bible_013_kjv_64kb.mp3",
+    "start": 1464.3,
+    "end": 2012.3
+   }
+  ],
+  "Num 5": [
+   {
+    "file": "bible_013_kjv_64kb.mp3",
+    "start": 2012.3,
+    "end": 2391.2
+   }
+  ],
+  "Num 6": [
+   {
+    "file": "bible_013_kjv_64kb.mp3",
+    "start": 2391.2,
+    "end": 2714
+   }
+  ],
+  "Num 7": [
+   {
+    "file": "bible_013_kjv_64kb.mp3",
+    "start": 2714,
+    "end": 3511.8
+   }
+  ],
+  "Num 8": [
+   {
+    "file": "bible_013_kjv_64kb.mp3",
+    "start": 3511.8,
+    "end": 3802.8
+   }
+  ],
+  "Num 9": [
+   {
+    "file": "bible_013_kjv_64kb.mp3",
+    "start": 3802.8,
+    "end": 4116.2
+   }
+  ],
+  "Num 10": [
+   {
+    "file": "bible_014_kjv_64kb.mp3",
+    "start": 16.5,
+    "end": 356.8
+   }
+  ],
+  "Num 11": [
+   {
+    "file": "bible_014_kjv_64kb.mp3",
+    "start": 356.8,
+    "end": 804.5
+   }
+  ],
+  "Num 12": [
+   {
+    "file": "bible_014_kjv_64kb.mp3",
+    "start": 804.5,
+    "end": 997.7
+   }
+  ],
+  "Num 13": [
+   {
+    "file": "bible_014_kjv_64kb.mp3",
+    "start": 997.7,
+    "end": 1310.5
+   }
+  ],
+  "Num 14": [
+   {
+    "file": "bible_014_kjv_64kb.mp3",
+    "start": 1310.5,
+    "end": 1821.4
+   }
+  ],
+  "Num 15": [
+   {
+    "file": "bible_014_kjv_64kb.mp3",
+    "start": 1821.4,
+    "end": 2244.3
+   }
+  ],
+  "Num 16": [
+   {
+    "file": "bible_014_kjv_64kb.mp3",
+    "start": 2244.3,
+    "end": 2849.5
+   }
+  ],
+  "Num 17": [
+   {
+    "file": "bible_014_kjv_64kb.mp3",
+    "start": 2849.5,
+    "end": 3012.2
+   }
+  ],
+  "Num 18": [
+   {
+    "file": "bible_014_kjv_64kb.mp3",
+    "start": 3012.2,
+    "end": 3478.6
+   }
+  ],
+  "Num 19": [
+   {
+    "file": "bible_014_kjv_64kb.mp3",
+    "start": 3478.6,
+    "end": 3766.1
+   }
+  ],
+  "Num 20": [
+   {
+    "file": "bible_014_kjv_64kb.mp3",
+    "start": 3766.1,
+    "end": 4154.2
+   }
+  ],
+  "Num 21": [
+   {
+    "file": "bible_015_kjv_64kb.mp3",
+    "start": 17.7,
+    "end": 451.2
+   }
+  ],
+  "Num 22": [
+   {
+    "file": "bible_015_kjv_64kb.mp3",
+    "start": 451.2,
+    "end": 995.7
+   }
+  ],
+  "Num 23": [
+   {
+    "file": "bible_015_kjv_64kb.mp3",
+    "start": 995.7,
+    "end": 1370.3
+   }
+  ],
+  "Num 24": [
+   {
+    "file": "bible_015_kjv_64kb.mp3",
+    "start": 1370.3,
+    "end": 1712.5
+   }
+  ],
+  "Num 25": [
+   {
+    "file": "bible_015_kjv_64kb.mp3",
+    "start": 1712.5,
+    "end": 1925.7
+   }
+  ],
+  "Num 26": [
+   {
+    "file": "bible_015_kjv_64kb.mp3",
+    "start": 1925.7,
+    "end": 2557
+   }
+  ],
+  "Num 27": [
+   {
+    "file": "bible_015_kjv_64kb.mp3",
+    "start": 2557,
+    "end": 2821.2
+   }
+  ],
+  "Num 28": [
+   {
+    "file": "bible_015_kjv_64kb.mp3",
+    "start": 2821.2,
+    "end": 3125.9
+   }
+  ],
+  "Num 29": [
+   {
+    "file": "bible_015_kjv_64kb.mp3",
+    "start": 3125.9,
+    "end": 3494.9
+   }
+  ],
+  "Num 30": [
+   {
+    "file": "bible_015_kjv_64kb.mp3",
+    "start": 3494.9,
+    "end": 3690
+   }
+  ],
+  "Num 31": [
+   {
+    "file": "bible_016_kjv_64kb.mp3",
+    "start": 18.6,
+    "end": 557.4
+   }
+  ],
+  "Num 32": [
+   {
+    "file": "bible_016_kjv_64kb.mp3",
+    "start": 557.4,
+    "end": 1006.1
+   }
+  ],
+  "Num 33": [
+   {
+    "file": "bible_016_kjv_64kb.mp3",
+    "start": 1006.1,
+    "end": 1436.3
+   }
+  ],
+  "Num 34": [
+   {
+    "file": "bible_016_kjv_64kb.mp3",
+    "start": 1436.3,
+    "end": 1678.4
+   }
+  ],
+  "Num 35": [
+   {
+    "file": "bible_016_kjv_64kb.mp3",
+    "start": 1678.4,
+    "end": 2059.8
+   }
+  ],
+  "Num 36": [
+   {
+    "file": "bible_016_kjv_64kb.mp3",
+    "start": 2059.8,
+    "end": 2243.7
+   }
+  ],
+  "Deut 1": [
+   {
+    "file": "bible_017_kjv_64kb.mp3",
+    "start": 15.7,
+    "end": 494.6
+   }
+  ],
+  "Deut 2": [
+   {
+    "file": "bible_017_kjv_64kb.mp3",
+    "start": 494.6,
+    "end": 895.4
+   }
+  ],
+  "Deut 3": [
+   {
+    "file": "bible_017_kjv_64kb.mp3",
+    "start": 895.4,
+    "end": 1254.5
+   }
+  ],
+  "Deut 4": [
+   {
+    "file": "bible_017_kjv_64kb.mp3",
+    "start": 1254.5,
+    "end": 1878.1
+   }
+  ],
+  "Deut 5": [
+   {
+    "file": "bible_017_kjv_64kb.mp3",
+    "start": 1878.1,
+    "end": 2252.1
+   }
+  ],
+  "Deut 6": [
+   {
+    "file": "bible_017_kjv_64kb.mp3",
+    "start": 2252.1,
+    "end": 2528.3
+   }
+  ],
+  "Deut 7": [
+   {
+    "file": "bible_017_kjv_64kb.mp3",
+    "start": 2528.3,
+    "end": 2889.7
+   }
+  ],
+  "Deut 8": [
+   {
+    "file": "bible_017_kjv_64kb.mp3",
+    "start": 2889.7,
+    "end": 3128.8
+   }
+  ],
+  "Deut 9": [
+   {
+    "file": "bible_017_kjv_64kb.mp3",
+    "start": 3128.8,
+    "end": 3524.9
+   }
+  ],
+  "Deut 10": [
+   {
+    "file": "bible_017_kjv_64kb.mp3",
+    "start": 3524.9,
+    "end": 3780.6
+   }
+  ],
+  "Deut 11": [
+   {
+    "file": "bible_017_kjv_64kb.mp3",
+    "start": 3780.6,
+    "end": 4172.3
+   }
+  ],
+  "Deut 12": [
+   {
+    "file": "bible_018_kjv_64kb.mp3",
+    "start": 19.4,
+    "end": 420.1
+   }
+  ],
+  "Deut 13": [
+   {
+    "file": "bible_018_kjv_64kb.mp3",
+    "start": 420.1,
+    "end": 654.6
+   }
+  ],
+  "Deut 14": [
+   {
+    "file": "bible_018_kjv_64kb.mp3",
+    "start": 654.6,
+    "end": 951.1
+   }
+  ],
+  "Deut 15": [
+   {
+    "file": "bible_018_kjv_64kb.mp3",
+    "start": 951.1,
+    "end": 1246
+   }
+  ],
+  "Deut 16": [
+   {
+    "file": "bible_018_kjv_64kb.mp3",
+    "start": 1246,
+    "end": 1534.4
+   }
+  ],
+  "Deut 17": [
+   {
+    "file": "bible_018_kjv_64kb.mp3",
+    "start": 1534.4,
+    "end": 1827.2
+   }
+  ],
+  "Deut 18": [
+   {
+    "file": "bible_018_kjv_64kb.mp3",
+    "start": 1827.2,
+    "end": 2083.6
+   }
+  ],
+  "Deut 19": [
+   {
+    "file": "bible_018_kjv_64kb.mp3",
+    "start": 2083.6,
+    "end": 2340.1
+   }
+  ],
+  "Deut 20": [
+   {
+    "file": "bible_018_kjv_64kb.mp3",
+    "start": 2340.1,
+    "end": 2608.3
+   }
+  ],
+  "Deut 21": [
+   {
+    "file": "bible_018_kjv_64kb.mp3",
+    "start": 2608.3,
+    "end": 2904.8
+   }
+  ],
+  "Deut 22": [
+   {
+    "file": "bible_018_kjv_64kb.mp3",
+    "start": 2904.8,
+    "end": 3284.5
+   }
+  ],
+  "Deut 23": [
+   {
+    "file": "bible_018_kjv_64kb.mp3",
+    "start": 3284.5,
+    "end": 3583.8
+   }
+  ],
+  "Deut 24": [
+   {
+    "file": "bible_018_kjv_64kb.mp3",
+    "start": 3583.8,
+    "end": 3872.9
+   }
+  ],
+  "Deut 25": [
+   {
+    "file": "bible_018_kjv_64kb.mp3",
+    "start": 3872.9,
+    "end": 4129.6
+   }
+  ],
+  "Deut 26": [
+   {
+    "file": "bible_019_kjv_64kb.mp3",
+    "start": 19.1,
+    "end": 294.8
+   }
+  ],
+  "Deut 27": [
+   {
+    "file": "bible_019_kjv_64kb.mp3",
+    "start": 294.8,
+    "end": 583.4
+   }
+  ],
+  "Deut 28": [
+   {
+    "file": "bible_019_kjv_64kb.mp3",
+    "start": 583.4,
+    "end": 1501
+   }
+  ],
+  "Deut 29": [
+   {
+    "file": "bible_019_kjv_64kb.mp3",
+    "start": 1501,
+    "end": 1843.5
+   }
+  ],
+  "Deut 30": [
+   {
+    "file": "bible_019_kjv_64kb.mp3",
+    "start": 1843.5,
+    "end": 2106.9
+   }
+  ],
+  "Deut 31": [
+   {
+    "file": "bible_019_kjv_64kb.mp3",
+    "start": 2106.9,
+    "end": 2552.9
+   }
+  ],
+  "Deut 32": [
+   {
+    "file": "bible_019_kjv_64kb.mp3",
+    "start": 2552.9,
+    "end": 3113.8
+   }
+  ],
+  "Deut 33": [
+   {
+    "file": "bible_019_kjv_64kb.mp3",
+    "start": 3113.8,
+    "end": 3504.3
+   }
+  ],
+  "Deut 34": [
+   {
+    "file": "bible_019_kjv_64kb.mp3",
+    "start": 3504.3,
+    "end": 3687.8
+   }
+  ],
+  "Josh 1": [
+   {
+    "file": "bible_020_kjv_64kb.mp3",
+    "start": 19.9,
+    "end": 296.1
+   }
+  ],
+  "Josh 2": [
+   {
+    "file": "bible_020_kjv_64kb.mp3",
+    "start": 296.1,
+    "end": 632.8
+   }
+  ],
+  "Josh 3": [
+   {
+    "file": "bible_020_kjv_64kb.mp3",
+    "start": 632.8,
+    "end": 871.2
+   }
+  ],
+  "Josh 4": [
+   {
+    "file": "bible_020_kjv_64kb.mp3",
+    "start": 871.2,
+    "end": 1163.6
+   }
+  ],
+  "Josh 5": [
+   {
+    "file": "bible_020_kjv_64kb.mp3",
+    "start": 1163.6,
+    "end": 1411.2
+   }
+  ],
+  "Josh 6": [
+   {
+    "file": "bible_020_kjv_64kb.mp3",
+    "start": 1411.2,
+    "end": 1837.5
+   }
+  ],
+  "Josh 7": [
+   {
+    "file": "bible_020_kjv_64kb.mp3",
+    "start": 1837.5,
+    "end": 2267.5
+   }
+  ],
+  "Josh 8": [
+   {
+    "file": "bible_020_kjv_64kb.mp3",
+    "start": 2267.5,
+    "end": 2832.6
+   }
+  ],
+  "Josh 9": [
+   {
+    "file": "bible_020_kjv_64kb.mp3",
+    "start": 2832.6,
+    "end": 3199
+   }
+  ],
+  "Josh 10": [
+   {
+    "file": "bible_020_kjv_64kb.mp3",
+    "start": 3199,
+    "end": 3877.2
+   }
+  ],
+  "Josh 11": [
+   {
+    "file": "bible_021_kjv_64kb.mp3",
+    "start": 16.8,
+    "end": 405
+   }
+  ],
+  "Josh 12": [
+   {
+    "file": "bible_021_kjv_64kb.mp3",
+    "start": 405,
+    "end": 668.9
+   }
+  ],
+  "Josh 13": [
+   {
+    "file": "bible_021_kjv_64kb.mp3",
+    "start": 668.9,
+    "end": 1098
+   }
+  ],
+  "Josh 14": [
+   {
+    "file": "bible_021_kjv_64kb.mp3",
+    "start": 1098,
+    "end": 1332.1
+   }
+  ],
+  "Josh 15": [
+   {
+    "file": "bible_021_kjv_64kb.mp3",
+    "start": 1332.1,
+    "end": 1905.9
+   }
+  ],
+  "Josh 16": [
+   {
+    "file": "bible_021_kjv_64kb.mp3",
+    "start": 1905.9,
+    "end": 2031.5
+   }
+  ],
+  "Josh 17": [
+   {
+    "file": "bible_021_kjv_64kb.mp3",
+    "start": 2031.5,
+    "end": 2370.9
+   }
+  ],
+  "Josh 18": [
+   {
+    "file": "bible_021_kjv_64kb.mp3",
+    "start": 2370.9,
+    "end": 2775.1
+   }
+  ],
+  "Josh 19": [
+   {
+    "file": "bible_021_kjv_64kb.mp3",
+    "start": 2775.1,
+    "end": 3312.7
+   }
+  ],
+  "Josh 20": [
+   {
+    "file": "bible_021_kjv_64kb.mp3",
+    "start": 3312.7,
+    "end": 3471
+   }
+  ],
+  "Josh 21": [
+   {
+    "file": "bible_021_kjv_64kb.mp3",
+    "start": 3471,
+    "end": 3956.2
+   }
+  ],
+  "Josh 22": [
+   {
+    "file": "bible_022_kjv_64kb.mp3",
+    "start": 18.7,
+    "end": 625.4
+   }
+  ],
+  "Josh 23": [
+   {
+    "file": "bible_022_kjv_64kb.mp3",
+    "start": 625.4,
+    "end": 890.8
+   }
+  ],
+  "Josh 24": [
+   {
+    "file": "bible_022_kjv_64kb.mp3",
+    "start": 890.8,
+    "end": 1396.3
+   }
+  ],
+  "Judg 1": [
+   {
+    "file": "bible_023_kjv_64kb.mp3",
+    "start": 18.6,
+    "end": 453.4
+   }
+  ],
+  "Judg 2": [
+   {
+    "file": "bible_023_kjv_64kb.mp3",
+    "start": 453.4,
+    "end": 761.4
+   }
+  ],
+  "Judg 3": [
+   {
+    "file": "bible_023_kjv_64kb.mp3",
+    "start": 761.4,
+    "end": 1178.7
+   }
+  ],
+  "Judg 4": [
+   {
+    "file": "bible_023_kjv_64kb.mp3",
+    "start": 1178.7,
+    "end": 1560.3
+   }
+  ],
+  "Judg 5": [
+   {
+    "file": "bible_023_kjv_64kb.mp3",
+    "start": 1560.3,
+    "end": 1918.3
+   }
+  ],
+  "Judg 6": [
+   {
+    "file": "bible_023_kjv_64kb.mp3",
+    "start": 1918.3,
+    "end": 2492.1
+   }
+  ],
+  "Judg 7": [
+   {
+    "file": "bible_023_kjv_64kb.mp3",
+    "start": 2492.1,
+    "end": 2901.9
+   }
+  ],
+  "Judg 8": [
+   {
+    "file": "bible_023_kjv_64kb.mp3",
+    "start": 2901.9,
+    "end": 3408.1
+   }
+  ],
+  "Judg 9": [
+   {
+    "file": "bible_024_kjv_64kb.mp3",
+    "start": 17.9,
+    "end": 769.6
+   }
+  ],
+  "Judg 10": [
+   {
+    "file": "bible_024_kjv_64kb.mp3",
+    "start": 769.6,
+    "end": 998.8
+   }
+  ],
+  "Judg 11": [
+   {
+    "file": "bible_024_kjv_64kb.mp3",
+    "start": 998.8,
+    "end": 1588.8
+   }
+  ],
+  "Judg 12": [
+   {
+    "file": "bible_024_kjv_64kb.mp3",
+    "start": 1588.8,
+    "end": 1804.9
+   }
+  ],
+  "Judg 13": [
+   {
+    "file": "bible_024_kjv_64kb.mp3",
+    "start": 1804.9,
+    "end": 2152.7
+   }
+  ],
+  "Judg 14": [
+   {
+    "file": "bible_024_kjv_64kb.mp3",
+    "start": 2152.7,
+    "end": 2485
+   }
+  ],
+  "Judg 15": [
+   {
+    "file": "bible_024_kjv_64kb.mp3",
+    "start": 2485,
+    "end": 2818.6
+   }
+  ],
+  "Judg 16": [
+   {
+    "file": "bible_024_kjv_64kb.mp3",
+    "start": 2818.6,
+    "end": 3379
+   }
+  ],
+  "Judg 17": [
+   {
+    "file": "bible_024_kjv_64kb.mp3",
+    "start": 3379,
+    "end": 3569.3
+   }
+  ],
+  "Judg 18": [
+   {
+    "file": "bible_024_kjv_64kb.mp3",
+    "start": 3569.3,
+    "end": 4067.1
+   }
+  ],
+  "Judg 19": [
+   {
+    "file": "bible_025_kjv_64kb.mp3",
+    "start": 19.3,
+    "end": 525.7
+   }
+  ],
+  "Judg 20": [
+   {
+    "file": "bible_025_kjv_64kb.mp3",
+    "start": 525.7,
+    "end": 1201.2
+   }
+  ],
+  "Judg 21": [
+   {
+    "file": "bible_025_kjv_64kb.mp3",
+    "start": 1201.2,
+    "end": 1544.9
+   }
+  ],
+  "Ruth 1": [
+   {
+    "file": "bible_026_kjv_64kb.mp3",
+    "start": 17.4,
+    "end": 318.8
+   }
+  ],
+  "Ruth 2": [
+   {
+    "file": "bible_026_kjv_64kb.mp3",
+    "start": 318.8,
+    "end": 665.5
+   }
+  ],
+  "Ruth 3": [
+   {
+    "file": "bible_026_kjv_64kb.mp3",
+    "start": 665.5,
+    "end": 909.7
+   }
+  ],
+  "Ruth 4": [
+   {
+    "file": "bible_026_kjv_64kb.mp3",
+    "start": 909.7,
+    "end": 1217
+   }
+  ],
+  "1Sam 1": [
+   {
+    "file": "bible_027_kjv_64kb.mp3",
+    "start": 17.4,
+    "end": 409.5
+   }
+  ],
+  "1Sam 2": [
+   {
+    "file": "bible_027_kjv_64kb.mp3",
+    "start": 409.5,
+    "end": 946.6
+   }
+  ],
+  "1Sam 3": [
+   {
+    "file": "bible_027_kjv_64kb.mp3",
+    "start": 946.6,
+    "end": 1232.8
+   }
+  ],
+  "1Sam 4": [
+   {
+    "file": "bible_027_kjv_64kb.mp3",
+    "start": 1232.8,
+    "end": 1583
+   }
+  ],
+  "1Sam 5": [
+   {
+    "file": "bible_027_kjv_64kb.mp3",
+    "start": 1583,
+    "end": 1784.3
+   }
+  ],
+  "1Sam 6": [
+   {
+    "file": "bible_027_kjv_64kb.mp3",
+    "start": 1784.3,
+    "end": 2116.6
+   }
+  ],
+  "1Sam 7": [
+   {
+    "file": "bible_027_kjv_64kb.mp3",
+    "start": 2116.6,
+    "end": 2373.7
+   }
+  ],
+  "1Sam 8": [
+   {
+    "file": "bible_027_kjv_64kb.mp3",
+    "start": 2373.7,
+    "end": 2631.1
+   }
+  ],
+  "1Sam 9": [
+   {
+    "file": "bible_027_kjv_64kb.mp3",
+    "start": 2631.1,
+    "end": 3067.5
+   }
+  ],
+  "1Sam 10": [
+   {
+    "file": "bible_028_kjv_64kb.mp3",
+    "start": 17.2,
+    "end": 440.6
+   }
+  ],
+  "1Sam 11": [
+   {
+    "file": "bible_028_kjv_64kb.mp3",
+    "start": 440.6,
+    "end": 692.1
+   }
+  ],
+  "1Sam 12": [
+   {
+    "file": "bible_028_kjv_64kb.mp3",
+    "start": 692.1,
+    "end": 1065.6
+   }
+  ],
+  "1Sam 13": [
+   {
+    "file": "bible_028_kjv_64kb.mp3",
+    "start": 1065.6,
+    "end": 1429.7
+   }
+  ],
+  "1Sam 14": [
+   {
+    "file": "bible_028_kjv_64kb.mp3",
+    "start": 1429.7,
+    "end": 2267.9
+   }
+  ],
+  "1Sam 15": [
+   {
+    "file": "bible_028_kjv_64kb.mp3",
+    "start": 2267.9,
+    "end": 2768.5
+   }
+  ],
+  "1Sam 16": [
+   {
+    "file": "bible_028_kjv_64kb.mp3",
+    "start": 2768.5,
+    "end": 3118.5
+   }
+  ],
+  "1Sam 17": [
+   {
+    "file": "bible_028_kjv_64kb.mp3",
+    "start": 3118.5,
+    "end": 3940.6
+   }
+  ],
+  "1Sam 18": [
+   {
+    "file": "bible_029_kjv_64kb.mp3",
+    "start": 19.8,
+    "end": 461.9
+   }
+  ],
+  "1Sam 19": [
+   {
+    "file": "bible_029_kjv_64kb.mp3",
+    "start": 461.9,
+    "end": 818
+   }
+  ],
+  "1Sam 20": [
+   {
+    "file": "bible_029_kjv_64kb.mp3",
+    "start": 818,
+    "end": 1445
+   }
+  ],
+  "1Sam 21": [
+   {
+    "file": "bible_029_kjv_64kb.mp3",
+    "start": 1445,
+    "end": 1691
+   }
+  ],
+  "1Sam 22": [
+   {
+    "file": "bible_029_kjv_64kb.mp3",
+    "start": 1691,
+    "end": 2065.5
+   }
+  ],
+  "1Sam 23": [
+   {
+    "file": "bible_029_kjv_64kb.mp3",
+    "start": 2065.5,
+    "end": 2481.8
+   }
+  ],
+  "1Sam 24": [
+   {
+    "file": "bible_029_kjv_64kb.mp3",
+    "start": 2481.8,
+    "end": 2821.7
+   }
+  ],
+  "1Sam 25": [
+   {
+    "file": "bible_029_kjv_64kb.mp3",
+    "start": 2821.7,
+    "end": 3484.3
+   }
+  ],
+  "1Sam 26": [
+   {
+    "file": "bible_030_kjv_64kb.mp3",
+    "start": 17,
+    "end": 430.5
+   }
+  ],
+  "1Sam 27": [
+   {
+    "file": "bible_030_kjv_64kb.mp3",
+    "start": 430.5,
+    "end": 619.6
+   }
+  ],
+  "1Sam 28": [
+   {
+    "file": "bible_030_kjv_64kb.mp3",
+    "start": 619.6,
+    "end": 1049.2
+   }
+  ],
+  "1Sam 29": [
+   {
+    "file": "bible_030_kjv_64kb.mp3",
+    "start": 1049.2,
+    "end": 1251.2
+   }
+  ],
+  "1Sam 30": [
+   {
+    "file": "bible_030_kjv_64kb.mp3",
+    "start": 1251.2,
+    "end": 1705.6
+   }
+  ],
+  "1Sam 31": [
+   {
+    "file": "bible_030_kjv_64kb.mp3",
+    "start": 1705.6,
+    "end": 1898.8
+   }
+  ],
+  "2Sam 1": [
+   {
+    "file": "bible_031_kjv_64kb.mp3",
+    "start": 15.6,
+    "end": 369.3
+   }
+  ],
+  "2Sam 2": [
+   {
+    "file": "bible_031_kjv_64kb.mp3",
+    "start": 369.3,
+    "end": 834.5
+   }
+  ],
+  "2Sam 3": [
+   {
+    "file": "bible_031_kjv_64kb.mp3",
+    "start": 834.5,
+    "end": 1449.3
+   }
+  ],
+  "2Sam 4": [
+   {
+    "file": "bible_031_kjv_64kb.mp3",
+    "start": 1449.3,
+    "end": 1681.3
+   }
+  ],
+  "2Sam 5": [
+   {
+    "file": "bible_031_kjv_64kb.mp3",
+    "start": 1681.3,
+    "end": 2021.6
+   }
+  ],
+  "2Sam 6": [
+   {
+    "file": "bible_031_kjv_64kb.mp3",
+    "start": 2021.6,
+    "end": 2384.2
+   }
+  ],
+  "2Sam 7": [
+   {
+    "file": "bible_031_kjv_64kb.mp3",
+    "start": 2384.2,
+    "end": 2821.9
+   }
+  ],
+  "2Sam 8": [
+   {
+    "file": "bible_031_kjv_64kb.mp3",
+    "start": 2821.9,
+    "end": 3068.2
+   }
+  ],
+  "2Sam 9": [
+   {
+    "file": "bible_031_kjv_64kb.mp3",
+    "start": 3068.2,
+    "end": 3281.9
+   }
+  ],
+  "2Sam 10": [
+   {
+    "file": "bible_031_kjv_64kb.mp3",
+    "start": 3281.9,
+    "end": 3580.6
+   }
+  ],
+  "2Sam 11": [
+   {
+    "file": "bible_031_kjv_64kb.mp3",
+    "start": 3580.6,
+    "end": 3993.2
+   }
+  ],
+  "2Sam 12": [
+   {
+    "file": "bible_032_kjv_64kb.mp3",
+    "start": 20,
+    "end": 502.5
+   }
+  ],
+  "2Sam 13": [
+   {
+    "file": "bible_032_kjv_64kb.mp3",
+    "start": 502.5,
+    "end": 1111
+   }
+  ],
+  "2Sam 14": [
+   {
+    "file": "bible_032_kjv_64kb.mp3",
+    "start": 1111,
+    "end": 1672.7
+   }
+  ],
+  "2Sam 15": [
+   {
+    "file": "bible_032_kjv_64kb.mp3",
+    "start": 1672.7,
+    "end": 2253.1
+   }
+  ],
+  "2Sam 16": [
+   {
+    "file": "bible_032_kjv_64kb.mp3",
+    "start": 2253.1,
+    "end": 2613.6
+   }
+  ],
+  "2Sam 17": [
+   {
+    "file": "bible_032_kjv_64kb.mp3",
+    "start": 2613.6,
+    "end": 3094.8
+   }
+  ],
+  "2Sam 18": [
+   {
+    "file": "bible_032_kjv_64kb.mp3",
+    "start": 3094.8,
+    "end": 3636.4
+   }
+  ],
+  "2Sam 19": [
+   {
+    "file": "bible_033_kjv_64kb.mp3",
+    "start": 20.2,
+    "end": 442.4
+   }
+  ],
+  "2Sam 20": [
+   {
+    "file": "bible_033_kjv_64kb.mp3",
+    "start": 442.4,
+    "end": 879.1
+   }
+  ],
+  "2Sam 21": [
+   {
+    "file": "bible_033_kjv_64kb.mp3",
+    "start": 879.1,
+    "end": 1279.4
+   }
+  ],
+  "2Sam 22": [
+   {
+    "file": "bible_033_kjv_64kb.mp3",
+    "start": 1279.4,
+    "end": 1769.9
+   }
+  ],
+  "2Sam 23": [
+   {
+    "file": "bible_033_kjv_64kb.mp3",
+    "start": 1769.9,
+    "end": 2208.3
+   }
+  ],
+  "2Sam 24": [
+   {
+    "file": "bible_033_kjv_64kb.mp3",
+    "start": 2208.3,
+    "end": 2644.3
+   }
+  ],
+  "1Kgs 1": [
+   {
+    "file": "bible_034_kjv_64kb.mp3",
+    "start": 17.3,
+    "end": 812.5
+   }
+  ],
+  "1Kgs 2": [
+   {
+    "file": "bible_034_kjv_64kb.mp3",
+    "start": 812.5,
+    "end": 1591.7
+   }
+  ],
+  "1Kgs 3": [
+   {
+    "file": "bible_034_kjv_64kb.mp3",
+    "start": 1591.7,
+    "end": 2016.3
+   }
+  ],
+  "1Kgs 4": [
+   {
+    "file": "bible_034_kjv_64kb.mp3",
+    "start": 2016.3,
+    "end": 2404.6
+   }
+  ],
+  "1Kgs 5": [
+   {
+    "file": "bible_034_kjv_64kb.mp3",
+    "start": 2404.6,
+    "end": 2681.4
+   }
+  ],
+  "1Kgs 6": [
+   {
+    "file": "bible_034_kjv_64kb.mp3",
+    "start": 2681.4,
+    "end": 3124.4
+   }
+  ],
+  "1Kgs 7": [
+   {
+    "file": "bible_034_kjv_64kb.mp3",
+    "start": 3124.4,
+    "end": 3795
+   }
+  ],
+  "1Kgs 8": [
+   {
+    "file": "bible_035_kjv_64kb.mp3",
+    "start": 16.7,
+    "end": 992.1
+   }
+  ],
+  "1Kgs 9": [
+   {
+    "file": "bible_035_kjv_64kb.mp3",
+    "start": 992.1,
+    "end": 1392.5
+   }
+  ],
+  "1Kgs 10": [
+   {
+    "file": "bible_035_kjv_64kb.mp3",
+    "start": 1392.5,
+    "end": 1805.9
+   }
+  ],
+  "1Kgs 11": [
+   {
+    "file": "bible_035_kjv_64kb.mp3",
+    "start": 1805.9,
+    "end": 2459
+   }
+  ],
+  "1Kgs 12": [
+   {
+    "file": "bible_035_kjv_64kb.mp3",
+    "start": 2459,
+    "end": 3017.9
+   }
+  ],
+  "1Kgs 13": [
+   {
+    "file": "bible_035_kjv_64kb.mp3",
+    "start": 3017.9,
+    "end": 3563
+   }
+  ],
+  "1Kgs 14": [
+   {
+    "file": "bible_035_kjv_64kb.mp3",
+    "start": 3563,
+    "end": 4084.1
+   }
+  ],
+  "1Kgs 15": [
+   {
+    "file": "bible_036_kjv_64kb.mp3",
+    "start": 19.2,
+    "end": 475.4
+   }
+  ],
+  "1Kgs 16": [
+   {
+    "file": "bible_036_kjv_64kb.mp3",
+    "start": 475.4,
+    "end": 971.1
+   }
+  ],
+  "1Kgs 17": [
+   {
+    "file": "bible_036_kjv_64kb.mp3",
+    "start": 971.1,
+    "end": 1308.1
+   }
+  ],
+  "1Kgs 18": [
+   {
+    "file": "bible_036_kjv_64kb.mp3",
+    "start": 1308.1,
+    "end": 2013.3
+   }
+  ],
+  "1Kgs 19": [
+   {
+    "file": "bible_036_kjv_64kb.mp3",
+    "start": 2013.3,
+    "end": 2412.1
+   }
+  ],
+  "1Kgs 20": [
+   {
+    "file": "bible_036_kjv_64kb.mp3",
+    "start": 2412.1,
+    "end": 3141
+   }
+  ],
+  "1Kgs 21": [
+   {
+    "file": "bible_036_kjv_64kb.mp3",
+    "start": 3141,
+    "end": 3598.6
+   }
+  ],
+  "1Kgs 22": [
+   {
+    "file": "bible_037_kjv_64kb.mp3",
+    "start": 17.6,
+    "end": 818.5
+   }
+  ],
+  "2Kgs 1": [
+   {
+    "file": "bible_038_kjv_64kb.mp3",
+    "start": 15.1,
+    "end": 348.8
+   }
+  ],
+  "2Kgs 2": [
+   {
+    "file": "bible_038_kjv_64kb.mp3",
+    "start": 348.8,
+    "end": 775.7
+   }
+  ],
+  "2Kgs 3": [
+   {
+    "file": "bible_038_kjv_64kb.mp3",
+    "start": 775.7,
+    "end": 1204
+   }
+  ],
+  "2Kgs 4": [
+   {
+    "file": "bible_038_kjv_64kb.mp3",
+    "start": 1204,
+    "end": 1876.6
+   }
+  ],
+  "2Kgs 5": [
+   {
+    "file": "bible_038_kjv_64kb.mp3",
+    "start": 1876.6,
+    "end": 2366.5
+   }
+  ],
+  "2Kgs 6": [
+   {
+    "file": "bible_038_kjv_64kb.mp3",
+    "start": 2366.5,
+    "end": 2893.5
+   }
+  ],
+  "2Kgs 7": [
+   {
+    "file": "bible_038_kjv_64kb.mp3",
+    "start": 2893.5,
+    "end": 3241.3
+   }
+  ],
+  "2Kgs 8": [
+   {
+    "file": "bible_038_kjv_64kb.mp3",
+    "start": 3241.3,
+    "end": 3695.9
+   }
+  ],
+  "2Kgs 9": [
+   {
+    "file": "bible_039_kjv_64kb.mp3",
+    "start": 17.3,
+    "end": 626.7
+   }
+  ],
+  "2Kgs 10": [
+   {
+    "file": "bible_039_kjv_64kb.mp3",
+    "start": 626.7,
+    "end": 1219.9
+   }
+  ],
+  "2Kgs 11": [
+   {
+    "file": "bible_039_kjv_64kb.mp3",
+    "start": 1219.9,
+    "end": 1572.4
+   }
+  ],
+  "2Kgs 12": [
+   {
+    "file": "bible_039_kjv_64kb.mp3",
+    "start": 1572.4,
+    "end": 1895.2
+   }
+  ],
+  "2Kgs 13": [
+   {
+    "file": "bible_039_kjv_64kb.mp3",
+    "start": 1895.2,
+    "end": 2280.1
+   }
+  ],
+  "2Kgs 14": [
+   {
+    "file": "bible_039_kjv_64kb.mp3",
+    "start": 2280.1,
+    "end": 2701
+   }
+  ],
+  "2Kgs 15": [
+   {
+    "file": "bible_039_kjv_64kb.mp3",
+    "start": 2701,
+    "end": 3204.3
+   }
+  ],
+  "2Kgs 16": [
+   {
+    "file": "bible_039_kjv_64kb.mp3",
+    "start": 3204.3,
+    "end": 3513
+   }
+  ],
+  "2Kgs 17": [
+   {
+    "file": "bible_039_kjv_64kb.mp3",
+    "start": 3513,
+    "end": 4122.5
+   }
+  ],
+  "2Kgs 18": [
+   {
+    "file": "bible_040_kjv_64kb.mp3",
+    "start": 17.1,
+    "end": 640.9
+   }
+  ],
+  "2Kgs 19": [
+   {
+    "file": "bible_040_kjv_64kb.mp3",
+    "start": 640.9,
+    "end": 1227.3
+   }
+  ],
+  "2Kgs 20": [
+   {
+    "file": "bible_040_kjv_64kb.mp3",
+    "start": 1227.3,
+    "end": 1564
+   }
+  ],
+  "2Kgs 21": [
+   {
+    "file": "bible_040_kjv_64kb.mp3",
+    "start": 1564,
+    "end": 1928
+   }
+  ],
+  "2Kgs 22": [
+   {
+    "file": "bible_040_kjv_64kb.mp3",
+    "start": 1928,
+    "end": 2274.6
+   }
+  ],
+  "2Kgs 23": [
+   {
+    "file": "bible_040_kjv_64kb.mp3",
+    "start": 2274.6,
+    "end": 2981.9
+   }
+  ],
+  "2Kgs 24": [
+   {
+    "file": "bible_040_kjv_64kb.mp3",
+    "start": 2981.9,
+    "end": 3273
+   }
+  ],
+  "2Kgs 25": [
+   {
+    "file": "bible_040_kjv_64kb.mp3",
+    "start": 3273,
+    "end": 3703.6
+   }
+  ],
+  "1Chr 1": [
+   {
+    "file": "bible_041_kjv_64kb.mp3",
+    "start": 15.6,
+    "end": 477.4
+   }
+  ],
+  "1Chr 2": [
+   {
+    "file": "bible_041_kjv_64kb.mp3",
+    "start": 477.4,
+    "end": 988
+   }
+  ],
+  "1Chr 3": [
+   {
+    "file": "bible_041_kjv_64kb.mp3",
+    "start": 988,
+    "end": 1227
+   }
+  ],
+  "1Chr 4": [
+   {
+    "file": "bible_041_kjv_64kb.mp3",
+    "start": 1227,
+    "end": 1704.2
+   }
+  ],
+  "1Chr 5": [
+   {
+    "file": "bible_041_kjv_64kb.mp3",
+    "start": 1704.2,
+    "end": 2048
+   }
+  ],
+  "1Chr 6": [
+   {
+    "file": "bible_041_kjv_64kb.mp3",
+    "start": 2048,
+    "end": 2717.5
+   }
+  ],
+  "1Chr 7": [
+   {
+    "file": "bible_041_kjv_64kb.mp3",
+    "start": 2717.5,
+    "end": 3193.1
+   }
+  ],
+  "1Chr 8": [
+   {
+    "file": "bible_041_kjv_64kb.mp3",
+    "start": 3193.1,
+    "end": 3486.2
+   }
+  ],
+  "1Chr 9": [
+   {
+    "file": "bible_041_kjv_64kb.mp3",
+    "start": 3486.2,
+    "end": 3968.8
+   }
+  ],
+  "1Chr 10": [
+   {
+    "file": "bible_042_kjv_64kb.mp3",
+    "start": 16.2,
+    "end": 202.2
+   }
+  ],
+  "1Chr 11": [
+   {
+    "file": "bible_042_kjv_64kb.mp3",
+    "start": 202.2,
+    "end": 662.9
+   }
+  ],
+  "1Chr 12": [
+   {
+    "file": "bible_042_kjv_64kb.mp3",
+    "start": 662.9,
+    "end": 1151.5
+   }
+  ],
+  "1Chr 13": [
+   {
+    "file": "bible_042_kjv_64kb.mp3",
+    "start": 1151.5,
+    "end": 1326.6
+   }
+  ],
+  "1Chr 14": [
+   {
+    "file": "bible_042_kjv_64kb.mp3",
+    "start": 1326.6,
+    "end": 1507.2
+   }
+  ],
+  "1Chr 15": [
+   {
+    "file": "bible_042_kjv_64kb.mp3",
+    "start": 1507.2,
+    "end": 1848.8
+   }
+  ],
+  "1Chr 16": [
+   {
+    "file": "bible_042_kjv_64kb.mp3",
+    "start": 1848.8,
+    "end": 2259.2
+   }
+  ],
+  "1Chr 17": [
+   {
+    "file": "bible_042_kjv_64kb.mp3",
+    "start": 2259.2,
+    "end": 2611.5
+   }
+  ],
+  "1Chr 18": [
+   {
+    "file": "bible_042_kjv_64kb.mp3",
+    "start": 2611.5,
+    "end": 2818.7
+   }
+  ],
+  "1Chr 19": [
+   {
+    "file": "bible_042_kjv_64kb.mp3",
+    "start": 2818.7,
+    "end": 3105.3
+   }
+  ],
+  "1Chr 20": [
+   {
+    "file": "bible_042_kjv_64kb.mp3",
+    "start": 3105.3,
+    "end": 3243.6
+   }
+  ],
+  "1Chr 21": [
+   {
+    "file": "bible_042_kjv_64kb.mp3",
+    "start": 3243.6,
+    "end": 3706.8
+   }
+  ],
+  "1Chr 22": [
+   {
+    "file": "bible_042_kjv_64kb.mp3",
+    "start": 3706.8,
+    "end": 4016.4
+   }
+  ],
+  "1Chr 23": [
+   {
+    "file": "bible_043_kjv_64kb.mp3",
+    "start": 16.5,
+    "end": 328.3
+   }
+  ],
+  "1Chr 24": [
+   {
+    "file": "bible_043_kjv_64kb.mp3",
+    "start": 328.3,
+    "end": 581.6
+   }
+  ],
+  "1Chr 25": [
+   {
+    "file": "bible_043_kjv_64kb.mp3",
+    "start": 581.6,
+    "end": 855
+   }
+  ],
+  "1Chr 26": [
+   {
+    "file": "bible_043_kjv_64kb.mp3",
+    "start": 855,
+    "end": 1220.8
+   }
+  ],
+  "1Chr 27": [
+   {
+    "file": "bible_043_kjv_64kb.mp3",
+    "start": 1220.8,
+    "end": 1585.5
+   }
+  ],
+  "1Chr 28": [
+   {
+    "file": "bible_043_kjv_64kb.mp3",
+    "start": 1585.5,
+    "end": 1974
+   }
+  ],
+  "1Chr 29": [
+   {
+    "file": "bible_043_kjv_64kb.mp3",
+    "start": 1974,
+    "end": 2463.3
+   }
+  ],
+  "2Chr 1": [
+   {
+    "file": "bible_044_kjv_64kb.mp3",
+    "start": 18.3,
+    "end": 262.8
+   }
+  ],
+  "2Chr 2": [
+   {
+    "file": "bible_044_kjv_64kb.mp3",
+    "start": 262.8,
+    "end": 541.6
+   }
+  ],
+  "2Chr 3": [
+   {
+    "file": "bible_044_kjv_64kb.mp3",
+    "start": 541.6,
+    "end": 742.4
+   }
+  ],
+  "2Chr 5": [
+   {
+    "file": "bible_044_kjv_64kb.mp3",
+    "start": 742.4,
+    "end": 965.6
+   }
+  ],
+  "2Chr 6": [
+   {
+    "file": "bible_044_kjv_64kb.mp3",
+    "start": 965.6,
+    "end": 1565.3
+   }
+  ],
+  "2Chr 7": [
+   {
+    "file": "bible_044_kjv_64kb.mp3",
+    "start": 1565.3,
+    "end": 1869.1
+   }
+  ],
+  "2Chr 9": [
+   {
+    "file": "bible_044_kjv_64kb.mp3",
+    "start": 1869.1,
+    "end": 2245.1
+   }
+  ],
+  "2Chr 10": [
+   {
+    "file": "bible_044_kjv_64kb.mp3",
+    "start": 2245.1,
+    "end": 2503
+   }
+  ],
+  "2Chr 11": [
+   {
+    "file": "bible_044_kjv_64kb.mp3",
+    "start": 2503,
+    "end": 2739
+   }
+  ],
+  "2Chr 12": [
+   {
+    "file": "bible_044_kjv_64kb.mp3",
+    "start": 2739,
+    "end": 2966.2
+   }
+  ],
+  "2Chr 13": [
+   {
+    "file": "bible_044_kjv_64kb.mp3",
+    "start": 2966.2,
+    "end": 3279.5
+   }
+  ],
+  "2Chr 14": [
+   {
+    "file": "bible_044_kjv_64kb.mp3",
+    "start": 3279.5,
+    "end": 3506.8
+   }
+  ],
+  "2Chr 15": [
+   {
+    "file": "bible_044_kjv_64kb.mp3",
+    "start": 3506.8,
+    "end": 3741.3
+   }
+  ],
+  "2Chr 16": [
+   {
+    "file": "bible_044_kjv_64kb.mp3",
+    "start": 3741.3,
+    "end": 3993.9
+   }
+  ],
+  "2Chr 17": [
+   {
+    "file": "bible_045_kjv_64kb.mp3",
+    "start": 17.8,
+    "end": 231.1
+   }
+  ],
+  "2Chr 18": [
+   {
+    "file": "bible_045_kjv_64kb.mp3",
+    "start": 231.1,
+    "end": 749.9
+   }
+  ],
+  "2Chr 19": [
+   {
+    "file": "bible_045_kjv_64kb.mp3",
+    "start": 749.9,
+    "end": 913
+   }
+  ],
+  "2Chr 20": [
+   {
+    "file": "bible_045_kjv_64kb.mp3",
+    "start": 913,
+    "end": 1470.9
+   }
+  ],
+  "2Chr 21": [
+   {
+    "file": "bible_045_kjv_64kb.mp3",
+    "start": 1470.9,
+    "end": 1764.3
+   }
+  ],
+  "2Chr 22": [
+   {
+    "file": "bible_045_kjv_64kb.mp3",
+    "start": 1764.3,
+    "end": 1978
+   }
+  ],
+  "2Chr 23": [
+   {
+    "file": "bible_045_kjv_64kb.mp3",
+    "start": 1978,
+    "end": 2321.8
+   }
+  ],
+  "2Chr 24": [
+   {
+    "file": "bible_045_kjv_64kb.mp3",
+    "start": 2321.8,
+    "end": 2747.1
+   }
+  ],
+  "2Chr 25": [
+   {
+    "file": "bible_045_kjv_64kb.mp3",
+    "start": 2747.1,
+    "end": 3208.4
+   }
+  ],
+  "2Chr 26": [
+   {
+    "file": "bible_045_kjv_64kb.mp3",
+    "start": 3208.4,
+    "end": 3541.9
+   }
+  ],
+  "2Chr 27": [
+   {
+    "file": "bible_045_kjv_64kb.mp3",
+    "start": 3541.9,
+    "end": 3653.4
+   }
+  ],
+  "2Chr 28": [
+   {
+    "file": "bible_045_kjv_64kb.mp3",
+    "start": 3653.4,
+    "end": 4096.2
+   }
+  ],
+  "2Chr 29": [
+   {
+    "file": "bible_046_kjv_64kb.mp3",
+    "start": 18.1,
+    "end": 510.4
+   }
+  ],
+  "2Chr 30": [
+   {
+    "file": "bible_046_kjv_64kb.mp3",
+    "start": 510.4,
+    "end": 901.9
+   }
+  ],
+  "2Chr 31": [
+   {
+    "file": "bible_046_kjv_64kb.mp3",
+    "start": 901.9,
+    "end": 1230.3
+   }
+  ],
+  "2Chr 32": [
+   {
+    "file": "bible_046_kjv_64kb.mp3",
+    "start": 1230.3,
+    "end": 1738.4
+   }
+  ],
+  "2Chr 33": [
+   {
+    "file": "bible_046_kjv_64kb.mp3",
+    "start": 1738.4,
+    "end": 2100.8
+   }
+  ],
+  "2Chr 34": [
+   {
+    "file": "bible_046_kjv_64kb.mp3",
+    "start": 2100.8,
+    "end": 2654.9
+   }
+  ],
+  "2Chr 35": [
+   {
+    "file": "bible_046_kjv_64kb.mp3",
+    "start": 2654.9,
+    "end": 3101.4
+   }
+  ],
+  "2Chr 36": [
+   {
+    "file": "bible_046_kjv_64kb.mp3",
+    "start": 3101.4,
+    "end": 3484.5
+   }
+  ],
+  "Ezra 1": [
+   {
+    "file": "bible_047_kjv_64kb.mp3",
+    "start": 15.5,
+    "end": 180.8
+   }
+  ],
+  "Ezra 2": [
+   {
+    "file": "bible_047_kjv_64kb.mp3",
+    "start": 180.8,
+    "end": 643.1
+   }
+  ],
+  "Ezra 3": [
+   {
+    "file": "bible_047_kjv_64kb.mp3",
+    "start": 643.1,
+    "end": 871.5
+   }
+  ],
+  "Ezra 4": [
+   {
+    "file": "bible_047_kjv_64kb.mp3",
+    "start": 871.5,
+    "end": 1237.3
+   }
+  ],
+  "Ezra 5": [
+   {
+    "file": "bible_047_kjv_64kb.mp3",
+    "start": 1237.3,
+    "end": 1474.4
+   }
+  ],
+  "Ezra 6": [
+   {
+    "file": "bible_047_kjv_64kb.mp3",
+    "start": 1474.4,
+    "end": 1837.1
+   }
+  ],
+  "Ezra 7": [
+   {
+    "file": "bible_047_kjv_64kb.mp3",
+    "start": 1837.1,
+    "end": 2225.9
+   }
+  ],
+  "Ezra 8": [
+   {
+    "file": "bible_047_kjv_64kb.mp3",
+    "start": 2225.9,
+    "end": 2638.6
+   }
+  ],
+  "Ezra 9": [
+   {
+    "file": "bible_047_kjv_64kb.mp3",
+    "start": 2638.6,
+    "end": 2892.1
+   }
+  ],
+  "Ezra 10": [
+   {
+    "file": "bible_047_kjv_64kb.mp3",
+    "start": 2892.1,
+    "end": 3367.1
+   }
+  ],
+  "Neh 1": [
+   {
+    "file": "bible_048_kjv_64kb.mp3",
+    "start": 14.9,
+    "end": 177.8
+   }
+  ],
+  "Neh 2": [
+   {
+    "file": "bible_048_kjv_64kb.mp3",
+    "start": 177.8,
+    "end": 454.6
+   }
+  ],
+  "Neh 3": [
+   {
+    "file": "bible_048_kjv_64kb.mp3",
+    "start": 454.6,
+    "end": 804.6
+   }
+  ],
+  "Neh 4": [
+   {
+    "file": "bible_048_kjv_64kb.mp3",
+    "start": 804.6,
+    "end": 1089.4
+   }
+  ],
+  "Neh 5": [
+   {
+    "file": "bible_048_kjv_64kb.mp3",
+    "start": 1089.4,
+    "end": 1341.3
+   }
+  ],
+  "Neh 6": [
+   {
+    "file": "bible_048_kjv_64kb.mp3",
+    "start": 1341.3,
+    "end": 1569.8
+   }
+  ],
+  "Neh 7": [
+   {
+    "file": "bible_048_kjv_64kb.mp3",
+    "start": 1569.8,
+    "end": 2002.4
+   }
+  ],
+  "Neh 8": [
+   {
+    "file": "bible_048_kjv_64kb.mp3",
+    "start": 2002.4,
+    "end": 2264.9
+   }
+  ],
+  "Neh 9": [
+   {
+    "file": "bible_048_kjv_64kb.mp3",
+    "start": 2264.9,
+    "end": 2806.2
+   }
+  ],
+  "Neh 10": [
+   {
+    "file": "bible_048_kjv_64kb.mp3",
+    "start": 2806.2,
+    "end": 3073
+   }
+  ],
+  "Neh 11": [
+   {
+    "file": "bible_048_kjv_64kb.mp3",
+    "start": 3073,
+    "end": 3381.1
+   }
+  ],
+  "Neh 12": [
+   {
+    "file": "bible_048_kjv_64kb.mp3",
+    "start": 3381.1,
+    "end": 3804.7
+   }
+  ],
+  "Neh 13": [
+   {
+    "file": "bible_048_kjv_64kb.mp3",
+    "start": 3804.7,
+    "end": 4177
+   }
+  ],
+  "Esth 1": [
+   {
+    "file": "bible_049_kjv_64kb.mp3",
+    "start": 15.9,
+    "end": 312.6
+   }
+  ],
+  "Esth 2": [
+   {
+    "file": "bible_049_kjv_64kb.mp3",
+    "start": 312.6,
+    "end": 660.2
+   }
+  ],
+  "Esth 3": [
+   {
+    "file": "bible_049_kjv_64kb.mp3",
+    "start": 660.2,
+    "end": 910
+   }
+  ],
+  "Esth 4": [
+   {
+    "file": "bible_049_kjv_64kb.mp3",
+    "start": 910,
+    "end": 1140.3
+   }
+  ],
+  "Esth 5": [
+   {
+    "file": "bible_049_kjv_64kb.mp3",
+    "start": 1140.3,
+    "end": 1349
+   }
+  ],
+  "Esth 6": [
+   {
+    "file": "bible_049_kjv_64kb.mp3",
+    "start": 1349,
+    "end": 1574.3
+   }
+  ],
+  "Esth 7": [
+   {
+    "file": "bible_049_kjv_64kb.mp3",
+    "start": 1574.3,
+    "end": 1744.2
+   }
+  ],
+  "Esth 8": [
+   {
+    "file": "bible_049_kjv_64kb.mp3",
+    "start": 1744.2,
+    "end": 2039.2
+   }
+  ],
+  "Esth 9": [
+   {
+    "file": "bible_049_kjv_64kb.mp3",
+    "start": 2039.2,
+    "end": 2482.4
+   }
+  ],
+  "Esth 10": [
+   {
+    "file": "bible_049_kjv_64kb.mp3",
+    "start": 2482.4,
+    "end": 2526.1
+   }
+  ],
+  "Job 1": [
+   {
+    "file": "bible_050_kjv_64kb.mp3",
+    "start": 15.6,
+    "end": 293.4
+   }
+  ],
+  "Job 2": [
+   {
+    "file": "bible_050_kjv_64kb.mp3",
+    "start": 293.4,
+    "end": 481.5
+   }
+  ],
+  "Job 3": [
+   {
+    "file": "bible_050_kjv_64kb.mp3",
+    "start": 481.5,
+    "end": 673.6
+   }
+  ],
+  "Job 4": [
+   {
+    "file": "bible_050_kjv_64kb.mp3",
+    "start": 673.6,
+    "end": 830.2
+   }
+  ],
+  "Job 5": [
+   {
+    "file": "bible_050_kjv_64kb.mp3",
+    "start": 830.2,
+    "end": 1023.6
+   }
+  ],
+  "Job 6": [
+   {
+    "file": "bible_050_kjv_64kb.mp3",
+    "start": 1023.6,
+    "end": 1238.2
+   }
+  ],
+  "Job 7": [
+   {
+    "file": "bible_050_kjv_64kb.mp3",
+    "start": 1238.2,
+    "end": 1409.9
+   }
+  ],
+  "Job 8": [
+   {
+    "file": "bible_050_kjv_64kb.mp3",
+    "start": 1409.9,
+    "end": 1552
+   }
+  ],
+  "Job 9": [
+   {
+    "file": "bible_050_kjv_64kb.mp3",
+    "start": 1552,
+    "end": 1813
+   }
+  ],
+  "Job 10": [
+   {
+    "file": "bible_050_kjv_64kb.mp3",
+    "start": 1813,
+    "end": 1998.6
+   }
+  ],
+  "Job 11": [
+   {
+    "file": "bible_050_kjv_64kb.mp3",
+    "start": 1998.6,
+    "end": 2159.6
+   }
+  ],
+  "Job 12": [
+   {
+    "file": "bible_050_kjv_64kb.mp3",
+    "start": 2159.6,
+    "end": 2346
+   }
+  ],
+  "Job 13": [
+   {
+    "file": "bible_050_kjv_64kb.mp3",
+    "start": 2346,
+    "end": 2534.9
+   }
+  ],
+  "Job 15": [
+   {
+    "file": "bible_050_kjv_64kb.mp3",
+    "start": 2534.9,
+    "end": 2790.9
+   }
+  ],
+  "Job 16": [
+   {
+    "file": "bible_050_kjv_64kb.mp3",
+    "start": 2790.9,
+    "end": 2965.3
+   }
+  ],
+  "Job 17": [
+   {
+    "file": "bible_050_kjv_64kb.mp3",
+    "start": 2965.3,
+    "end": 3098.4
+   }
+  ],
+  "Job 18": [
+   {
+    "file": "bible_050_kjv_64kb.mp3",
+    "start": 3098.4,
+    "end": 3236.9
+   }
+  ],
+  "Job 19": [
+   {
+    "file": "bible_050_kjv_64kb.mp3",
+    "start": 3236.9,
+    "end": 3455.3
+   }
+  ],
+  "Job 20": [
+   {
+    "file": "bible_050_kjv_64kb.mp3",
+    "start": 3455.3,
+    "end": 3668.3
+   }
+  ],
+  "Job 21": [
+   {
+    "file": "bible_050_kjv_64kb.mp3",
+    "start": 3668.3,
+    "end": 3892.5
+   }
+  ],
+  "Job 22": [
+   {
+    "file": "bible_050_kjv_64kb.mp3",
+    "start": 3892.5,
+    "end": 4104.1
+   }
+  ],
+  "Job 23": [
+   {
+    "file": "bible_051_kjv_64kb.mp3",
+    "start": 17.7,
+    "end": 139.9
+   }
+  ],
+  "Job 24": [
+   {
+    "file": "bible_051_kjv_64kb.mp3",
+    "start": 139.9,
+    "end": 345.6
+   }
+  ],
+  "Job 25": [
+   {
+    "file": "bible_051_kjv_64kb.mp3",
+    "start": 345.6,
+    "end": 388
+   }
+  ],
+  "Job 26": [
+   {
+    "file": "bible_051_kjv_64kb.mp3",
+    "start": 388,
+    "end": 482.6
+   }
+  ],
+  "Job 27": [
+   {
+    "file": "bible_051_kjv_64kb.mp3",
+    "start": 482.6,
+    "end": 652.2
+   }
+  ],
+  "Job 28": [
+   {
+    "file": "bible_051_kjv_64kb.mp3",
+    "start": 652.2,
+    "end": 847.8
+   }
+  ],
+  "Job 29": [
+   {
+    "file": "bible_051_kjv_64kb.mp3",
+    "start": 847.8,
+    "end": 1026.8
+   }
+  ],
+  "Job 30": [
+   {
+    "file": "bible_051_kjv_64kb.mp3",
+    "start": 1026.8,
+    "end": 1250.2
+   }
+  ],
+  "Job 31": [
+   {
+    "file": "bible_051_kjv_64kb.mp3",
+    "start": 1250.2,
+    "end": 1546
+   }
+  ],
+  "Job 32": [
+   {
+    "file": "bible_051_kjv_64kb.mp3",
+    "start": 1546,
+    "end": 1733.3
+   }
+  ],
+  "Job 33": [
+   {
+    "file": "bible_051_kjv_64kb.mp3",
+    "start": 1733.3,
+    "end": 1963.9
+   }
+  ],
+  "Job 34": [
+   {
+    "file": "bible_051_kjv_64kb.mp3",
+    "start": 1963.9,
+    "end": 2237.7
+   }
+  ],
+  "Job 35": [
+   {
+    "file": "bible_051_kjv_64kb.mp3",
+    "start": 2237.7,
+    "end": 2363.8
+   }
+  ],
+  "Job 36": [
+   {
+    "file": "bible_051_kjv_64kb.mp3",
+    "start": 2363.8,
+    "end": 2597.2
+   }
+  ],
+  "Job 37": [
+   {
+    "file": "bible_051_kjv_64kb.mp3",
+    "start": 2597.2,
+    "end": 2789.8
+   }
+  ],
+  "Job 38": [
+   {
+    "file": "bible_051_kjv_64kb.mp3",
+    "start": 2789.8,
+    "end": 3076.5
+   }
+  ],
+  "Job 39": [
+   {
+    "file": "bible_051_kjv_64kb.mp3",
+    "start": 3076.5,
+    "end": 3281.9
+   }
+  ],
+  "Job 40": [
+   {
+    "file": "bible_051_kjv_64kb.mp3",
+    "start": 3281.9,
+    "end": 3466
+   }
+  ],
+  "Job 41": [
+   {
+    "file": "bible_051_kjv_64kb.mp3",
+    "start": 3466,
+    "end": 3701.6
+   }
+  ],
+  "Job 42": [
+   {
+    "file": "bible_051_kjv_64kb.mp3",
+    "start": 3701.6,
+    "end": 3922.8
+   }
+  ],
+  "Ps 1": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 18.1,
+    "end": 77.4
+   }
+  ],
+  "Ps 2": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 77.4,
+    "end": 177.4
+   }
+  ],
+  "Ps 3": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 177.4,
+    "end": 247.7
+   }
+  ],
+  "Ps 4": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 247.7,
+    "end": 335.1
+   }
+  ],
+  "Ps 5": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 335.1,
+    "end": 463.3
+   }
+  ],
+  "Ps 6": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 463.3,
+    "end": 550.2
+   }
+  ],
+  "Ps 7": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 550.2,
+    "end": 690.9
+   }
+  ],
+  "Ps 8": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 690.9,
+    "end": 776.6
+   }
+  ],
+  "Ps 9": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 776.6,
+    "end": 963.2
+   }
+  ],
+  "Ps 10": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 963.2,
+    "end": 1135.5
+   }
+  ],
+  "Ps 11": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 1135.5,
+    "end": 1207
+   }
+  ],
+  "Ps 12": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 1207,
+    "end": 1283
+   }
+  ],
+  "Ps 13": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 1283,
+    "end": 1338.5
+   }
+  ],
+  "Ps 14": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 1338.5,
+    "end": 1413.5
+   }
+  ],
+  "Ps 15": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 1413.5,
+    "end": 1466.6
+   }
+  ],
+  "Ps 16": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 1466.6,
+    "end": 1568.4
+   }
+  ],
+  "Ps 17": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 1568.4,
+    "end": 1718.8
+   }
+  ],
+  "Ps 18": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 1718.8,
+    "end": 2173.6
+   }
+  ],
+  "Ps 19": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 2173.6,
+    "end": 2315.9
+   }
+  ],
+  "Ps 20": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 2315.9,
+    "end": 2394.4
+   }
+  ],
+  "Ps 21": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 2394.4,
+    "end": 2512.6
+   }
+  ],
+  "Ps 22": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 2512.6,
+    "end": 2819.2
+   }
+  ],
+  "Ps 23": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 2819.2,
+    "end": 2882.8
+   }
+  ],
+  "Ps 24": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 2882.8,
+    "end": 2984.6
+   }
+  ],
+  "Ps 25": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 2984.6,
+    "end": 3163.7
+   }
+  ],
+  "Ps 26": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 3163.7,
+    "end": 3254.8
+   }
+  ],
+  "Ps 27": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 3254.8,
+    "end": 3417.4
+   }
+  ],
+  "Ps 28": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 3417.4,
+    "end": 3512
+   }
+  ],
+  "Ps 29": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 3512,
+    "end": 3596.7
+   }
+  ],
+  "Ps 30": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 3596.7,
+    "end": 3712.5
+   }
+  ],
+  "Ps 31": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 3712.5,
+    "end": 3956.2
+   }
+  ],
+  "Ps 32": [
+   {
+    "file": "bible_052_kjv_64kb.mp3",
+    "start": 3956.2,
+    "end": 4094.8
+   }
+  ],
+  "Ps 33": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 16.9,
+    "end": 189.1
+   }
+  ],
+  "Ps 34": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 189.1,
+    "end": 353.9
+   }
+  ],
+  "Ps 35": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 353.9,
+    "end": 616.2
+   }
+  ],
+  "Ps 36": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 616.2,
+    "end": 729.4
+   }
+  ],
+  "Ps 37": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 729.4,
+    "end": 1098.6
+   }
+  ],
+  "Ps 38": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 1098.6,
+    "end": 1278.5
+   }
+  ],
+  "Ps 39": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 1278.5,
+    "end": 1424.3
+   }
+  ],
+  "Ps 40": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 1424.3,
+    "end": 1632.3
+   }
+  ],
+  "Ps 41": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 1632.3,
+    "end": 1764.9
+   }
+  ],
+  "Ps 42": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 1764.9,
+    "end": 1910
+   }
+  ],
+  "Ps 43": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 1910,
+    "end": 1983.1
+   }
+  ],
+  "Ps 44": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 1983.1,
+    "end": 2206.6
+   }
+  ],
+  "Ps 45": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 2206.6,
+    "end": 2386.1
+   }
+  ],
+  "Ps 46": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 2386.1,
+    "end": 2503.4
+   }
+  ],
+  "Ps 47": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 2503.4,
+    "end": 2583.4
+   }
+  ],
+  "Ps 48": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 2583.4,
+    "end": 2706.5
+   }
+  ],
+  "Ps 49": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 2706.5,
+    "end": 2879.7
+   }
+  ],
+  "Ps 50": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 2879.7,
+    "end": 3102.1
+   }
+  ],
+  "Ps 51": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 3102.1,
+    "end": 3295.2
+   }
+  ],
+  "Ps 52": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 3295.2,
+    "end": 3396.1
+   }
+  ],
+  "Ps 53": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 3396.1,
+    "end": 3479.3
+   }
+  ],
+  "Ps 54": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 3479.3,
+    "end": 3543.5
+   }
+  ],
+  "Ps 55": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 3543.5,
+    "end": 3751.8
+   }
+  ],
+  "Ps 56": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 3751.8,
+    "end": 3864.9
+   }
+  ],
+  "Ps 57": [
+   {
+    "file": "bible_053_kjv_64kb.mp3",
+    "start": 3864.9,
+    "end": 3998.9
+   }
+  ],
+  "Ps 58": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 15.6,
+    "end": 123.6
+   }
+  ],
+  "Ps 59": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 123.6,
+    "end": 301.2
+   }
+  ],
+  "Ps 60": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 301.2,
+    "end": 414.7
+   }
+  ],
+  "Ps 61": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 414.7,
+    "end": 486.4
+   }
+  ],
+  "Ps 62": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 486.4,
+    "end": 628.7
+   }
+  ],
+  "Ps 63": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 628.7,
+    "end": 731.5
+   }
+  ],
+  "Ps 64": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 731.5,
+    "end": 825.9
+   }
+  ],
+  "Ps 65": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 825.9,
+    "end": 969
+   }
+  ],
+  "Ps 66": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 969,
+    "end": 1139.7
+   }
+  ],
+  "Ps 67": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 1139.7,
+    "end": 1205.1
+   }
+  ],
+  "Ps 68": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 1205.1,
+    "end": 1572.6
+   }
+  ],
+  "Ps 69": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 1572.6,
+    "end": 1903.8
+   }
+  ],
+  "Ps 70": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 1903.8,
+    "end": 1964.6
+   }
+  ],
+  "Ps 71": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 1964.6,
+    "end": 2191.5
+   }
+  ],
+  "Ps 72": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 2191.5,
+    "end": 2370.9
+   }
+  ],
+  "Ps 73": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 2370.9,
+    "end": 2576.7
+   }
+  ],
+  "Ps 74": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 2576.7,
+    "end": 2774.8
+   }
+  ],
+  "Ps 75": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 2774.8,
+    "end": 2861
+   }
+  ],
+  "Ps 76": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 2861,
+    "end": 2959.2
+   }
+  ],
+  "Ps 77": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 2959.2,
+    "end": 3127.9
+   }
+  ],
+  "Ps 78": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 3127.9,
+    "end": 3715.5
+   }
+  ],
+  "Ps 79": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 3715.5,
+    "end": 3854.2
+   }
+  ],
+  "Ps 80": [
+   {
+    "file": "bible_054_kjv_64kb.mp3",
+    "start": 3854.2,
+    "end": 4014.7
+   }
+  ],
+  "Ps 81": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 15.7,
+    "end": 167.8
+   }
+  ],
+  "Ps 82": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 167.8,
+    "end": 240.1
+   }
+  ],
+  "Ps 83": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 240.1,
+    "end": 393.7
+   }
+  ],
+  "Ps 84": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 393.7,
+    "end": 524.5
+   }
+  ],
+  "Ps 85": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 524.5,
+    "end": 643.4
+   }
+  ],
+  "Ps 86": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 643.4,
+    "end": 834.1
+   }
+  ],
+  "Ps 87": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 834.1,
+    "end": 893.6
+   }
+  ],
+  "Ps 88": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 893.6,
+    "end": 1041.2
+   }
+  ],
+  "Ps 89": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 1041.2,
+    "end": 1455.7
+   }
+  ],
+  "Ps 90": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 1455.7,
+    "end": 1602.6
+   }
+  ],
+  "Ps 91": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 1602.6,
+    "end": 1735.9
+   }
+  ],
+  "Ps 92": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 1735.9,
+    "end": 1856.9
+   }
+  ],
+  "Ps 93": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 1856.9,
+    "end": 1910.8
+   }
+  ],
+  "Ps 94": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 1910.8,
+    "end": 2077.4
+   }
+  ],
+  "Ps 95": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 2077.4,
+    "end": 2166.8
+   }
+  ],
+  "Ps 96": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 2166.8,
+    "end": 2267.3
+   }
+  ],
+  "Ps 97": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 2267.3,
+    "end": 2369
+   }
+  ],
+  "Ps 98": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 2369,
+    "end": 2446
+   }
+  ],
+  "Ps 99": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 2446,
+    "end": 2527.7
+   }
+  ],
+  "Ps 100": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 2527.7,
+    "end": 2573.5
+   }
+  ],
+  "Ps 101": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 2573.5,
+    "end": 2650.1
+   }
+  ],
+  "Ps 102": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 2650.1,
+    "end": 2856.2
+   }
+  ],
+  "Ps 103": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 2856.2,
+    "end": 3028.6
+   }
+  ],
+  "Ps 104": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 3028.6,
+    "end": 3310.3
+   }
+  ],
+  "Ps 105": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 3310.3,
+    "end": 3615.6
+   }
+  ],
+  "Ps 106": [
+   {
+    "file": "bible_055_kjv_64kb.mp3",
+    "start": 3615.6,
+    "end": 3981.5
+   }
+  ],
+  "Ps 107": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 18.4,
+    "end": 314.8
+   }
+  ],
+  "Ps 108": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 314.8,
+    "end": 412.3
+   }
+  ],
+  "Ps 109": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 412.3,
+    "end": 653.6
+   }
+  ],
+  "Ps 110": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 653.6,
+    "end": 717.6
+   }
+  ],
+  "Ps 111": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 717.6,
+    "end": 802.4
+   }
+  ],
+  "Ps 112": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 802.4,
+    "end": 890.6
+   }
+  ],
+  "Ps 113": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 890.6,
+    "end": 954.9
+   }
+  ],
+  "Ps 114": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 954.9,
+    "end": 1011.2
+   }
+  ],
+  "Ps 115": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 1011.2,
+    "end": 1143.4
+   }
+  ],
+  "Ps 116": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 1143.4,
+    "end": 1274.5
+   }
+  ],
+  "Ps 117": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 1274.5,
+    "end": 1296
+   }
+  ],
+  "Ps 118": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 1296,
+    "end": 1505.1
+   }
+  ],
+  "Ps 119": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 1505.1,
+    "end": 2671.2
+   }
+  ],
+  "Ps 120": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 2671.2,
+    "end": 2716
+   }
+  ],
+  "Ps 121": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 2716,
+    "end": 2772.8
+   }
+  ],
+  "Ps 122": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 2772.8,
+    "end": 2831.7
+   }
+  ],
+  "Ps 123": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 2831.7,
+    "end": 2877.2
+   }
+  ],
+  "Ps 124": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 2877.2,
+    "end": 2929.8
+   }
+  ],
+  "Ps 125": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 2929.8,
+    "end": 2982.3
+   }
+  ],
+  "Ps 126": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 2982.3,
+    "end": 3034.1
+   }
+  ],
+  "Ps 127": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 3034.1,
+    "end": 3086
+   }
+  ],
+  "Ps 128": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 3086,
+    "end": 3140
+   }
+  ],
+  "Ps 129": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 3140,
+    "end": 3200.4
+   }
+  ],
+  "Ps 130": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 3200.4,
+    "end": 3260.2
+   }
+  ],
+  "Ps 131": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 3260.2,
+    "end": 3292.7
+   }
+  ],
+  "Ps 132": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 3292.7,
+    "end": 3427.2
+   }
+  ],
+  "Ps 133": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 3427.2,
+    "end": 3466
+   }
+  ],
+  "Ps 134": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 3466,
+    "end": 3490.9
+   }
+  ],
+  "Ps 135": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 3490.9,
+    "end": 3665.3
+   }
+  ],
+  "Ps 136": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 3665.3,
+    "end": 3852.8
+   }
+  ],
+  "Ps 137": [
+   {
+    "file": "bible_056_kjv_64kb.mp3",
+    "start": 3852.8,
+    "end": 3940.5
+   }
+  ],
+  "Ps 138": [
+   {
+    "file": "bible_057_kjv_64kb.mp3",
+    "start": 18.4,
+    "end": 99.7
+   }
+  ],
+  "Ps 139": [
+   {
+    "file": "bible_057_kjv_64kb.mp3",
+    "start": 99.7,
+    "end": 295.9
+   }
+  ],
+  "Ps 140": [
+   {
+    "file": "bible_057_kjv_64kb.mp3",
+    "start": 295.9,
+    "end": 411.5
+   }
+  ],
+  "Ps 141": [
+   {
+    "file": "bible_057_kjv_64kb.mp3",
+    "start": 411.5,
+    "end": 508.2
+   }
+  ],
+  "Ps 142": [
+   {
+    "file": "bible_057_kjv_64kb.mp3",
+    "start": 508.2,
+    "end": 580.1
+   }
+  ],
+  "Ps 143": [
+   {
+    "file": "bible_057_kjv_64kb.mp3",
+    "start": 580.1,
+    "end": 709
+   }
+  ],
+  "Ps 144": [
+   {
+    "file": "bible_057_kjv_64kb.mp3",
+    "start": 709,
+    "end": 855.2
+   }
+  ],
+  "Ps 145": [
+   {
+    "file": "bible_057_kjv_64kb.mp3",
+    "start": 855.2,
+    "end": 1007.2
+   }
+  ],
+  "Ps 146": [
+   {
+    "file": "bible_057_kjv_64kb.mp3",
+    "start": 1007.2,
+    "end": 1097.7
+   }
+  ],
+  "Ps 147": [
+   {
+    "file": "bible_057_kjv_64kb.mp3",
+    "start": 1097.7,
+    "end": 1247.3
+   }
+  ],
+  "Ps 148": [
+   {
+    "file": "bible_057_kjv_64kb.mp3",
+    "start": 1247.3,
+    "end": 1355.2
+   }
+  ],
+  "Ps 149": [
+   {
+    "file": "bible_057_kjv_64kb.mp3",
+    "start": 1355.2,
+    "end": 1428.5
+   }
+  ],
+  "Ps 150": [
+   {
+    "file": "bible_057_kjv_64kb.mp3",
+    "start": 1428.5,
+    "end": 1488.7
+   }
+  ],
+  "Prov 1": [
+   {
+    "file": "bible_058_kjv_64kb.mp3",
+    "start": 15.9,
+    "end": 257.8
+   }
+  ],
+  "Prov 2": [
+   {
+    "file": "bible_058_kjv_64kb.mp3",
+    "start": 257.8,
+    "end": 398.3
+   }
+  ],
+  "Prov 3": [
+   {
+    "file": "bible_058_kjv_64kb.mp3",
+    "start": 398.3,
+    "end": 642.1
+   }
+  ],
+  "Prov 4": [
+   {
+    "file": "bible_058_kjv_64kb.mp3",
+    "start": 642.1,
+    "end": 832.7
+   }
+  ],
+  "Prov 5": [
+   {
+    "file": "bible_058_kjv_64kb.mp3",
+    "start": 832.7,
+    "end": 992.2
+   }
+  ],
+  "Prov 6": [
+   {
+    "file": "bible_058_kjv_64kb.mp3",
+    "start": 992.2,
+    "end": 1237.4
+   }
+  ],
+  "Prov 7": [
+   {
+    "file": "bible_058_kjv_64kb.mp3",
+    "start": 1237.4,
+    "end": 1421.4
+   }
+  ],
+  "Prov 8": [
+   {
+    "file": "bible_058_kjv_64kb.mp3",
+    "start": 1421.4,
+    "end": 1680.2
+   }
+  ],
+  "Prov 9": [
+   {
+    "file": "bible_058_kjv_64kb.mp3",
+    "start": 1680.2,
+    "end": 1814.7
+   }
+  ],
+  "Prov 10": [
+   {
+    "file": "bible_058_kjv_64kb.mp3",
+    "start": 1814.7,
+    "end": 2089.4
+   }
+  ],
+  "Prov 11": [
+   {
+    "file": "bible_058_kjv_64kb.mp3",
+    "start": 2089.4,
+    "end": 2372.4
+   }
+  ],
+  "Prov 12": [
+   {
+    "file": "bible_058_kjv_64kb.mp3",
+    "start": 2372.4,
+    "end": 2588.8
+   }
+  ],
+  "Prov 13": [
+   {
+    "file": "bible_058_kjv_64kb.mp3",
+    "start": 2588.8,
+    "end": 2782.5
+   }
+  ],
+  "Prov 14": [
+   {
+    "file": "bible_058_kjv_64kb.mp3",
+    "start": 2782.5,
+    "end": 3057.3
+   }
+  ],
+  "Prov 15": [
+   {
+    "file": "bible_058_kjv_64kb.mp3",
+    "start": 3057.3,
+    "end": 3315.3
+   }
+  ],
+  "Prov 16": [
+   {
+    "file": "bible_058_kjv_64kb.mp3",
+    "start": 3315.3,
+    "end": 3566.5
+   }
+  ],
+  "Prov 17": [
+   {
+    "file": "bible_058_kjv_64kb.mp3",
+    "start": 3566.5,
+    "end": 3790.7
+   }
+  ],
+  "Prov 18": [
+   {
+    "file": "bible_058_kjv_64kb.mp3",
+    "start": 3790.7,
+    "end": 3986.8
+   }
+  ],
+  "Prov 19": [
+   {
+    "file": "bible_059_kjv_64kb.mp3",
+    "start": 17.5,
+    "end": 257.7
+   }
+  ],
+  "Prov 20": [
+   {
+    "file": "bible_059_kjv_64kb.mp3",
+    "start": 257.7,
+    "end": 509.1
+   }
+  ],
+  "Prov 21": [
+   {
+    "file": "bible_059_kjv_64kb.mp3",
+    "start": 509.1,
+    "end": 751.1
+   }
+  ],
+  "Prov 22": [
+   {
+    "file": "bible_059_kjv_64kb.mp3",
+    "start": 751.1,
+    "end": 981.2
+   }
+  ],
+  "Prov 23": [
+   {
+    "file": "bible_059_kjv_64kb.mp3",
+    "start": 981.2,
+    "end": 1256.1
+   }
+  ],
+  "Prov 24": [
+   {
+    "file": "bible_059_kjv_64kb.mp3",
+    "start": 1256.1,
+    "end": 1547.1
+   }
+  ],
+  "Prov 25": [
+   {
+    "file": "bible_059_kjv_64kb.mp3",
+    "start": 1547.1,
+    "end": 1792.7
+   }
+  ],
+  "Prov 26": [
+   {
+    "file": "bible_059_kjv_64kb.mp3",
+    "start": 1792.7,
+    "end": 2016.2
+   }
+  ],
+  "Prov 27": [
+   {
+    "file": "bible_059_kjv_64kb.mp3",
+    "start": 2016.2,
+    "end": 2235.8
+   }
+  ],
+  "Prov 28": [
+   {
+    "file": "bible_059_kjv_64kb.mp3",
+    "start": 2235.8,
+    "end": 2484.6
+   }
+  ],
+  "Prov 29": [
+   {
+    "file": "bible_059_kjv_64kb.mp3",
+    "start": 2484.6,
+    "end": 2702.6
+   }
+  ],
+  "Prov 30": [
+   {
+    "file": "bible_059_kjv_64kb.mp3",
+    "start": 2702.6,
+    "end": 2996.9
+   }
+  ],
+  "Prov 31": [
+   {
+    "file": "bible_059_kjv_64kb.mp3",
+    "start": 2996.9,
+    "end": 3235.5
+   }
+  ],
+  "Eccl 1": [
+   {
+    "file": "bible_060_kjv_64kb.mp3",
+    "start": 17.1,
+    "end": 210.7
+   }
+  ],
+  "Eccl 2": [
+   {
+    "file": "bible_060_kjv_64kb.mp3",
+    "start": 210.7,
+    "end": 564.2
+   }
+  ],
+  "Eccl 3": [
+   {
+    "file": "bible_060_kjv_64kb.mp3",
+    "start": 564.2,
+    "end": 799.3
+   }
+  ],
+  "Eccl 4": [
+   {
+    "file": "bible_060_kjv_64kb.mp3",
+    "start": 799.3,
+    "end": 983.5
+   }
+  ],
+  "Eccl 5": [
+   {
+    "file": "bible_060_kjv_64kb.mp3",
+    "start": 983.5,
+    "end": 1229
+   }
+  ],
+  "Eccl 6": [
+   {
+    "file": "bible_060_kjv_64kb.mp3",
+    "start": 1229,
+    "end": 1369.2
+   }
+  ],
+  "Eccl 7": [
+   {
+    "file": "bible_060_kjv_64kb.mp3",
+    "start": 1369.2,
+    "end": 1677.5
+   }
+  ],
+  "Eccl 8": [
+   {
+    "file": "bible_060_kjv_64kb.mp3",
+    "start": 1677.5,
+    "end": 1905.2
+   }
+  ],
+  "Eccl 9": [
+   {
+    "file": "bible_060_kjv_64kb.mp3",
+    "start": 1905.2,
+    "end": 2177
+   }
+  ],
+  "Eccl 10": [
+   {
+    "file": "bible_060_kjv_64kb.mp3",
+    "start": 2177,
+    "end": 2378.1
+   }
+  ],
+  "Eccl 11": [
+   {
+    "file": "bible_060_kjv_64kb.mp3",
+    "start": 2378.1,
+    "end": 2502.7
+   }
+  ],
+  "Eccl 12": [
+   {
+    "file": "bible_060_kjv_64kb.mp3",
+    "start": 2502.7,
+    "end": 2677
+   }
+  ],
+  "Song 1": [
+   {
+    "file": "bible_061_kjv_64kb.mp3",
+    "start": 15.4,
+    "end": 179.4
+   }
+  ],
+  "Song 2": [
+   {
+    "file": "bible_061_kjv_64kb.mp3",
+    "start": 179.4,
+    "end": 353.7
+   }
+  ],
+  "Song 3": [
+   {
+    "file": "bible_061_kjv_64kb.mp3",
+    "start": 353.7,
+    "end": 481.6
+   }
+  ],
+  "Song 4": [
+   {
+    "file": "bible_061_kjv_64kb.mp3",
+    "start": 481.6,
+    "end": 664
+   }
+  ],
+  "Song 5": [
+   {
+    "file": "bible_061_kjv_64kb.mp3",
+    "start": 664,
+    "end": 856
+   }
+  ],
+  "Song 6": [
+   {
+    "file": "bible_061_kjv_64kb.mp3",
+    "start": 856,
+    "end": 993.8
+   }
+  ],
+  "Song 7": [
+   {
+    "file": "bible_061_kjv_64kb.mp3",
+    "start": 993.8,
+    "end": 1132.6
+   }
+  ],
+  "Song 8": [
+   {
+    "file": "bible_061_kjv_64kb.mp3",
+    "start": 1132.6,
+    "end": 1295.8
+   }
+  ],
+  "Isa 1": [
+   {
+    "file": "bible_062_kjv_64kb.mp3",
+    "start": 5,
+    "end": 382.1
+   }
+  ],
+  "Isa 2": [
+   {
+    "file": "bible_062_kjv_64kb.mp3",
+    "start": 382.1,
+    "end": 618.2
+   }
+  ],
+  "Isa 3": [
+   {
+    "file": "bible_062_kjv_64kb.mp3",
+    "start": 618.2,
+    "end": 877.9
+   }
+  ],
+  "Isa 4": [
+   {
+    "file": "bible_062_kjv_64kb.mp3",
+    "start": 877.9,
+    "end": 964.7
+   }
+  ],
+  "Isa 5": [
+   {
+    "file": "bible_062_kjv_64kb.mp3",
+    "start": 964.7,
+    "end": 1351.2
+   }
+  ],
+  "Isa 6": [
+   {
+    "file": "bible_062_kjv_64kb.mp3",
+    "start": 1351.2,
+    "end": 1546.1
+   }
+  ],
+  "Isa 7": [
+   {
+    "file": "bible_062_kjv_64kb.mp3",
+    "start": 1546.1,
+    "end": 1832.7
+   }
+  ],
+  "Isa 8": [
+   {
+    "file": "bible_062_kjv_64kb.mp3",
+    "start": 1832.7,
+    "end": 2081.9
+   }
+  ],
+  "Isa 9": [
+   {
+    "file": "bible_062_kjv_64kb.mp3",
+    "start": 2081.9,
+    "end": 2350.6
+   }
+  ],
+  "Isa 10": [
+   {
+    "file": "bible_062_kjv_64kb.mp3",
+    "start": 2350.6,
+    "end": 2764.1
+   }
+  ],
+  "Isa 11": [
+   {
+    "file": "bible_062_kjv_64kb.mp3",
+    "start": 2764.1,
+    "end": 2978
+   }
+  ],
+  "Isa 12": [
+   {
+    "file": "bible_062_kjv_64kb.mp3",
+    "start": 2978,
+    "end": 3046.8
+   }
+  ],
+  "Isa 13": [
+   {
+    "file": "bible_062_kjv_64kb.mp3",
+    "start": 3046.8,
+    "end": 3303.4
+   }
+  ],
+  "Isa 14": [
+   {
+    "file": "bible_062_kjv_64kb.mp3",
+    "start": 3303.4,
+    "end": 3698.5
+   }
+  ],
+  "Isa 15": [
+   {
+    "file": "bible_062_kjv_64kb.mp3",
+    "start": 3698.5,
+    "end": 3827.1
+   }
+  ],
+  "Isa 16": [
+   {
+    "file": "bible_063_kjv_64kb.mp3",
+    "start": 17.8,
+    "end": 214.4
+   }
+  ],
+  "Isa 17": [
+   {
+    "file": "bible_063_kjv_64kb.mp3",
+    "start": 214.4,
+    "end": 402.4
+   }
+  ],
+  "Isa 18": [
+   {
+    "file": "bible_063_kjv_64kb.mp3",
+    "start": 402.4,
+    "end": 512.6
+   }
+  ],
+  "Isa 19": [
+   {
+    "file": "bible_063_kjv_64kb.mp3",
+    "start": 512.6,
+    "end": 847.6
+   }
+  ],
+  "Isa 20": [
+   {
+    "file": "bible_063_kjv_64kb.mp3",
+    "start": 847.6,
+    "end": 938.3
+   }
+  ],
+  "Isa 21": [
+   {
+    "file": "bible_063_kjv_64kb.mp3",
+    "start": 938.3,
+    "end": 1155.5
+   }
+  ],
+  "Isa 22": [
+   {
+    "file": "bible_063_kjv_64kb.mp3",
+    "start": 1155.5,
+    "end": 1458.9
+   }
+  ],
+  "Isa 23": [
+   {
+    "file": "bible_063_kjv_64kb.mp3",
+    "start": 1458.9,
+    "end": 1696.5
+   }
+  ],
+  "Isa 24": [
+   {
+    "file": "bible_063_kjv_64kb.mp3",
+    "start": 1696.5,
+    "end": 1952.9
+   }
+  ],
+  "Isa 25": [
+   {
+    "file": "bible_063_kjv_64kb.mp3",
+    "start": 1952.9,
+    "end": 2112.5
+   }
+  ],
+  "Isa 26": [
+   {
+    "file": "bible_063_kjv_64kb.mp3",
+    "start": 2112.5,
+    "end": 2361.5
+   }
+  ],
+  "Isa 27": [
+   {
+    "file": "bible_063_kjv_64kb.mp3",
+    "start": 2361.5,
+    "end": 2532.5
+   }
+  ],
+  "Isa 28": [
+   {
+    "file": "bible_063_kjv_64kb.mp3",
+    "start": 2532.5,
+    "end": 2897.5
+   }
+  ],
+  "Isa 29": [
+   {
+    "file": "bible_063_kjv_64kb.mp3",
+    "start": 2897.5,
+    "end": 3218.7
+   }
+  ],
+  "Isa 30": [
+   {
+    "file": "bible_063_kjv_64kb.mp3",
+    "start": 3218.7,
+    "end": 3666.6
+   }
+  ],
+  "Isa 31": [
+   {
+    "file": "bible_063_kjv_64kb.mp3",
+    "start": 3666.6,
+    "end": 3815.6
+   }
+  ],
+  "Isa 32": [
+   {
+    "file": "bible_063_kjv_64kb.mp3",
+    "start": 3815.6,
+    "end": 4022.5
+   }
+  ],
+  "Isa 33": [
+   {
+    "file": "bible_064_kjv_64kb.mp3",
+    "start": 17,
+    "end": 308
+   }
+  ],
+  "Isa 34": [
+   {
+    "file": "bible_064_kjv_64kb.mp3",
+    "start": 308,
+    "end": 548.8
+   }
+  ],
+  "Isa 35": [
+   {
+    "file": "bible_064_kjv_64kb.mp3",
+    "start": 548.8,
+    "end": 695.7
+   }
+  ],
+  "Isa 36": [
+   {
+    "file": "bible_064_kjv_64kb.mp3",
+    "start": 695.7,
+    "end": 1044.2
+   }
+  ],
+  "Isa 37": [
+   {
+    "file": "bible_064_kjv_64kb.mp3",
+    "start": 1044.2,
+    "end": 1619.3
+   }
+  ],
+  "Isa 38": [
+   {
+    "file": "bible_064_kjv_64kb.mp3",
+    "start": 1619.3,
+    "end": 1929.4
+   }
+  ],
+  "Isa 39": [
+   {
+    "file": "bible_064_kjv_64kb.mp3",
+    "start": 1929.4,
+    "end": 2068.4
+   }
+  ],
+  "Isa 40": [
+   {
+    "file": "bible_064_kjv_64kb.mp3",
+    "start": 2068.4,
+    "end": 2487.2
+   }
+  ],
+  "Isa 41": [
+   {
+    "file": "bible_064_kjv_64kb.mp3",
+    "start": 2487.2,
+    "end": 2902.9
+   }
+  ],
+  "Isa 42": [
+   {
+    "file": "bible_064_kjv_64kb.mp3",
+    "start": 2902.9,
+    "end": 3256.6
+   }
+  ],
+  "Isa 43": [
+   {
+    "file": "bible_064_kjv_64kb.mp3",
+    "start": 3256.6,
+    "end": 3635.1
+   }
+  ],
+  "Isa 44": [
+   {
+    "file": "bible_064_kjv_64kb.mp3",
+    "start": 3635.1,
+    "end": 4089.6
+   }
+  ],
+  "Isa 45": [
+   {
+    "file": "bible_065_kjv_64kb.mp3",
+    "start": 18,
+    "end": 402.3
+   }
+  ],
+  "Isa 46": [
+   {
+    "file": "bible_065_kjv_64kb.mp3",
+    "start": 402.3,
+    "end": 584.5
+   }
+  ],
+  "Isa 47": [
+   {
+    "file": "bible_065_kjv_64kb.mp3",
+    "start": 584.5,
+    "end": 820.3
+   }
+  ],
+  "Isa 48": [
+   {
+    "file": "bible_065_kjv_64kb.mp3",
+    "start": 820.3,
+    "end": 1126
+   }
+  ],
+  "Isa 49": [
+   {
+    "file": "bible_065_kjv_64kb.mp3",
+    "start": 1126,
+    "end": 1533.5
+   }
+  ],
+  "Isa 50": [
+   {
+    "file": "bible_065_kjv_64kb.mp3",
+    "start": 1533.5,
+    "end": 1704.2
+   }
+  ],
+  "Isa 51": [
+   {
+    "file": "bible_065_kjv_64kb.mp3",
+    "start": 1704.2,
+    "end": 2067.3
+   }
+  ],
+  "Isa 52": [
+   {
+    "file": "bible_065_kjv_64kb.mp3",
+    "start": 2067.3,
+    "end": 2279
+   }
+  ],
+  "Isa 53": [
+   {
+    "file": "bible_065_kjv_64kb.mp3",
+    "start": 2279,
+    "end": 2474.6
+   }
+  ],
+  "Isa 54": [
+   {
+    "file": "bible_065_kjv_64kb.mp3",
+    "start": 2474.6,
+    "end": 2716.6
+   }
+  ],
+  "Isa 55": [
+   {
+    "file": "bible_065_kjv_64kb.mp3",
+    "start": 2716.6,
+    "end": 2905.3
+   }
+  ],
+  "Isa 56": [
+   {
+    "file": "bible_065_kjv_64kb.mp3",
+    "start": 2905.3,
+    "end": 3081.9
+   }
+  ],
+  "Isa 57": [
+   {
+    "file": "bible_065_kjv_64kb.mp3",
+    "start": 3081.9,
+    "end": 3367.4
+   }
+  ],
+  "Isa 58": [
+   {
+    "file": "bible_065_kjv_64kb.mp3",
+    "start": 3367.4,
+    "end": 3616
+   }
+  ],
+  "Isa 59": [
+   {
+    "file": "bible_065_kjv_64kb.mp3",
+    "start": 3616,
+    "end": 3921.5
+   }
+  ],
+  "Isa 60": [
+   {
+    "file": "bible_066_kjv_64kb.mp3",
+    "start": 20.3,
+    "end": 335
+   }
+  ],
+  "Isa 61": [
+   {
+    "file": "bible_066_kjv_64kb.mp3",
+    "start": 335,
+    "end": 511
+   }
+  ],
+  "Isa 62": [
+   {
+    "file": "bible_066_kjv_64kb.mp3",
+    "start": 511,
+    "end": 677.9
+   }
+  ],
+  "Isa 63": [
+   {
+    "file": "bible_066_kjv_64kb.mp3",
+    "start": 677.9,
+    "end": 930.6
+   }
+  ],
+  "Isa 64": [
+   {
+    "file": "bible_066_kjv_64kb.mp3",
+    "start": 930.6,
+    "end": 1081.3
+   }
+  ],
+  "Isa 65": [
+   {
+    "file": "bible_066_kjv_64kb.mp3",
+    "start": 1081.3,
+    "end": 1433
+   }
+  ],
+  "Isa 66": [
+   {
+    "file": "bible_066_kjv_64kb.mp3",
+    "start": 1433,
+    "end": 1832.1
+   }
+  ],
+  "Jer 1": [
+   {
+    "file": "bible_067_kjv_64kb.mp3",
+    "start": 15.8,
+    "end": 269.4
+   }
+  ],
+  "Jer 2": [
+   {
+    "file": "bible_067_kjv_64kb.mp3",
+    "start": 269.4,
+    "end": 716.5
+   }
+  ],
+  "Jer 3": [
+   {
+    "file": "bible_067_kjv_64kb.mp3",
+    "start": 716.5,
+    "end": 1075.3
+   }
+  ],
+  "Jer 4": [
+   {
+    "file": "bible_067_kjv_64kb.mp3",
+    "start": 1075.3,
+    "end": 1468.3
+   }
+  ],
+  "Jer 5": [
+   {
+    "file": "bible_067_kjv_64kb.mp3",
+    "start": 1468.3,
+    "end": 1868.6
+   }
+  ],
+  "Jer 6": [
+   {
+    "file": "bible_067_kjv_64kb.mp3",
+    "start": 1868.6,
+    "end": 2268
+   }
+  ],
+  "Jer 7": [
+   {
+    "file": "bible_067_kjv_64kb.mp3",
+    "start": 2268,
+    "end": 2712.2
+   }
+  ],
+  "Jer 8": [
+   {
+    "file": "bible_067_kjv_64kb.mp3",
+    "start": 2712.2,
+    "end": 3012.2
+   }
+  ],
+  "Jer 9": [
+   {
+    "file": "bible_067_kjv_64kb.mp3",
+    "start": 3012.2,
+    "end": 3366.1
+   }
+  ],
+  "Jer 10": [
+   {
+    "file": "bible_067_kjv_64kb.mp3",
+    "start": 3366.1,
+    "end": 3673
+   }
+  ],
+  "Jer 11": [
+   {
+    "file": "bible_067_kjv_64kb.mp3",
+    "start": 3673,
+    "end": 4010.8
+   }
+  ],
+  "Jer 12": [
+   {
+    "file": "bible_068_kjv_64kb.mp3",
+    "start": 17.6,
+    "end": 269.3
+   }
+  ],
+  "Jer 13": [
+   {
+    "file": "bible_068_kjv_64kb.mp3",
+    "start": 269.3,
+    "end": 604.1
+   }
+  ],
+  "Jer 14": [
+   {
+    "file": "bible_068_kjv_64kb.mp3",
+    "start": 604.1,
+    "end": 944.5
+   }
+  ],
+  "Jer 15": [
+   {
+    "file": "bible_068_kjv_64kb.mp3",
+    "start": 944.5,
+    "end": 1277.8
+   }
+  ],
+  "Jer 16": [
+   {
+    "file": "bible_068_kjv_64kb.mp3",
+    "start": 1277.8,
+    "end": 1547.3
+   }
+  ],
+  "Jer 17": [
+   {
+    "file": "bible_068_kjv_64kb.mp3",
+    "start": 1547.3,
+    "end": 1885.8
+   }
+  ],
+  "Jer 18": [
+   {
+    "file": "bible_068_kjv_64kb.mp3",
+    "start": 1885.8,
+    "end": 2147.2
+   }
+  ],
+  "Jer 19": [
+   {
+    "file": "bible_068_kjv_64kb.mp3",
+    "start": 2147.2,
+    "end": 2367.9
+   }
+  ],
+  "Jer 20": [
+   {
+    "file": "bible_068_kjv_64kb.mp3",
+    "start": 2367.9,
+    "end": 2607.8
+   }
+  ],
+  "Jer 21": [
+   {
+    "file": "bible_068_kjv_64kb.mp3",
+    "start": 2607.8,
+    "end": 2810.8
+   }
+  ],
+  "Jer 22": [
+   {
+    "file": "bible_068_kjv_64kb.mp3",
+    "start": 2810.8,
+    "end": 3174.6
+   }
+  ],
+  "Jer 23": [
+   {
+    "file": "bible_068_kjv_64kb.mp3",
+    "start": 3174.6,
+    "end": 3665.8
+   }
+  ],
+  "Jer 24": [
+   {
+    "file": "bible_068_kjv_64kb.mp3",
+    "start": 3665.8,
+    "end": 3822.5
+   }
+  ],
+  "Jer 25": [
+   {
+    "file": "bible_069_kjv_64kb.mp3",
+    "start": 17.4,
+    "end": 473.2
+   }
+  ],
+  "Jer 26": [
+   {
+    "file": "bible_069_kjv_64kb.mp3",
+    "start": 473.2,
+    "end": 780.1
+   }
+  ],
+  "Jer 27": [
+   {
+    "file": "bible_069_kjv_64kb.mp3",
+    "start": 780.1,
+    "end": 1078.2
+   }
+  ],
+  "Jer 28": [
+   {
+    "file": "bible_069_kjv_64kb.mp3",
+    "start": 1078.2,
+    "end": 1313.5
+   }
+  ],
+  "Jer 29": [
+   {
+    "file": "bible_069_kjv_64kb.mp3",
+    "start": 1313.5,
+    "end": 1688.8
+   }
+  ],
+  "Jer 30": [
+   {
+    "file": "bible_069_kjv_64kb.mp3",
+    "start": 1688.8,
+    "end": 1982.4
+   }
+  ],
+  "Jer 31": [
+   {
+    "file": "bible_069_kjv_64kb.mp3",
+    "start": 1982.4,
+    "end": 2485.8
+   }
+  ],
+  "Jer 32": [
+   {
+    "file": "bible_069_kjv_64kb.mp3",
+    "start": 2485.8,
+    "end": 2985
+   }
+  ],
+  "Jer 33": [
+   {
+    "file": "bible_069_kjv_64kb.mp3",
+    "start": 2985,
+    "end": 3314.8
+   }
+  ],
+  "Jer 34": [
+   {
+    "file": "bible_069_kjv_64kb.mp3",
+    "start": 3314.8,
+    "end": 3640.4
+   }
+  ],
+  "Jer 35": [
+   {
+    "file": "bible_069_kjv_64kb.mp3",
+    "start": 3640.4,
+    "end": 3914
+   }
+  ],
+  "Jer 36": [
+   {
+    "file": "bible_070_kjv_64kb.mp3",
+    "start": 16.7,
+    "end": 441.6
+   }
+  ],
+  "Jer 37": [
+   {
+    "file": "bible_070_kjv_64kb.mp3",
+    "start": 441.6,
+    "end": 721.4
+   }
+  ],
+  "Jer 38": [
+   {
+    "file": "bible_070_kjv_64kb.mp3",
+    "start": 721.4,
+    "end": 1143.1
+   }
+  ],
+  "Jer 39": [
+   {
+    "file": "bible_070_kjv_64kb.mp3",
+    "start": 1143.1,
+    "end": 1408.2
+   }
+  ],
+  "Jer 40": [
+   {
+    "file": "bible_070_kjv_64kb.mp3",
+    "start": 1408.2,
+    "end": 1690.9
+   }
+  ],
+  "Jer 41": [
+   {
+    "file": "bible_070_kjv_64kb.mp3",
+    "start": 1690.9,
+    "end": 1972.8
+   }
+  ],
+  "Jer 42": [
+   {
+    "file": "bible_070_kjv_64kb.mp3",
+    "start": 1972.8,
+    "end": 2274.3
+   }
+  ],
+  "Jer 43": [
+   {
+    "file": "bible_070_kjv_64kb.mp3",
+    "start": 2274.3,
+    "end": 2461.6
+   }
+  ],
+  "Jer 44": [
+   {
+    "file": "bible_070_kjv_64kb.mp3",
+    "start": 2461.6,
+    "end": 2976.7
+   }
+  ],
+  "Jer 45": [
+   {
+    "file": "bible_070_kjv_64kb.mp3",
+    "start": 2976.7,
+    "end": 3055.6
+   }
+  ],
+  "Jer 46": [
+   {
+    "file": "bible_070_kjv_64kb.mp3",
+    "start": 3055.6,
+    "end": 3424.4
+   }
+  ],
+  "Jer 47": [
+   {
+    "file": "bible_070_kjv_64kb.mp3",
+    "start": 3424.4,
+    "end": 3525.5
+   }
+  ],
+  "Jer 48": [
+   {
+    "file": "bible_070_kjv_64kb.mp3",
+    "start": 3525.5,
+    "end": 4081.3
+   }
+  ],
+  "Jer 49": [
+   {
+    "file": "bible_071_kjv_64kb.mp3",
+    "start": 14.3,
+    "end": 544.4
+   }
+  ],
+  "Jer 50": [
+   {
+    "file": "bible_071_kjv_64kb.mp3",
+    "start": 544.4,
+    "end": 1214
+   }
+  ],
+  "Jer 51": [
+   {
+    "file": "bible_071_kjv_64kb.mp3",
+    "start": 1214,
+    "end": 2106.2
+   }
+  ],
+  "Jer 52": [
+   {
+    "file": "bible_071_kjv_64kb.mp3",
+    "start": 2106.2,
+    "end": 2589.5
+   }
+  ],
+  "Lam 1": [
+   {
+    "file": "bible_072_kjv_64kb.mp3",
+    "start": 17.8,
+    "end": 399.2
+   }
+  ],
+  "Lam 2": [
+   {
+    "file": "bible_072_kjv_64kb.mp3",
+    "start": 399.2,
+    "end": 798
+   }
+  ],
+  "Lam 3": [
+   {
+    "file": "bible_072_kjv_64kb.mp3",
+    "start": 798,
+    "end": 1197.7
+   }
+  ],
+  "Lam 4": [
+   {
+    "file": "bible_072_kjv_64kb.mp3",
+    "start": 1197.7,
+    "end": 1468.6
+   }
+  ],
+  "Lam 5": [
+   {
+    "file": "bible_072_kjv_64kb.mp3",
+    "start": 1468.6,
+    "end": 1635.4
+   }
+  ],
+  "Ezek 1": [
+   {
+    "file": "bible_073_kjv_64kb.mp3",
+    "start": 16,
+    "end": 371.6
+   }
+  ],
+  "Ezek 2": [
+   {
+    "file": "bible_073_kjv_64kb.mp3",
+    "start": 371.6,
+    "end": 499.3
+   }
+  ],
+  "Ezek 3": [
+   {
+    "file": "bible_073_kjv_64kb.mp3",
+    "start": 499.3,
+    "end": 863.6
+   }
+  ],
+  "Ezek 4": [
+   {
+    "file": "bible_073_kjv_64kb.mp3",
+    "start": 863.6,
+    "end": 1106.5
+   }
+  ],
+  "Ezek 5": [
+   {
+    "file": "bible_073_kjv_64kb.mp3",
+    "start": 1106.5,
+    "end": 1369.4
+   }
+  ],
+  "Ezek 6": [
+   {
+    "file": "bible_073_kjv_64kb.mp3",
+    "start": 1369.4,
+    "end": 1581.4
+   }
+  ],
+  "Ezek 7": [
+   {
+    "file": "bible_073_kjv_64kb.mp3",
+    "start": 1581.4,
+    "end": 1923.9
+   }
+  ],
+  "Ezek 8": [
+   {
+    "file": "bible_073_kjv_64kb.mp3",
+    "start": 1923.9,
+    "end": 2217.7
+   }
+  ],
+  "Ezek 9": [
+   {
+    "file": "bible_073_kjv_64kb.mp3",
+    "start": 2217.7,
+    "end": 2411.9
+   }
+  ],
+  "Ezek 10": [
+   {
+    "file": "bible_073_kjv_64kb.mp3",
+    "start": 2411.9,
+    "end": 2690
+   }
+  ],
+  "Ezek 11": [
+   {
+    "file": "bible_073_kjv_64kb.mp3",
+    "start": 2690,
+    "end": 3024.5
+   }
+  ],
+  "Ezek 12": [
+   {
+    "file": "bible_073_kjv_64kb.mp3",
+    "start": 3024.5,
+    "end": 3359.7
+   }
+  ],
+  "Ezek 13": [
+   {
+    "file": "bible_073_kjv_64kb.mp3",
+    "start": 3359.7,
+    "end": 3681.1
+   }
+  ],
+  "Ezek 14": [
+   {
+    "file": "bible_073_kjv_64kb.mp3",
+    "start": 3681.1,
+    "end": 4010.4
+   }
+  ],
+  "Ezek 15": [
+   {
+    "file": "bible_074_kjv_64kb.mp3",
+    "start": 18.1,
+    "end": 98.6
+   }
+  ],
+  "Ezek 16": [
+   {
+    "file": "bible_074_kjv_64kb.mp3",
+    "start": 98.6,
+    "end": 902.7
+   }
+  ],
+  "Ezek 17": [
+   {
+    "file": "bible_074_kjv_64kb.mp3",
+    "start": 902.7,
+    "end": 1217.1
+   }
+  ],
+  "Ezek 18": [
+   {
+    "file": "bible_074_kjv_64kb.mp3",
+    "start": 1217.1,
+    "end": 1611.2
+   }
+  ],
+  "Ezek 19": [
+   {
+    "file": "bible_074_kjv_64kb.mp3",
+    "start": 1611.2,
+    "end": 1754.3
+   }
+  ],
+  "Ezek 20": [
+   {
+    "file": "bible_074_kjv_64kb.mp3",
+    "start": 1754.3,
+    "end": 2410
+   }
+  ],
+  "Ezek 21": [
+   {
+    "file": "bible_074_kjv_64kb.mp3",
+    "start": 2410,
+    "end": 2833
+   }
+  ],
+  "Ezek 22": [
+   {
+    "file": "bible_074_kjv_64kb.mp3",
+    "start": 2833,
+    "end": 3210.2
+   }
+  ],
+  "Ezek 23": [
+   {
+    "file": "bible_074_kjv_64kb.mp3",
+    "start": 3210.2,
+    "end": 3801.8
+   }
+  ],
+  "Ezek 24": [
+   {
+    "file": "bible_074_kjv_64kb.mp3",
+    "start": 3801.8,
+    "end": 4125.1
+   }
+  ],
+  "Ezek 25": [
+   {
+    "file": "bible_075_kjv_64kb.mp3",
+    "start": 17.4,
+    "end": 225.4
+   }
+  ],
+  "Ezek 26": [
+   {
+    "file": "bible_075_kjv_64kb.mp3",
+    "start": 225.4,
+    "end": 508.7
+   }
+  ],
+  "Ezek 27": [
+   {
+    "file": "bible_075_kjv_64kb.mp3",
+    "start": 508.7,
+    "end": 883.7
+   }
+  ],
+  "Ezek 28": [
+   {
+    "file": "bible_075_kjv_64kb.mp3",
+    "start": 883.7,
+    "end": 1224
+   }
+  ],
+  "Ezek 29": [
+   {
+    "file": "bible_075_kjv_64kb.mp3",
+    "start": 1224,
+    "end": 1504.8
+   }
+  ],
+  "Ezek 30": [
+   {
+    "file": "bible_075_kjv_64kb.mp3",
+    "start": 1504.8,
+    "end": 1812.2
+   }
+  ],
+  "Ezek 31": [
+   {
+    "file": "bible_075_kjv_64kb.mp3",
+    "start": 1812.2,
+    "end": 2089.9
+   }
+  ],
+  "Ezek 32": [
+   {
+    "file": "bible_075_kjv_64kb.mp3",
+    "start": 2089.9,
+    "end": 2529.3
+   }
+  ],
+  "Ezek 33": [
+   {
+    "file": "bible_075_kjv_64kb.mp3",
+    "start": 2529.3,
+    "end": 2933.8
+   }
+  ],
+  "Ezek 34": [
+   {
+    "file": "bible_075_kjv_64kb.mp3",
+    "start": 2933.8,
+    "end": 3322.5
+   }
+  ],
+  "Ezek 35": [
+   {
+    "file": "bible_075_kjv_64kb.mp3",
+    "start": 3322.5,
+    "end": 3498.9
+   }
+  ],
+  "Ezek 36": [
+   {
+    "file": "bible_075_kjv_64kb.mp3",
+    "start": 3498.9,
+    "end": 3957.2
+   }
+  ],
+  "Ezek 37": [
+   {
+    "file": "bible_076_kjv_64kb.mp3",
+    "start": 16,
+    "end": 395.8
+   }
+  ],
+  "Ezek 38": [
+   {
+    "file": "bible_076_kjv_64kb.mp3",
+    "start": 395.8,
+    "end": 709.8
+   }
+  ],
+  "Ezek 39": [
+   {
+    "file": "bible_076_kjv_64kb.mp3",
+    "start": 709.8,
+    "end": 1066.2
+   }
+  ],
+  "Ezek 40": [
+   {
+    "file": "bible_076_kjv_64kb.mp3",
+    "start": 1066.2,
+    "end": 1607
+   }
+  ],
+  "Ezek 41": [
+   {
+    "file": "bible_076_kjv_64kb.mp3",
+    "start": 1607,
+    "end": 1894.8
+   }
+  ],
+  "Ezek 42": [
+   {
+    "file": "bible_076_kjv_64kb.mp3",
+    "start": 1894.8,
+    "end": 2090.9
+   }
+  ],
+  "Ezek 43": [
+   {
+    "file": "bible_076_kjv_64kb.mp3",
+    "start": 2090.9,
+    "end": 2430.1
+   }
+  ],
+  "Ezek 44": [
+   {
+    "file": "bible_076_kjv_64kb.mp3",
+    "start": 2430.1,
+    "end": 2826.5
+   }
+  ],
+  "Ezek 45": [
+   {
+    "file": "bible_076_kjv_64kb.mp3",
+    "start": 2826.5,
+    "end": 3144.8
+   }
+  ],
+  "Ezek 46": [
+   {
+    "file": "bible_076_kjv_64kb.mp3",
+    "start": 3144.8,
+    "end": 3443.3
+   }
+  ],
+  "Ezek 47": [
+   {
+    "file": "bible_076_kjv_64kb.mp3",
+    "start": 3443.3,
+    "end": 3777.4
+   }
+  ],
+  "Ezek 48": [
+   {
+    "file": "bible_076_kjv_64kb.mp3",
+    "start": 3777.4,
+    "end": 4177.9
+   }
+  ],
+  "Dan 1": [
+   {
+    "file": "bible_077_kjv_64kb.mp3",
+    "start": 18.3,
+    "end": 271.7
+   }
+  ],
+  "Dan 2": [
+   {
+    "file": "bible_077_kjv_64kb.mp3",
+    "start": 271.7,
+    "end": 983.3
+   }
+  ],
+  "Dan 3": [
+   {
+    "file": "bible_077_kjv_64kb.mp3",
+    "start": 983.3,
+    "end": 1486.3
+   }
+  ],
+  "Dan 4": [
+   {
+    "file": "bible_077_kjv_64kb.mp3",
+    "start": 1486.3,
+    "end": 2068
+   }
+  ],
+  "Dan 5": [
+   {
+    "file": "bible_077_kjv_64kb.mp3",
+    "start": 2068,
+    "end": 2536.6
+   }
+  ],
+  "Dan 6": [
+   {
+    "file": "bible_077_kjv_64kb.mp3",
+    "start": 2536.6,
+    "end": 2985.1
+   }
+  ],
+  "Dan 7": [
+   {
+    "file": "bible_077_kjv_64kb.mp3",
+    "start": 2985.1,
+    "end": 3375.8
+   }
+  ],
+  "Dan 8": [
+   {
+    "file": "bible_077_kjv_64kb.mp3",
+    "start": 3375.8,
+    "end": 3732.6
+   }
+  ],
+  "Dan 9": [
+   {
+    "file": "bible_078_kjv_64kb.mp3",
+    "start": 15.8,
+    "end": 458.7
+   }
+  ],
+  "Dan 10": [
+   {
+    "file": "bible_078_kjv_64kb.mp3",
+    "start": 458.7,
+    "end": 759.8
+   }
+  ],
+  "Dan 11": [
+   {
+    "file": "bible_078_kjv_64kb.mp3",
+    "start": 759.8,
+    "end": 1430.3
+   }
+  ],
+  "Dan 12": [
+   {
+    "file": "bible_078_kjv_64kb.mp3",
+    "start": 1430.3,
+    "end": 1626.2
+   }
+  ],
+  "Hos 1": [
+   {
+    "file": "bible_079_kjv_64kb.mp3",
+    "start": 14.8,
+    "end": 183.8
+   }
+  ],
+  "Hos 2": [
+   {
+    "file": "bible_079_kjv_64kb.mp3",
+    "start": 183.8,
+    "end": 477.9
+   }
+  ],
+  "Hos 3": [
+   {
+    "file": "bible_079_kjv_64kb.mp3",
+    "start": 477.9,
+    "end": 561
+   }
+  ],
+  "Hos 4": [
+   {
+    "file": "bible_079_kjv_64kb.mp3",
+    "start": 561,
+    "end": 787.9
+   }
+  ],
+  "Hos 5": [
+   {
+    "file": "bible_079_kjv_64kb.mp3",
+    "start": 787.9,
+    "end": 959.3
+   }
+  ],
+  "Hos 6": [
+   {
+    "file": "bible_079_kjv_64kb.mp3",
+    "start": 959.3,
+    "end": 1082.9
+   }
+  ],
+  "Hos 7": [
+   {
+    "file": "bible_079_kjv_64kb.mp3",
+    "start": 1082.9,
+    "end": 1271.4
+   }
+  ],
+  "Hos 8": [
+   {
+    "file": "bible_079_kjv_64kb.mp3",
+    "start": 1271.4,
+    "end": 1433.8
+   }
+  ],
+  "Hos 9": [
+   {
+    "file": "bible_079_kjv_64kb.mp3",
+    "start": 1433.8,
+    "end": 1659.3
+   }
+  ],
+  "Hos 10": [
+   {
+    "file": "bible_079_kjv_64kb.mp3",
+    "start": 1659.3,
+    "end": 1853.9
+   }
+  ],
+  "Hos 11": [
+   {
+    "file": "bible_079_kjv_64kb.mp3",
+    "start": 1853.9,
+    "end": 2000.1
+   }
+  ],
+  "Hos 12": [
+   {
+    "file": "bible_079_kjv_64kb.mp3",
+    "start": 2000.1,
+    "end": 2138.8
+   }
+  ],
+  "Hos 13": [
+   {
+    "file": "bible_079_kjv_64kb.mp3",
+    "start": 2138.8,
+    "end": 2340
+   }
+  ],
+  "Hos 14": [
+   {
+    "file": "bible_079_kjv_64kb.mp3",
+    "start": 2340,
+    "end": 2471.2
+   }
+  ],
+  "Joel 1": [
+   {
+    "file": "bible_080_kjv_64kb.mp3",
+    "start": 17.6,
+    "end": 242.7
+   }
+  ],
+  "Joel 2": [
+   {
+    "file": "bible_080_kjv_64kb.mp3",
+    "start": 242.7,
+    "end": 646.1
+   }
+  ],
+  "Joel 3": [
+   {
+    "file": "bible_080_kjv_64kb.mp3",
+    "start": 646.1,
+    "end": 902.5
+   }
+  ],
+  "Amos 1": [
+   {
+    "file": "bible_081_kjv_64kb.mp3",
+    "start": 15.7,
+    "end": 206.9
+   }
+  ],
+  "Amos 2": [
+   {
+    "file": "bible_081_kjv_64kb.mp3",
+    "start": 206.9,
+    "end": 375.1
+   }
+  ],
+  "Amos 3": [
+   {
+    "file": "bible_081_kjv_64kb.mp3",
+    "start": 375.1,
+    "end": 532.1
+   }
+  ],
+  "Amos 4": [
+   {
+    "file": "bible_081_kjv_64kb.mp3",
+    "start": 532.1,
+    "end": 718
+   }
+  ],
+  "Amos 5": [
+   {
+    "file": "bible_081_kjv_64kb.mp3",
+    "start": 718,
+    "end": 1007.9
+   }
+  ],
+  "Amos 6": [
+   {
+    "file": "bible_081_kjv_64kb.mp3",
+    "start": 1007.9,
+    "end": 1173.8
+   }
+  ],
+  "Amos 7": [
+   {
+    "file": "bible_081_kjv_64kb.mp3",
+    "start": 1173.8,
+    "end": 1393.9
+   }
+  ],
+  "Amos 8": [
+   {
+    "file": "bible_081_kjv_64kb.mp3",
+    "start": 1393.9,
+    "end": 1561.5
+   }
+  ],
+  "Amos 9": [
+   {
+    "file": "bible_081_kjv_64kb.mp3",
+    "start": 1561.5,
+    "end": 1788.3
+   }
+  ],
+  "Obad 1": [
+   {
+    "file": "bible_082_kjv_64kb.mp3",
+    "start": 15.2,
+    "end": 286.1
+   }
+  ],
+  "Jonah 1": [
+   {
+    "file": "bible_083_kjv_64kb.mp3",
+    "start": 15.6,
+    "end": 241.1
+   }
+  ],
+  "Jonah 2": [
+   {
+    "file": "bible_083_kjv_64kb.mp3",
+    "start": 241.1,
+    "end": 334.8
+   }
+  ],
+  "Jonah 3": [
+   {
+    "file": "bible_083_kjv_64kb.mp3",
+    "start": 334.8,
+    "end": 455.9
+   }
+  ],
+  "Jonah 4": [
+   {
+    "file": "bible_083_kjv_64kb.mp3",
+    "start": 455.9,
+    "end": 630.9
+   }
+  ],
+  "Mic 1": [
+   {
+    "file": "bible_084_kjv_64kb.mp3",
+    "start": 15.9,
+    "end": 216.2
+   }
+  ],
+  "Mic 2": [
+   {
+    "file": "bible_084_kjv_64kb.mp3",
+    "start": 216.2,
+    "end": 393.2
+   }
+  ],
+  "Mic 3": [
+   {
+    "file": "bible_084_kjv_64kb.mp3",
+    "start": 393.2,
+    "end": 557.6
+   }
+  ],
+  "Mic 4": [
+   {
+    "file": "bible_084_kjv_64kb.mp3",
+    "start": 557.6,
+    "end": 770.6
+   }
+  ],
+  "Mic 5": [
+   {
+    "file": "bible_084_kjv_64kb.mp3",
+    "start": 770.6,
+    "end": 960.4
+   }
+  ],
+  "Mic 6": [
+   {
+    "file": "bible_084_kjv_64kb.mp3",
+    "start": 960.4,
+    "end": 1157.7
+   }
+  ],
+  "Mic 7": [
+   {
+    "file": "bible_084_kjv_64kb.mp3",
+    "start": 1157.7,
+    "end": 1426.5
+   }
+  ],
+  "Nah 1": [
+   {
+    "file": "bible_085_kjv_64kb.mp3",
+    "start": 13.7,
+    "end": 192.2
+   }
+  ],
+  "Nah 2": [
+   {
+    "file": "bible_085_kjv_64kb.mp3",
+    "start": 192.2,
+    "end": 345.6
+   }
+  ],
+  "Nah 3": [
+   {
+    "file": "bible_085_kjv_64kb.mp3",
+    "start": 345.6,
+    "end": 584.7
+   }
+  ],
+  "Hab 1": [
+   {
+    "file": "bible_086_kjv_64kb.mp3",
+    "start": 14.7,
+    "end": 201.5
+   }
+  ],
+  "Hab 2": [
+   {
+    "file": "bible_086_kjv_64kb.mp3",
+    "start": 201.5,
+    "end": 438.8
+   }
+  ],
+  "Hab 3": [
+   {
+    "file": "bible_086_kjv_64kb.mp3",
+    "start": 438.8,
+    "end": 675
+   }
+  ],
+  "Zeph 1": [
+   {
+    "file": "bible_087_kjv_64kb.mp3",
+    "start": 15.5,
+    "end": 235.4
+   }
+  ],
+  "Zeph 2": [
+   {
+    "file": "bible_087_kjv_64kb.mp3",
+    "start": 235.4,
+    "end": 436.9
+   }
+  ],
+  "Zeph 3": [
+   {
+    "file": "bible_087_kjv_64kb.mp3",
+    "start": 436.9,
+    "end": 718.9
+   }
+  ],
+  "Hag 1": [
+   {
+    "file": "bible_088_kjv_64kb.mp3",
+    "start": 15.3,
+    "end": 208.4
+   }
+  ],
+  "Hag 2": [
+   {
+    "file": "bible_088_kjv_64kb.mp3",
+    "start": 208.4,
+    "end": 511.7
+   }
+  ],
+  "Zech 1": [
+   {
+    "file": "bible_089_kjv_64kb.mp3",
+    "start": 16,
+    "end": 283.2
+   }
+  ],
+  "Zech 2": [
+   {
+    "file": "bible_089_kjv_64kb.mp3",
+    "start": 283.2,
+    "end": 425
+   }
+  ],
+  "Zech 3": [
+   {
+    "file": "bible_089_kjv_64kb.mp3",
+    "start": 425,
+    "end": 565
+   }
+  ],
+  "Zech 4": [
+   {
+    "file": "bible_089_kjv_64kb.mp3",
+    "start": 565,
+    "end": 730.9
+   }
+  ],
+  "Zech 5": [
+   {
+    "file": "bible_089_kjv_64kb.mp3",
+    "start": 730.9,
+    "end": 882.9
+   }
+  ],
+  "Zech 6": [
+   {
+    "file": "bible_089_kjv_64kb.mp3",
+    "start": 882.9,
+    "end": 1070.1
+   }
+  ],
+  "Zech 7": [
+   {
+    "file": "bible_089_kjv_64kb.mp3",
+    "start": 1070.1,
+    "end": 1240.9
+   }
+  ],
+  "Zech 8": [
+   {
+    "file": "bible_089_kjv_64kb.mp3",
+    "start": 1240.9,
+    "end": 1555.9
+   }
+  ],
+  "Zech 9": [
+   {
+    "file": "bible_089_kjv_64kb.mp3",
+    "start": 1555.9,
+    "end": 1814.5
+   }
+  ],
+  "Zech 10": [
+   {
+    "file": "bible_089_kjv_64kb.mp3",
+    "start": 1814.5,
+    "end": 1996.4
+   }
+  ],
+  "Zech 11": [
+   {
+    "file": "bible_089_kjv_64kb.mp3",
+    "start": 1996.4,
+    "end": 2227.8
+   }
+  ],
+  "Zech 12": [
+   {
+    "file": "bible_089_kjv_64kb.mp3",
+    "start": 2227.8,
+    "end": 2434.7
+   }
+  ],
+  "Zech 13": [
+   {
+    "file": "bible_089_kjv_64kb.mp3",
+    "start": 2434.7,
+    "end": 2582.3
+   }
+  ],
+  "Zech 14": [
+   {
+    "file": "bible_089_kjv_64kb.mp3",
+    "start": 2582.3,
+    "end": 2925.6
+   }
+  ],
+  "Mal 1": [
+   {
+    "file": "bible_090_kjv_64kb.mp3",
+    "start": 16.3,
+    "end": 227.9
+   }
+  ],
+  "Mal 2": [
+   {
+    "file": "bible_090_kjv_64kb.mp3",
+    "start": 227.9,
+    "end": 460.8
+   }
+  ],
+  "Mal 3": [
+   {
+    "file": "bible_090_kjv_64kb.mp3",
+    "start": 460.8,
+    "end": 714.1
+   }
+  ],
+  "Mal 4": [
+   {
+    "file": "bible_090_kjv_64kb.mp3",
+    "start": 714.1,
+    "end": 795.8
+   }
+  ],
+  "Matt 1": [
+   {
+    "file": "bible_091_kjv_64kb.mp3",
+    "start": 15.4,
+    "end": 255.7
+   }
+  ],
+  "Matt 2": [
+   {
+    "file": "bible_091_kjv_64kb.mp3",
+    "start": 255.7,
+    "end": 534.8
+   }
+  ],
+  "Matt 3": [
+   {
+    "file": "bible_091_kjv_64kb.mp3",
+    "start": 534.8,
+    "end": 731.5
+   }
+  ],
+  "Matt 4": [
+   {
+    "file": "bible_091_kjv_64kb.mp3",
+    "start": 731.5,
+    "end": 1013.5
+   }
+  ],
+  "Matt 5": [
+   {
+    "file": "bible_091_kjv_64kb.mp3",
+    "start": 1013.5,
+    "end": 1494.8
+   }
+  ],
+  "Matt 6": [
+   {
+    "file": "bible_091_kjv_64kb.mp3",
+    "start": 1494.8,
+    "end": 1869.4
+   }
+  ],
+  "Matt 7": [
+   {
+    "file": "bible_091_kjv_64kb.mp3",
+    "start": 1869.4,
+    "end": 2156.2
+   }
+  ],
+  "Matt 8": [
+   {
+    "file": "bible_091_kjv_64kb.mp3",
+    "start": 2156.2,
+    "end": 2491.4
+   }
+  ],
+  "Matt 9": [
+   {
+    "file": "bible_091_kjv_64kb.mp3",
+    "start": 2491.4,
+    "end": 2867.4
+   }
+  ],
+  "Matt 10": [
+   {
+    "file": "bible_091_kjv_64kb.mp3",
+    "start": 2867.4,
+    "end": 3242
+   }
+  ],
+  "Matt 11": [
+   {
+    "file": "bible_091_kjv_64kb.mp3",
+    "start": 3242,
+    "end": 3525.5
+   }
+  ],
+  "Matt 12": [
+   {
+    "file": "bible_091_kjv_64kb.mp3",
+    "start": 3525.5,
+    "end": 4005.2
+   }
+  ],
+  "Matt 13": [
+   {
+    "file": "bible_092_kjv_64kb.mp3",
+    "start": 16.4,
+    "end": 583.7
+   }
+  ],
+  "Matt 14": [
+   {
+    "file": "bible_092_kjv_64kb.mp3",
+    "start": 583.7,
+    "end": 914.6
+   }
+  ],
+  "Matt 15": [
+   {
+    "file": "bible_092_kjv_64kb.mp3",
+    "start": 914.6,
+    "end": 1290.6
+   }
+  ],
+  "Matt 16": [
+   {
+    "file": "bible_092_kjv_64kb.mp3",
+    "start": 1290.6,
+    "end": 1611.2
+   }
+  ],
+  "Matt 17": [
+   {
+    "file": "bible_092_kjv_64kb.mp3",
+    "start": 1611.2,
+    "end": 1897.6
+   }
+  ],
+  "Matt 18": [
+   {
+    "file": "bible_092_kjv_64kb.mp3",
+    "start": 1897.6,
+    "end": 2248.2
+   }
+  ],
+  "Matt 19": [
+   {
+    "file": "bible_092_kjv_64kb.mp3",
+    "start": 2248.2,
+    "end": 2596.6
+   }
+  ],
+  "Matt 20": [
+   {
+    "file": "bible_092_kjv_64kb.mp3",
+    "start": 2596.6,
+    "end": 2926.5
+   }
+  ],
+  "Matt 21": [
+   {
+    "file": "bible_092_kjv_64kb.mp3",
+    "start": 2926.5,
+    "end": 3424.6
+   }
+  ],
+  "Matt 22": [
+   {
+    "file": "bible_092_kjv_64kb.mp3",
+    "start": 3424.6,
+    "end": 3813.6
+   }
+  ],
+  "Matt 23": [
+   {
+    "file": "bible_093_kjv_64kb.mp3",
+    "start": 16.3,
+    "end": 392.7
+   }
+  ],
+  "Matt 24": [
+   {
+    "file": "bible_093_kjv_64kb.mp3",
+    "start": 392.7,
+    "end": 836.4
+   }
+  ],
+  "Matt 25": [
+   {
+    "file": "bible_093_kjv_64kb.mp3",
+    "start": 836.4,
+    "end": 1254.3
+   }
+  ],
+  "Matt 26": [
+   {
+    "file": "bible_093_kjv_64kb.mp3",
+    "start": 1254.3,
+    "end": 2089.2
+   }
+  ],
+  "Matt 27": [
+   {
+    "file": "bible_093_kjv_64kb.mp3",
+    "start": 2089.2,
+    "end": 2797.7
+   }
+  ],
+  "Matt 28": [
+   {
+    "file": "bible_093_kjv_64kb.mp3",
+    "start": 2797.7,
+    "end": 3027.5
+   }
+  ],
+  "Mark 1": [
+   {
+    "file": "bible_094_kjv_64kb.mp3",
+    "start": 16.5,
+    "end": 440.9
+   }
+  ],
+  "Mark 2": [
+   {
+    "file": "bible_094_kjv_64kb.mp3",
+    "start": 440.9,
+    "end": 744.7
+   }
+  ],
+  "Mark 3": [
+   {
+    "file": "bible_094_kjv_64kb.mp3",
+    "start": 744.7,
+    "end": 1056.8
+   }
+  ],
+  "Mark 4": [
+   {
+    "file": "bible_094_kjv_64kb.mp3",
+    "start": 1056.8,
+    "end": 1452.2
+   }
+  ],
+  "Mark 5": [
+   {
+    "file": "bible_094_kjv_64kb.mp3",
+    "start": 1452.2,
+    "end": 1867.3
+   }
+  ],
+  "Mark 6": [
+   {
+    "file": "bible_094_kjv_64kb.mp3",
+    "start": 1867.3,
+    "end": 2455
+   }
+  ],
+  "Mark 7": [
+   {
+    "file": "bible_094_kjv_64kb.mp3",
+    "start": 2455,
+    "end": 2829.1
+   }
+  ],
+  "Mark 8": [
+   {
+    "file": "bible_094_kjv_64kb.mp3",
+    "start": 2829.1,
+    "end": 3219.7
+   }
+  ],
+  "Mark 9": [
+   {
+    "file": "bible_094_kjv_64kb.mp3",
+    "start": 3219.7,
+    "end": 3750.2
+   }
+  ],
+  "Mark 10": [
+   {
+    "file": "bible_095_kjv_64kb.mp3",
+    "start": 14.2,
+    "end": 553.7
+   }
+  ],
+  "Mark 11": [
+   {
+    "file": "bible_095_kjv_64kb.mp3",
+    "start": 553.7,
+    "end": 897.1
+   }
+  ],
+  "Mark 12": [
+   {
+    "file": "bible_095_kjv_64kb.mp3",
+    "start": 897.1,
+    "end": 1362.6
+   }
+  ],
+  "Mark 13": [
+   {
+    "file": "bible_095_kjv_64kb.mp3",
+    "start": 1362.6,
+    "end": 1704.8
+   }
+  ],
+  "Mark 14": [
+   {
+    "file": "bible_095_kjv_64kb.mp3",
+    "start": 1704.8,
+    "end": 2419.8
+   }
+  ],
+  "Mark 15": [
+   {
+    "file": "bible_095_kjv_64kb.mp3",
+    "start": 2419.8,
+    "end": 2852.3
+   }
+  ],
+  "Mark 16": [
+   {
+    "file": "bible_095_kjv_64kb.mp3",
+    "start": 2852.3,
+    "end": 3055.1
+   }
+  ],
+  "Luke 1": [
+   {
+    "file": "bible_096_kjv_64kb.mp3",
+    "start": 15.5,
+    "end": 697.3
+   }
+  ],
+  "Luke 2": [
+   {
+    "file": "bible_096_kjv_64kb.mp3",
+    "start": 697.3,
+    "end": 1179.6
+   }
+  ],
+  "Luke 3": [
+   {
+    "file": "bible_096_kjv_64kb.mp3",
+    "start": 1179.6,
+    "end": 1568.7
+   }
+  ],
+  "Luke 4": [
+   {
+    "file": "bible_096_kjv_64kb.mp3",
+    "start": 1568.7,
+    "end": 2012
+   }
+  ],
+  "Luke 5": [
+   {
+    "file": "bible_096_kjv_64kb.mp3",
+    "start": 2012,
+    "end": 2437.7
+   }
+  ],
+  "Luke 6": [
+   {
+    "file": "bible_096_kjv_64kb.mp3",
+    "start": 2437.7,
+    "end": 2952.5
+   }
+  ],
+  "Luke 7": [
+   {
+    "file": "bible_096_kjv_64kb.mp3",
+    "start": 2952.5,
+    "end": 3519.3
+   }
+  ],
+  "Luke 8": [
+   {
+    "file": "bible_096_kjv_64kb.mp3",
+    "start": 3519.3,
+    "end": 4164.4
+   }
+  ],
+  "Luke 9": [
+   {
+    "file": "bible_097_kjv_64kb.mp3",
+    "start": 15.7,
+    "end": 733.3
+   }
+  ],
+  "Luke 10": [
+   {
+    "file": "bible_097_kjv_64kb.mp3",
+    "start": 733.3,
+    "end": 1238.7
+   }
+  ],
+  "Luke 11": [
+   {
+    "file": "bible_097_kjv_64kb.mp3",
+    "start": 1238.7,
+    "end": 1846.8
+   }
+  ],
+  "Luke 12": [
+   {
+    "file": "bible_097_kjv_64kb.mp3",
+    "start": 1846.8,
+    "end": 2445.8
+   }
+  ],
+  "Luke 13": [
+   {
+    "file": "bible_097_kjv_64kb.mp3",
+    "start": 2445.8,
+    "end": 2834.4
+   }
+  ],
+  "Luke 14": [
+   {
+    "file": "bible_097_kjv_64kb.mp3",
+    "start": 2834.4,
+    "end": 3166
+   }
+  ],
+  "Luke 15": [
+   {
+    "file": "bible_097_kjv_64kb.mp3",
+    "start": 3166,
+    "end": 3468
+   }
+  ],
+  "Luke 16": [
+   {
+    "file": "bible_097_kjv_64kb.mp3",
+    "start": 3468,
+    "end": 3792.4
+   }
+  ],
+  "Luke 17": [
+   {
+    "file": "bible_098_kjv_64kb.mp3",
+    "start": 16,
+    "end": 331.9
+   }
+  ],
+  "Luke 18": [
+   {
+    "file": "bible_098_kjv_64kb.mp3",
+    "start": 331.9,
+    "end": 723.1
+   }
+  ],
+  "Luke 19": [
+   {
+    "file": "bible_098_kjv_64kb.mp3",
+    "start": 723.1,
+    "end": 1145.2
+   }
+  ],
+  "Luke 20": [
+   {
+    "file": "bible_098_kjv_64kb.mp3",
+    "start": 1145.2,
+    "end": 1536
+   }
+  ],
+  "Luke 21": [
+   {
+    "file": "bible_098_kjv_64kb.mp3",
+    "start": 1536,
+    "end": 1856.1
+   }
+  ],
+  "Luke 22": [
+   {
+    "file": "bible_098_kjv_64kb.mp3",
+    "start": 1856.1,
+    "end": 2473.2
+   }
+  ],
+  "Luke 23": [
+   {
+    "file": "bible_098_kjv_64kb.mp3",
+    "start": 2473.2,
+    "end": 2994.5
+   }
+  ],
+  "Luke 24": [
+   {
+    "file": "bible_098_kjv_64kb.mp3",
+    "start": 2994.5,
+    "end": 3468.5
+   }
+  ],
+  "John 1": [
+   {
+    "file": "bible_099_kjv_64kb.mp3",
+    "start": 15.5,
+    "end": 521.1
+   }
+  ],
+  "John 2": [
+   {
+    "file": "bible_099_kjv_64kb.mp3",
+    "start": 521.1,
+    "end": 753.1
+   }
+  ],
+  "John 3": [
+   {
+    "file": "bible_099_kjv_64kb.mp3",
+    "start": 753.1,
+    "end": 1083.5
+   }
+  ],
+  "John 4": [
+   {
+    "file": "bible_099_kjv_64kb.mp3",
+    "start": 1083.5,
+    "end": 1602.5
+   }
+  ],
+  "John 5": [
+   {
+    "file": "bible_099_kjv_64kb.mp3",
+    "start": 1602.5,
+    "end": 2041.4
+   }
+  ],
+  "John 6": [
+   {
+    "file": "bible_099_kjv_64kb.mp3",
+    "start": 2041.4,
+    "end": 2720.9
+   }
+  ],
+  "John 7": [
+   {
+    "file": "bible_099_kjv_64kb.mp3",
+    "start": 2720.9,
+    "end": 3169.7
+   }
+  ],
+  "John 8": [
+   {
+    "file": "bible_099_kjv_64kb.mp3",
+    "start": 3169.7,
+    "end": 3787.1
+   }
+  ],
+  "John 9": [
+   {
+    "file": "bible_100_kjv_64kb.mp3",
+    "start": 15.4,
+    "end": 439.5
+   }
+  ],
+  "John 10": [
+   {
+    "file": "bible_100_kjv_64kb.mp3",
+    "start": 439.5,
+    "end": 790.5
+   }
+  ],
+  "John 11": [
+   {
+    "file": "bible_100_kjv_64kb.mp3",
+    "start": 790.5,
+    "end": 1369.9
+   }
+  ],
+  "John 12": [
+   {
+    "file": "bible_100_kjv_64kb.mp3",
+    "start": 1369.9,
+    "end": 1843.7
+   }
+  ],
+  "John 13": [
+   {
+    "file": "bible_100_kjv_64kb.mp3",
+    "start": 1843.7,
+    "end": 2239.1
+   }
+  ],
+  "John 14": [
+   {
+    "file": "bible_100_kjv_64kb.mp3",
+    "start": 2239.1,
+    "end": 2573.1
+   }
+  ],
+  "John 15": [
+   {
+    "file": "bible_100_kjv_64kb.mp3",
+    "start": 2573.1,
+    "end": 2831.5
+   }
+  ],
+  "John 16": [
+   {
+    "file": "bible_100_kjv_64kb.mp3",
+    "start": 2831.5,
+    "end": 3173
+   }
+  ],
+  "John 17": [
+   {
+    "file": "bible_100_kjv_64kb.mp3",
+    "start": 3173,
+    "end": 3451.2
+   }
+  ],
+  "John 18": [
+   {
+    "file": "bible_100_kjv_64kb.mp3",
+    "start": 3451.2,
+    "end": 3913.5
+   }
+  ],
+  "John 19": [
+   {
+    "file": "bible_101_kjv_64kb.mp3",
+    "start": 17.8,
+    "end": 513.1
+   }
+  ],
+  "John 20": [
+   {
+    "file": "bible_101_kjv_64kb.mp3",
+    "start": 513.1,
+    "end": 894.8
+   }
+  ],
+  "John 21": [
+   {
+    "file": "bible_101_kjv_64kb.mp3",
+    "start": 894.8,
+    "end": 1251.4
+   }
+  ],
+  "Acts 1": [
+   {
+    "file": "bible_102_kjv_64kb.mp3",
+    "start": 15.6,
+    "end": 300
+   }
+  ],
+  "Acts 2": [
+   {
+    "file": "bible_102_kjv_64kb.mp3",
+    "start": 300,
+    "end": 731.6
+   }
+  ],
+  "Acts 3": [
+   {
+    "file": "bible_102_kjv_64kb.mp3",
+    "start": 731.6,
+    "end": 995.8
+   }
+  ],
+  "Acts 4": [
+   {
+    "file": "bible_102_kjv_64kb.mp3",
+    "start": 995.8,
+    "end": 1355.8
+   }
+  ],
+  "Acts 5": [
+   {
+    "file": "bible_102_kjv_64kb.mp3",
+    "start": 1355.8,
+    "end": 1800.8
+   }
+  ],
+  "Acts 6": [
+   {
+    "file": "bible_102_kjv_64kb.mp3",
+    "start": 1800.8,
+    "end": 1970.6
+   }
+  ],
+  "Acts 7": [
+   {
+    "file": "bible_102_kjv_64kb.mp3",
+    "start": 1970.6,
+    "end": 2559.5
+   }
+  ],
+  "Acts 8": [
+   {
+    "file": "bible_102_kjv_64kb.mp3",
+    "start": 2559.5,
+    "end": 2987.2
+   }
+  ],
+  "Acts 9": [
+   {
+    "file": "bible_102_kjv_64kb.mp3",
+    "start": 2987.2,
+    "end": 3477.7
+   }
+  ],
+  "Acts 10": [
+   {
+    "file": "bible_102_kjv_64kb.mp3",
+    "start": 3477.7,
+    "end": 3974.5
+   }
+  ],
+  "Acts 11": [
+   {
+    "file": "bible_103_kjv_64kb.mp3",
+    "start": 16,
+    "end": 315.5
+   }
+  ],
+  "Acts 12": [
+   {
+    "file": "bible_103_kjv_64kb.mp3",
+    "start": 315.5,
+    "end": 622.3
+   }
+  ],
+  "Acts 13": [
+   {
+    "file": "bible_103_kjv_64kb.mp3",
+    "start": 622.3,
+    "end": 1206.6
+   }
+  ],
+  "Acts 14": [
+   {
+    "file": "bible_103_kjv_64kb.mp3",
+    "start": 1206.6,
+    "end": 1504.1
+   }
+  ],
+  "Acts 15": [
+   {
+    "file": "bible_103_kjv_64kb.mp3",
+    "start": 1504.1,
+    "end": 1898.7
+   }
+  ],
+  "Acts 16": [
+   {
+    "file": "bible_103_kjv_64kb.mp3",
+    "start": 1898.7,
+    "end": 2326.5
+   }
+  ],
+  "Acts 17": [
+   {
+    "file": "bible_103_kjv_64kb.mp3",
+    "start": 2326.5,
+    "end": 2737.8
+   }
+  ],
+  "Acts 18": [
+   {
+    "file": "bible_103_kjv_64kb.mp3",
+    "start": 2737.8,
+    "end": 3066
+   }
+  ],
+  "Acts 19": [
+   {
+    "file": "bible_103_kjv_64kb.mp3",
+    "start": 3066,
+    "end": 3530.9
+   }
+  ],
+  "Acts 20": [
+   {
+    "file": "bible_103_kjv_64kb.mp3",
+    "start": 3530.9,
+    "end": 3911.8
+   }
+  ],
+  "Acts 21": [
+   {
+    "file": "bible_104_kjv_64kb.mp3",
+    "start": 16.5,
+    "end": 489.5
+   }
+  ],
+  "Acts 22": [
+   {
+    "file": "bible_104_kjv_64kb.mp3",
+    "start": 489.5,
+    "end": 840.9
+   }
+  ],
+  "Acts 23": [
+   {
+    "file": "bible_104_kjv_64kb.mp3",
+    "start": 840.9,
+    "end": 1259.4
+   }
+  ],
+  "Acts 24": [
+   {
+    "file": "bible_104_kjv_64kb.mp3",
+    "start": 1259.4,
+    "end": 1544
+   }
+  ],
+  "Acts 25": [
+   {
+    "file": "bible_104_kjv_64kb.mp3",
+    "start": 1544,
+    "end": 1856.5
+   }
+  ],
+  "Acts 26": [
+   {
+    "file": "bible_104_kjv_64kb.mp3",
+    "start": 1856.5,
+    "end": 2233.1
+   }
+  ],
+  "Acts 27": [
+   {
+    "file": "bible_104_kjv_64kb.mp3",
+    "start": 2233.1,
+    "end": 2669.5
+   }
+  ],
+  "Acts 28": [
+   {
+    "file": "bible_104_kjv_64kb.mp3",
+    "start": 2669.5,
+    "end": 3023.2
+   }
+  ],
+  "Rom 1": [
+   {
+    "file": "bible_105_kjv_64kb.mp3",
+    "start": 15,
+    "end": 338.1
+   }
+  ],
+  "Rom 2": [
+   {
+    "file": "bible_105_kjv_64kb.mp3",
+    "start": 338.1,
+    "end": 604.1
+   }
+  ],
+  "Rom 3": [
+   {
+    "file": "bible_105_kjv_64kb.mp3",
+    "start": 604.1,
+    "end": 863.1
+   }
+  ],
+  "Rom 4": [
+   {
+    "file": "bible_105_kjv_64kb.mp3",
+    "start": 863.1,
+    "end": 1098
+   }
+  ],
+  "Rom 5": [
+   {
+    "file": "bible_105_kjv_64kb.mp3",
+    "start": 1098,
+    "end": 1319.5
+   }
+  ],
+  "Rom 6": [
+   {
+    "file": "bible_105_kjv_64kb.mp3",
+    "start": 1319.5,
+    "end": 1525.5
+   }
+  ],
+  "Rom 7": [
+   {
+    "file": "bible_105_kjv_64kb.mp3",
+    "start": 1525.5,
+    "end": 1774.6
+   }
+  ],
+  "Rom 8": [
+   {
+    "file": "bible_105_kjv_64kb.mp3",
+    "start": 1774.6,
+    "end": 2148.9
+   }
+  ],
+  "Rom 9": [
+   {
+    "file": "bible_105_kjv_64kb.mp3",
+    "start": 2148.9,
+    "end": 2451.8
+   }
+  ],
+  "Rom 10": [
+   {
+    "file": "bible_105_kjv_64kb.mp3",
+    "start": 2451.8,
+    "end": 2647.4
+   }
+  ],
+  "Rom 11": [
+   {
+    "file": "bible_105_kjv_64kb.mp3",
+    "start": 2647.4,
+    "end": 2995.5
+   }
+  ],
+  "Rom 12": [
+   {
+    "file": "bible_105_kjv_64kb.mp3",
+    "start": 2995.5,
+    "end": 3190.3
+   }
+  ],
+  "Rom 13": [
+   {
+    "file": "bible_105_kjv_64kb.mp3",
+    "start": 3190.3,
+    "end": 3358.1
+   }
+  ],
+  "Rom 14": [
+   {
+    "file": "bible_105_kjv_64kb.mp3",
+    "start": 3358.1,
+    "end": 3591
+   }
+  ],
+  "Rom 15": [
+   {
+    "file": "bible_105_kjv_64kb.mp3",
+    "start": 3591,
+    "end": 3908
+   }
+  ],
+  "Rom 16": [
+   {
+    "file": "bible_105_kjv_64kb.mp3",
+    "start": 3908,
+    "end": 4174.7
+   }
+  ],
+  "1Cor 1": [
+   {
+    "file": "bible_106_kjv_64kb.mp3",
+    "start": 15.6,
+    "end": 291.8
+   }
+  ],
+  "1Cor 2": [
+   {
+    "file": "bible_106_kjv_64kb.mp3",
+    "start": 291.8,
+    "end": 437.8
+   }
+  ],
+  "1Cor 3": [
+   {
+    "file": "bible_106_kjv_64kb.mp3",
+    "start": 437.8,
+    "end": 643.5
+   }
+  ],
+  "1Cor 4": [
+   {
+    "file": "bible_106_kjv_64kb.mp3",
+    "start": 643.5,
+    "end": 861.9
+   }
+  ],
+  "1Cor 5": [
+   {
+    "file": "bible_106_kjv_64kb.mp3",
+    "start": 861.9,
+    "end": 1001.1
+   }
+  ],
+  "1Cor 6": [
+   {
+    "file": "bible_106_kjv_64kb.mp3",
+    "start": 1001.1,
+    "end": 1197.6
+   }
+  ],
+  "1Cor 7": [
+   {
+    "file": "bible_106_kjv_64kb.mp3",
+    "start": 1197.6,
+    "end": 1611.7
+   }
+  ],
+  "1Cor 8": [
+   {
+    "file": "bible_106_kjv_64kb.mp3",
+    "start": 1611.7,
+    "end": 1737.9
+   }
+  ],
+  "1Cor 9": [
+   {
+    "file": "bible_106_kjv_64kb.mp3",
+    "start": 1737.9,
+    "end": 1999.9
+   }
+  ],
+  "1Cor 10": [
+   {
+    "file": "bible_106_kjv_64kb.mp3",
+    "start": 1999.9,
+    "end": 2276.3
+   }
+  ],
+  "1Cor 11": [
+   {
+    "file": "bible_106_kjv_64kb.mp3",
+    "start": 2276.3,
+    "end": 2563.2
+   }
+  ],
+  "1Cor 12": [
+   {
+    "file": "bible_106_kjv_64kb.mp3",
+    "start": 2563.2,
+    "end": 2833.9
+   }
+  ],
+  "1Cor 13": [
+   {
+    "file": "bible_106_kjv_64kb.mp3",
+    "start": 2833.9,
+    "end": 2976.7
+   }
+  ],
+  "1Cor 14": [
+   {
+    "file": "bible_106_kjv_64kb.mp3",
+    "start": 2976.7,
+    "end": 3354.8
+   }
+  ],
+  "1Cor 15": [
+   {
+    "file": "bible_106_kjv_64kb.mp3",
+    "start": 3354.8,
+    "end": 3850.8
+   }
+  ],
+  "1Cor 16": [
+   {
+    "file": "bible_106_kjv_64kb.mp3",
+    "start": 3850.8,
+    "end": 4053.1
+   }
+  ],
+  "2Cor 1": [
+   {
+    "file": "bible_107_kjv_64kb.mp3",
+    "start": 13.4,
+    "end": 273.8
+   }
+  ],
+  "2Cor 2": [
+   {
+    "file": "bible_107_kjv_64kb.mp3",
+    "start": 273.8,
+    "end": 444.1
+   }
+  ],
+  "2Cor 3": [
+   {
+    "file": "bible_107_kjv_64kb.mp3",
+    "start": 444.1,
+    "end": 626.9
+   }
+  ],
+  "2Cor 4": [
+   {
+    "file": "bible_107_kjv_64kb.mp3",
+    "start": 626.9,
+    "end": 825.3
+   }
+  ],
+  "2Cor 5": [
+   {
+    "file": "bible_107_kjv_64kb.mp3",
+    "start": 825.3,
+    "end": 1051.3
+   }
+  ],
+  "2Cor 6": [
+   {
+    "file": "bible_107_kjv_64kb.mp3",
+    "start": 1051.3,
+    "end": 1247.9
+   }
+  ],
+  "2Cor 7": [
+   {
+    "file": "bible_107_kjv_64kb.mp3",
+    "start": 1247.9,
+    "end": 1462.8
+   }
+  ],
+  "2Cor 8": [
+   {
+    "file": "bible_107_kjv_64kb.mp3",
+    "start": 1462.8,
+    "end": 1712.7
+   }
+  ],
+  "2Cor 9": [
+   {
+    "file": "bible_107_kjv_64kb.mp3",
+    "start": 1712.7,
+    "end": 1889.1
+   }
+  ],
+  "2Cor 10": [
+   {
+    "file": "bible_107_kjv_64kb.mp3",
+    "start": 1889.1,
+    "end": 2099.3
+   }
+  ],
+  "2Cor 11": [
+   {
+    "file": "bible_107_kjv_64kb.mp3",
+    "start": 2099.3,
+    "end": 2436.7
+   }
+  ],
+  "2Cor 12": [
+   {
+    "file": "bible_107_kjv_64kb.mp3",
+    "start": 2436.7,
+    "end": 2705.8
+   }
+  ],
+  "2Cor 13": [
+   {
+    "file": "bible_107_kjv_64kb.mp3",
+    "start": 2705.8,
+    "end": 2870.1
+   }
+  ],
+  "Gal 1": [
+   {
+    "file": "bible_108_kjv_64kb.mp3",
+    "start": 15.3,
+    "end": 218
+   }
+  ],
+  "Gal 2": [
+   {
+    "file": "bible_108_kjv_64kb.mp3",
+    "start": 218,
+    "end": 471.5
+   }
+  ],
+  "Gal 3": [
+   {
+    "file": "bible_108_kjv_64kb.mp3",
+    "start": 471.5,
+    "end": 747.4
+   }
+  ],
+  "Gal 4": [
+   {
+    "file": "bible_108_kjv_64kb.mp3",
+    "start": 747.4,
+    "end": 1018.9
+   }
+  ],
+  "Gal 5": [
+   {
+    "file": "bible_108_kjv_64kb.mp3",
+    "start": 1018.9,
+    "end": 1235.4
+   }
+  ],
+  "Gal 6": [
+   {
+    "file": "bible_108_kjv_64kb.mp3",
+    "start": 1235.4,
+    "end": 1416.6
+   }
+  ],
+  "Eph 1": [
+   {
+    "file": "bible_109_kjv_64kb.mp3",
+    "start": 15.4,
+    "end": 226
+   }
+  ],
+  "Eph 2": [
+   {
+    "file": "bible_109_kjv_64kb.mp3",
+    "start": 226,
+    "end": 429.9
+   }
+  ],
+  "Eph 3": [
+   {
+    "file": "bible_109_kjv_64kb.mp3",
+    "start": 429.9,
+    "end": 608.3
+   }
+  ],
+  "Eph 4": [
+   {
+    "file": "bible_109_kjv_64kb.mp3",
+    "start": 608.3,
+    "end": 895.4
+   }
+  ],
+  "Eph 5": [
+   {
+    "file": "bible_109_kjv_64kb.mp3",
+    "start": 895.4,
+    "end": 1155.5
+   }
+  ],
+  "Eph 6": [
+   {
+    "file": "bible_109_kjv_64kb.mp3",
+    "start": 1155.5,
+    "end": 1376.7
+   }
+  ],
+  "Phil 1": [
+   {
+    "file": "bible_110_kjv_64kb.mp3",
+    "start": 14.2,
+    "end": 299.7
+   }
+  ],
+  "Phil 2": [
+   {
+    "file": "bible_110_kjv_64kb.mp3",
+    "start": 299.7,
+    "end": 559.1
+   }
+  ],
+  "Phil 3": [
+   {
+    "file": "bible_110_kjv_64kb.mp3",
+    "start": 559.1,
+    "end": 782
+   }
+  ],
+  "Phil 4": [
+   {
+    "file": "bible_110_kjv_64kb.mp3",
+    "start": 782,
+    "end": 1031.1
+   }
+  ],
+  "Col 1": [
+   {
+    "file": "bible_111_kjv_64kb.mp3",
+    "start": 16.2,
+    "end": 283.4
+   }
+  ],
+  "Col 2": [
+   {
+    "file": "bible_111_kjv_64kb.mp3",
+    "start": 283.4,
+    "end": 499.4
+   }
+  ],
+  "Col 3": [
+   {
+    "file": "bible_111_kjv_64kb.mp3",
+    "start": 499.4,
+    "end": 720.2
+   }
+  ],
+  "Col 4": [
+   {
+    "file": "bible_111_kjv_64kb.mp3",
+    "start": 720.2,
+    "end": 896.9
+   }
+  ],
+  "1Thess 1": [
+   {
+    "file": "bible_112_kjv_64kb.mp3",
+    "start": 14.8,
+    "end": 124.1
+   }
+  ],
+  "1Thess 2": [
+   {
+    "file": "bible_112_kjv_64kb.mp3",
+    "start": 124.1,
+    "end": 325.9
+   }
+  ],
+  "1Thess 3": [
+   {
+    "file": "bible_112_kjv_64kb.mp3",
+    "start": 325.9,
+    "end": 452
+   }
+  ],
+  "1Thess 4": [
+   {
+    "file": "bible_112_kjv_64kb.mp3",
+    "start": 452,
+    "end": 621.8
+   }
+  ],
+  "1Thess 5": [
+   {
+    "file": "bible_112_kjv_64kb.mp3",
+    "start": 621.8,
+    "end": 830.7
+   }
+  ],
+  "2Thess 1": [
+   {
+    "file": "bible_113_kjv_64kb.mp3",
+    "start": 15.8,
+    "end": 133.8
+   }
+  ],
+  "2Thess 2": [
+   {
+    "file": "bible_113_kjv_64kb.mp3",
+    "start": 133.8,
+    "end": 305.8
+   }
+  ],
+  "2Thess 3": [
+   {
+    "file": "bible_113_kjv_64kb.mp3",
+    "start": 305.8,
+    "end": 475.1
+   }
+  ],
+  "1Tim 1": [
+   {
+    "file": "bible_114_kjv_64kb.mp3",
+    "start": 16.1,
+    "end": 225.7
+   }
+  ],
+  "1Tim 2": [
+   {
+    "file": "bible_114_kjv_64kb.mp3",
+    "start": 225.7,
+    "end": 344.1
+   }
+  ],
+  "1Tim 3": [
+   {
+    "file": "bible_114_kjv_64kb.mp3",
+    "start": 344.1,
+    "end": 495.2
+   }
+  ],
+  "1Tim 4": [
+   {
+    "file": "bible_114_kjv_64kb.mp3",
+    "start": 495.2,
+    "end": 640.8
+   }
+  ],
+  "1Tim 5": [
+   {
+    "file": "bible_114_kjv_64kb.mp3",
+    "start": 640.8,
+    "end": 853.6
+   }
+  ],
+  "1Tim 6": [
+   {
+    "file": "bible_114_kjv_64kb.mp3",
+    "start": 853.6,
+    "end": 1099.6
+   }
+  ],
+  "2Tim 1": [
+   {
+    "file": "bible_115_kjv_64kb.mp3",
+    "start": 12.7,
+    "end": 188.9
+   }
+  ],
+  "2Tim 2": [
+   {
+    "file": "bible_115_kjv_64kb.mp3",
+    "start": 188.9,
+    "end": 415.9
+   }
+  ],
+  "2Tim 3": [
+   {
+    "file": "bible_115_kjv_64kb.mp3",
+    "start": 415.9,
+    "end": 579.4
+   }
+  ],
+  "2Tim 4": [
+   {
+    "file": "bible_115_kjv_64kb.mp3",
+    "start": 579.4,
+    "end": 738.1
+   }
+  ],
+  "Titus 1": [
+   {
+    "file": "bible_116_kjv_64kb.mp3",
+    "start": 14.5,
+    "end": 164.2
+   }
+  ],
+  "Titus 2": [
+   {
+    "file": "bible_116_kjv_64kb.mp3",
+    "start": 164.2,
+    "end": 290.1
+   }
+  ],
+  "Titus 3": [
+   {
+    "file": "bible_116_kjv_64kb.mp3",
+    "start": 290.1,
+    "end": 438.7
+   }
+  ],
+  "Phlm 1": [
+   {
+    "file": "bible_117_kjv_64kb.mp3",
+    "start": 13.3,
+    "end": 210.3
+   }
+  ],
+  "Heb 1": [
+   {
+    "file": "bible_118_kjv_64kb.mp3",
+    "start": 11.9,
+    "end": 171.2
+   }
+  ],
+  "Heb 2": [
+   {
+    "file": "bible_118_kjv_64kb.mp3",
+    "start": 171.2,
+    "end": 379.2
+   }
+  ],
+  "Heb 3": [
+   {
+    "file": "bible_118_kjv_64kb.mp3",
+    "start": 379.2,
+    "end": 547
+   }
+  ],
+  "Heb 4": [
+   {
+    "file": "bible_118_kjv_64kb.mp3",
+    "start": 547,
+    "end": 724.4
+   }
+  ],
+  "Heb 5": [
+   {
+    "file": "bible_118_kjv_64kb.mp3",
+    "start": 724.4,
+    "end": 865.6
+   }
+  ],
+  "Heb 6": [
+   {
+    "file": "bible_118_kjv_64kb.mp3",
+    "start": 865.6,
+    "end": 1053.2
+   }
+  ],
+  "Heb 7": [
+   {
+    "file": "bible_118_kjv_64kb.mp3",
+    "start": 1053.2,
+    "end": 1317.2
+   }
+  ],
+  "Heb 8": [
+   {
+    "file": "bible_118_kjv_64kb.mp3",
+    "start": 1317.2,
+    "end": 1472.1
+   }
+  ],
+  "Heb 9": [
+   {
+    "file": "bible_118_kjv_64kb.mp3",
+    "start": 1472.1,
+    "end": 1761.3
+   }
+  ],
+  "Heb 10": [
+   {
+    "file": "bible_118_kjv_64kb.mp3",
+    "start": 1761.3,
+    "end": 2093.8
+   }
+  ],
+  "Heb 11": [
+   {
+    "file": "bible_118_kjv_64kb.mp3",
+    "start": 2093.8,
+    "end": 2509.7
+   }
+  ],
+  "Heb 12": [
+   {
+    "file": "bible_118_kjv_64kb.mp3",
+    "start": 2509.7,
+    "end": 2815.1
+   }
+  ],
+  "Heb 13": [
+   {
+    "file": "bible_118_kjv_64kb.mp3",
+    "start": 2815.1,
+    "end": 3037.8
+   }
+  ],
+  "Jas 1": [
+   {
+    "file": "bible_119_kjv_64kb.mp3",
+    "start": 14.9,
+    "end": 239
+   }
+  ],
+  "Jas 2": [
+   {
+    "file": "bible_119_kjv_64kb.mp3",
+    "start": 239,
+    "end": 455.2
+   }
+  ],
+  "Jas 3": [
+   {
+    "file": "bible_119_kjv_64kb.mp3",
+    "start": 455.2,
+    "end": 619.7
+   }
+  ],
+  "Jas 4": [
+   {
+    "file": "bible_119_kjv_64kb.mp3",
+    "start": 619.7,
+    "end": 777.6
+   }
+  ],
+  "Jas 5": [
+   {
+    "file": "bible_119_kjv_64kb.mp3",
+    "start": 777.6,
+    "end": 989.5
+   }
+  ],
+  "1Pet 1": [
+   {
+    "file": "bible_120_kjv_64kb.mp3",
+    "start": 14.9,
+    "end": 265.2
+   }
+  ],
+  "1Pet 2": [
+   {
+    "file": "bible_120_kjv_64kb.mp3",
+    "start": 265.2,
+    "end": 523.1
+   }
+  ],
+  "1Pet 3": [
+   {
+    "file": "bible_120_kjv_64kb.mp3",
+    "start": 523.1,
+    "end": 764.4
+   }
+  ],
+  "1Pet 4": [
+   {
+    "file": "bible_120_kjv_64kb.mp3",
+    "start": 764.4,
+    "end": 964.1
+   }
+  ],
+  "1Pet 5": [
+   {
+    "file": "bible_120_kjv_64kb.mp3",
+    "start": 964.1,
+    "end": 1114.7
+   }
+  ],
+  "2Pet 1": [
+   {
+    "file": "bible_121_kjv_64kb.mp3",
+    "start": 14.7,
+    "end": 216.6
+   }
+  ],
+  "2Pet 2": [
+   {
+    "file": "bible_121_kjv_64kb.mp3",
+    "start": 216.6,
+    "end": 447.8
+   }
+  ],
+  "2Pet 3": [
+   {
+    "file": "bible_121_kjv_64kb.mp3",
+    "start": 447.8,
+    "end": 662.4
+   }
+  ],
+  "1John 1": [
+   {
+    "file": "bible_122_kjv_64kb.mp3",
+    "start": 5.3,
+    "end": 117.2
+   }
+  ],
+  "1John 2": [
+   {
+    "file": "bible_122_kjv_64kb.mp3",
+    "start": 117.2,
+    "end": 435.5
+   }
+  ],
+  "1John 3": [
+   {
+    "file": "bible_122_kjv_64kb.mp3",
+    "start": 435.5,
+    "end": 690.6
+   }
+  ],
+  "1John 4": [
+   {
+    "file": "bible_122_kjv_64kb.mp3",
+    "start": 690.6,
+    "end": 920.6
+   }
+  ],
+  "1John 5": [
+   {
+    "file": "bible_122_kjv_64kb.mp3",
+    "start": 920.6,
+    "end": 1165
+   }
+  ],
+  "2John 1": [
+   {
+    "file": "bible_123_kjv_64kb.mp3",
+    "start": 14.6,
+    "end": 161.3
+   }
+  ],
+  "3John 1": [
+   {
+    "file": "bible_124_kjv_64kb.mp3",
+    "start": 16,
+    "end": 158.1
+   }
+  ],
+  "Jude 1": [
+   {
+    "file": "bible_125_kjv_64kb.mp3",
+    "start": 15.1,
+    "end": 305.4
+   }
+  ],
+  "Rev 1": [
+   {
+    "file": "bible_126_kjv_64kb.mp3",
+    "start": 17,
+    "end": 298
+   }
+  ],
+  "Rev 2": [
+   {
+    "file": "bible_126_kjv_64kb.mp3",
+    "start": 298,
+    "end": 664.6
+   }
+  ],
+  "Rev 3": [
+   {
+    "file": "bible_126_kjv_64kb.mp3",
+    "start": 664.6,
+    "end": 977.2
+   }
+  ],
+  "Rev 4": [
+   {
+    "file": "bible_126_kjv_64kb.mp3",
+    "start": 977.2,
+    "end": 1134.5
+   }
+  ],
+  "Rev 5": [
+   {
+    "file": "bible_126_kjv_64kb.mp3",
+    "start": 1134.5,
+    "end": 1326.1
+   }
+  ],
+  "Rev 6": [
+   {
+    "file": "bible_126_kjv_64kb.mp3",
+    "start": 1326.1,
+    "end": 1541.9
+   }
+  ],
+  "Rev 7": [
+   {
+    "file": "bible_126_kjv_64kb.mp3",
+    "start": 1541.9,
+    "end": 1757.4
+   }
+  ],
+  "Rev 8": [
+   {
+    "file": "bible_126_kjv_64kb.mp3",
+    "start": 1757.4,
+    "end": 1930.3
+   }
+  ],
+  "Rev 9": [
+   {
+    "file": "bible_126_kjv_64kb.mp3",
+    "start": 1930.3,
+    "end": 2176.4
+   }
+  ],
+  "Rev 10": [
+   {
+    "file": "bible_126_kjv_64kb.mp3",
+    "start": 2176.4,
+    "end": 2315.1
+   }
+  ],
+  "Rev 11": [
+   {
+    "file": "bible_126_kjv_64kb.mp3",
+    "start": 2315.1,
+    "end": 2584
+   }
+  ],
+  "Rev 12": [
+   {
+    "file": "bible_126_kjv_64kb.mp3",
+    "start": 2584,
+    "end": 2805.4
+   }
+  ],
+  "Rev 13": [
+   {
+    "file": "bible_126_kjv_64kb.mp3",
+    "start": 2805.4,
+    "end": 3041
+   }
+  ],
+  "Rev 14": [
+   {
+    "file": "bible_126_kjv_64kb.mp3",
+    "start": 3041,
+    "end": 3312.6
+   }
+  ],
+  "Rev 15": [
+   {
+    "file": "bible_126_kjv_64kb.mp3",
+    "start": 3312.6,
+    "end": 3425.4
+   }
+  ],
+  "Rev 16": [
+   {
+    "file": "bible_126_kjv_64kb.mp3",
+    "start": 3425.4,
+    "end": 3674.7
+   }
+  ],
+  "Rev 17": [
+   {
+    "file": "bible_126_kjv_64kb.mp3",
+    "start": 3674.7,
+    "end": 3926.7
+   }
+  ],
+  "Rev 18": [
+   {
+    "file": "bible_127_kjv_64kb.mp3",
+    "start": 16.4,
+    "end": 354.5
+   }
+  ],
+  "Rev 19": [
+   {
+    "file": "bible_127_kjv_64kb.mp3",
+    "start": 354.5,
+    "end": 652.6
+   }
+  ],
+  "Rev 20": [
+   {
+    "file": "bible_127_kjv_64kb.mp3",
+    "start": 652.6,
+    "end": 857.5
+   }
+  ],
+  "Rev 21": [
+   {
+    "file": "bible_127_kjv_64kb.mp3",
+    "start": 857.5,
+    "end": 1214.7
+   }
+  ],
+  "Rev 22": [
+   {
+    "file": "bible_127_kjv_64kb.mp3",
+    "start": 1214.7,
+    "end": 1499.1
+   }
+  ]
+ }
+}

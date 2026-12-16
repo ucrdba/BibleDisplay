@@ -346,6 +346,10 @@ export function HelpPanel({ version, onClose }: Props) {
             off starts again.
           </li>
           <li>
+            The LibriVox reading leaves out Exodus 22, 2 Chronicles 4 and 8, and Job 14. For those the bar says so, and
+            Auto-continue stops there; a recording of your own still plays.
+          </li>
+          <li>
             <strong>My recordings</strong>: choose a folder of chapter recordings you own, one MP3 per chapter, named like{' '}
             <code>Genesis 01.mp3</code>, <code>Psalm 023.mp3</code> or <code>Jude.mp3</code>, and give them a name, such as
             Scourby. Files that could not be matched to a chapter are listed there.
