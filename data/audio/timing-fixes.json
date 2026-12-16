@@ -1,1 +1,51 @@
-{}
+{
+ "Song 2": [
+  {
+   "file": "bible_061_kjv_64kb.mp3",
+   "start": 179.4,
+   "end": 353.7
+  }
+ ],
+ "Song 3": [
+  {
+   "file": "bible_061_kjv_64kb.mp3",
+   "start": 353.7,
+   "end": 481.6
+  }
+ ],
+ "Mic 6": [
+  {
+   "file": "bible_084_kjv_64kb.mp3",
+   "start": 958.1,
+   "end": 1157.7
+  }
+ ],
+ "Mic 7": [
+  {
+   "file": "bible_084_kjv_64kb.mp3",
+   "start": 1157.7,
+   "end": 1426.5
+  }
+ ],
+ "Mal 1": [
+  {
+   "file": "bible_090_kjv_64kb.mp3",
+   "start": 16.3,
+   "end": 227.9
+  }
+ ],
+ "2Tim 2": [
+  {
+   "file": "bible_115_kjv_64kb.mp3",
+   "start": 188.9,
+   "end": 415.9
+  }
+ ],
+ "2Tim 3": [
+  {
+   "file": "bible_115_kjv_64kb.mp3",
+   "start": 415.9,
+   "end": 579.4
+  }
+ ]
+}
