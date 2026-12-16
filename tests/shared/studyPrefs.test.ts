@@ -12,6 +12,7 @@ describe('normalizeStudyPrefs', () => {
   it('keeps good values', () => {
     const prefs = {
       theme: 'dark', view: 'selected', text: { font: 'Arial', size: 24, numbers: false, layout: 'paragraph' }, chapter: { bookId: 43, chapter: 3 }, map: null, front: 'text', follow: false,
+      clicks: { crossRef: 'add', search: 'add', browse: 'add' },
     }
     expect(normalizeStudyPrefs(prefs)).toEqual(prefs)
   })
@@ -19,6 +20,18 @@ describe('normalizeStudyPrefs', () => {
   it('keeps the text size within limits', () => {
     expect(normalizeStudyPrefs({ text: { size: 500 } }).text.size).toBe(60)
     expect(normalizeStudyPrefs({ text: { size: 1 } }).text.size).toBe(10)
+  })
+})
+
+describe('normalizeStudyPrefs: click choices', () => {
+  it('fills in missing or bad click choices one by one', () => {
+    expect(normalizeStudyPrefs({}).clicks).toEqual({ crossRef: 'show', search: 'show', browse: 'only' })
+    expect(normalizeStudyPrefs({ clicks: 'add' }).clicks).toEqual({ crossRef: 'show', search: 'show', browse: 'only' })
+    expect(normalizeStudyPrefs({ clicks: { crossRef: 'add', search: 'nope', browse: 'show' } }).clicks).toEqual({
+      crossRef: 'add',
+      search: 'show',
+      browse: 'only',
+    })
   })
 })
 

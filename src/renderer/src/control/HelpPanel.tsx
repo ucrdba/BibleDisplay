@@ -304,6 +304,24 @@ export function HelpPanel({ version, onClose }: Props) {
           and appears in a band under them, with the word tinted.
         </p>
 
+        <h3>Cross-references</h3>
+        <p>
+          The <strong>Cross-references</strong> section lists verses related to the verse whose number you last clicked (or the
+          first verse you showed). They are ranked by the votes of OpenBible.info&apos;s users, so the strongest links come first; the
+          first 10 are listed and <strong>Show all</strong> lists the rest.
+        </p>
+        <ul>
+          <li>
+            Click a reference to show it instead of the selected verses, the way a search result is shown. With Follow on it goes
+            to the display at once; the list stays on the verse you started from.
+          </li>
+          <li>
+            <strong>+</strong> adds it to the selection, so you can present it next to the verse you started from. In{' '}
+            <strong>Settings</strong> you can make a click add it instead; the <strong>+</strong> buttons are then hidden.
+          </li>
+        </ul>
+        <p className="muted">Cross references: OpenBible.info, licensed under CC BY 4.0.</p>
+
         <h3>Maps</h3>
         <p>
           The <strong>Maps</strong> section in the Study column has 81 Bible maps. While you read a chapter that has maps,
@@ -391,6 +409,28 @@ export function HelpPanel({ version, onClose }: Props) {
           <strong>Large print</strong>, with Jesus' words in red, and can include Strong's numbers after the words.
           Nothing on the display changes while you export.
         </p>
+
+        <h3>Settings</h3>
+        <p>
+          <strong>Settings</strong> (top row) chooses what a click does. Every change is saved at once.
+        </p>
+        <ul>
+          <li>
+            <strong>A cross-reference</strong> and <strong>a search result</strong>: <strong>Show it instead</strong> (the
+            selection becomes what you clicked) or <strong>Add it to the selection</strong>.
+          </li>
+          <li>
+            <strong>A verse in Browse</strong>: <strong>Select only that verse</strong> or{' '}
+            <strong>Add it to the selection</strong>. With Add, Shift+click adds the range too; Ctrl+click works as before.
+          </li>
+          <li>
+            In Add mode, a plain click on something already selected never removes it; use ✕ beside a passage in the list above the
+            text, or Ctrl+click a verse.
+          </li>
+          <li>
+            <strong>Go on to the next chapter when one ends</strong> is the same choice as in Audio settings.
+          </li>
+        </ul>
 
         <h3>Text style</h3>
         <p>

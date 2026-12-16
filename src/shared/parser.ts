@@ -1,5 +1,6 @@
+import { bookById } from './books'
 import { resolveBook, type BookMatch } from './resolve'
-import type { BibleIndex, Book, ParseResult, RefError, RefGroup } from './types'
+import type { BibleIndex, Book, ParseResult, RefError, RefGroup, VerseSpan } from './types'
 
 // book text (lazy), then chapter[:verse][-chapter-or-verse[:verse] | ..]
 // A trailing ".." means "through the end of the chapter".
@@ -75,6 +76,11 @@ function formatLabel(book: Book, sc: number, sv: number, ec: number, ev: number,
   if (whole) return sc === ec ? `${book.name} ${sc}` : `${book.name} ${sc}-${ec}`
   if (sc === ec) return sv === ev ? `${book.name} ${sc}:${sv}` : `${book.name} ${sc}:${sv}-${ev}`
   return `${book.name} ${sc}:${sv}-${ec}:${ev}`
+}
+
+/** The usual reference label for a passage: "Romans 5:8", "1 John 4:9-10", "Matthew 5:48-6:1". */
+export function spanLabel(s: VerseSpan): string {
+  return formatLabel(bookById(s.bookId), s.startChapter, s.startVerse, s.endChapter, s.endVerse, false)
 }
 
 function validate(book: Book, sc: number, sv: number, ec: number, ev: number, index: BibleIndex): string | null {

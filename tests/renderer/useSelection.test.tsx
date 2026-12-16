@@ -79,4 +79,30 @@ describe('useSelection', () => {
     expect(labels(h)).toEqual(['John 3:16-17'])
     expect(h.current.error).toBeNull()
   })
+
+  it('adds a passage at the end, once', async () => {
+    fakeControlApi()
+    const h = renderHook(() => useSelection(index))
+    await settle(() => h.current.pick(john(16), plain))
+    const rom = { bookId: 45, startChapter: 5, startVerse: 8, endChapter: 5, endVerse: 8, whole: false }
+    let text = ''
+    await settle(() => (text = h.current.add(rom)))
+    expect(text).toBe('Joh 3:16, Rom 5:8')
+    expect(labels(h)).toEqual(['John 3:16', 'Romans 5:8'])
+    await settle(() => (text = h.current.add(rom)))
+    expect(text).toBe('Joh 3:16, Rom 5:8')
+    expect(labels(h)).toEqual(['John 3:16', 'Romans 5:8'])
+  })
+
+  it('a pick that adds keeps the earlier verses', async () => {
+    fakeControlApi()
+    const h = renderHook(() => useSelection(index))
+    let text = ''
+    await settle(() => {
+      h.current.pick(john(16), plain)
+      text = h.current.pick(john(5, 1), plain, true)
+    })
+    expect(text).toBe('Joh 3:16, Joh 1:5')
+    expect(labels(h)).toEqual(['John 3:16', 'John 1:5'])
+  })
 })

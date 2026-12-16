@@ -58,6 +58,7 @@ const PANEL_KEYS: Record<PanelName, string> = {
   search: 'searchSectionCollapsed',
   lists: 'listsSectionCollapsed',
   strongs: 'strongsSectionCollapsed',
+  crossrefs: 'crossrefsSectionCollapsed',
   display: 'displaySectionCollapsed',
   maps: 'mapsSectionCollapsed',
 }

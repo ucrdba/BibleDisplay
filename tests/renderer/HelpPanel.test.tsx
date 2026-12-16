@@ -89,6 +89,11 @@ describe('HelpPanel', () => {
     expect(out).toContain('Click a word in the reading pane')
   })
 
+  it('explains cross-references', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
+    for (const text of ['Cross-references', 'OpenBible.info', 'CC BY', 'votes', 'Show all']) expect(out).toContain(text)
+  })
+
   it('explains the reading pane, the two looks and text style', () => {
     const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
     for (const text of ['<h3>Reading</h3>', 'Selected verses', 'Click a verse number', '<strong>Dark</strong>', '<h3>Text style</h3>', 'Display on']) {
@@ -125,5 +130,13 @@ describe('HelpPanel', () => {
   it('names the chapters the LibriVox reading leaves out', () => {
     const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
     expect(out).toContain('leaves out Exodus 22, 2 Chronicles 4 and 8, and Job 14')
+  })
+
+  it('explains Settings and what a cross-reference click does', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
+    for (const text of ['<h3>Settings</h3>', 'Show it instead', 'Add it to the selection', 'Select only that verse', 'Go on to the next chapter']) {
+      expect(out).toContain(text)
+    }
+    expect(out).not.toContain('That never changes the selection or the display')
   })
 })

@@ -1119,3 +1119,89 @@ input[type='color'] {
   display: block;
   margin-top: 12px;
 }
+
+.crossrefs__title {
+  margin: 0 0 6px;
+  font-size: 14px;
+}
+
+.crossrefs__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crossrefs__item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.crossrefs__open {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+  gap: 6px;
+  padding: 3px 4px;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.crossrefs__open:hover,
+.crossrefs__open:focus-visible {
+  background: var(--hover);
+}
+
+.crossrefs__ref {
+  flex-shrink: 0;
+  font-weight: 600;
+}
+
+.crossrefs__text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+}
+
+.crossrefs__more {
+  margin-top: 4px;
+}
+
+.crossrefs__credit {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+.settings h3 {
+  margin: 16px 0 6px;
+}
+
+.settings__group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin: 0 0 8px;
+  padding: 0;
+  border: none;
+}
+
+.settings__group legend {
+  width: 100%;
+  padding: 0;
+  font-weight: 600;
+}
+
+.settings__check {
+  display: block;
+}
+
+.settings__actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 16px;
+}

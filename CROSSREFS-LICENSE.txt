@@ -1,0 +1,7 @@
+Bible Display — cross-references
+
+Cross references from OpenBible.info (https://www.openbible.info/labs/cross-references/),
+licensed under CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/).
+
+Bible Display ranks them by OpenBible.info's vote counts and leaves out references with no
+positive votes, references to verses not in the KJV, and ranges that run into another book.

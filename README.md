@@ -6,7 +6,7 @@ Read, search and study the KJV Bible in one window, and show verses on a second 
 
 ### The window
 
-- **Find** (left) has **Browse**, **Search** and **Lists**. The middle is for reading. **Study** (right) has **Strong's**. Click a section's name to open or close it; **«** and **»** fold a whole column away.
+- **Find** (left) has **Browse**, **Search** and **Lists**. The middle is for reading. **Study** (right) has **Strong's** and **Cross-references**. Click a section's name to open or close it; **«** and **»** fold a whole column away.
 - **Chapter** shows the whole chapter with the selected verses marked; **Selected verses** shows only those. **‹** and **›** open the chapters before and after. Moving around never changes the selection.
 - The selected passages are listed above the text: click one to go to it, **✕** to remove it. Click a verse number to select it (**Ctrl+click** adds or removes, **Shift+click** selects a range).
 - **Dark** / **Light** changes the look of this window. **Text style** sets the reading text, and separately the fonts, colors and monitor of the display.
@@ -28,6 +28,8 @@ Read, search and study the KJV Bible in one window, and show verses on a second 
 ### Studying
 
 - Strong's: click a word in the text to see its Strong's Hebrew or Greek entry; click H/G numbers in an entry to follow them, and **Back** to return.
+- **Cross-references**: the verses related to the verse you last clicked or showed, ranked by OpenBible.info's votes. Click one to show it (with Follow on it goes to the display); **+** adds it to the selection (or, if Settings makes a click add it, the click does and **+** is hidden). See `CROSSREFS-LICENSE.txt`.
+- **Settings** (top row): choose whether clicking a cross-reference, a search result or a verse in Browse replaces the selection or adds to it (in Browse, Shift+click then adds the range too), and whether the audio goes on to the next chapter.
 - **Maps**: 81 Bible maps (Biblica Open Bible Maps and G. A. Smith's 1915 atlas). The maps for the chapter you are reading are listed first; open one in a tab, zoom and drag, and send it to the display. See `MAPS-LICENSE.txt` for their terms. To rebuild the map pictures: `npm run import-maps`.
 - Highlight: drag across words, then pick a color in the toolbar that pops up. **Remove highlight** clears the selected part.
 - Right-click the text to **Save verse list…** (re-importable), **Save verse text…** (full text), **Print…**, **Add to Recent**, or **Clear** the selected verses.
@@ -86,3 +88,7 @@ Corrections go in `data/audio/timing-fixes.json`. `npm run check-audio` checks b
 - `strongsgreek.xml` — from https://raw.githubusercontent.com/openscriptures/strongs/master/greek/StrongsGreekDictionaryXML_1.4.zip
 
 Use these XML files, not Open Scriptures' JSON versions (those carry a CC-BY-SA license).
+
+`resources/bible.db` also holds cross-references from OpenBible.info (CC BY 4.0). To rebuild them, download
+https://a.openbible.info/data/cross-references.zip, unpack `cross_references.txt` into `data/source/crossrefs/`, and run
+`npm run import-crossrefs`. `npm run check-crossrefs` checks them (`npm run dist` runs it).

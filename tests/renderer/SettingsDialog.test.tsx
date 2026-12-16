@@ -1,0 +1,75 @@
+// @vitest-environment jsdom
+import { act } from 'react'
+import { createRoot, type Root } from 'react-dom/client'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { SettingsDialog } from '../../src/renderer/src/control/SettingsDialog'
+import type { ClickPrefs } from '../../src/shared/studyPrefs'
+
+let root: Root
+let host: HTMLDivElement
+const onClicks = vi.fn()
+const onAutoContinue = vi.fn()
+const onClose = vi.fn()
+const DEFAULTS: ClickPrefs = { crossRef: 'show', search: 'show', browse: 'only' }
+
+function render(clicks = DEFAULTS, autoContinue = false) {
+  act(() =>
+    root.render(<SettingsDialog clicks={clicks} autoContinue={autoContinue} onClicks={onClicks} onAutoContinue={onAutoContinue} onClose={onClose} />),
+  )
+}
+const radio = (group: string, label: string) =>
+  [...host.querySelectorAll<HTMLLabelElement>(`fieldset[aria-label="${group}"] label`)].find(l => l.textContent?.trim() === label)!
+    .querySelector('input')!
+const click = (el: Element) => act(() => void el.dispatchEvent(new MouseEvent('click', { bubbles: true })))
+
+beforeEach(() => {
+  ;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true
+  host = document.body.appendChild(document.createElement('div'))
+  root = createRoot(host)
+  for (const f of [onClicks, onAutoContinue, onClose]) f.mockClear()
+})
+
+afterEach(() => {
+  act(() => root.unmount())
+  host.remove()
+})
+
+describe('SettingsDialog', () => {
+  it('is a dialog titled Settings with both headings', () => {
+    render()
+    expect(host.querySelector('[role="dialog"]')!.getAttribute('aria-label')).toBe('Settings')
+    expect(host.querySelector('h2')!.textContent).toBe('Settings')
+    expect([...host.querySelectorAll('h3')].map(h => h.textContent)).toEqual(['When I click…', 'Audio'])
+  })
+
+  it('shows the choices it is given', () => {
+    render({ crossRef: 'add', search: 'show', browse: 'add' }, true)
+    expect(radio('A cross-reference', 'Add it to the selection').checked).toBe(true)
+    expect(radio('A search result', 'Show it instead').checked).toBe(true)
+    expect(radio('A verse in Browse', 'Add it to the selection').checked).toBe(true)
+    expect(host.querySelector<HTMLInputElement>('input[type="checkbox"]')!.checked).toBe(true)
+  })
+
+  it('reports each change', () => {
+    render()
+    click(radio('A cross-reference', 'Add it to the selection'))
+    expect(onClicks).toHaveBeenLastCalledWith({ ...DEFAULTS, crossRef: 'add' })
+    click(radio('A search result', 'Add it to the selection'))
+    expect(onClicks).toHaveBeenLastCalledWith({ ...DEFAULTS, search: 'add' })
+    click(radio('A verse in Browse', 'Add it to the selection'))
+    expect(onClicks).toHaveBeenLastCalledWith({ ...DEFAULTS, browse: 'add' })
+    render({ ...DEFAULTS, browse: 'add' })
+    click(radio('A verse in Browse', 'Select only that verse'))
+    expect(onClicks).toHaveBeenLastCalledWith(DEFAULTS)
+    click(host.querySelector('input[type="checkbox"]')!)
+    expect(onAutoContinue).toHaveBeenCalledWith(true)
+  })
+
+  it('closes with Close or Esc', () => {
+    render()
+    click([...host.querySelectorAll('button')].find(b => b.textContent === 'Close')!)
+    expect(onClose).toHaveBeenCalledTimes(1)
+    act(() => void window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
+    expect(onClose).toHaveBeenCalledTimes(2)
+  })
+})

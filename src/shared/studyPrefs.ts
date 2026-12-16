@@ -22,6 +22,13 @@ export interface ReadingText {
   layout: 'paragraph' | 'lines'
 }
 
+/** What a click does: replace the selection (show / only) or add to it. */
+export interface ClickPrefs {
+  crossRef: 'show' | 'add'
+  search: 'show' | 'add'
+  browse: 'only' | 'add'
+}
+
 /** Study window choices kept between sessions. */
 export interface StudyPrefs {
   theme: Theme
@@ -32,6 +39,8 @@ export interface StudyPrefs {
   front: ReadingFront
   /** Send every change to the display at once while presenting. */
   follow: boolean
+  /** What clicks on cross-references, search results and Browse verses do. */
+  clicks: ClickPrefs
 }
 
 export const READING_SIZE_MIN = 10
@@ -46,6 +55,7 @@ export const DEFAULT_STUDY_PREFS: StudyPrefs = {
   map: null,
   front: 'text',
   follow: true,
+  clicks: { crossRef: 'show', search: 'show', browse: 'only' },
 }
 
 const clampSize = (n: number) => Math.min(READING_SIZE_MAX, Math.max(READING_SIZE_MIN, Math.round(n)))
@@ -60,6 +70,7 @@ export function normalizeStudyPrefs(raw: unknown): StudyPrefs {
   const r = obj(raw)
   const t = obj(r.text)
   const m = obj(r.map)
+  const c = obj(r.clicks)
   const view = normalizeMapView(m.view)
   const map = typeof m.id === 'string' && m.id !== '' && view ? { id: m.id, view } : null
   return {
@@ -75,5 +86,10 @@ export function normalizeStudyPrefs(raw: unknown): StudyPrefs {
     map,
     front: map && r.front === 'map' ? 'map' : 'text',
     follow: typeof r.follow === 'boolean' ? r.follow : D.follow,
+    clicks: {
+      crossRef: c.crossRef === 'add' ? 'add' : 'show',
+      search: c.search === 'add' ? 'add' : 'show',
+      browse: c.browse === 'add' ? 'add' : 'only',
+    },
   }
 }

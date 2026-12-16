@@ -1,5 +1,7 @@
 import Database from 'better-sqlite3'
 import { existsSync } from 'node:fs'
+import type { CrossRef } from '../shared/crossRefs'
+import type { VerseRef } from '../shared/pickerSelection'
 import type { VerseRow } from '../shared/search'
 import type { BibleVerse, Span, StrongsEntry, StrongsSpan, VerseCounts, VerseSpan } from '../shared/types'
 
@@ -13,7 +15,11 @@ export class BibleDbError extends Error {
 const key = (chapter: number, verse: number) => chapter * 1000 + verse
 
 export class BibleDb {
-  private constructor(private readonly db: Database.Database, readonly hasStrongs: boolean) {}
+  private constructor(
+    private readonly db: Database.Database,
+    readonly hasStrongs: boolean,
+    readonly hasCrossRefs: boolean,
+  ) {}
 
   static open(path: string): BibleDb {
     if (!existsSync(path)) throw new BibleDbError(`Bible database not found: ${path}`)
@@ -25,7 +31,8 @@ export class BibleDb {
       const tables = db
         .prepare("SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name IN ('word_strongs', 'strongs_entries')")
         .get() as { n: number }
-      return new BibleDb(db, tables.n === 2)
+      const crossRefs = db.prepare("SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name = 'cross_refs'").get() as { n: number }
+      return new BibleDb(db, tables.n === 2, crossRefs.n === 1)
     } catch (e) {
       db?.close()
       throw new BibleDbError(`Bible database is damaged (${(e as Error).message}): ${path}`)
@@ -96,6 +103,32 @@ export class BibleDb {
       .prepare('SELECT id, lemma, xlit, pron, derivation, definition, kjv_def AS kjvDef FROM strongs_entries WHERE id = ?')
       .get(id) as StrongsEntry | undefined
     return row ?? null
+  }
+
+  /** A verse's cross-references, most votes first; null when this database has none. */
+  crossRefs(v: VerseRef): CrossRef[] | null {
+    if (!this.hasCrossRefs) return null
+    const rows = this.db
+      .prepare(
+        `SELECT c.to_book AS b, c.to_chapter AS sc, c.to_verse AS sv, c.to_end_chapter AS ec, c.to_end_verse AS ev,
+           (SELECT group_concat(text, ' ') FROM (
+              SELECT t.text FROM verses t
+              WHERE t.book_id = c.to_book AND t.chapter * 1000 + t.verse BETWEEN c.to_chapter * 1000 + c.to_verse AND c.to_end_chapter * 1000 + c.to_end_verse
+              ORDER BY t.chapter, t.verse)) AS text
+         FROM cross_refs c
+         WHERE c.from_book = ? AND c.from_chapter = ? AND c.from_verse = ?
+         ORDER BY c.votes DESC, c.to_book, c.to_chapter, c.to_verse, c.to_end_chapter, c.to_end_verse`,
+      )
+      .all(v.bookId, v.chapter, v.verse) as { b: number; sc: number; sv: number; ec: number; ev: number; text: string | null }[]
+    return rows.map(r => ({
+      target: { bookId: r.b, startChapter: r.sc, startVerse: r.sv, endChapter: r.ec, endVerse: r.ev },
+      text: r.text ?? '',
+    }))
+  }
+
+  crossRefCount(): number {
+    if (!this.hasCrossRefs) return 0
+    return (this.db.prepare('SELECT count(*) AS n FROM cross_refs').get() as { n: number }).n
   }
 
   close(): void {
