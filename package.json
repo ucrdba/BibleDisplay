@@ -103,6 +103,10 @@
         "to": "AUDIO-LICENSE.txt"
       },
       {
+        "from": "CROSSREFS-LICENSE.txt",
+        "to": "CROSSREFS-LICENSE.txt"
+      },
+      {
         "from": "resources/maps",
         "to": "maps",
         "filter": ["catalog.json", "*.jpg"]

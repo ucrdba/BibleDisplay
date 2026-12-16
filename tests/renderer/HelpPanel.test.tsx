@@ -89,6 +89,11 @@ describe('HelpPanel', () => {
     expect(out).toContain('Click a word in the reading pane')
   })
 
+  it('explains cross-references', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
+    for (const text of ['Cross-references', 'OpenBible.info', 'CC BY', 'votes', 'Show all']) expect(out).toContain(text)
+  })
+
   it('explains the reading pane, the two looks and text style', () => {
     const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
     for (const text of ['<h3>Reading</h3>', 'Selected verses', 'Click a verse number', '<strong>Dark</strong>', '<h3>Text style</h3>', 'Display on']) {

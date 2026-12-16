@@ -304,6 +304,20 @@ export function HelpPanel({ version, onClose }: Props) {
           and appears in a band under them, with the word tinted.
         </p>
 
+        <h3>Cross-references</h3>
+        <p>
+          The <strong>Cross-references</strong> section lists verses related to the verse whose number you last clicked (or the
+          first verse you showed). They are ranked by the votes of OpenBible.info&apos;s users, so the strongest links come first; the
+          first 10 are listed and <strong>Show all</strong> lists the rest.
+        </p>
+        <ul>
+          <li>Click a reference to read it in the reading pane. That never changes the selection or the display.</li>
+          <li>
+            <strong>+</strong> adds it to the selection, so you can present it next to the verse you started from.
+          </li>
+        </ul>
+        <p className="muted">Cross references: OpenBible.info, licensed under CC BY 4.0.</p>
+
         <h3>Maps</h3>
         <p>
           The <strong>Maps</strong> section in the Study column has 81 Bible maps. While you read a chapter that has maps,
