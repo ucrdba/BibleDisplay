@@ -93,4 +93,16 @@ describe('useSelection', () => {
     expect(text).toBe('Joh 3:16, Rom 5:8')
     expect(labels(h)).toEqual(['John 3:16', 'Romans 5:8'])
   })
+
+  it('a pick that adds keeps the earlier verses', async () => {
+    fakeControlApi()
+    const h = renderHook(() => useSelection(index))
+    let text = ''
+    await settle(() => {
+      h.current.pick(john(16), plain)
+      text = h.current.pick(john(5, 1), plain, true)
+    })
+    expect(text).toBe('Joh 3:16, Joh 1:5')
+    expect(labels(h)).toEqual(['John 3:16', 'John 1:5'])
+  })
 })

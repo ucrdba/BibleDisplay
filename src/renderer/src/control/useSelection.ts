@@ -15,8 +15,8 @@ export interface Selection extends Loaded {
   error: string | null
   /** Replaces the selection. Resolves false if it could not be loaded or a newer request replaced it. */
   set(next: RefGroup[]): Promise<boolean>
-  /** A click on a verse in Browse or on a verse number. Returns the new selection as verse box text. */
-  pick(verse: VerseRef, mods: ClickMods): string
+  /** A click on a verse in Browse or on a verse number; `adds` makes a plain click add the verse. Returns the new selection as verse box text. */
+  pick(verse: VerseRef, mods: ClickMods, adds?: boolean): string
   /** Adds a passage (as picking verses would: it joins a passage it touches). Returns the new selection as verse box text. */
   add(passage: Passage): string
   /** Selects one whole chapter. Returns it as verse box text. */
@@ -83,9 +83,9 @@ export function useSelection(index: BibleIndex | null): Selection {
     ...loaded,
     error,
     set,
-    pick: (verse, mods) => {
+    pick: (verse, mods, adds = false) => {
       if (!index) return ''
-      const result = pickerClick(wanted.current, verse, mods, anchor.current, index)
+      const result = pickerClick(wanted.current, verse, mods, anchor.current, index, adds)
       anchor.current = result.anchor
       return choose(result.passages)
     },
