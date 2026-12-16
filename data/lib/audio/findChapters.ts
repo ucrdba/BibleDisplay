@@ -1,6 +1,5 @@
 import { parseChapterKey } from '../../../src/shared/audio'
 import type { LibrivoxFile, TimingPart } from '../../../src/shared/audioTimings'
-import { bookById } from '../../../src/shared/books'
 
 export interface Word {
   word: string
@@ -59,8 +58,29 @@ export function numberAt(tokens: string[], i: number): { value: number; length: 
   return { value, length: j - i }
 }
 
+const ROMAN: [number, string][] = [[100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']]
+
+function toRoman(n: number): string {
+  let out = ''
+  for (const [value, letters] of ROMAN) for (; n >= value; n -= value) out += letters
+  return out
+}
+
+/** A Roman numeral in lower case ("xxix" is 29), as Whisper sometimes writes "CHAPTER IX."; null when it is not one. */
+export function romanValue(t: string): number | null {
+  if (!/^[ivxlc]+$/.test(t)) return null
+  const digit: Record<string, number> = { i: 1, v: 5, x: 10, l: 50, c: 100 }
+  let value = 0
+  for (let k = 0; k < t.length; k++) {
+    const here = digit[t[k]]
+    value += here < (digit[t[k + 1]] ?? 0) ? -here : here
+  }
+  return toRoman(value) === t ? value : null
+}
+
 /** Whether the number at tokens[i] can be `n`; also tries it without a trailing ones-word, as in "twenty. One day". */
 function numberIs(tokens: string[], i: number, n: number): boolean {
+  if (tokens[i] !== undefined && romanValue(tokens[i]) === n) return true
   const full = numberAt(tokens, i)
   if (!full) return false
   if (full.value === n) return true
@@ -86,14 +106,72 @@ function tokenize(words: Word[]): Token[] {
 
 const round1 = (n: number) => Math.round(n * 10) / 10
 
-/** Just after the LibriVox notice ("… please visit librivox.org"); 0 when there is none. */
+/**
+ * Just after the LibriVox notice ("… please visit librivox.org"). Whisper usually leaves the notice out, so
+ * when there is none this is just before the first word.
+ */
 function afterNotice(t: Transcript, toks: Token[]): number {
   let last = -1
   for (const tok of toks) {
     if (t.words[tok.word].start > EDGE) break
     if (tok.text.includes('librivox')) last = tok.word
   }
-  return last < 0 ? 0 : t.words[last].end + 0.2
+  if (last >= 0) return t.words[last].end + 0.2
+  return t.words.length > 0 ? Math.max(0, t.words[0].start - LEAD) : 0
+}
+
+/**
+ * A heading Whisper wrote without "Chapter" or "Psalm": the number alone, with its full stop, starting the file
+ * or a sentence ("…God of Jacob. 82. God standeth"). Roman numerals count only in capitals ("XXIX."), so the
+ * pronoun "I" is never taken for one.
+ */
+function bareHeadingIs(t: Transcript, word: number, n: number): boolean {
+  const w = t.words[word].word
+  const m = /^(\d+|[IVXLC]+)[.:]$/.exec(w)
+  if (!m) return false
+  if (word > 0 && !/[.?!:;]["')]*$/.test(t.words[word - 1].word)) return false
+  return /^\d+$/.test(m[1]) ? Number(m[1]) === n : romanValue(m[1].toLowerCase()) === n
+}
+
+/** How many words of a chapter's opening are compared with the transcript. */
+const OPENING = 10
+
+/** The first words of a chapter's text, as tokens like the transcript's. */
+export function openingTokens(text: string): string[] {
+  return text.split(/[-\s]+/).map(clean).filter(Boolean).slice(0, OPENING)
+}
+
+/** Whisper spells names its own way ("Amrafel" for Amraphel), so a letter or two may differ in longer words. */
+function similar(a: string, b: string): boolean {
+  if (a === b) return true
+  const longest = Math.max(a.length, b.length)
+  if (Math.min(a.length, b.length) < 4) return false
+  const allowed = longest >= 7 ? 2 : 1
+  if (Math.abs(a.length - b.length) > allowed) return false
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j)
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i]
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1))
+    row = next
+  }
+  return row[b.length] <= allowed
+}
+
+/**
+ * Whether the chapter's opening words start at token i: its first word must match, and most of the rest in
+ * order (Whisper may add, drop or misspell a word). Openings shared by several chapters ("And the LORD spake unto
+ * Moses, saying") differ within the ten words compared.
+ */
+function openingAt(texts: string[], i: number, opening: string[]): boolean {
+  if (opening.length === 0 || !similar(texts[i], opening[0])) return false
+  const window = texts.slice(i, i + opening.length + 3)
+  let row = new Array<number>(window.length + 1).fill(0)
+  for (const want of opening) {
+    const next = [0]
+    for (let j = 1; j <= window.length; j++) next[j] = similar(want, window[j - 1]) ? row[j - 1] + 1 : Math.max(row[j], next[j - 1])
+    row = next
+  }
+  return row[window.length] >= Math.ceil(opening.length * 0.8)
 }
 
 /** Just before "End of section …" near the end of the file; the file's end when it is not found. */
@@ -108,12 +186,15 @@ function beforeEnd(t: Transcript, toks: Token[]): number {
 
 /**
  * Where each chapter in a LibriVox file starts and ends. `continued`: the file's first chapter began in the
- * previous file, so it has no announcement and starts after the LibriVox notice.
+ * previous file, so it has no announcement and starts after the LibriVox notice. A chapter starts at its heading
+ * ("Chapter 14", "Psalm 82", "CHAPTER IX.", or the number alone starting a sentence); when Whisper left the
+ * heading out, at the pause before its opening words, which `opening` gives (the start of the chapter's text).
  */
 export function findChapterParts(
   t: Transcript,
   file: LibrivoxFile,
   continued: boolean,
+  opening: (key: string) => string | undefined = () => undefined,
 ): { parts: Record<string, TimingPart>; problems: string[] } {
   const toks = tokenize(t.words)
   const texts = toks.map(x => x.text)
@@ -130,19 +211,27 @@ export function findChapterParts(
       problems.push(`${key}: not a chapter`)
       return
     }
+    const words = openingTokens(opening(key) ?? '')
     let found = -1
+    let at = 0
     for (let i = cursor; i < toks.length && found < 0; i++) {
-      if (ANNOUNCE.has(texts[i]) && numberIs(texts, i + 1, ref.chapter)) found = i
-    }
-    if (found < 0 && ref.chapter === 1) {
-      const name = clean(bookById(ref.bookId).name.split(' ').at(-1)!)
-      for (let i = cursor; i < toks.length && found < 0; i++) if (texts[i] === name) found = i
+      const word = toks[i].word
+      const firstOfWord = i === 0 || toks[i - 1].word !== word
+      if ((ANNOUNCE.has(texts[i]) && numberIs(texts, i + 1, ref.chapter)) || (firstOfWord && bareHeadingIs(t, word, ref.chapter))) {
+        found = i
+        at = Math.max(0, t.words[word].start - LEAD)
+      } else if (firstOfWord && openingAt(texts, i, words)) {
+        // The heading was read in the pause before the opening words, so start just after the word before it.
+        found = i
+        const before = word > 0 ? t.words[word - 1].end + 0.1 : 0
+        at = Math.max(before, t.words[word].start - 3)
+      }
     }
     if (found < 0) {
       problems.push(`${key}: announcement not found in ${file.name}`)
       return
     }
-    starts.push({ key, at: Math.max(0, t.words[toks[found].word].start - LEAD) })
+    starts.push({ key, at })
     cursor = found + 1
   })
   const end = beforeEnd(t, toks)

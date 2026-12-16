@@ -1,9 +1,11 @@
 // Builds resources/audio/librivox-timings.json: where each chapter starts in the LibriVox files.
 // Needs the Python environment in data/source/audio/.venv with faster-whisper (see the message below).
+import Database from 'better-sqlite3'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { downloadFiles } from '../src/main/audio/librivoxDownload'
+import { parseChapterKey } from '../src/shared/audio'
 import { allChapterKeys, checkTimings, TIMING_SOURCE, type LibrivoxList, type TimingPart, type TimingTable } from '../src/shared/audioTimings'
 import { findChapterParts, type Transcript } from './lib/audio/findChapters'
 
@@ -50,12 +52,20 @@ async function main() {
     }
   }
 
+  // A chapter whose heading Whisper left out is found by its opening words: its first two verses.
+  const db = new Database(join('resources', 'bible.db'), { readonly: true })
+  const firstVerses = db.prepare('SELECT text FROM verses WHERE book_id = ? AND chapter = ? AND verse <= 2 ORDER BY verse')
+  const opening = (key: string) => {
+    const ref = parseChapterKey(key)
+    return ref ? (firstVerses.all(ref.bookId, ref.chapter) as { text: string }[]).map(v => v.text).join(' ') : undefined
+  }
+
   const chapters: Record<string, TimingPart[]> = {}
   const problems: string[] = []
   list.files.forEach((f, i) => {
     const continued = i > 0 && list.files[i - 1].chapters.at(-1) === f.chapters[0]
     const t = JSON.parse(readFileSync(wordsOf(f.name), 'utf8')) as Transcript
-    const found = findChapterParts(t, f, continued)
+    const found = findChapterParts(t, f, continued, opening)
     problems.push(...found.problems)
     for (const [key, part] of Object.entries(found.parts)) (chapters[key] ??= []).push(part)
   })

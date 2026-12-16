@@ -29,8 +29,11 @@ export interface TimingTable {
 }
 
 export const TIMING_SOURCE = 'librivox-10501'
-/** The only chapters that run across two files. */
-export const SPLIT_CHAPTERS = ['Deut 25', 'Acts 10']
+/**
+ * Chapters that run across two files. None do: the titles of two files name a chapter that the file before holds
+ * whole (see data/lib/audio/sections.ts). The app still plays a chapter in two parts if one ever does.
+ */
+export const SPLIT_CHAPTERS: string[] = []
 const FILE_NAME = /^bible_\d{3}_kjv_64kb\.mp3$/
 
 export const allChapterKeys = (): string[] =>

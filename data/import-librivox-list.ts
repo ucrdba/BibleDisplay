@@ -1,7 +1,7 @@
 // Writes resources/audio/librivox-files.json: the 127 LibriVox files, their sizes and the chapters in each.
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { checkLibrivoxList, type LibrivoxList } from '../src/shared/audioTimings'
-import { parseSectionTitle } from './lib/audio/sections'
+import { sectionChapters } from './lib/audio/sections'
 
 const PROJECT = 10501
 const ITEM = 'bible_kjv_complete_2001_librivox'
@@ -26,7 +26,7 @@ async function main() {
     item: ITEM,
     files: sections.map(s => {
       const name = decodeURIComponent(s.listen_url.split('/').at(-1)!)
-      const chapters = parseSectionTitle(s.title)
+      const chapters = sectionChapters(name, s.title)
       if (!chapters) throw new Error(`Cannot read the section title "${s.title}"`)
       return { name, size: sizes.get(name) ?? 0, title: s.title, chapters }
     }),

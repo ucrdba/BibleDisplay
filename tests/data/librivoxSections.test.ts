@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseSectionTitle } from '../../data/lib/audio/sections'
+import { parseSectionTitle, sectionChapters } from '../../data/lib/audio/sections'
 
 describe('parseSectionTitle', () => {
   it('reads the titles LibriVox uses', () => {
@@ -17,5 +17,18 @@ describe('parseSectionTitle', () => {
     expect(parseSectionTitle('Introduction')).toBeNull()
     expect(parseSectionTitle('Genesis Ch. 49 - 51')).toBeNull()
     expect(parseSectionTitle('Genesis Ch. 5 - 3')).toBeNull()
+  })
+})
+
+describe('sectionChapters', () => {
+  it('follows the recording where a title names a chapter the file does not hold', () => {
+    // "Deuteronomy Ch. 25 - 34" begins with "Chapter 26"; all of Deuteronomy 25 is in the file before.
+    expect(sectionChapters('bible_019_kjv_64kb.mp3', 'Deuteronomy Ch. 25 - 34')![0]).toBe('Deut 26')
+    expect(sectionChapters('bible_103_kjv_64kb.mp3', 'Acts Ch. 10 - 20')![0]).toBe('Acts 11')
+  })
+
+  it('reads every other title as it is', () => {
+    expect(sectionChapters('bible_018_kjv_64kb.mp3', 'Deuteronomy Ch.12 - 25')!.at(-1)).toBe('Deut 25')
+    expect(sectionChapters('bible_001_kjv_64kb.mp3', 'Introduction')).toBeNull()
   })
 })

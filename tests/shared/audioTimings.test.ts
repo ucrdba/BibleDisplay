@@ -3,7 +3,7 @@ import { allChapterKeys, checkLibrivoxList, checkTimings, type LibrivoxList, typ
 
 const KEYS = allChapterKeys()
 
-/** A list shaped like the real one: one file per book, with Deut 25 and Acts 10 split across files. */
+/** A list shaped like the real one: one file per book, and Deuteronomy and Acts in two files each. */
 function sampleList(): LibrivoxList {
   const files: LibrivoxList['files'] = []
   let current: string[] = []
@@ -18,7 +18,7 @@ function sampleList(): LibrivoxList {
     current.push(key)
     if (key === 'Deut 25' || key === 'Acts 10') {
       files.push({ name: '', size: 1, title: '', chapters: current })
-      current = [key]
+      current = []
     }
   }
   files.push({ name: '', size: 1, title: '', chapters: current })
@@ -44,6 +44,13 @@ describe('allChapterKeys', () => {
 describe('checkLibrivoxList', () => {
   it('passes a complete list', () => {
     expect(checkLibrivoxList(sampleList())).toEqual([])
+  })
+
+  it('reports a chapter listed in two files', () => {
+    const list = sampleList()
+    const i = list.files.findIndex(f => f.chapters[0] === 'Deut 26')
+    list.files[i].chapters.unshift('Deut 25')
+    expect(checkLibrivoxList(list)).toEqual(['Deut 25: split across files, which is not expected'])
   })
 
   it('finds a missing chapter, a bad name, a bad size and an unexpected split', () => {
@@ -93,9 +100,9 @@ describe('checkTimings', () => {
     expect(out).toContain('Lev 1')
   })
 
-  it('needs both parts of a split chapter', () => {
+  it('wants each chapter in one part, as none is split across files', () => {
     const t = sampleTimings(list)
-    t.chapters['Acts 10'] = t.chapters['Acts 10'].slice(0, 1)
-    expect(checkTimings(t, list).join('\n')).toContain('Acts 10')
+    t.chapters['Acts 10'].push({ ...t.chapters['Acts 10'][0] })
+    expect(checkTimings(t, list).join('\n')).toContain('Acts 10: has 2 parts, expected 1')
   })
 })

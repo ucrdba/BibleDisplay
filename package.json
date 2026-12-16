@@ -19,7 +19,7 @@
     "import-maps": "esbuild data/import-maps.ts --bundle --platform=node --format=cjs --external:sharp --outfile=out/import-maps.cjs && node out/import-maps.cjs",
     "check-maps": "node scripts/check-maps.mjs",
     "import-librivox-list": "esbuild data/import-librivox-list.ts --bundle --platform=node --format=cjs --outfile=out/import-librivox-list.cjs && node out/import-librivox-list.cjs",
-    "import-audio-timings": "esbuild data/import-audio-timings.ts --bundle --platform=node --format=cjs --outfile=out/import-audio-timings.cjs && node out/import-audio-timings.cjs",
+    "import-audio-timings": "esbuild data/import-audio-timings.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --outfile=out/import-audio-timings.cjs && cross-env ELECTRON_RUN_AS_NODE=1 electron out/import-audio-timings.cjs",
     "check-audio": "esbuild scripts/check-audio.ts --bundle --platform=node --format=cjs --outfile=out/check-audio.cjs && node out/check-audio.cjs",
     "icons": "node scripts/make-icons.mjs",
     "postinstall": "electron-rebuild -f -w better-sqlite3",

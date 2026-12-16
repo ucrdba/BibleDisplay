@@ -10,3 +10,17 @@ export function parseSectionTitle(title: string): string[] | null {
   if (from < 1 || to < from || to > book.chapters) return null
   return Array.from({ length: to - from + 1 }, (_, i) => chapterKey({ bookId: book.id, chapter: from + i }))
 }
+
+/**
+ * Files whose title names a chapter the recording does not hold: they begin with the chapter after it, because
+ * the file before ends with all of that chapter ("… Thou shalt not forget it." ends Deuteronomy 25).
+ */
+const FIRST_CHAPTER: Record<string, number> = { 'bible_019_kjv_64kb.mp3': 26, 'bible_103_kjv_64kb.mp3': 11 }
+
+/** The chapters in a LibriVox file, from its section title, as the recording has them; null if unreadable. */
+export function sectionChapters(name: string, title: string): string[] | null {
+  const chapters = parseSectionTitle(title)
+  const first = FIRST_CHAPTER[name]
+  if (!chapters || first === undefined) return chapters
+  return chapters.filter(key => Number(key.split(' ').at(-1)) >= first)
+}
