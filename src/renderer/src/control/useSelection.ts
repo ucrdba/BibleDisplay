@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import type { ChapterRef } from '../../../shared/chapters'
 import { parseReferences } from '../../../shared/parser'
-import { pickerClick, toReferenceText, wholeChapter, type ClickMods, type Passage, type VerseRef } from '../../../shared/pickerSelection'
+import { addRange, pickerClick, toReferenceText, wholeChapter, type ClickMods, type Passage, type VerseRef } from '../../../shared/pickerSelection'
 import type { BibleIndex, DisplayGroup, RefGroup } from '../../../shared/types'
 
 interface Loaded {
@@ -17,6 +17,8 @@ export interface Selection extends Loaded {
   set(next: RefGroup[]): Promise<boolean>
   /** A click on a verse in Browse or on a verse number. Returns the new selection as verse box text. */
   pick(verse: VerseRef, mods: ClickMods): string
+  /** Adds a passage (as picking verses would: it joins a passage it touches). Returns the new selection as verse box text. */
+  add(passage: Passage): string
   /** Selects one whole chapter. Returns it as verse box text. */
   pickChapter(chapter: ChapterRef): string
   remove(i: number): void
@@ -86,6 +88,11 @@ export function useSelection(index: BibleIndex | null): Selection {
       const result = pickerClick(wanted.current, verse, mods, anchor.current, index)
       anchor.current = result.anchor
       return choose(result.passages)
+    },
+    add: passage => {
+      if (!index) return ''
+      anchor.current = null
+      return choose(addRange(wanted.current, passage, index))
     },
     pickChapter: ({ bookId, chapter }) => {
       if (!index) return ''

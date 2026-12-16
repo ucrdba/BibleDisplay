@@ -16,11 +16,12 @@ import { lookupTarget, type VersePoint } from '../../../shared/strongs'
 import { DEFAULT_STUDY_PREFS, stepReadingSize } from '../../../shared/studyPrefs'
 import { stepScale, type Styles } from '../../../shared/styles'
 import { themeVars } from '../../../shared/theme'
-import type { DisplayInfo, RefError, RefGroup, ScrollCommand, VerseRange } from '../../../shared/types'
+import type { DisplayInfo, RefError, RefGroup, ScrollCommand, VerseRange, VerseSpan } from '../../../shared/types'
 import { scrollTarget } from '../display/scroll'
 import { AudioBar } from './AudioBar'
 import { AudioSettings } from './AudioSettings'
 import { BrowsePanel } from './BrowsePanel'
+import { CrossRefsPanel } from './CrossRefsPanel'
 import './control.css'
 import { ExportPanel } from './ExportPanel'
 import { HelpPanel } from './HelpPanel'
@@ -51,6 +52,7 @@ import {
 import { TextStyleDialog } from './TextStyleDialog'
 import { useBibleIndex } from './useBibleIndex'
 import { useChapterAudio } from './useChapterAudio'
+import { useCrossRefs } from './useCrossRefs'
 import { usePresenting } from './usePresenting'
 import { useReading } from './useReading'
 import { useSearch } from './useSearch'
@@ -111,6 +113,9 @@ export function ControlScreen() {
   const [strongs, setStrongs] = useState<StrongsState>(INITIAL_STRONGS)
   const [strongsMark, setStrongsMark] = useState<VerseRange | null>(null)
   const [strongsOnDisplay, setStrongsOnDisplay] = useState(false)
+  // The verse whose cross-references are listed: the last verse clicked, or the first verse shown.
+  const [crossRefVerse, setCrossRefVerse] = useState<VerseRef | null>(null)
+  const crossRefs = useCrossRefs(crossRefVerse)
   const shownStrongs = useMemo(
     () => displayStrongs(strongs, strongsOnDisplay, strongsMark),
     [strongs, strongsOnDisplay, strongsMark],
@@ -255,6 +260,8 @@ export function ControlScreen() {
     const result = parseReferences(text, index)
     setErrors(result.errors)
     if (result.groups.length === 0) return
+    const firstGroup = result.groups[0]
+    setCrossRefVerse({ bookId: firstGroup.bookId, chapter: firstGroup.startChapter, verse: firstGroup.startVerse })
     setWords([])
     if (!(await selection.set(result.groups))) return
     toText()
@@ -273,6 +280,15 @@ export function ControlScreen() {
     reading.open(chapter)
   }
 
+  // Opening a cross-reference reads it; it never touches the selection.
+  const openCrossRef = (t: VerseSpan) => {
+    byHand()
+    toText()
+    updatePrefs({ view: 'chapter' })
+    reading.open({ bookId: t.bookId, chapter: t.startChapter }, { bookId: t.bookId, chapter: t.startChapter, verse: t.startVerse })
+  }
+  const addCrossRef = (t: VerseSpan) => picked(selection.add({ ...t, whole: false }))
+
   const goToPassage = (p: RefGroup) => {
     if (prefs.view === 'chapter') openAt(p)
     else reading.scrollTo({ bookId: p.bookId, chapter: p.startChapter, verse: p.startVerse })
@@ -289,6 +305,7 @@ export function ControlScreen() {
   }
 
   const pickInBrowse = (verse: VerseRef, mods: ClickMods) => {
+    setCrossRefVerse(verse)
     picked(selection.pick(verse, mods))
     if (prefs.view === 'chapter') reading.scrollTo(verse)
     // Selected verses view: the verse is not in the pane until the new selection has loaded.
@@ -735,7 +752,10 @@ export function ControlScreen() {
             byHand()
             selection.remove(i)
           }}
-          onVerseNumber={(verse, mods) => picked(selection.pick(verse, mods))}
+          onVerseNumber={(verse, mods) => {
+            setCrossRefVerse(verse)
+            picked(selection.pick(verse, mods))
+          }}
           words={words}
           onWords={setWords}
           onHighlight={c => void highlight(c)}
@@ -802,6 +822,9 @@ export function ControlScreen() {
               onDisplay={strongsOnDisplay}
               onToggleDisplay={toggleStrongsOnDisplay}
             />
+          </Section>
+          <Section title="Cross-references" folded={folded.crossrefs} onFold={f => fold('crossrefs', f)}>
+            <CrossRefsPanel verse={crossRefVerse} view={crossRefs} onOpen={openCrossRef} onAdd={addCrossRef} />
           </Section>
         </SidePanel>
       </div>

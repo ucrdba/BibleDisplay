@@ -1,5 +1,5 @@
 /** Everything that folds: "find" and "study" are columns, the rest are sections. */
-export const PANEL_NAMES = ['find', 'study', 'browse', 'search', 'lists', 'strongs', 'display', 'maps'] as const
+export const PANEL_NAMES = ['find', 'study', 'browse', 'search', 'lists', 'strongs', 'crossrefs', 'display', 'maps'] as const
 export type PanelName = (typeof PANEL_NAMES)[number]
 
 export const isPanelName = (x: unknown): x is PanelName => (PANEL_NAMES as readonly unknown[]).includes(x)
