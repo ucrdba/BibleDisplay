@@ -9,3 +9,6 @@ data/source/
 resources/maps/*.jpg
 test-results/
 playwright-report/
+videos/audio/
+videos/recordings/
+videos/out/
