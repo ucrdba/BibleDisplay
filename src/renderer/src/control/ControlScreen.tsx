@@ -322,7 +322,8 @@ export function ControlScreen() {
 
   const clear = () => {
     picked('')
-    verseInputRef.current?.focus()
+    // While presenting the keys stay with the window (N, P, B...), so the verse box does not take the focus.
+    if (!presenting.presenting) verseInputRef.current?.focus()
     setWords([])
     selection.clear()
   }

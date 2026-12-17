@@ -220,7 +220,19 @@ export function LessonList(p: LessonListProps) {
         </>
       )}
       {menu && (
-        <div className="context-menu" style={{ left: menu.x, top: menu.y }} role="menu" onMouseDown={e => e.stopPropagation()}>
+        <div
+          className="context-menu"
+          style={{ left: menu.x, top: menu.y }}
+          role="menu"
+          onMouseDown={e => e.stopPropagation()}
+          onKeyDown={e => {
+            // Esc closes the menu and goes no further (it would clear the verses).
+            if (e.key !== 'Escape') return
+            e.preventDefault()
+            e.stopPropagation()
+            setMenu(null)
+          }}
+        >
           <button
             type="button"
             role="menuitem"

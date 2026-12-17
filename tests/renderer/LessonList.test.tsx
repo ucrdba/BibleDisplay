@@ -187,6 +187,23 @@ describe('LessonList', () => {
     expect(p.onRename).toHaveBeenCalledWith('Exodus 14')
   })
 
+  it('Esc closes the right-click menu and goes no further', async () => {
+    const p = props()
+    await mount(p)
+    const step = host.querySelectorAll<HTMLElement>('.lesson-step__open')[0]
+    await settle(() => step.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })))
+    const item = host.querySelector<HTMLElement>('.context-menu [role="menuitem"]')!
+    const reached = vi.fn()
+    window.addEventListener('keydown', reached)
+    try {
+      await key(item, 'Escape')
+    } finally {
+      window.removeEventListener('keydown', reached)
+    }
+    expect(host.querySelector('.context-menu')).toBeNull()
+    expect(reached).not.toHaveBeenCalled()
+  })
+
   it('moves a dragged step', async () => {
     const p = props()
     await mount(p)

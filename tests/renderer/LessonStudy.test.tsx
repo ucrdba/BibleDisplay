@@ -146,6 +146,14 @@ describe('teaching from a lesson', () => {
     expect(lastSent(api)?.groups.map(g => g.label)).toEqual(['Psalms 23'])
   })
 
+  it('while presenting, Esc clears without going into the verse box, so N still steps', async () => {
+    const api = await presentLesson(false)
+    await press('Escape')
+    await press('n')
+    await settle()
+    expect(lastSent(api)?.groups.map(g => g.label)).toEqual(['Psalms 23'])
+  })
+
   it('a step with a problem sends nothing and shows the problem', async () => {
     const api = await presentLesson(false)
     await press('n')
