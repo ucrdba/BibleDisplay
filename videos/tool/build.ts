@@ -9,7 +9,7 @@ import { sceneCues, toSrt, toVtt, type Cue } from './captions'
 import { remuxWithDuration } from './capture'
 import { ffmpeg, probeVideo } from './ffmpeg'
 import { contentCrop } from './layout'
-import type { RecordingLog, VideoScript } from './model'
+import type { RecordingLog, SceneLog, VideoScript } from './model'
 import { cutScene, narrationSeconds } from './timing'
 import { labelSvg, renderPng, titleSvg } from './titleCard'
 
@@ -51,6 +51,13 @@ export function buildVideo(info: VideoInfo, script: VideoScript, o: { recordings
   const cues: Cue[] = []
   const overruns: string[] = []
   let t = TITLE_SECONDS
+  // A scene marked tv always gets the inset; displayFrom throws, naming the scene, when the display was not recorded.
+  const tvInset = (scene: SceneLog) => {
+    if (!scene.tv) return null
+    const from = displayFrom(scene, log.display)
+    if (!displayFile || !displayCrop) throw new Error(`Scene ${scene.id} shows the TV, but there is no display recording.`)
+    return { file: displayFile, from, crop: displayCrop }
+  }
   for (const [i, scene] of log.scenes.entries()) {
     const narration = script.scenes[i].narration
     const a = audio.get(ids[i]) ?? null
@@ -60,9 +67,7 @@ export function buildVideo(info: VideoInfo, script: VideoScript, o: { recordings
     ffmpeg(
       sceneArgs({
         study: { file: studyFile, from: cut.from, crop: studyCrop },
-        display: scene.tv && displayFile && displayCrop
-          ? { file: displayFile, from: displayFrom(scene, log.display), crop: displayCrop }
-          : null,
+        display: tvInset(scene),
         fade: fades[i],
         length: cut.length,
         recorded: cut.recorded,

@@ -76,8 +76,8 @@ describe('assembling scenes', () => {
     expect(s).toContain('apad')
   })
 
-  it('holds the display\'s first frame until its recording starts', () => {
-    const s = sceneArgs({
+  it('shows no inset until the display\'s recording starts, then fades it in there', () => {
+    const job = {
       study: { file: 's.webm', from: 10, crop },
       display: { file: 'd.webm', from: -1.5, crop },
       fade: { in: true, out: false },
@@ -87,9 +87,14 @@ describe('assembling scenes', () => {
       audio: null,
       label: 'label.png',
       out: 'out.mp4',
-    }).join(' ')
+    }
+    const s = sceneArgs(job).join(' ')
     expect(s).toContain('[1:v]fps=30,trim=start=0:duration=6.5,')
     expect(s).toContain('tpad=start_mode=clone:start_duration=1.5:stop_mode=clone:stop_duration=2')
+    expect(s).toContain('fade=t=in:st=1.5:d=0.4:alpha=1')
+    expect(s).not.toContain('fade=t=in:st=0:')
+    // Even where the plan has no fade in, a display that opens during the scene fades in when its recording starts.
+    expect(sceneArgs({ ...job, fade: { in: false, out: false } }).join(' ')).toContain('fade=t=in:st=1.5:d=0.4:alpha=1')
   })
 
   it('makes the 2-second title clip with silence', () => {

@@ -22,7 +22,10 @@ export interface Fade {
   out: boolean
 }
 
-/** The inset fades in where it starts and out where it stops, not between two scenes that both show it. */
+/**
+ * The inset fades in where it starts and out where it stops, not between two scenes that both show it. (sceneArgs also
+ * fades it in, later in the scene, when the display opened during the scene.)
+ */
 export function fadePlan(tv: boolean[]): Fade[] {
   return tv.map((on, i) => ({ in: on && !tv[i - 1], out: on && !tv[i + 1] }))
 }
@@ -75,13 +78,14 @@ export function sceneArgs(j: SceneJob): string[] {
   if (j.display) {
     args.push('-i', j.display.file, '-framerate', String(OUT.fps), '-loop', '1', '-t', n(j.length), '-i', j.label)
     const b = INSET.border
-    // Before the display's recording starts, its first frame is held.
+    // The display opened during the scene: no inset until its recording starts, then it fades in. (Its first frame fills
+    // the time before, unseen.)
     const lead = Math.max(0, -j.display.from)
     const start = lead > 0 ? `start_mode=clone:start_duration=${n(lead)}:` : ''
     const shown = cut(Math.max(0, j.display.from), Math.max(1 / OUT.fps, j.recorded - lead))
     const inner = cropScale(j.display.crop, INSET.width - 2 * b, INSET.height - 2 * b)
     const fades = [
-      j.fade.in ? `fade=t=in:st=0:d=${FADE_SECONDS}:alpha=1` : null,
+      j.fade.in || lead > 0 ? `fade=t=in:st=${n(lead)}:d=${FADE_SECONDS}:alpha=1` : null,
       j.fade.out ? `fade=t=out:st=${n(j.length - FADE_SECONDS)}:d=${FADE_SECONDS}:alpha=1` : null,
     ].filter(Boolean)
     const x = OUT.width - INSET.width - INSET.margin
