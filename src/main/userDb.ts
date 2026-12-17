@@ -1,6 +1,7 @@
 import Database from 'better-sqlite3'
 import { existsSync, renameSync, rmSync } from 'node:fs'
 import { normalizeAudioPrefs, type AudioPrefs } from '../shared/audio'
+import { normalizeKeptLesson, type KeptLesson } from '../shared/lesson'
 import { removeIndices } from '../shared/listSelection'
 import { FOLDED_AT_FIRST, type PanelName } from '../shared/panels'
 import { DEFAULT_SEARCH_PREFS, normalizeSearchPrefs, type SearchPrefs } from '../shared/search'
@@ -291,6 +292,27 @@ export class UserDb {
     this.db
       .prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
       .run('search', JSON.stringify(normalizeSearchPrefs(prefs)))
+  }
+
+  getLesson(): KeptLesson | null {
+    const row = this.db.prepare('SELECT value FROM settings WHERE key = ?').get('lesson') as { value: string } | undefined
+    if (!row) return null
+    try {
+      return normalizeKeptLesson(JSON.parse(row.value))
+    } catch {
+      return null
+    }
+  }
+
+  setLesson(kept: KeptLesson | null): void {
+    const value = normalizeKeptLesson(kept)
+    if (!value) {
+      this.db.prepare('DELETE FROM settings WHERE key = ?').run('lesson')
+      return
+    }
+    this.db
+      .prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+      .run('lesson', JSON.stringify(value))
   }
 
   close(): void {

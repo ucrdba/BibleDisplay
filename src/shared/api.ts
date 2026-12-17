@@ -2,6 +2,7 @@ import type { AudioPrefs, AudioSource, AudioState, ChapterAudio, DownloadState }
 import type { ChapterRef } from './chapters'
 import type { CrossRef } from './crossRefs'
 import type { ExportProgress, ExportRequest } from './exportSelection'
+import type { KeptLesson, LessonFileResult, SaveLessonResult } from './lesson'
 import type { MapEntry } from './maps'
 import type { PanelName } from './panels'
 import type { VerseRef } from './pickerSelection'
@@ -66,6 +67,14 @@ export interface ControlApi {
   listImported(): Promise<string[]>
   clearImported(): Promise<void>
   removeImported(indices: number[]): Promise<void>
+  getLesson(): Promise<KeptLesson | null>
+  setLesson(kept: KeptLesson | null): Promise<void>
+  /** Asks for a lesson file and reads it. */
+  openLessonFile(): Promise<LessonFileResult>
+  /** Writes to `path` when main allows it, otherwise asks with the save dialog (suggested name: the title). */
+  saveLessonFile(path: string | null, title: string, text: string): Promise<SaveLessonResult>
+  readClipboardText(): Promise<string>
+  writeClipboardText(text: string): Promise<void>
   listFonts(): Promise<string[]>
   getDisplayInfo(): Promise<DisplayInfo>
   setDisplayMonitor(id: number | null): Promise<void>

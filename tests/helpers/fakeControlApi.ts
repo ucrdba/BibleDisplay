@@ -3,6 +3,7 @@ import type { ControlApi } from '../../src/shared/api'
 import { DEFAULT_AUDIO_PREFS, type AudioState, type ChapterAudio } from '../../src/shared/audio'
 import { BOOKS } from '../../src/shared/books'
 import type { CrossRef } from '../../src/shared/crossRefs'
+import type { KeptLesson, LessonFileResult, SaveLessonResult } from '../../src/shared/lesson'
 import type { MapEntry } from '../../src/shared/maps'
 import { FOLDED_AT_FIRST } from '../../src/shared/panels'
 import { DEFAULT_SEARCH_PREFS } from '../../src/shared/search'
@@ -76,6 +77,12 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     exportBible: vi.fn(async () => ({ kind: 'canceled' as const })),
     cancelExport: vi.fn(async () => {}),
     listImported: vi.fn(async () => []),
+    getLesson: vi.fn(async (): Promise<KeptLesson | null> => null),
+    setLesson: vi.fn(async () => {}),
+    openLessonFile: vi.fn(async (): Promise<LessonFileResult> => ({ kind: 'canceled' })),
+    saveLessonFile: vi.fn(async (): Promise<SaveLessonResult> => ({ kind: 'canceled' })),
+    readClipboardText: vi.fn(async () => ''),
+    writeClipboardText: vi.fn(async () => {}),
     clearImported: vi.fn(async () => {}),
     removeImported: vi.fn(async () => {}),
     listFonts: vi.fn(async () => ['Georgia', 'Arial']),

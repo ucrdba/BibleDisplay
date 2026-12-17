@@ -1,4 +1,4 @@
-import { BrowserWindow as ElectronBrowserWindow, dialog, ipcMain, type BrowserWindow } from 'electron'
+import { BrowserWindow as ElectronBrowserWindow, clipboard, dialog, ipcMain, type BrowserWindow } from 'electron'
 import { basename } from 'node:path'
 import { readFile, writeFile } from 'node:fs/promises'
 import { createIndex } from '../shared/bibleIndex'
@@ -8,6 +8,7 @@ import { normalizeExportRequest, suggestedFileName } from '../shared/exportSelec
 import { IPC } from '../shared/ipc'
 import { isPanelName } from '../shared/panels'
 import { decodeTextFile, IMPORT_MAX_BYTES, parseImportText } from '../shared/importList'
+import { normalizeKeptLesson } from '../shared/lesson'
 import type { MapEntry } from '../shared/maps'
 import type { SearchPrefs } from '../shared/search'
 import type { StudyPrefs } from '../shared/studyPrefs'
@@ -27,6 +28,7 @@ import type { BibleDb } from './bibleDb'
 import type { ExportJobs } from './export/exportJob'
 import { listFonts } from './fonts'
 import { loadGroups } from './loadGroups'
+import { readLessonFile, safeFileName, writeLessonFile } from './lessonFiles'
 import type { UserDb } from './userDb'
 
 export interface MainContext {
@@ -46,6 +48,43 @@ export interface MainContext {
 export function registerIpc(ctx: MainContext): void {
   let state: DisplayState = { groups: [], blank: false, strongs: null, map: null }
   const toDisplay = (channel: string, payload: unknown) => ctx.getDisplay()?.webContents.send(channel, payload)
+
+  // The window may only save to a file it was given by a dialog, or to the kept lesson's file.
+  const lessonPaths = new Set<string>()
+  const keptPath = ctx.user.getLesson()?.path
+  if (keptPath) lessonPaths.add(keptPath)
+
+  ipcMain.handle(IPC.getLesson, () => ctx.user.getLesson())
+  ipcMain.handle(IPC.setLesson, (_e, raw: unknown) => ctx.user.setLesson(normalizeKeptLesson(raw)))
+  ipcMain.handle(IPC.openLessonFile, async () => {
+    const options: Electron.OpenDialogOptions = {
+      title: 'Open lesson',
+      filters: [{ name: 'Lessons and verse lists', extensions: ['txt'] }],
+      properties: ['openFile'],
+    }
+    const parent = ctx.getControl()
+    const pick = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options)
+    if (pick.canceled || pick.filePaths.length === 0) return { kind: 'canceled' }
+    const result = await readLessonFile(pick.filePaths[0])
+    if (result.kind === 'ok') lessonPaths.add(result.path)
+    return result
+  })
+  ipcMain.handle(IPC.saveLessonFile, async (_e, path: unknown, title: unknown, text: unknown) => {
+    const body = typeof text === 'string' ? text : ''
+    if (typeof path === 'string' && lessonPaths.has(path)) return writeLessonFile(path, body)
+    const options: Electron.SaveDialogOptions = {
+      title: 'Save lesson',
+      defaultPath: `${safeFileName(typeof title === 'string' ? title : '')}.txt`,
+      filters: [{ name: 'Lessons', extensions: ['txt'] }],
+    }
+    const parent = ctx.getControl()
+    const pick = parent ? await dialog.showSaveDialog(parent, options) : await dialog.showSaveDialog(options)
+    if (pick.canceled || !pick.filePath) return { kind: 'canceled' }
+    lessonPaths.add(pick.filePath)
+    return writeLessonFile(pick.filePath, body)
+  })
+  ipcMain.handle(IPC.readClipboardText, () => clipboard.readText())
+  ipcMain.handle(IPC.writeClipboardText, (_e, text: unknown) => clipboard.writeText(typeof text === 'string' ? text : ''))
 
   ipcMain.handle(IPC.verseCounts, () => ctx.bible.verseCounts())
   ipcMain.handle(IPC.allVerses, () => ctx.bible.allVerses())
