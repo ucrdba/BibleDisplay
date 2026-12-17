@@ -16,7 +16,7 @@ export function splitCaption(narration: string): string[] {
     let cur = ''
     for (const word of sentence.split(/\s+/)) {
       const next = cur === '' ? word : `${cur} ${word}`
-      if (next.length > LINE * 2 && cur !== '') {
+      if (cur !== '' && wrap(next).split('\n').length > 2) {
         out.push(cur)
         cur = word
       } else cur = next

@@ -11,6 +11,14 @@ describe('captions', () => {
     expect(parts.join(' ')).toBe(long)
   })
 
+  it('never makes a caption that wraps to more than two lines', () => {
+    // 40 + 1 + 40 + 1 + 2 = 84 characters: within the old limit, but 40- and 40-character words need a line each.
+    const tight = `${'a'.repeat(40)} ${'b'.repeat(40)} cc`
+    const parts = splitCaption(tight)
+    expect(parts.join(' ')).toBe(tight)
+    for (const p of parts) expect(wrap(p).split('\n').length).toBeLessThanOrEqual(2)
+  })
+
   it('wraps a caption into at most two lines', () => {
     expect(wrap('Short one.')).toBe('Short one.')
     const w = wrap('The note strip above the text shows where you are in the lesson.')
