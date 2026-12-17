@@ -119,6 +119,33 @@ describe('teaching from a lesson', () => {
     expect(lastSent(api)?.map).toMatchObject({ id: EXODUS.id })
   })
 
+  it('with Follow on, a passage still loading neither brings the text forward nor reaches the display after a map step', async () => {
+    const wait = (ms: number) => act(async () => void (await new Promise(r => setTimeout(r, ms))))
+    const api = await presentLesson(true, {
+      loadGroups: vi.fn(async (groups: RefGroup[]) => {
+        await new Promise(r => setTimeout(r, 50))
+        return fakeGroups(groups)
+      }),
+    })
+    // The map is in front when the passage step starts, so bringing the text forward would change something.
+    await press('n')
+    await press('n')
+    await wait(120)
+    await press('p')
+    await press('n')
+    await wait(120)
+    const front = all('.reading-tabs [role="tab"]').find(t => t.getAttribute('aria-selected') === 'true')
+    expect(front!.textContent).toContain(EXODUS.title)
+    expect(lastSent(api)?.map).toMatchObject({ id: EXODUS.id })
+  })
+
+  it('clicking a step while presenting sends it', async () => {
+    const api = await presentLesson(false, OPEN)
+    await click(all('.lesson-step__open')[0])
+    await settle()
+    expect(lastSent(api)?.groups.map(g => g.label)).toEqual(['Psalms 23'])
+  })
+
   it('a step with a problem sends nothing and shows the problem', async () => {
     const api = await presentLesson(false)
     await press('n')

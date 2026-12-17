@@ -255,7 +255,8 @@ export function ControlScreen() {
     reading.open(chapter, { ...chapter, verse: p.startVerse })
   }
 
-  const show = async (text: string, recordRecent = true, followVerse = true) => {
+  // isStale: the show was overtaken (a later lesson step), so it must not bring the text forward or open it.
+  const show = async (text: string, recordRecent = true, followVerse = true, isStale = () => false) => {
     if (!index) return
     const result = parseReferences(text, index)
     setErrors(result.errors)
@@ -263,7 +264,7 @@ export function ControlScreen() {
     const firstGroup = result.groups[0]
     if (followVerse) setCrossRefVerse({ bookId: firstGroup.bookId, chapter: firstGroup.startChapter, verse: firstGroup.startVerse })
     setWords([])
-    if (!(await selection.set(result.groups))) return
+    if (!(await selection.set(result.groups)) || isStale()) return
     toText()
     openAt(result.groups[0])
     if (!recordRecent) return
@@ -535,7 +536,7 @@ export function ControlScreen() {
     resetListSel()
     setInput(step.text)
     setErrors([])
-    void show(step.text, false)
+    void show(step.text, false, true, () => n !== stepGone.current)
     if (presenting.presenting) {
       void api()
         .loadGroups(refs)
