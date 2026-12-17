@@ -6,6 +6,8 @@ import { DatabaseSync } from 'node:sqlite'
 import type { ControlApi } from '../src/shared/api'
 import type { KeptLesson } from '../src/shared/lesson'
 import type { MapView } from '../src/shared/maps'
+import * as standIns from './support/standIns'
+import type { WithE2e as WithStandIns } from './support/standIns'
 
 /*
  * The lessons manual checklist (.superpowers/sdd/2026-12-16-lesson-playlists/manual-checklist.md), step by step,
@@ -13,9 +15,7 @@ import type { MapView } from '../src/shared/maps'
  * user.db (with an Imported list), so no real settings are touched.
  *
  * Stand-ins for what a person would do outside the app:
- * - Open/save dialogs are replaced in the main process; each stub records what the app asked for.
- * - The clipboard is a fake kept in the main process (the app's clipboard IPC reads and writes it), so the
- *   user's own clipboard is left alone.
+ * - Open/save dialogs and the clipboard: e2e/support/standIns.ts (shared with the video recorder).
  * - Notepad: the saved files are read and changed with fs.
  * - What reaches the display: every state the study window sends is recorded in main (an extra listener on the
  *   present channel), and the display window's own page is checked too.
@@ -34,17 +34,8 @@ interface Shown {
   blank: boolean
   map: { id: string; title: string; view: MapView } | null
 }
-interface DialogCall {
-  kind: 'save' | 'open'
-  title: string
-  defaultPath: string
-}
-interface E2eState {
-  presented: Shown[]
-  dialogs: DialogCall[]
-  clip: string
-}
-type WithE2e = typeof globalThis & { e2e: E2eState }
+/** The shared stand-ins' record, plus what this spec records of the display. */
+type WithE2e = WithStandIns & { e2e: { presented: Shown[] } }
 type WithBible = Window & { bible: { control: ControlApi } }
 
 let app: ElectronApplication
@@ -158,9 +149,10 @@ async function launch(): Promise<void> {
   await expect(page.getByRole('button', { name: 'Show', exact: true })).toBeVisible()
   // The Bible index has loaded once Browse lists the books.
   await expect(page.getByRole('button', { name: 'Genesis', exact: true })).toBeVisible()
-  await app.evaluate(({ ipcMain, clipboard }, channel) => {
+  await standIns.installClipboardStandIn(app)
+  await app.evaluate(({ ipcMain }, channel) => {
     const g = globalThis as WithE2e
-    g.e2e = { presented: [], dialogs: [], clip: '' }
+    g.e2e.presented = []
     type Sent = { groups: { label: string }[]; blank: boolean; map: { id: string; title: string; view: MapView } | null }
     ipcMain.on(channel, (_e, s: Sent) =>
       g.e2e.presented.push({
@@ -169,11 +161,6 @@ async function launch(): Promise<void> {
         map: s.map ? { id: s.map.id, title: s.map.title, view: s.map.view } : null,
       }),
     )
-    // Async, as Electron's own clipboard methods are typed.
-    clipboard.readText = async () => g.e2e.clip
-    clipboard.writeText = async (text: string) => {
-      g.e2e.clip = text
-    }
   }, PRESENT_CHANNEL)
 }
 
@@ -184,28 +171,12 @@ async function closeApp(name: string): Promise<void> {
   if (!failed && !process.env.E2E_TRACE) rmSync(trace, { force: true })
 }
 
-/** Replaces the open/save dialogs; null answers as if the dialog was cancelled. Clears the record of dialogs asked for. */
-async function stubDialogs(o: { save?: string | null; open?: string | null }): Promise<void> {
-  await app.evaluate(({ dialog }, o) => {
-    const e2e = (globalThis as WithE2e).e2e
-    e2e.dialogs = []
-    const opts = (args: unknown[]) => (args[args.length - 1] ?? {}) as { title?: string; defaultPath?: string }
-    dialog.showSaveDialog = (async (...args: unknown[]) => {
-      e2e.dialogs.push({ kind: 'save', title: opts(args).title ?? '', defaultPath: opts(args).defaultPath ?? '' })
-      return o.save ? { canceled: false, filePath: o.save } : { canceled: true, filePath: '' }
-    }) as typeof dialog.showSaveDialog
-    dialog.showOpenDialog = (async (...args: unknown[]) => {
-      e2e.dialogs.push({ kind: 'open', title: opts(args).title ?? '', defaultPath: opts(args).defaultPath ?? '' })
-      return o.open ? { canceled: false, filePaths: [o.open] } : { canceled: true, filePaths: [] }
-    }) as typeof dialog.showOpenDialog
-  }, { save: o.save ?? null, open: o.open ?? null })
-}
-
-const dialogs = () => app.evaluate(() => (globalThis as WithE2e).e2e.dialogs)
+const stubDialogs = (o: { save?: string | null; open?: string | null }) => standIns.stubDialogs(app, o)
+const dialogs = () => standIns.dialogsAsked(app)
 const presented = () => app.evaluate(() => (globalThis as WithE2e).e2e.presented)
 const lastShown = async () => (await presented()).at(-1) ?? null
-const setClipboard = (text: string) => app.evaluate((_e, t) => ((globalThis as WithE2e).e2e.clip = t), text)
-const getClipboard = () => app.evaluate(() => (globalThis as WithE2e).e2e.clip)
+const setClipboard = (text: string) => standIns.setClipboard(app, text)
+const getClipboard = () => standIns.getClipboard(app)
 const control = () => page.evaluate(() => (window as WithBible).bible.control.getLesson())
 const recentNow = () => page.evaluate(() => (window as WithBible).bible.control.listRecent())
 const studyPrefs = () => page.evaluate(() => (window as WithBible).bible.control.getStudyPrefs())
