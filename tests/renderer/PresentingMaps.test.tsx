@@ -106,16 +106,26 @@ describe('maps and the display', () => {
     await openMap('Acts 13')
     await click(button('Present ▶'))
     await click(find('.present-bar__follow input'))
-    // Let the send made by ticking Follow age past the 100 ms limit.
-    await wait(150)
-    api.present.mockClear()
-    await click(button('Zoom in'))
-    await click(button('Zoom in'))
-    await click(button('Zoom in'))
-    expect(api.present).toHaveBeenCalledTimes(1)
-    await wait(150)
-    expect(api.present).toHaveBeenCalledTimes(2)
-    expect(lastSent(api).map!.view.w).toBeCloseTo(1 / 1.5 ** 3)
+    // The clock is faked from here, so how long the clicks take cannot matter. The helpers wait on real timers, so the zooms use plain act.
+    vi.useFakeTimers({ toFake: ['Date', 'setTimeout', 'clearTimeout'] })
+    try {
+      const zoomIn = () => act(() => { button('Zoom in')!.dispatchEvent(new MouseEvent('click', { bubbles: true })) })
+      const advance = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms))
+      // Let the send made by ticking Follow age past the 100 ms limit.
+      await advance(150)
+      api.present.mockClear()
+      await zoomIn()
+      await zoomIn()
+      await zoomIn()
+      expect(api.present).toHaveBeenCalledTimes(1)
+      await advance(99)
+      expect(api.present).toHaveBeenCalledTimes(1)
+      await advance(1)
+      expect(api.present).toHaveBeenCalledTimes(2)
+      expect(lastSent(api).map!.view.w).toBeCloseTo(1 / 1.5 ** 3)
+    } finally {
+      vi.useRealTimers()
+    }
     await click(tab(0))
     await wait(150)
     expect(lastSent(api)).toMatchObject({ map: null, groups: [{ label: 'John 3:16' }] })
