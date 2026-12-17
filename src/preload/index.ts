@@ -22,6 +22,7 @@ const api: BibleApi = {
     getStudyPrefs: () => ipcRenderer.invoke(IPC.getStudyPrefs),
     setStudyPrefs: prefs => ipcRenderer.invoke(IPC.setStudyPrefs, prefs),
     getMapCatalog: () => ipcRenderer.invoke(IPC.getMapCatalog),
+    getVideoCatalog: () => ipcRenderer.invoke(IPC.getVideoCatalog),
     getAudioState: rescan => ipcRenderer.invoke(IPC.getAudioState, rescan),
     setAudioPrefs: patch => ipcRenderer.invoke(IPC.setAudioPrefs, patch),
     chooseAudioFolder: kind => ipcRenderer.invoke(IPC.chooseAudioFolder, kind),

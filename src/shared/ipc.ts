@@ -11,6 +11,7 @@ export const IPC = {
   getStudyPrefs: 'study:get-prefs',
   setStudyPrefs: 'study:set-prefs',
   getMapCatalog: 'maps:catalog',
+  getVideoCatalog: 'videos:catalog',
   getAudioState: 'audio:get-state',
   setAudioPrefs: 'audio:set-prefs',
   chooseAudioFolder: 'audio:choose-folder',

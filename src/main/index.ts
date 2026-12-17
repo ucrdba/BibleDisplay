@@ -16,7 +16,9 @@ import { HomeMonitor } from './homeMonitor'
 import { registerIpc } from './ipc'
 import { loadMapCatalog, mapIdFromUrl, mapPicturePath } from './mapCatalog'
 import { isOn, placeDisplay, sameRect, type Rect } from './placeDisplay'
+import { serveFile } from './serveFile'
 import { UserDb } from './userDb'
+import { loadVideoCatalog, videoFilePath } from './videoFiles'
 import { createControlWindow, createDisplayWindow } from './windows'
 
 let control: BrowserWindow | null = null
@@ -36,15 +38,20 @@ function mapsDir(): string {
   return app.isPackaged ? join(process.resourcesPath, 'maps') : join(app.getAppPath(), 'resources', 'maps')
 }
 
+function videosDir(): string {
+  return app.isPackaged ? join(process.resourcesPath, 'videos') : join(app.getAppPath(), 'videos', 'out')
+}
+
 function audioDir(): string {
   return app.isPackaged ? join(process.resourcesPath, 'audio') : join(app.getAppPath(), 'resources', 'audio')
 }
 
-// Map pictures are served as bible-map://<id>/ and audio as bible-audio://<source>/<file>.
+// Map pictures are served as bible-map://<id>/, audio as bible-audio://<source>/<file> and videos as app-video://local/<id>.mp4.
 // The schemes must be registered before the app is ready.
 protocol.registerSchemesAsPrivileged([
   { scheme: 'bible-map', privileges: { standard: true, secure: true, supportFetchAPI: true } },
   { scheme: 'bible-audio', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
+  { scheme: 'app-video', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } },
 ])
 
 const display = new DisplayWindow(createDisplayWindow, {
@@ -181,6 +188,14 @@ if (!app.requestSingleInstanceLock()) {
       const file = audioFilePath(request.url, audio.folders())
       return file ? serveAudio(file, request.headers.get('Range')) : new Response('Not found', { status: 404 })
     })
+    const videos = loadVideoCatalog(videosDir())
+    const videoIds = new Set(videos.map(v => v.id))
+    protocol.handle('app-video', request => {
+      const file = videoFilePath(request.url, videosDir(), videoIds)
+      return file
+        ? serveFile(file.path, request.headers.get('Range'), file.type, { 'Access-Control-Allow-Origin': '*' })
+        : new Response('Not found', { status: 404 })
+    })
 
     function setMonitor(id: number | null): void {
       preferredMonitorId = id
@@ -203,6 +218,7 @@ if (!app.requestSingleInstanceLock()) {
       user,
       exports,
       maps,
+      videos,
       audio,
       getControl: () => control,
       getDisplay: () => display.current,

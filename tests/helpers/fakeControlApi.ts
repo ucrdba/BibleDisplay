@@ -5,6 +5,7 @@ import { BOOKS } from '../../src/shared/books'
 import type { CrossRef } from '../../src/shared/crossRefs'
 import type { KeptLesson, LessonFileResult, SaveLessonResult } from '../../src/shared/lesson'
 import type { MapEntry } from '../../src/shared/maps'
+import type { VideoEntry } from '../../src/shared/videos'
 import { FOLDED_AT_FIRST } from '../../src/shared/panels'
 import { DEFAULT_SEARCH_PREFS } from '../../src/shared/search'
 import { DEFAULT_STUDY_PREFS } from '../../src/shared/studyPrefs'
@@ -56,6 +57,7 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     getStudyPrefs: vi.fn(async () => DEFAULT_STUDY_PREFS),
     setStudyPrefs: vi.fn(async () => {}),
     getMapCatalog: vi.fn(async (): Promise<MapEntry[]> => []),
+    getVideoCatalog: vi.fn(async (): Promise<VideoEntry[]> => []),
     getAudioState: vi.fn(async () => FAKE_AUDIO_STATE),
     setAudioPrefs: vi.fn(async () => FAKE_AUDIO_STATE),
     chooseAudioFolder: vi.fn(async () => FAKE_AUDIO_STATE),

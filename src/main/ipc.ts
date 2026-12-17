@@ -9,6 +9,7 @@ import { IPC } from '../shared/ipc'
 import { isPanelName } from '../shared/panels'
 import { normalizeKeptLesson } from '../shared/lesson'
 import type { MapEntry } from '../shared/maps'
+import type { VideoEntry } from '../shared/videos'
 import type { SearchPrefs } from '../shared/search'
 import type { StudyPrefs } from '../shared/studyPrefs'
 import type { Styles } from '../shared/styles'
@@ -34,6 +35,7 @@ export interface MainContext {
   user: UserDb
   exports: ExportJobs
   maps: MapEntry[]
+  videos: VideoEntry[]
   audio: AudioService
   getControl(): BrowserWindow | null
   getDisplay(): BrowserWindow | null
@@ -102,6 +104,7 @@ export function registerIpc(ctx: MainContext): void {
   ipcMain.handle(IPC.getStudyPrefs, () => ctx.user.getStudyPrefs())
   ipcMain.handle(IPC.setStudyPrefs, (_e, prefs: StudyPrefs) => ctx.user.setStudyPrefs(prefs))
   ipcMain.handle(IPC.getMapCatalog, () => ctx.maps)
+  ipcMain.handle(IPC.getVideoCatalog, () => ctx.videos)
   ipcMain.handle(IPC.getAudioState, (_e, rescan: unknown) => (rescan === true ? ctx.audio.refresh() : ctx.audio.state()))
   // setPrefs normalizes, so bad values from the window are replaced with defaults. Folders come only from the dialog.
   ipcMain.handle(IPC.setAudioPrefs, (_e, patch: unknown) => ctx.audio.setPrefs(rendererAudioPatch(patch)))

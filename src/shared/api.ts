@@ -4,6 +4,7 @@ import type { CrossRef } from './crossRefs'
 import type { ExportProgress, ExportRequest } from './exportSelection'
 import type { KeptLesson, LessonFileResult, SaveLessonResult } from './lesson'
 import type { MapEntry } from './maps'
+import type { VideoEntry } from './videos'
 import type { PanelName } from './panels'
 import type { VerseRef } from './pickerSelection'
 import type { SearchPrefs, VerseRow } from './search'
@@ -39,6 +40,8 @@ export interface ControlApi {
   setStudyPrefs(prefs: StudyPrefs): Promise<void>
   /** The bundled maps; [] when there are none. */
   getMapCatalog(): Promise<MapEntry[]>
+  /** The bundled instruction videos; [] when this copy has none. */
+  getVideoCatalog(): Promise<VideoEntry[]>
   /** rescan: look at both folders again first (the Audio settings window does this when it opens). */
   getAudioState(rescan?: boolean): Promise<AudioState>
   /** Saves some audio settings; returns the new state. */
