@@ -4,7 +4,7 @@ Record one file per scene and save it in `videos/audio/` with the name shown (WA
 Read the words as written; a short breath of silence at each end is fine (longer silences are trimmed to half a second).
 To redo a line, record that one scene again and run `npm run videos:build`.
 
-0 scenes, about 0 s of narration.
+9 scenes, about 76 s of narration.
 
 ## 00 · Overview (aim for 4–5 min)
 
@@ -60,7 +60,59 @@ No script yet.
 
 ## 13 · Lessons 3: teaching from a lesson (aim for 2 min)
 
-No script yet.
+### 13-01 · about 10 s
+
+Save as `videos/audio/13-01.wav` (or .mp3)
+
+> This video shows how to teach from a lesson: stepping through it with the keyboard or a clicker, with your notes in front of you.
+
+### 13-02 · about 10 s
+
+Save as `videos/audio/13-02.wav` (or .mp3)
+
+> Here is a lesson called The Good Shepherd. Each line is one step: a passage, or a map. Click the first step to open it.
+
+### 13-03 · about 12 s
+
+Save as `videos/audio/13-03.wav` (or .mp3)
+
+> The strip above the text shows where you are, step one of four, and your note for this step. Only you see it. It never goes to the TV.
+
+### 13-04 · about 4 s
+
+Save as `videos/audio/13-04.wav` (or .mp3)
+
+> Now click Present. The TV shows the step you are on.
+
+### 13-05 · about 4 s
+
+Save as `videos/audio/13-05.wav` (or .mp3)
+
+> Press N for the next step. The TV changes with you.
+
+### 13-06 · about 8 s
+
+Save as `videos/audio/13-06.wav` (or .mp3)
+
+> A map step opens the map, here Palestine in the time of Christ, and shows it on the TV too.
+
+### 13-07 · about 15 s
+
+Save as `videos/audio/13-07.wav` (or .mp3)
+
+> Press P to go back a step. Page Down and Page Up step through the lesson too, as long as you are not typing in a text box, so a presentation clicker works: most clickers send those keys.
+
+### 13-08 · about 6 s
+
+Save as `videos/audio/13-08.wav` (or .mp3)
+
+> Press B to blank the TV while you talk, and B again to bring it back.
+
+### 13-09 · about 6 s
+
+Save as `videos/audio/13-09.wav` (or .mp3)
+
+> When you are done, click Stop. You will find all of this in Help, under Lessons.
 
 ## 14 · Saving, printing and exporting (aim for 1½ min)
 
