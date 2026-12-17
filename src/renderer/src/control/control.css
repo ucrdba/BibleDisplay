@@ -1205,3 +1205,49 @@ input[type='color'] {
   justify-content: flex-end;
   margin-top: 16px;
 }
+
+.lesson__head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.lesson__title {
+  cursor: text;
+}
+
+.lesson__buttons {
+  flex-wrap: wrap;
+}
+
+.lesson__opening,
+.lesson-step__note {
+  display: block;
+  font-size: 0.85em;
+  white-space: pre-wrap;
+  cursor: text;
+}
+
+.lesson-step {
+  flex-wrap: wrap;
+}
+
+.lesson-step.is-selected {
+  background: var(--current);
+}
+
+.lesson-step.is-current {
+  border-left: 3px solid var(--accent);
+  border-radius: 4px;
+}
+
+.lesson-step__num {
+  opacity: 0.7;
+}
+
+.lesson-strip {
+  padding: 4px 10px;
+  font-size: 0.9em;
+  border-bottom: 1px solid var(--border);
+  white-space: pre-wrap;
+}
