@@ -40,7 +40,12 @@ function connect(path: string): Database.Database {
     const check = db.pragma('quick_check', { simple: true })
     if (check !== 'ok') throw new Error(`quick_check: ${String(check)}`)
     db.exec(SCHEMA)
-    moveImportedList(db)
+    // A failed move must not set the whole database aside: the imported table stays for a later try.
+    try {
+      moveImportedList(db)
+    } catch (e) {
+      console.error('Could not move the Imported list into a lesson:', e)
+    }
     return db
   } catch (e) {
     db?.close()
