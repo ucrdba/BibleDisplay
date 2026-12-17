@@ -107,6 +107,13 @@ describe('UserDb recent inputs', () => {
     expect(list.filter(x => x === 'jn 3:5')).toHaveLength(1)
     expect(list).not.toContain('jn 3:1')
   })
+
+  it('removes recent entries by text', () => {
+    const db = open(newPath())
+    for (const s of ['jn 3:16', 'ps 23', 'rom 8:28']) db.addRecent(s)
+    db.removeRecent(['ps 23', 'not there'])
+    expect(db.listRecent()).toEqual(['rom 8:28', 'jn 3:16'])
+  })
 })
 
 describe('UserDb display monitor', () => {
