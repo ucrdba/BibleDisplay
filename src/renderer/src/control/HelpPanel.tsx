@@ -131,6 +131,9 @@ export function HelpPanel({ version, onClose }: Props) {
             <kbd>PgUp</kbd>/<kbd>PgDn</kbd> = scroll the reading pane a page
           </li>
           <li>
+            <kbd>N</kbd> / <kbd>P</kbd> = next / previous lesson step (and <kbd>PgDn</kbd> / <kbd>PgUp</kbd> while presenting a lesson)
+          </li>
+          <li>
             <kbd>↑</kbd>/<kbd>↓</kbd> = scroll a little
           </li>
           <li>
@@ -150,18 +153,47 @@ export function HelpPanel({ version, onClose }: Props) {
           </li>
         </ul>
         <p>
-          Note: B, arrows, Home/End and Ctrl+Space work when the cursor is not in a text box. Ctrl+Enter and B work only while
+          Note: B, N, P, arrows, Home/End and Ctrl+Space work when the cursor is not in a text box. Ctrl+Enter and B work only while
           presenting.
         </p>
 
-        <h3>Imported and Recent lists</h3>
+        <h3>Lessons and the Recent list</h3>
         <p>
-          Open Lists in the Find column. Click a line to open it; <kbd>Ctrl+click</kbd> adds or removes lines; <kbd>Shift+click</kbd> selects a
-          range; the verses of all selected lines are selected together. Right-click (or Delete) to delete selected lines.
+          A lesson is a list of passages and maps to step through in class, each with a private note that only you see. Open Lists in
+          the Find column and choose <strong>Lesson</strong>.
         </p>
+        <ul>
+          <li>
+            <strong>Building one:</strong> while you read, <strong>Add to lesson</strong> (at the top of the reading pane, or in its
+            right-click menu) adds the selected verses, or the open map just as it is zoomed. Drag a step to move it; right-click it to
+            add a note or delete it; click a note to change it; double-click the title to rename the lesson.
+          </li>
+          <li>
+            <strong>Files:</strong> <strong>Save</strong> keeps a lesson as a <code>.txt</code> file you can open in Notepad, email, or
+            share in a Drive folder. <strong>Open…</strong> opens one; old verse lists open as lessons, one step per line. The open
+            lesson is kept when you close the app; a • after its title means it has changes you have not saved.
+          </li>
+          <li>
+            <strong>The format:</strong> <code>Lesson: The Exodus</code> on the first line, then one step per line: a reference such
+            as <code>ex 14:21-31</code>, or <code>map: The Exodus and Conquest of Canaan</code>. A line starting with{' '}
+            <code>&gt;</code> is the note for the step above it. Lines starting with <code>#</code> are ignored.
+          </li>
+          <li>
+            <strong>Copy AI prompt</strong> puts instructions on the clipboard for any chatbot (ChatGPT, Claude, Gemini…). Fill in the
+            first line, such as the topic and the class, paste it into the chatbot, then copy its answer and click{' '}
+            <strong>Paste lesson</strong>. Check what it wrote: ⚠ marks references that don&apos;t exist and maps that aren&apos;t found.
+          </li>
+          <li>
+            <strong>Teaching:</strong> click a step, or press <kbd>N</kbd> for the next step and <kbd>P</kbd> for the one before.
+            While presenting, the step goes to the display at once, even with Follow off. A strip above the text shows where you are
+            (Step 3 of 8) and the step&apos;s note; the class never sees it. With a presentation clicker, Page Down / Page Up step through
+            a lesson while presenting (you can turn this off in Settings).
+          </li>
+        </ul>
         <p>
-          <strong>Clear list</strong> on the Recent tab empties the whole Recent list (it asks first, since it can't be
-          undone).
+          <strong>Recent</strong> keeps what you typed and showed. Click a line to open it; <kbd>Ctrl+click</kbd> and{' '}
+          <kbd>Shift+click</kbd> select several; right-click (or Delete) deletes the selected lines. <strong>Clear list</strong> empties
+          all of Recent (it asks first, since it can&apos;t be undone).
         </p>
 
         <h3>Search</h3>
@@ -282,12 +314,6 @@ export function HelpPanel({ version, onClose }: Props) {
           them, and a dot marks the books and chapters that contain them.
         </p>
 
-        <h3>Import list</h3>
-        <p>
-          Click Import list… and pick a <code>.txt</code> file with one reference per line. The list is saved
-          until you import another or click Clear list. Lines with problems show ⚠ (hover for the reason).
-        </p>
-
         <h3>Highlight words</h3>
         <p>
           Highlight: drag across words in the reading pane, then pick a color in the toolbar that pops up under them, or choose
@@ -389,7 +415,7 @@ export function HelpPanel({ version, onClose }: Props) {
         <h3>Saving and printing</h3>
         <p>
           These work on the selected verses. Right-click the reading pane to <strong>Save verse list…</strong> (a <code>.txt</code> you can bring
-          back with Import list…) or <strong>Save verse text…</strong> (headings and full verse text to paste
+          back with Open… in the Lesson tab) or <strong>Save verse text…</strong> (headings and full verse text to paste
           elsewhere).
         </p>
         <p>
@@ -429,6 +455,10 @@ export function HelpPanel({ version, onClose }: Props) {
           </li>
           <li>
             <strong>Go on to the next chapter when one ends</strong> is the same choice as in Audio settings.
+          </li>
+          <li>
+            <strong>Page Down / Page Up step through a lesson while presenting</strong> is ticked at first; untick it to keep those
+            keys for scrolling.
           </li>
         </ul>
 

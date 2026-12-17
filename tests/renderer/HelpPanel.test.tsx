@@ -7,7 +7,7 @@ import { REGEX_EXAMPLES } from '../../src/shared/regexExamples'
 describe('HelpPanel', () => {
   it('covers typing, shortcuts, lists, importing, and highlighting', () => {
     const out = renderToStaticMarkup(<HelpPanel version="0.1.0" onClose={() => {}} />)
-    for (const text of ['Typing verses', 'gen 1.1', 'Keyboard shortcuts', 'Esc', 'F1', 'Ctrl+click', 'Shift+click', 'Import list', 'Highlight', 'Blank', 'Save verse list', 'Save verse text', 'Print']) {
+    for (const text of ['Typing verses', 'gen 1.1', 'Keyboard shortcuts', 'Esc', 'F1', 'Ctrl+click', 'Shift+click', 'Add to lesson', 'Highlight', 'Blank', 'Save verse list', 'Save verse text', 'Print']) {
       expect(out).toContain(text)
     }
     expect(out).toContain('aria-label="Close help"')
@@ -35,7 +35,7 @@ describe('HelpPanel', () => {
 
   it('explains clearing the Recent list', () => {
     const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
-    expect(out).toContain('<strong>Clear list</strong> on the Recent tab')
+    expect(out).toContain('<strong>Clear list</strong> empties')
   })
 
   it('explains verse lists with periods', () => {
@@ -138,5 +138,23 @@ describe('HelpPanel', () => {
       expect(out).toContain(text)
     }
     expect(out).not.toContain('That never changes the selection or the display')
+  })
+
+  it('explains lessons', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
+    for (const text of [
+      '<h3>Lessons and the Recent list</h3>',
+      'Add to lesson',
+      'Copy AI prompt',
+      'Paste lesson',
+      'Lesson: The Exodus',
+      'map: The Exodus and Conquest of Canaan',
+      'old verse lists open as lessons',
+      'Page Down / Page Up step through a lesson while presenting',
+    ]) {
+      expect(out).toContain(text)
+    }
+    expect(out).not.toContain('Imported and Recent lists')
+    expect(out).not.toContain('Import list…')
   })
 })
