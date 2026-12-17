@@ -11,7 +11,7 @@ Read, search and study the KJV Bible in one window, and show verses on a second 
 - The selected passages are listed above the text: click one to go to it, **✕** to remove it. Click a verse number to select it (**Ctrl+click** adds or removes, **Shift+click** selects a range).
 - **Dark** / **Light** changes the look of this window. **Text style** sets the reading text, and separately the fonts, colors and monitor of the display.
 - **Ctrl − / Ctrl +**: reading text size. **PgUp/PgDn**, **↑/↓**, **Home/End**: scroll the reading pane. **Esc**: clear the verse box and the selection; the chapter stays open (when the book suggestions are open, Esc just closes them).
-- **F1** or **? Help**: shows how to use everything.
+- **F1** or **? Help**: shows how to use everything. Help has instruction videos (Help → Videos, and ▶ Watch how links under each topic). Developers: see `videos/README.md` for making them.
 
 ### Finding verses
 
