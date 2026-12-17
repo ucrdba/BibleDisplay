@@ -75,11 +75,11 @@ export async function displayWindow(v: VideoApp): Promise<Page | null> {
 
 /** Puts the open display window's content at 1920×1080 on the recording monitor, behind the study window. */
 export async function placeDisplay(v: VideoApp): Promise<void> {
-  await v.app.evaluate(async ({ BrowserWindow }, { m, frame, recorderPage }) => {
+  const size = await v.app.evaluate(async ({ BrowserWindow }, { m, frame, recorderPage }) => {
     const all = BrowserWindow.getAllWindows()
     const display = all.find(w => w.webContents.getURL().includes('#/display'))
     const study = all.find(w => !w.webContents.getURL().includes('#/display') && !w.webContents.getURL().endsWith(recorderPage))
-    if (!display) return
+    if (!display) return null
     display.setPosition(m.workArea.x, m.workArea.y)
     // As for the study window above.
     let ask = [frame.width, frame.height]
@@ -91,5 +91,9 @@ export async function placeDisplay(v: VideoApp): Promise<void> {
       ask = [ask[0] + frame.width - w, ask[1] + frame.height - h]
     }
     study?.focus()
+    return display.getContentSize()
   }, { m: v.monitor, frame: FRAME, recorderPage: RECORDER_PAGE })
+  if (size && (size[0] !== FRAME.width || size[1] !== FRAME.height)) {
+    throw new Error(`The display window could not be made 1920×1080 (it is ${size[0]}×${size[1]}).`)
+  }
 }

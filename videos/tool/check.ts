@@ -1,18 +1,55 @@
-import { mkdirSync, rmSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import { launchVideoApp, placeDisplay, ROOT } from './app'
 import { openRecorder, remuxWithDuration, startCapture, stopCapture } from './capture'
 import { ffmpeg, probeSeconds, probeVideo, requireTools } from './ffmpeg'
 import { contentCrop } from './layout'
+import type { RecordingLog, VideoScript, WindowLog } from './model'
+import { recordVideo } from './record'
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
 
+/** How far the mp4's length may be from the recorded time (one frame at 30 fps, and rounding). */
+const LENGTH_TOLERANCE = 0.1
+
 /**
- * Records both windows for a few seconds and checks the files: size, that their length matches the time recorded (from
- * the start of the recording to its stop), and that the frame crops to 1920×1080.
+ * Checks one window's recording: size, that the file's length fits the time recorded (from the start of the recording
+ * to its stop), and that the frame crops to 1920×1080. Then converts it the way the videos will be made (30 fps, the last
+ * frame held to the stop time) and checks that the mp4 is as long as the recorded time.
  */
-async function main(): Promise<void> {
-  requireTools()
+function checkWindow(dir: string, name: string, w: WindowLog, minSpan: number): void {
+  const span = ((w.stoppedAt ?? Date.now()) - w.t0) / 1000
+  const file = join(dir, w.file)
+  remuxWithDuration(file)
+  const frame = probeVideo(file)
+  const crop = contentCrop(frame, w.content, w.scale)
+  // Window captures have frames only when the window changes, so the file can end up to a second before the stop. The
+  // last frame is held to the stop time, and the frame rate is evened out.
+  // The last frame's own length is not known exactly, so pad generously and cut at the stop time.
+  const gap = Math.max(0, span - frame.seconds) + 0.5
+  const out = join(dir, file.endsWith('.webm') ? w.file.replace(/\.webm$/, '.mp4') : `${name}.mp4`)
+  ffmpeg([
+    '-i', file, '-vf',
+    `crop=${crop.width}:${crop.height}:${crop.x}:${crop.y},scale=1920:1080,fps=30,tpad=stop_mode=clone:stop_duration=${gap.toFixed(3)}`,
+    '-an', '-t', span.toFixed(3), out,
+  ])
+  const seconds = probeSeconds(out)
+  console.log(
+    `${name}: captured ${frame.width}×${frame.height}, ${frame.seconds.toFixed(2)} s; content ${w.content.width}×${w.content.height} at ${w.scale}×, ` +
+      `crop ${JSON.stringify(crop)}; mp4 ${seconds.toFixed(2)} s; recorded for ${span.toFixed(2)} s`,
+  )
+  if (span < minSpan) throw new Error(`${name}: recorded for only ${span.toFixed(2)} s; expected at least ${minSpan} s`)
+  // The file runs from the first frame (just after t0) to the last, which may be up to about a second before the stop.
+  if (frame.seconds > span + 0.3 || frame.seconds < span - 1.5) {
+    throw new Error(`${name}: the file is ${frame.seconds.toFixed(2)} s long but was recorded for ${span.toFixed(2)} s`)
+  }
+  if (Math.abs(seconds - span) > LENGTH_TOLERANCE) {
+    throw new Error(`${name}: the mp4 is ${seconds.toFixed(2)} s long but was recorded for ${span.toFixed(2)} s`)
+  }
+  if (frame.width < crop.width || frame.height < crop.height) throw new Error(`${name}: the capture is smaller than the window's content`)
+}
+
+async function checkCapture(): Promise<void> {
   const dir = join(ROOT, 'videos', 'recordings', 'check')
   rmSync(dir, { recursive: true, force: true })
   mkdirSync(dir, { recursive: true })
@@ -29,32 +66,51 @@ async function main(): Promise<void> {
     await v.page.getByPlaceholder('e.g. jn 3:16, mk 3:1-3, ps 23').press('Enter')
     await sleep(2000)
     const stopped = { display: await stopCapture(recorder, 'display'), study: await stopCapture(recorder, 'study') }
-    for (const [name, w] of [['study', study], ['display', display]] as const) {
-      const span = ((stopped[name].stoppedAt ?? Date.now()) - w.t0) / 1000
-      const file = join(dir, `${name}.webm`)
-      remuxWithDuration(file)
-      const frame = probeVideo(file)
-      const crop = contentCrop(frame, w.content, w.scale)
-      // The cropped frame, scaled to the video frame at 30 fps: what the videos will be made from. Window captures have
-      // frames only when the window changes, so the frame rate is evened out here.
-      const out = join(dir, `${name}.mp4`)
-      ffmpeg(['-i', file, '-vf', `crop=${crop.width}:${crop.height}:${crop.x}:${crop.y},scale=1920:1080,fps=30`, '-an', out])
-      const seconds = probeSeconds(out)
-      console.log(
-        `${name}: captured ${frame.width}×${frame.height}, ${frame.seconds.toFixed(2)} s; content ${w.content.width}×${w.content.height} at ${w.scale}×, ` +
-          `crop ${JSON.stringify(crop)}; cropped mp4 ${seconds.toFixed(2)} s; recorded for ${span.toFixed(2)} s`,
-      )
-      if (span < 2.5) throw new Error(`${name}: recorded for only ${span.toFixed(2)} s; expected at least 3 s`)
-      // The file runs from the first frame (just after t0) to the last, which may be up to about a second before the stop.
-      if (frame.seconds > span + 0.3 || frame.seconds < span - 1.5) {
-        throw new Error(`${name}: the file is ${frame.seconds.toFixed(2)} s long but was recorded for ${span.toFixed(2)} s`)
-      }
-      if (frame.width < crop.width || frame.height < crop.height) throw new Error(`${name}: the capture is smaller than the window's content`)
-    }
-    console.log(`Check passed. Look at ${dir}\\study.mp4 and display.mp4: no window frame should show.`)
+    checkWindow(dir, 'study', { file: 'study.webm', ...study, stoppedAt: stopped.study.stoppedAt }, 2.5)
+    checkWindow(dir, 'display', { file: 'display.webm', ...display, stoppedAt: stopped.display.stoppedAt }, 2.5)
+    console.log(`Capture check passed. Look at ${dir}\\study.mp4 and display.mp4: no window frame should show.`)
   } finally {
     await v.close()
   }
+}
+
+const CHECK_INFO = { number: 99, slug: 'check', title: 'Recording check', target: '', topics: [] }
+const CHECK_SCRIPT: VideoScript = {
+  scenes: [
+    {
+      narration: 'Type a reference in the verse box and press Enter.',
+      run: async d => d.type(d.page.getByPlaceholder('e.g. jn 3:16, mk 3:1-3, ps 23'), 'ps 23', { enter: true }),
+    },
+    {
+      narration: 'Click Present, and the TV shows the passage.',
+      tv: true,
+      run: async d => {
+        await d.click('Present ▶')
+        await d.pause(800)
+        await d.press('n')
+      },
+    },
+  ],
+}
+
+async function checkDirector(): Promise<void> {
+  const dir = join(ROOT, 'videos', 'recordings', 'check-video')
+  const { log, overruns } = await recordVideo(CHECK_INFO, CHECK_SCRIPT, { dir })
+  const saved = JSON.parse(readFileSync(join(dir, 'log.json'), 'utf8')) as RecordingLog
+  if (saved.scenes.length !== 2 || !saved.display) throw new Error('The check video did not record both scenes and the display.')
+  if (saved.scenes[0].end - saved.scenes[0].start < 3000) throw new Error('Scene 1 was not held for its narration.')
+  checkWindow(dir, 'check-video study', saved.study, 3)
+  checkWindow(dir, 'check-video display', saved.display, 1)
+  console.log(
+    `Director check passed (overruns: ${overruns.join(', ') || 'none'}).`,
+    log.scenes.map(s => `${s.id} ${(s.end - s.start) / 1000}s`),
+  )
+}
+
+async function main(): Promise<void> {
+  requireTools()
+  await checkCapture()
+  await checkDirector()
 }
 
 main().catch(e => {
