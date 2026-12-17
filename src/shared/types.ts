@@ -134,8 +134,6 @@ export interface DisplayInfo {
   activeMonitorId: number | null
 }
 
-export type ImportResult = { kind: 'ok'; lines: string[] } | { kind: 'canceled' } | { kind: 'error'; message: string }
-
 export type SaveResult = { kind: 'saved'; fileName: string } | { kind: 'canceled' } | { kind: 'error'; message: string }
 
 export type PrintResult = { kind: 'printed' } | { kind: 'canceled' } | { kind: 'error'; message: string }

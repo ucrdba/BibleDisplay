@@ -35,9 +35,9 @@ const render = (opts: { text?: string; mode?: SearchMode; scope?: SearchScope; s
 describe('ListTabs', () => {
   it('shows both tabs and marks the active one', () => {
     const out = renderToStaticMarkup(<ListTabs active="recent" onChange={noop} />)
-    expect(out.indexOf('Imported')).toBeLessThan(out.indexOf('Recent'))
+    expect(out.indexOf('Lesson')).toBeLessThan(out.indexOf('Recent'))
     expect(out).toMatch(/aria-selected="true" class="list-tab is-active"[^>]*>Recent/)
-    expect(out).toMatch(/aria-selected="false" class="list-tab"[^>]*>Imported/)
+    expect(out).toMatch(/aria-selected="false" class="list-tab"[^>]*>Lesson/)
   })
 })
 

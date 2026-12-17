@@ -5,6 +5,7 @@ import { bookById } from '../../../shared/books'
 import { sameChapter, type ChapterRef } from '../../../shared/chapters'
 import { toVerseList, toVerseText } from '../../../shared/exportVerses'
 import { EMPTY_SELECTION, clickSelection, contextSelection, joinSelected, type ListSelection } from '../../../shared/listSelection'
+import { stepLabel, stepProblem, withCatalogTitles } from '../../../shared/lessonCheck'
 import { toDisplayMap, type MapEntry } from '../../../shared/maps'
 import { WHOLE_VIEW } from '../../../shared/mapView'
 import { NOTHING_SHOWN, type Shown } from '../../../shared/presenting'
@@ -26,8 +27,8 @@ import './control.css'
 import { ExportPanel } from './ExportPanel'
 import { HelpPanel } from './HelpPanel'
 import { SettingsDialog } from './SettingsDialog'
-import { ImportedList } from './ImportedList'
 import { keyToAction } from './keys'
+import { LessonList } from './LessonList'
 import { ListTabs, type ListTab } from './ListTabs'
 import { MonitorList } from './MonitorSelect'
 import { PresentBar } from './PresentBar'
@@ -54,6 +55,8 @@ import { TextStyleDialog } from './TextStyleDialog'
 import { useBibleIndex } from './useBibleIndex'
 import { useChapterAudio } from './useChapterAudio'
 import { useCrossRefs } from './useCrossRefs'
+import { useLesson } from './useLesson'
+import { useLessonFiles } from './useLessonFiles'
 import { usePresenting } from './usePresenting'
 import { useReading } from './useReading'
 import { useSearch } from './useSearch'
@@ -89,12 +92,7 @@ export function ControlScreen() {
   const toText = () => mapTab.setFront('text')
   const paneRef = useRef<HTMLDivElement>(null)
   const [recent, setRecent] = useState<string[]>([])
-  const [imported, setImported] = useState<string[]>([])
-  const [listSel, setListSel] = useState<{ list: 'imported' | 'recent'; sel: ListSelection }>({
-    list: 'imported',
-    sel: EMPTY_SELECTION,
-  })
-  const [importError, setImportError] = useState<string | null>(null)
+  const [recentSel, setRecentSel] = useState<ListSelection>(EMPTY_SELECTION)
   const [styles, setStyles] = useState<Styles | null>(null)
   const [fonts, setFonts] = useState<string[]>([])
   const [info, setInfo] = useState<DisplayInfo>({
@@ -151,7 +149,7 @@ export function ControlScreen() {
   const [words, setWords] = useState<VerseRange[]>([])
   const [saveNotice, setSaveNotice] = useState<string | null>(null)
   const saveNoticeTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const [listTab, setListTab] = useState<ListTab>('imported')
+  const [listTab, setListTab] = useState<ListTab>('lesson')
   const [searchText, setSearchText] = useState('')
   const [searchPrefs, setSearchPrefs] = useState<SearchPrefs>(DEFAULT_SEARCH_PREFS)
   const [searchSel, setSearchSel] = useState<ListSelection>(EMPTY_SELECTION)
@@ -160,9 +158,8 @@ export function ControlScreen() {
   const searchQuery = useMemo<SearchQuery>(() => ({ text: searchText, ...searchPrefs }), [searchText, searchPrefs])
   const search = useSearch(searchQuery)
 
-  const importedSelected = listSel.list === 'imported' ? listSel.sel.selected : []
-  const recentSelected = listSel.list === 'recent' ? listSel.sel.selected : []
-  const resetListSel = () => setListSel({ list: 'imported', sel: EMPTY_SELECTION })
+  const recentSelected = recentSel.selected
+  const resetListSel = () => setRecentSel(EMPTY_SELECTION)
 
   useEffect(() => {
     const a = api()
@@ -172,7 +169,6 @@ export function ControlScreen() {
     })
     void a.getSearchPrefs().then(setSearchPrefs)
     void a.listRecent().then(setRecent)
-    void a.listImported().then(setImported)
     void a.listFonts().then(setFonts)
     void a.getDisplayInfo().then(setInfo)
     void a.hasStrongs().then(setStrongsAvailable)
@@ -420,18 +416,6 @@ export function ControlScreen() {
 
   const submitSearch = () => showHits(searchSel.selected.length > 0 ? searchSel.selected : [0])
 
-  const importList = async () => {
-    const result = await api().importList()
-    if (result.kind === 'canceled') return
-    if (result.kind === 'error') {
-      setImportError(result.message)
-      return
-    }
-    resetListSel()
-    setImportError(null)
-    setImported(result.lines)
-  }
-
   const notify = (message: string) => {
     if (saveNoticeTimer.current) clearTimeout(saveNoticeTimer.current)
     setSaveNotice(message)
@@ -493,52 +477,51 @@ export function ControlScreen() {
   const clearRecent = async () => {
     await api().clearRecent()
     setRecent(await api().listRecent())
-    if (listSel.list === 'recent') resetListSel()
-  }
-
-  const clearImported = async () => {
-    await api().clearImported()
-    setImported([])
     resetListSel()
-    setImportError(null)
   }
 
-  type ListName = 'imported' | 'recent'
-  const itemsOf = (list: ListName) => (list === 'imported' ? imported : recent)
-  const baseSel = (list: ListName) => (listSel.list === list ? listSel.sel : EMPTY_SELECTION)
-
-  const clickList = (list: ListName, index: number, mods: ClickMods) => {
-    const next = clickSelection(baseSel(list), index, mods)
-    setListSel({ list, sel: next })
+  const clickList = (index: number, mods: ClickMods) => {
+    const next = clickSelection(recentSel, index, mods)
+    setRecentSel(next)
     if (next.selected.length === 0) return
-    const text = joinSelected(itemsOf(list), next.selected)
+    const text = joinSelected(recent, next.selected)
     setInput(text)
     setErrors([])
     void show(text, false)
   }
 
-  const contextList = (list: ListName, index: number) => setListSel({ list, sel: contextSelection(baseSel(list), index) })
+  const contextList = (index: number) => setRecentSel(contextSelection(recentSel, index))
 
-  const deleteFromList = async (list: ListName) => {
-    const sel = baseSel(list).selected
+  const deleteFromList = async () => {
+    const sel = recentSel.selected
     if (sel.length === 0) return
-    if (list === 'imported') {
-      await api().removeImported(sel)
-      setImported(await api().listImported())
-    } else {
-      await api().removeRecent(sel.map(i => recent[i]))
-      setRecent(await api().listRecent())
-    }
-    setListSel({ list, sel: EMPTY_SELECTION })
+    await api().removeRecent(sel.map(i => recent[i]))
+    setRecent(await api().listRecent())
+    setRecentSel(EMPTY_SELECTION)
   }
 
-  const importProblems = useMemo(
-    () =>
-      imported.map(line =>
-        index ? parseReferences(line, index).errors.map(e => e.message).join('; ') || null : null,
-      ),
-    [imported, index],
+  const lesson = useLesson(
+    () => api().getLesson(),
+    kept => void api().setLesson(kept),
   )
+  const mapTitles = useMemo(() => (maps ?? []).map(m => m.title), [maps])
+  const lessonFiles = useLessonFiles(api(), lesson, mapTitles, l => withCatalogTitles(l, maps ?? []))
+  const lessonSteps = lesson.kept?.lesson.steps ?? []
+  const lessonLabels = useMemo(() => lessonSteps.map(s => stepLabel(s, index, maps ?? [])), [lessonSteps, index, maps])
+  const lessonProblems = useMemo(
+    () => lessonSteps.map(s => (index && (s.kind === 'passage' || maps) ? stepProblem(s, index, maps ?? []) : null)),
+    [lessonSteps, index, maps],
+  )
+
+  // For now a step opens only when it is a passage.
+  const goToStep = (i: number) => {
+    const step = lesson.kept?.lesson.steps[i]
+    if (!step || lessonProblems[i] || step.kind !== 'passage') return
+    resetListSel()
+    setInput(step.text)
+    setErrors([])
+    void show(step.text, false)
+  }
 
   const scrollPane = (cmd: ScrollCommand) => {
     const el = paneRef.current
@@ -738,25 +721,40 @@ export function ControlScreen() {
           </Section>
           <Section title="Lists" folded={folded.lists} onFold={f => fold('lists', f)}>
             <ListTabs active={listTab} onChange={setListTab} />
-            {listTab === 'imported' ? (
-              <ImportedList
-                items={imported}
-                problems={importProblems}
-                selected={importedSelected}
-                error={importError}
-                onClick={(i, mods) => clickList('imported', i, mods)}
-                onContext={i => contextList('imported', i)}
-                onDelete={() => void deleteFromList('imported')}
-                onImport={() => void importList()}
-                onClear={() => void clearImported()}
+            {listTab === 'lesson' ? (
+              <LessonList
+                kept={lesson.kept}
+                labels={lessonLabels}
+                problems={lessonProblems}
+                current={lesson.current}
+                selected={lesson.selection.selected}
+                error={lessonFiles.error}
+                notice={lessonFiles.notice}
+                asking={lessonFiles.asking}
+                onClick={(i, mods) => {
+                  const target = lesson.click(i, mods)
+                  if (target !== null) goToStep(target)
+                }}
+                onContext={lesson.context}
+                onDelete={lesson.removeSelected}
+                onMove={lesson.move}
+                onNote={lesson.setNote}
+                onRename={lesson.rename}
+                onNew={lessonFiles.newLesson}
+                onOpen={lessonFiles.open}
+                onSave={() => void lessonFiles.save()}
+                onSaveAs={() => void lessonFiles.saveAs()}
+                onCopyPrompt={lessonFiles.copyPrompt}
+                onPaste={lessonFiles.paste}
+                onAnswer={lessonFiles.answer}
               />
             ) : (
               <RecentList
                 items={recent}
                 selected={recentSelected}
-                onClick={(i, mods) => clickList('recent', i, mods)}
-                onContext={i => contextList('recent', i)}
-                onDelete={() => void deleteFromList('recent')}
+                onClick={clickList}
+                onContext={contextList}
+                onDelete={() => void deleteFromList()}
                 onClear={() => void clearRecent()}
               />
             )}

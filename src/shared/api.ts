@@ -13,7 +13,6 @@ import type {
   DisplayGroup,
   DisplayInfo,
   DisplayState,
-  ImportResult,
   PrintResult,
   RefGroup,
   SaveResult,
@@ -59,14 +58,10 @@ export interface ControlApi {
   listRecent(): Promise<string[]>
   removeRecent(inputs: string[]): Promise<void>
   clearRecent(): Promise<void>
-  importList(): Promise<ImportResult>
   saveTextFile(suggestedName: string, content: string): Promise<SaveResult>
   printHtml(html: string): Promise<PrintResult>
   exportBible(request: ExportRequest): Promise<SaveResult>
   cancelExport(): Promise<void>
-  listImported(): Promise<string[]>
-  clearImported(): Promise<void>
-  removeImported(indices: number[]): Promise<void>
   getLesson(): Promise<KeptLesson | null>
   setLesson(kept: KeptLesson | null): Promise<void>
   /** Asks for a lesson file and reads it. */

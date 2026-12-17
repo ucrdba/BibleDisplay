@@ -1,7 +1,7 @@
-export type ListTab = 'imported' | 'recent'
+export type ListTab = 'lesson' | 'recent'
 
 const TABS: { id: ListTab; label: string }[] = [
-  { id: 'imported', label: 'Imported' },
+  { id: 'lesson', label: 'Lesson' },
   { id: 'recent', label: 'Recent' },
 ]
 

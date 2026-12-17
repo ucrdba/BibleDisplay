@@ -7,7 +7,6 @@ import { toVerseRef } from '../shared/crossRefs'
 import { normalizeExportRequest, suggestedFileName } from '../shared/exportSelection'
 import { IPC } from '../shared/ipc'
 import { isPanelName } from '../shared/panels'
-import { decodeTextFile, IMPORT_MAX_BYTES, parseImportText } from '../shared/importList'
 import { normalizeKeptLesson } from '../shared/lesson'
 import type { MapEntry } from '../shared/maps'
 import type { SearchPrefs } from '../shared/search'
@@ -16,7 +15,6 @@ import type { Styles } from '../shared/styles'
 import type {
   DisplayInfo,
   DisplayState,
-  ImportResult,
   PrintResult,
   RefGroup,
   SaveResult,
@@ -134,30 +132,6 @@ export function registerIpc(ctx: MainContext): void {
   ipcMain.handle(IPC.listRecent, () => ctx.user.listRecent())
   ipcMain.handle(IPC.removeRecent, (_e, inputs: string[]) => ctx.user.removeRecent(inputs))
   ipcMain.handle(IPC.clearRecent, () => ctx.user.clearRecent())
-  ipcMain.handle(IPC.importList, async (): Promise<ImportResult> => {
-    const options: Electron.OpenDialogOptions = {
-      title: 'Import verse list',
-      filters: [{ name: 'Text files', extensions: ['txt'] }],
-      properties: ['openFile'],
-    }
-    const parent = ctx.getControl()
-    const pick = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options)
-    if (pick.canceled || pick.filePaths.length === 0) return { kind: 'canceled' }
-    try {
-      const buf = await readFile(pick.filePaths[0])
-      if (buf.byteLength > IMPORT_MAX_BYTES) {
-        return {
-          kind: 'error',
-          message: 'That file is too large (over 1 MB). A verse list should be a small text file.',
-        }
-      }
-      const lines = parseImportText(decodeTextFile(buf))
-      ctx.user.setImported(lines)
-      return { kind: 'ok', lines }
-    } catch (e) {
-      return { kind: 'error', message: `Could not read the file: ${(e as Error).message}` }
-    }
-  })
   ipcMain.handle(IPC.saveTextFile, async (_e, suggestedName: string, content: string): Promise<SaveResult> => {
     const options: Electron.SaveDialogOptions = {
       title: 'Save',
@@ -212,9 +186,6 @@ export function registerIpc(ctx: MainContext): void {
       win.destroy()
     }
   })
-  ipcMain.handle(IPC.listImported, () => ctx.user.listImported())
-  ipcMain.handle(IPC.clearImported, () => ctx.user.clearImported())
-  ipcMain.handle(IPC.removeImported, (_e, indices: number[]) => ctx.user.removeImported(indices))
   ipcMain.handle(IPC.listFonts, () => listFonts())
   ipcMain.handle(IPC.getDisplayInfo, () => ctx.displayInfo())
   ipcMain.handle(IPC.setDisplayMonitor, (_e, id: number | null) => ctx.setMonitor(id))

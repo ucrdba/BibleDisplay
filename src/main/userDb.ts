@@ -2,7 +2,6 @@ import Database from 'better-sqlite3'
 import { existsSync, renameSync, rmSync } from 'node:fs'
 import { normalizeAudioPrefs, type AudioPrefs } from '../shared/audio'
 import { normalizeKeptLesson, type KeptLesson } from '../shared/lesson'
-import { removeIndices } from '../shared/listSelection'
 import { FOLDED_AT_FIRST, type PanelName } from '../shared/panels'
 import { DEFAULT_SEARCH_PREFS, normalizeSearchPrefs, type SearchPrefs } from '../shared/search'
 import { normalizeStudyPrefs, type StudyPrefs } from '../shared/studyPrefs'
@@ -32,10 +31,6 @@ CREATE TABLE IF NOT EXISTS recent (
   input TEXT NOT NULL,
   used_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
-CREATE TABLE IF NOT EXISTS imported (
-  position INTEGER PRIMARY KEY,
-  input TEXT NOT NULL
-);
 `
 
 function connect(path: string): Database.Database {
@@ -45,11 +40,31 @@ function connect(path: string): Database.Database {
     const check = db.pragma('quick_check', { simple: true })
     if (check !== 'ok') throw new Error(`quick_check: ${String(check)}`)
     db.exec(SCHEMA)
+    moveImportedList(db)
     return db
   } catch (e) {
     db?.close()
     throw e
   }
+}
+
+/** Older versions kept one imported verse list; it becomes the open lesson, once. */
+function moveImportedList(db: Database.Database): void {
+  const table = db.prepare("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'imported'").get()
+  if (!table) return
+  db.transaction(() => {
+    const kept = db.prepare('SELECT 1 FROM settings WHERE key = ?').get('lesson')
+    const lines = (db.prepare('SELECT input FROM imported ORDER BY position').all() as { input: string }[]).map(r => r.input)
+    if (!kept && lines.length > 0) {
+      const lesson: KeptLesson = {
+        lesson: { title: 'Imported list', opening: '', steps: lines.map(text => ({ kind: 'passage', text, note: '' })) },
+        path: null,
+        dirty: false,
+      }
+      db.prepare('INSERT INTO settings (key, value) VALUES (?, ?)').run('lesson', JSON.stringify(lesson))
+    }
+    db.exec('DROP TABLE imported')
+  })()
 }
 
 const PANEL_KEYS: Record<PanelName, string> = {
@@ -158,27 +173,6 @@ export class UserDb {
       input: string
     }[]
     return rows.map(r => r.input)
-  }
-
-  setImported(lines: string[]): void {
-    const insert = this.db.prepare('INSERT INTO imported (position, input) VALUES (?, ?)')
-    this.db.transaction(() => {
-      this.db.prepare('DELETE FROM imported').run()
-      lines.forEach((line, i) => insert.run(i, line))
-    })()
-  }
-
-  listImported(): string[] {
-    const rows = this.db.prepare('SELECT input FROM imported ORDER BY position').all() as { input: string }[]
-    return rows.map(r => r.input)
-  }
-
-  clearImported(): void {
-    this.db.prepare('DELETE FROM imported').run()
-  }
-
-  removeImported(indices: number[]): void {
-    this.setImported(removeIndices(this.listImported(), indices))
   }
 
   removeRecent(inputs: string[]): void {
