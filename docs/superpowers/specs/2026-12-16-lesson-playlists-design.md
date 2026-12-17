@@ -126,8 +126,8 @@ The **Imported** tab in Lists becomes **Lesson** (tab id `lesson`), in the same 
   - that references must be real KJV verses in forms such as `jn 3:16-18` or `ps 23`, one per line;
   - the exact titles of every map in the catalog, and that only these may follow `map:`;
   - that the answer must be only the lesson text, in a code block.
-  Paste lesson removes a surrounding code block (a first line starting with ```` ``` ```` and a last
-  line of ```` ``` ````) before reading.
+  Paste lesson reads only the first code block when the clipboard text has one, since a chatbot usually
+  puts words before and after it.
 
 **Moving the Imported list over.** On the first start of this version, if the old `imported` table has
 rows and no lesson is kept, they become a lesson titled "Imported list", with each line as a passage
@@ -183,8 +183,9 @@ presenting"**, a checkbox, ticked by default, saved at once with the other click
 - `src/shared/aiPrompt.ts`: `lessonPrompt(mapTitles)` returns the Copy AI prompt text.
 - Main process: the user database keeps the open lesson (as JSON in the settings table, key `lesson`);
   the Imported-list move; IPC to get and set the kept lesson, open a lesson file, and save a lesson to
-  a path or through the save dialog. Clipboard reads and writes use Electron's `clipboard` through the
-  preload API.
+  a path or through the save dialog. Main writes only to a path it got from a dialog or from the kept lesson; any other
+  path goes through the save dialog. Clipboard reads and writes go through main's Electron `clipboard`,
+  since the sandboxed preload cannot use it.
 - Renderer: a `useLesson` hook (the lesson, current step, selection, unsaved flag, add / move / delete /
   note / rename, next / previous); a `LessonList` component that replaces `ImportedList`; a
   `LessonNoteStrip` component; the keys in the existing shortcut handling; the Settings checkbox.
