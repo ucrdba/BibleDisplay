@@ -11,6 +11,8 @@ export const GLIDE_MS = 450
 export const SETTLE_MS = 250
 export const AFTER_MS = 350
 export const TYPE_DELAY_MS = 70
+/** How long to wait for the display window after something that presents. */
+export const DISPLAY_WAIT_MS = 2000
 
 const sleep = (ms: number) => new Promise(r => setTimeout(r, ms))
 
@@ -48,14 +50,21 @@ export class VideoDirector implements Director {
     if (!box) throw new Error(`Not on screen: ${loc}`)
     const p = { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) }
     await this.page.evaluate(movePointer, { ...p, ms: GLIDE_MS })
+    // The real mouse arrives when the arrow does.
+    await sleep(GLIDE_MS)
     await this.page.mouse.move(p.x, p.y)
-    await sleep(GLIDE_MS + SETTLE_MS)
+    await sleep(SETTLE_MS)
     return p
   }
 
   async point(t: Target): Promise<void> {
     await this.glideTo(t)
     await this.afterAction()
+  }
+
+  /** Clicking something that presents (a button named Present) opens the display: wait for its window. */
+  private static mayPresent(t: Target): boolean {
+    return /present/i.test(String(t))
   }
 
   async click(t: Target, o: { right?: boolean; double?: boolean } = {}): Promise<void> {
@@ -65,7 +74,7 @@ export class VideoDirector implements Director {
     if (o.double) await loc.dblclick()
     else await loc.click({ button: o.right ? 'right' : 'left' })
     await sleep(AFTER_MS)
-    await this.afterAction()
+    await this.afterAction(VideoDirector.mayPresent(t) ? DISPLAY_WAIT_MS : 0)
   }
 
   async type(t: Target, text: string, o: { enter?: boolean } = {}): Promise<void> {
@@ -92,8 +101,16 @@ export class VideoDirector implements Director {
     const box = await this.locate(to).boundingBox()
     if (!box) throw new Error(`Not on screen: ${this.locate(to)}`)
     const b = { x: Math.round(box.x + box.width / 2), y: Math.round(box.y + box.height / 2) }
-    await this.page.evaluate(movePointer, { ...b, ms: GLIDE_MS * 2 })
-    await this.page.mouse.move(b.x, b.y, { steps: Math.max(10, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / 20)) })
+    const ms = GLIDE_MS * 2
+    await this.page.evaluate(movePointer, { ...b, ms })
+    // The dragged item follows the arrow: move the real mouse in small steps over the same time.
+    const steps = Math.max(10, Math.round(Math.hypot(b.x - a.x, b.y - a.y) / 20))
+    for (let i = 1; i <= steps; i++) {
+      const f = i / steps
+      const e = f * f * (3 - 2 * f) // close to the arrow's ease
+      await this.page.mouse.move(a.x + (b.x - a.x) * e, a.y + (b.y - a.y) * e)
+      await sleep(ms / steps)
+    }
     await sleep(SETTLE_MS)
     await this.page.mouse.up()
     await sleep(AFTER_MS)
@@ -122,15 +139,25 @@ export class VideoDirector implements Director {
   }
 
   /** Called after every action: starts recording the display window as soon as it appears. */
-  async afterAction(): Promise<void> {
-    if (!this.recorder || this.display || this.displayStarting) return
-    if (!(await displayWindow(this.v))) return
+  async afterAction(waitMs = 0): Promise<void> {
+    if (!this.recorder || this.display) return
+    if (this.displayStarting) return this.displayStarting
+    const until = Date.now() + waitMs
+    while (!(await displayWindow(this.v))) {
+      if (Date.now() >= until) return
+      await sleep(100)
+    }
     this.displayStarting = (async () => {
       await placeDisplay(this.v)
       const d = await startCapture(this.app, this.recorder!, 'display', join(this.dir, 'display.webm'))
       this.display = { file: 'display.webm', t0: d.t0, stoppedAt: null, content: d.content, scale: d.scale }
     })()
     await this.displayStarting
+  }
+
+  /** Whether the display window is being recorded. */
+  get recordingDisplay(): boolean {
+    return this.display !== null
   }
 
   async stopRecording(): Promise<{ study: WindowLog; display: WindowLog | null }> {

@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { sceneId, videoId, type VideoInfo } from '../list'
 import { launchVideoApp, ROOT } from './app'
 import { prepareAudio } from './audio'
-import { VideoDirector } from './director'
+import { DISPLAY_WAIT_MS, VideoDirector } from './director'
 import type { RecordingLog, SceneLog, VideoScript } from './model'
 import { holdUntil, narrationSeconds } from './timing'
 
@@ -36,7 +36,9 @@ export async function recordVideo(
       } catch (e) {
         throw new Error(`${ids[i]}: ${e instanceof Error ? e.message.split('\n')[0] : e}`)
       }
+      if (scene.tv) await d.afterAction(DISPLAY_WAIT_MS)
       const actionsEnd = Date.now()
+      if (scene.tv && !d.recordingDisplay) throw new Error(`${ids[i]}: the scene is marked tv, but the display was never opened and recorded.`)
       const { until, overrun } = holdUntil(start, actionsEnd, narrationSeconds(scene.narration, audio.get(ids[i])?.seconds ?? null))
       if (overrun) overruns.push(ids[i])
       await sleep(until - Date.now())

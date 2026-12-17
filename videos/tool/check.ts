@@ -79,14 +79,16 @@ const CHECK_SCRIPT: VideoScript = {
   scenes: [
     {
       narration: 'Type a reference in the verse box and press Enter.',
-      run: async d => d.type(d.page.getByPlaceholder('e.g. jn 3:16, mk 3:1-3, ps 23'), 'ps 23', { enter: true }),
+      run: async d => {
+        await d.type(d.page.getByPlaceholder('e.g. jn 3:16, mk 3:1-3, ps 23'), 'ps 23', { enter: true })
+        if (!(await d.page.evaluate(() => !!document.getElementById('video-pointer')))) throw new Error('The pointer is not in the study window.')
+      },
     },
     {
       narration: 'Click Present, and the TV shows the passage.',
       tv: true,
       run: async d => {
         await d.click('Present ▶')
-        await d.pause(800)
         await d.press('n')
       },
     },
@@ -99,6 +101,10 @@ async function checkDirector(): Promise<void> {
   const saved = JSON.parse(readFileSync(join(dir, 'log.json'), 'utf8')) as RecordingLog
   if (saved.scenes.length !== 2 || !saved.display) throw new Error('The check video did not record both scenes and the display.')
   if (saved.scenes[0].end - saved.scenes[0].start < 3000) throw new Error('Scene 1 was not held for its narration.')
+  // Present is clicked about 0.7 s into scene 2 (glide and settle); the display's recording must start soon after it.
+  const lag = saved.display.t0 - saved.scenes[1].start
+  console.log(`Display recording started ${(lag / 1000).toFixed(2)} s after scene 2 began (Present is clicked about 0.7 s in).`)
+  if (lag > 3000) throw new Error(`The display recording started ${lag} ms after the Present scene began.`)
   checkWindow(dir, 'check-video study', saved.study, 3)
   checkWindow(dir, 'check-video display', saved.display, 1)
   console.log(
