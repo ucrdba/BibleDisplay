@@ -3,9 +3,11 @@ import type { MapEntry } from './maps'
 import { parseReferences } from './parser'
 import type { BibleIndex } from './types'
 
-const squash = (s: string) => s.trim().replace(/\s+/g, ' ').toLowerCase()
+/** Any dash (hyphen, en dash, em dash and the like) as a plain hyphen, without spaces around it. */
+const squash = (s: string) =>
+  s.trim().replace(/\s+/g, ' ').replace(/ ?[\u002d\u2010-\u2015\u2212] ?/g, '-').toLowerCase()
 
-/** The catalog map with this title, ignoring capitals and repeated spaces. */
+/** The catalog map with this title, ignoring capitals, repeated spaces and which kind of dash is used. */
 export function findMap(name: string, catalog: MapEntry[]): MapEntry | null {
   const key = squash(name)
   return catalog.find(m => squash(m.title) === key) ?? null

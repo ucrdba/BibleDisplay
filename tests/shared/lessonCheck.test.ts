@@ -9,6 +9,13 @@ describe('findMap', () => {
     expect(findMap('  the exodus   and conquest of CANAAN ', SAMPLE_MAPS)).toBe(EXODUS)
     expect(findMap('The Exodus Route', SAMPLE_MAPS)).toBeNull()
   })
+
+  it('treats a hyphen, an en dash and an em dash alike, as chatbots swap them', () => {
+    const ACTS_9 = { ...EXODUS, id: 'acts-9-11', title: 'Acts 9\u201311' }
+    const maps = [...SAMPLE_MAPS, ACTS_9]
+    for (const name of ['Acts 9-11', 'Acts 9\u201311', 'Acts 9\u201411', 'acts 9 - 11']) expect(findMap(name, maps)).toBe(ACTS_9)
+    expect(findMap('Acts 911', maps)).toBeNull()
+  })
 })
 
 describe('stepProblem', () => {
