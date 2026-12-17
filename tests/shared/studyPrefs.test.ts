@@ -11,7 +11,7 @@ describe('normalizeStudyPrefs', () => {
 
   it('keeps good values', () => {
     const prefs = {
-      theme: 'dark', view: 'selected', text: { font: 'Arial', size: 24, numbers: false, layout: 'paragraph' }, chapter: { bookId: 43, chapter: 3 }, map: null, front: 'text', follow: false,
+      theme: 'dark', view: 'selected', text: { font: 'Arial', size: 24, numbers: false, layout: 'paragraph' }, chapter: { bookId: 43, chapter: 3 }, map: null, front: 'text', follow: false, lessonKeys: false,
       clicks: { crossRef: 'add', search: 'add', browse: 'add' },
     }
     expect(normalizeStudyPrefs(prefs)).toEqual(prefs)
@@ -20,6 +20,15 @@ describe('normalizeStudyPrefs', () => {
   it('keeps the text size within limits', () => {
     expect(normalizeStudyPrefs({ text: { size: 500 } }).text.size).toBe(60)
     expect(normalizeStudyPrefs({ text: { size: 1 } }).text.size).toBe(10)
+  })
+})
+
+describe('normalizeStudyPrefs: lesson keys', () => {
+  it('lets Page Down / Page Up step a lesson by default, and keeps a saved choice', () => {
+    expect(DEFAULT_STUDY_PREFS.lessonKeys).toBe(true)
+    expect(normalizeStudyPrefs({}).lessonKeys).toBe(true)
+    expect(normalizeStudyPrefs({ lessonKeys: false }).lessonKeys).toBe(false)
+    expect(normalizeStudyPrefs({ lessonKeys: 'no' }).lessonKeys).toBe(true)
   })
 })
 

@@ -9,12 +9,23 @@ let root: Root
 let host: HTMLDivElement
 const onClicks = vi.fn()
 const onAutoContinue = vi.fn()
+const onLessonKeys = vi.fn()
 const onClose = vi.fn()
 const DEFAULTS: ClickPrefs = { crossRef: 'show', search: 'show', browse: 'only' }
 
-function render(clicks = DEFAULTS, autoContinue = false) {
+function render(clicks = DEFAULTS, autoContinue = false, lessonKeys = true) {
   act(() =>
-    root.render(<SettingsDialog clicks={clicks} autoContinue={autoContinue} onClicks={onClicks} onAutoContinue={onAutoContinue} onClose={onClose} />),
+    root.render(
+      <SettingsDialog
+        clicks={clicks}
+        autoContinue={autoContinue}
+        lessonKeys={lessonKeys}
+        onClicks={onClicks}
+        onAutoContinue={onAutoContinue}
+        onLessonKeys={onLessonKeys}
+        onClose={onClose}
+      />,
+    ),
   )
 }
 const radio = (group: string, label: string) =>
@@ -26,7 +37,7 @@ beforeEach(() => {
   ;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true
   host = document.body.appendChild(document.createElement('div'))
   root = createRoot(host)
-  for (const f of [onClicks, onAutoContinue, onClose]) f.mockClear()
+  for (const f of [onClicks, onAutoContinue, onLessonKeys, onClose]) f.mockClear()
 })
 
 afterEach(() => {
@@ -39,7 +50,7 @@ describe('SettingsDialog', () => {
     render()
     expect(host.querySelector('[role="dialog"]')!.getAttribute('aria-label')).toBe('Settings')
     expect(host.querySelector('h2')!.textContent).toBe('Settings')
-    expect([...host.querySelectorAll('h3')].map(h => h.textContent)).toEqual(['When I click…', 'Audio'])
+    expect([...host.querySelectorAll('h3')].map(h => h.textContent)).toEqual(['When I click…', 'Audio', 'Lessons'])
   })
 
   it('shows the choices it is given', () => {
@@ -63,6 +74,15 @@ describe('SettingsDialog', () => {
     expect(onClicks).toHaveBeenLastCalledWith(DEFAULTS)
     click(host.querySelector('input[type="checkbox"]')!)
     expect(onAutoContinue).toHaveBeenCalledWith(true)
+  })
+
+  it('has the lesson keys choice', () => {
+    render(DEFAULTS, false, false)
+    const box = host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')[1]
+    expect(host.textContent).toContain('Page Down / Page Up step through a lesson while presenting')
+    expect(box.checked).toBe(false)
+    click(box)
+    expect(onLessonKeys).toHaveBeenCalledWith(true)
   })
 
   it('closes with Close or Esc', () => {

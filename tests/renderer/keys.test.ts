@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { keyToAction } from '../../src/renderer/src/control/keys'
+import { keyToAction, type KeyInfo } from '../../src/renderer/src/control/keys'
 
 const k = (key: string, inputFocused = false, ctrlKey = false) => keyToAction({ key, ctrlKey, inputFocused })
 
@@ -63,5 +63,23 @@ describe('keyToAction', () => {
     expect(keyToAction({ key: ' ', ctrlKey: true, inputFocused: true, typing: false })).toEqual({ type: 'audio' })
     expect(keyToAction({ key: ' ', ctrlKey: true, inputFocused: true, typing: true })).toBeNull()
     expect(keyToAction({ key: 'ArrowDown', ctrlKey: false, inputFocused: true, typing: false })).toBeNull()
+  })
+})
+
+describe('lesson keys', () => {
+  const k = (key: string, more: Partial<KeyInfo> = {}) => keyToAction({ key, ctrlKey: false, inputFocused: false, ...more })
+
+  it('N and P step a lesson, but not while typing', () => {
+    expect(k('n')).toEqual({ type: 'lessonStep', dir: 1 })
+    expect(k('N')).toEqual({ type: 'lessonStep', dir: 1 })
+    expect(k('p')).toEqual({ type: 'lessonStep', dir: -1 })
+    expect(k('n', { inputFocused: true })).toBeNull()
+  })
+
+  it('Page Down / Page Up step only when lesson keys are on and nothing is being typed', () => {
+    expect(k('PageDown', { lessonKeys: true })).toEqual({ type: 'lessonStep', dir: 1 })
+    expect(k('PageUp', { lessonKeys: true })).toEqual({ type: 'lessonStep', dir: -1 })
+    expect(k('PageDown')).toEqual({ type: 'scroll', cmd: { kind: 'pageDown' } })
+    expect(k('PageDown', { lessonKeys: true, inputFocused: true, typing: true })).toEqual({ type: 'scroll', cmd: { kind: 'pageDown' } })
   })
 })

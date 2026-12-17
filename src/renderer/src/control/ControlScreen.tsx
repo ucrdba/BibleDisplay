@@ -609,6 +609,7 @@ export function ControlScreen() {
         return
       }
       if (!action) return
+      if (action.type === 'lessonStep') return
       e.preventDefault()
       if (action.type === 'scroll') cur.scrollPane(action.cmd)
       else if (action.type === 'scale') cur.stepText(action.dir)
@@ -905,8 +906,10 @@ export function ControlScreen() {
         <SettingsDialog
           clicks={prefs.clicks}
           autoContinue={audioPrefs.autoContinue}
+          lessonKeys={savedPrefs?.lessonKeys ?? true}
           onClicks={clicks => updatePrefs({ clicks })}
           onAutoContinue={on => void api().setAudioPrefs({ autoContinue: on }).then(setAudioState)}
+          onLessonKeys={on => updatePrefs({ lessonKeys: on })}
           onClose={closeSettings}
         />
       )}

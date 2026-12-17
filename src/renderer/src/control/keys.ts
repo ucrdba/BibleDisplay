@@ -9,6 +9,7 @@ export type KeyAction =
   | { type: 'search' }
   | { type: 'send' }
   | { type: 'audio' }
+  | { type: 'lessonStep'; dir: 1 | -1 }
 
 export interface KeyInfo {
   key: string
@@ -16,6 +17,8 @@ export interface KeyInfo {
   inputFocused: boolean
   /** Text is being typed (a text box, not a slider or checkbox); when left out, any focused input counts. */
   typing?: boolean
+  /** Page Down / Page Up step through a lesson now (the setting is on, presenting, and the lesson has steps). */
+  lessonKeys?: boolean
 }
 
 const scroll = (kind: 'lineUp' | 'lineDown' | 'pageUp' | 'pageDown' | 'home' | 'end'): KeyAction => ({
@@ -32,8 +35,9 @@ export function keyToAction(k: KeyInfo): KeyAction | null {
     if (k.key === ' ' && !(k.typing ?? k.inputFocused)) return { type: 'audio' }
     return null
   }
-  if (k.key === 'PageUp') return scroll('pageUp')
-  if (k.key === 'PageDown') return scroll('pageDown')
+  const typing = k.typing ?? k.inputFocused
+  if (k.key === 'PageUp') return k.lessonKeys && !typing ? { type: 'lessonStep', dir: -1 } : scroll('pageUp')
+  if (k.key === 'PageDown') return k.lessonKeys && !typing ? { type: 'lessonStep', dir: 1 } : scroll('pageDown')
   if (k.key === 'Escape') return { type: 'clear' }
   if (k.key === 'F1') return { type: 'help' }
   if (k.inputFocused) return null
@@ -49,6 +53,12 @@ export function keyToAction(k: KeyInfo): KeyAction | null {
     case 'b':
     case 'B':
       return { type: 'toggleBlank' }
+    case 'n':
+    case 'N':
+      return { type: 'lessonStep', dir: 1 }
+    case 'p':
+    case 'P':
+      return { type: 'lessonStep', dir: -1 }
     default:
       return null
   }

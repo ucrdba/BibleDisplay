@@ -41,6 +41,8 @@ export interface StudyPrefs {
   follow: boolean
   /** What clicks on cross-references, search results and Browse verses do. */
   clicks: ClickPrefs
+  /** Page Down / Page Up step through a lesson while presenting. */
+  lessonKeys: boolean
 }
 
 export const READING_SIZE_MIN = 10
@@ -56,6 +58,7 @@ export const DEFAULT_STUDY_PREFS: StudyPrefs = {
   front: 'text',
   follow: true,
   clicks: { crossRef: 'show', search: 'show', browse: 'only' },
+  lessonKeys: true,
 }
 
 const clampSize = (n: number) => Math.min(READING_SIZE_MAX, Math.max(READING_SIZE_MIN, Math.round(n)))
@@ -91,5 +94,6 @@ export function normalizeStudyPrefs(raw: unknown): StudyPrefs {
       search: c.search === 'add' ? 'add' : 'show',
       browse: c.browse === 'add' ? 'add' : 'only',
     },
+    lessonKeys: typeof r.lessonKeys === 'boolean' ? r.lessonKeys : D.lessonKeys,
   }
 }

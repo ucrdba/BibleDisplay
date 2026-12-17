@@ -4,8 +4,10 @@ import type { ClickPrefs } from '../../../shared/studyPrefs'
 interface Props {
   clicks: ClickPrefs
   autoContinue: boolean
+  lessonKeys: boolean
   onClicks(clicks: ClickPrefs): void
   onAutoContinue(on: boolean): void
+  onLessonKeys(on: boolean): void
   onClose(): void
 }
 
@@ -38,7 +40,7 @@ const GROUPS: { [K in keyof ClickPrefs]: { label: string; choices: Choice<K>[] }
 const KEYS = Object.keys(GROUPS) as (keyof ClickPrefs)[]
 
 /** Choices about how the study window behaves. Every change is saved at once. */
-export function SettingsDialog({ clicks, autoContinue, onClicks, onAutoContinue, onClose }: Props) {
+export function SettingsDialog({ clicks, autoContinue, lessonKeys, onClicks, onAutoContinue, onLessonKeys, onClose }: Props) {
   // Runs before the study window's own key handler, so Esc only closes this window.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -82,6 +84,12 @@ export function SettingsDialog({ clicks, autoContinue, onClicks, onAutoContinue,
         <label className="settings__check">
           <input type="checkbox" checked={autoContinue} onChange={e => onAutoContinue(e.target.checked)} /> Go on to the next chapter
           when one ends
+        </label>
+
+        <h3>Lessons</h3>
+        <label className="settings__check">
+          <input type="checkbox" checked={lessonKeys} onChange={e => onLessonKeys(e.target.checked)} /> Page Down / Page Up step
+          through a lesson while presenting
         </label>
 
         <div className="settings__actions">
