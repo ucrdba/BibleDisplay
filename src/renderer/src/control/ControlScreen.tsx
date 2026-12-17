@@ -5,7 +5,7 @@ import { bookById } from '../../../shared/books'
 import { sameChapter, type ChapterRef } from '../../../shared/chapters'
 import { toVerseList, toVerseText } from '../../../shared/exportVerses'
 import { EMPTY_SELECTION, clickSelection, contextSelection, joinSelected, type ListSelection } from '../../../shared/listSelection'
-import { stepLabel, stepProblem, withCatalogTitles } from '../../../shared/lessonCheck'
+import { findMap, stepLabel, stepProblem, withCatalogTitles } from '../../../shared/lessonCheck'
 import { toDisplayMap, type MapEntry } from '../../../shared/maps'
 import { WHOLE_VIEW } from '../../../shared/mapView'
 import { NOTHING_SHOWN, type Shown } from '../../../shared/presenting'
@@ -29,6 +29,7 @@ import { HelpPanel } from './HelpPanel'
 import { SettingsDialog } from './SettingsDialog'
 import { keyToAction } from './keys'
 import { LessonList } from './LessonList'
+import { LessonNoteStrip } from './LessonNoteStrip'
 import { ListTabs, type ListTab } from './ListTabs'
 import { MonitorList } from './MonitorSelect'
 import { PresentBar } from './PresentBar'
@@ -513,15 +514,59 @@ export function ControlScreen() {
     [lessonSteps, index, maps],
   )
 
-  // For now a step opens only when it is a passage.
+  // Counts the steps gone to, so a passage still loading does not reach the display after a later step.
+  const stepGone = useRef(0)
+  // A lesson step opens, and while presenting goes to the display at once, even with Follow off.
   const goToStep = (i: number) => {
     const step = lesson.kept?.lesson.steps[i]
-    if (!step || lessonProblems[i] || step.kind !== 'passage') return
+    const n = ++stepGone.current
+    if (!step || lessonProblems[i]) return
+    if (step.kind === 'map') {
+      const entry = findMap(step.name, maps ?? [])
+      if (!entry) return
+      const view = step.view ?? WHOLE_VIEW
+      mapTab.open(entry.id, view)
+      presenting.showNow({ ...NOTHING_SHOWN, map: toDisplayMap(entry, view) })
+      return
+    }
+    if (!index) return
+    const refs = parseReferences(step.text, index).groups
+    if (refs.length === 0) return
     resetListSel()
     setInput(step.text)
     setErrors([])
     void show(step.text, false)
+    if (presenting.presenting) {
+      void api()
+        .loadGroups(refs)
+        .then(groups => n === stepGone.current && presenting.showNow({ passages: refs, groups, strongs: null, map: null }))
+        .catch(() => {})
+    }
   }
+
+  // N / P, and Page Down / Page Up when they step: a step with a problem still becomes current, so the strip shows it.
+  const stepLesson = (dir: 1 | -1) => {
+    const target = lesson.step(dir)
+    if (target !== null) goToStep(target)
+  }
+
+  const addToLesson = () => {
+    if (mapFront && mapTab.entry) lesson.add({ kind: 'map', name: mapTab.entry.title, view: mapTab.view, note: '' })
+    else if (selection.passages.length > 0) lesson.add({ kind: 'passage', text: toReferenceText(selection.passages), note: '' })
+  }
+  const canAddToLesson = (mapFront && mapTab.entry !== null) || selection.passages.length > 0
+
+  const lessonStepNow = lesson.current !== null ? lessonSteps[lesson.current] : undefined
+  const lessonStrip =
+    lesson.current !== null && lessonStepNow ? (
+      <LessonNoteStrip
+        number={lesson.current + 1}
+        count={lessonSteps.length}
+        note={lessonStepNow.note}
+        problem={lessonProblems[lesson.current]}
+      />
+    ) : undefined
+  const lessonKeys = prefs.lessonKeys && presenting.presenting && lessonSteps.length > 0
 
   const scrollPane = (cmd: ScrollCommand) => {
     const el = paneRef.current
@@ -558,6 +603,8 @@ export function ControlScreen() {
     mapFront,
     toText,
     toggleAudio: player.toggle,
+    lessonKeys,
+    stepLesson,
   })
   latest.current = {
     presenting,
@@ -572,6 +619,8 @@ export function ControlScreen() {
     mapFront,
     toText,
     toggleAudio: player.toggle,
+    lessonKeys,
+    stepLesson,
   }
 
   useEffect(() => {
@@ -580,8 +629,9 @@ export function ControlScreen() {
       if (e.defaultPrevented) return
       const el = document.activeElement
       const inputFocused = !!el && ['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)
-      const action = keyToAction({ key: e.key, ctrlKey: e.ctrlKey, inputFocused, typing: isTextEntry(el) })
       const cur = latest.current
+      const typing = isTextEntry(el)
+      const action = keyToAction({ key: e.key, ctrlKey: e.ctrlKey, inputFocused, typing, lessonKeys: cur.lessonKeys })
       // These windows handle Esc themselves; no other shortcut may act from behind them.
       if (cur.dialogOpen) return
       if (cur.helpOpen) {
@@ -592,7 +642,6 @@ export function ControlScreen() {
         return
       }
       if (!action) return
-      if (action.type === 'lessonStep') return
       e.preventDefault()
       if (action.type === 'scroll') cur.scrollPane(action.cmd)
       else if (action.type === 'scale') cur.stepText(action.dir)
@@ -606,6 +655,7 @@ export function ControlScreen() {
       else if (action.type === 'search') cur.openSearch()
       else if (action.type === 'send') cur.presenting.send()
       else if (action.type === 'audio') cur.toggleAudio()
+      else if (action.type === 'lessonStep') cur.stepLesson(action.dir)
       else cur.presenting.toggleBlank()
     }
     window.addEventListener('keydown', onKey)
@@ -798,6 +848,9 @@ export function ControlScreen() {
           onSaveText={saveText}
           onPrint={() => void print()}
           onAddRecent={() => void addShownToRecent()}
+          canAddToLesson={canAddToLesson}
+          onAddToLesson={addToLesson}
+          lessonStrip={lessonStrip}
           onClear={clear}
           mapTitle={mapTab.entry?.title ?? null}
           front={mapTab.front}

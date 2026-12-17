@@ -11,11 +11,24 @@ interface Props {
   onSaveText(): void
   onPrint(): void
   onAddRecent(): void
+  onAddToLesson(): void
   onClear(): void
 }
 
 /** The reading pane's right-click menu. */
-export function PreviewMenu({ x, y, menuRef, canSave, onClose, onSaveList, onSaveText, onPrint, onAddRecent, onClear }: Props) {
+export function PreviewMenu({
+  x,
+  y,
+  menuRef,
+  canSave,
+  onClose,
+  onSaveList,
+  onSaveText,
+  onPrint,
+  onAddRecent,
+  onAddToLesson,
+  onClear,
+}: Props) {
   // Runs before the study window's own key handler, so Esc only closes the menu, wherever focus is.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -55,6 +68,7 @@ export function PreviewMenu({ x, y, menuRef, canSave, onClose, onSaveList, onSav
       {item('Print…', onPrint)}
       <div className="context-menu__sep" role="separator" />
       {item('Add to Recent', onAddRecent)}
+      {item('Add to lesson', onAddToLesson)}
       {item('Clear', onClear)}
     </div>
   )

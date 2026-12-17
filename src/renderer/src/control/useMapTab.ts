@@ -13,7 +13,8 @@ export interface MapTab {
   view: MapView
   /** What the reading pane shows; always 'text' without a map. */
   front: ReadingFront
-  open(id: string): void
+  /** Opens a map and brings it forward: at the given view, else as last seen (the same map) or whole. */
+  open(id: string, view?: MapView): void
   setView(view: MapView): void
   setFront(front: ReadingFront): void
   close(): void
@@ -52,8 +53,13 @@ export function useMapTab(
     entry,
     view,
     front: entry ? savedFront : 'text',
-    open: id => {
+    open: (id, at) => {
       cancelSave()
+      if (at) {
+        setViewState(at)
+        update({ map: { id, view: at }, front: 'map' })
+        return
+      }
       if (saved?.id === id) {
         // The same map: keep (and save) the newest view, and bring it forward.
         update({ map: { id, view }, front: 'map' })

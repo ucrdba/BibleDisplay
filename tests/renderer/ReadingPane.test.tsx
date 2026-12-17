@@ -30,6 +30,7 @@ const defaults = (): PaneProps => ({
   words: [], onWords: vi.fn(), onHighlight: vi.fn(), onRemoveHighlight: vi.fn(),
   strongsEnabled: true, strongsMark: null, onLookup: vi.fn(),
   onSaveList: vi.fn(), onSaveText: vi.fn(), onPrint: vi.fn(), onAddRecent: vi.fn(), onClear: vi.fn(),
+  canAddToLesson: false, onAddToLesson: vi.fn(),
   mapTitle: null, front: 'text', onFront: vi.fn(), onCloseMap: vi.fn(), map: null,
 })
 
@@ -116,5 +117,15 @@ describe('ReadingPane', () => {
     const props = render(picked('jn 3:16'))
     click('Print…')
     expect(props.onPrint).toHaveBeenCalled()
+  })
+  it('offers Add to lesson, greyed with nothing to add, also over the map, and shows the lesson strip', () => {
+    render()
+    expect(button('Add to lesson').disabled).toBe(true)
+    const props = render({ canAddToLesson: true, lessonStrip: <div className="lesson-strip">Step 1 of 2</div> })
+    click('Add to lesson')
+    expect(props.onAddToLesson).toHaveBeenCalled()
+    expect(host.querySelector('.lesson-strip')!.textContent).toBe('Step 1 of 2')
+    render({ canAddToLesson: true, mapTitle: 'Acts 13', front: 'map', map: <div className="the-map" /> })
+    expect(host.querySelector('.reading-tabs')!.textContent).toContain('Add to lesson')
   })
 })

@@ -19,7 +19,7 @@ interface Anchor {
 const TOOLBAR_WIDTH = 480
 const TOOLBAR_HEIGHT = 40
 const MENU_WIDTH = 190
-const MENU_HEIGHT = 170
+const MENU_HEIGHT = 200
 
 interface Props {
   chapter: ChapterRef
@@ -52,6 +52,11 @@ interface Props {
   onSaveText(): void
   onPrint(): void
   onAddRecent(): void
+  /** Add to lesson is available (verses selected, or a map in front). */
+  canAddToLesson: boolean
+  onAddToLesson(): void
+  /** The lesson note strip, shown above the text or the map while a step is current. */
+  lessonStrip?: ReactNode
   onClear(): void
   /** The open map's title, or null when no map is open (then there are no tabs). */
   mapTitle: string | null
@@ -186,6 +191,12 @@ export function ReadingPane(props: Props) {
     </button>
   )
 
+  const addToLesson = (
+    <button type="button" className="btn" disabled={!props.canAddToLesson} onClick={props.onAddToLesson}>
+      Add to lesson
+    </button>
+  )
+
   return (
     <main className="panel reading-pane">
       {props.mapTitle !== null && (
@@ -213,8 +224,10 @@ export function ReadingPane(props: Props) {
               ✕
             </button>
           </span>
+          {showMap && addToLesson}
         </div>
       )}
+      {props.lessonStrip}
       {showMap && <div className="reading-pane__map">{props.map}</div>}
 
       <div className="reading-pane__text" hidden={showMap}>
@@ -233,6 +246,7 @@ export function ReadingPane(props: Props) {
             {viewButton('chapter', 'Chapter')}
             {viewButton('selected', 'Selected verses')}
           </div>
+          {addToLesson}
         </div>
 
         {passages.length > 0 && (
@@ -302,6 +316,7 @@ export function ReadingPane(props: Props) {
           onSaveText={props.onSaveText}
           onPrint={props.onPrint}
           onAddRecent={props.onAddRecent}
+          onAddToLesson={props.onAddToLesson}
           onClear={props.onClear}
         />
       )}

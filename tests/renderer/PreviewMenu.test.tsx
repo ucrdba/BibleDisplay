@@ -18,11 +18,12 @@ const props = (canSave: boolean) => ({
   onSaveText: noop,
   onPrint: noop,
   onAddRecent: noop,
+  onAddToLesson: noop,
   onClear: noop,
 })
 
 describe('PreviewMenu', () => {
-  it('lists Save verse list, Save verse text, Print, then Add to Recent and Clear', () => {
+  it('lists Save verse list, Save verse text, Print, then Add to Recent, Add to lesson and Clear', () => {
     const out = renderToStaticMarkup(<PreviewMenu {...props(true)} />)
     const at = (s: string) => out.indexOf(s)
     expect(at('Save verse list')).toBeGreaterThan(-1)
@@ -30,14 +31,16 @@ describe('PreviewMenu', () => {
     expect(at('Save verse text')).toBeLessThan(at('Print'))
     expect(at('Print')).toBeLessThan(at('context-menu__sep'))
     expect(at('context-menu__sep')).toBeLessThan(at('>Add to Recent<'))
-    expect(at('>Add to Recent<')).toBeLessThan(at('>Clear<'))
+    expect(at('>Add to Recent<')).toBeLessThan(at('>Add to lesson<'))
+    expect(at('>Add to lesson<')).toBeLessThan(at('>Clear<'))
     expect(out).not.toContain('disabled')
   })
 
   it('disables every item when nothing is shown', () => {
     const out = renderToStaticMarkup(<PreviewMenu {...props(false)} />)
-    expect(out.match(/disabled=""/g)).toHaveLength(5)
+    expect(out.match(/disabled=""/g)).toHaveLength(6)
     expect(out).toMatch(/disabled=""[^>]*>Add to Recent</)
+    expect(out).toMatch(/disabled=""[^>]*>Add to lesson</)
     expect(out).toMatch(/disabled=""[^>]*>Clear</)
   })
 
@@ -73,6 +76,19 @@ describe('PreviewMenu', () => {
       const button = [...host.querySelectorAll('button')].find(b => b.textContent === 'Add to Recent')!
       act(() => button.click())
       expect(calls).toEqual(['close', 'recent'])
+    })
+
+    it('closes the menu and adds to the lesson', () => {
+      const calls: string[] = []
+      const onClose = vi.fn(() => calls.push('close'))
+      const onAddToLesson = vi.fn(() => calls.push('lesson'))
+      const host = document.createElement('div')
+      document.body.append(host)
+      root = createRoot(host)
+      act(() => root!.render(<PreviewMenu {...props(true)} onClose={onClose} onAddToLesson={onAddToLesson} />))
+      const button = [...host.querySelectorAll('button')].find(b => b.textContent === 'Add to lesson')!
+      act(() => button.click())
+      expect(calls).toEqual(['close', 'lesson'])
     })
   })
 })

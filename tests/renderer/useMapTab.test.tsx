@@ -38,6 +38,13 @@ describe('useMapTab', () => {
     expect(h.current.prefs).toMatchObject({ map: { id: ACTS_13.id, view: WHOLE_VIEW }, front: 'map' })
   })
 
+  it('opens a map at a given view', () => {
+    const r = setup(SAMPLE_MAPS)
+    act(() => r.current.tab.open(ACTS_13.id, ZOOMED))
+    expect(r.current.tab.view).toEqual(ZOOMED)
+    expect(r.current.update).toHaveBeenLastCalledWith({ map: { id: ACTS_13.id, view: ZOOMED }, front: 'map' })
+  })
+
   it('shows a new view at once and saves it once the view stays still', () => {
     const h = setup(SAMPLE_MAPS)
     act(() => h.current.tab.open(ACTS_13.id))
