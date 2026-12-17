@@ -1,6 +1,9 @@
 import { mkdirSync, readFileSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
+import { sceneId } from '../list'
 import { launchVideoApp, placeDisplay, ROOT } from './app'
+import { TITLE_SECONDS } from './assemble'
+import { buildVideo } from './build'
 import { openRecorder, remuxWithDuration, startCapture, stopCapture } from './capture'
 import { ffmpeg, probeSeconds, probeVideo, requireTools } from './ffmpeg'
 import { contentCrop } from './layout'
@@ -110,6 +113,36 @@ async function checkDirector(): Promise<void> {
   console.log(
     `Director check passed (overruns: ${overruns.join(', ') || 'none'}).`,
     log.scenes.map(s => `${s.id} ${(s.end - s.start) / 1000}s`),
+  )
+  checkBuild(dir)
+}
+
+/** Builds the check video from the director check's recording and checks the finished file. */
+function checkBuild(recordings: string): void {
+  const outDir = join(ROOT, 'videos', 'recordings', 'check-out')
+  rmSync(outDir, { recursive: true, force: true })
+  const built = buildVideo(CHECK_INFO, CHECK_SCRIPT, { recordings, out: outDir })
+  const final = probeVideo(join(outDir, '99-check.mp4'))
+  if (final.width !== 1920 || final.height !== 1080 || !final.hasAudio) {
+    throw new Error(`The check video is ${final.width}×${final.height}, audio: ${final.hasAudio}`)
+  }
+  if (Math.abs(final.seconds - built.entry.seconds) > 0.3) {
+    throw new Error(`The check video is ${final.seconds} s; expected ${built.entry.seconds} s`)
+  }
+  // Every scene clip must be exactly its scene's length, or the captions drift: together with the title they make the video.
+  let total = TITLE_SECONDS
+  for (const [i, s] of CHECK_SCRIPT.scenes.entries()) {
+    const clip = join(outDir, 'scenes', '99', `${sceneId(CHECK_INFO, i)}.mp4`)
+    const seconds = probeSeconds(clip)
+    total += seconds
+    console.log(`  scene clip ${clip}: ${seconds.toFixed(3)} s${s.tv ? ' (with the TV inset)' : ''}`)
+  }
+  if (Math.abs(total - built.entry.seconds) > LENGTH_TOLERANCE) {
+    throw new Error(`The title and scene clips add up to ${total.toFixed(3)} s; the video should be ${built.entry.seconds} s`)
+  }
+  console.log(
+    `Build check passed: ${join(outDir, '99-check.mp4')} (${final.seconds.toFixed(1)} s). ` +
+      'Watch it: title card, then two scenes, the TV inset in the second.',
   )
 }
 

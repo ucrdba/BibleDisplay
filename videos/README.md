@@ -7,9 +7,23 @@ under each scene.
 2. Record one file per scene into `videos/audio/` (WAV or MP3), named as listed, e.g. `13-01.wav`.
 3. `npm run videos` records the screen and builds the videos (`npm run videos:record` and `npm run videos:build` do
    one half each; add a video number to do only that one, e.g. `npm run videos:build -- 13`).
-4. The finished videos are in `videos/out/`; each scene is also in `videos/out/scenes/`.
+4. The finished videos are in `videos/out/` (see Outputs below).
+
+`npm run videos -- 13` passes the number only to the recording half, so to do one video both ways run
+`npm run videos:record -- 13` and then `npm run videos:build -- 13`.
 
 Scenes with no audio yet are built silent, with captions, at an estimated length, so you can check the pacing first.
 After re-recording a line, `npm run videos:build` is enough; the screen does not need recording again.
 
 ffmpeg must be installed: `winget install Gyan.FFmpeg`. Don't touch the mouse or keyboard while `videos:record` runs.
+
+## Outputs
+
+- `videos/out/<id>.mp4`: the finished video (a 2-second title card, then the scenes), e.g. `13-lessons-teach.mp4`.
+- `videos/out/<id>.vtt` and `<id>.srt`: its captions, as separate files (never burned into the picture).
+- `videos/out/scenes/<NN>/<NN>-<SS>.mp4`: each scene on its own, with its own `.vtt` and `.srt`.
+- `videos/out/catalog.json`: the list of finished videos the app reads; `videos:build` adds or replaces the videos it
+  built and keeps the others.
+
+`npm run dist` bundles `videos/out` into the installer. The build prints the size of all finished videos together and
+warns past 400 MB.

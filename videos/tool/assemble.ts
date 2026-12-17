@@ -1,0 +1,131 @@
+import type { Rect } from './layout'
+import type { SceneLog, WindowLog } from './model'
+
+export const OUT = { width: 1920, height: 1080, fps: 30 }
+/** The "On the TV" inset: 480×270 including a 2 px border, a 36 px label above it, 40 px from the frame's edges. */
+export const INSET = { width: 480, height: 270, border: 2, label: 36, margin: 40 }
+export const TITLE_SECONDS = 2
+export const FADE_SECONDS = 0.4
+/**
+ * Extra seconds the last frame is held past a scene's end before it is cut to length. Window recordings have frames only
+ * when the window changes, so a file can end up to about a second before its logged stop.
+ */
+export const HOLD_MARGIN = 2
+export const ENCODE = [
+  '-c:v', 'libx264', '-preset', 'slow', '-crf', '20', '-tune', 'animation', '-pix_fmt', 'yuv420p', '-r', String(OUT.fps),
+  '-c:a', 'aac', '-b:a', '160k', '-ar', '48000', '-ac', '2',
+]
+const SILENCE = ['-f', 'lavfi', '-i', 'anullsrc=r=48000:cl=stereo']
+
+export interface Fade {
+  in: boolean
+  out: boolean
+}
+
+/** The inset fades in where it starts and out where it stops, not between two scenes that both show it. */
+export function fadePlan(tv: boolean[]): Fade[] {
+  return tv.map((on, i) => ({ in: on && !tv[i - 1], out: on && !tv[i + 1] }))
+}
+
+/**
+ * Where the scene starts in the display recording, in seconds. Negative when the display opened during the scene (its
+ * recording starts a moment after Present is clicked); its first frame is held until then. Throws when the display was
+ * not recorded at all during the scene, or stopped before the scene ended.
+ */
+export function displayFrom(scene: SceneLog, display: WindowLog | null): number {
+  if (!display || display.t0 >= scene.end || (display.stoppedAt !== null && scene.end > display.stoppedAt)) {
+    throw new Error(`Scene ${scene.id} shows the TV, but the display window was not being recorded for all of it.`)
+  }
+  return (scene.start - display.t0) / 1000
+}
+
+export interface SceneJob {
+  /** `from` is where the scene starts in the recording, in seconds; for the display it may be negative (see displayFrom). */
+  study: { file: string; from: number; crop: Rect }
+  display: { file: string; from: number; crop: Rect } | null
+  fade: Fade
+  /** The scene's length in the video, the part of the recording used, and the last frame's hold after it. */
+  length: number
+  recorded: number
+  pad: number
+  /** The trimmed WAV, or null for silence. */
+  audio: string | null
+  /** The "On the TV" label picture. */
+  label: string
+  out: string
+}
+
+const n = (x: number) => String(Math.round(x * 1000) / 1000)
+
+/**
+ * Evens the frame rate out to 30 fps from the start of the file (so a still window's frame fills the time until the next
+ * one), then takes `recorded` seconds from `from`. Cutting after the fps filter rather than seeking the input: a seek
+ * drops a frame that began before the seek point, and the clip would start late.
+ */
+const cut = (from: number, recorded: number) => `fps=${OUT.fps},trim=start=${n(from)}:duration=${n(recorded)},setpts=PTS-STARTPTS`
+const cropScale = (c: Rect, w: number, h: number) => `crop=${c.width}:${c.height}:${c.x}:${c.y},scale=${w}:${h}:flags=lanczos,setsar=1`
+
+export function sceneArgs(j: SceneJob): string[] {
+  const args = ['-i', j.study.file]
+  const hold = n(j.pad + HOLD_MARGIN)
+  const base = `[0:v]${cut(j.study.from, j.recorded)},${cropScale(j.study.crop, OUT.width, OUT.height)},` +
+    `tpad=stop_mode=clone:stop_duration=${hold}`
+  let filter: string
+  let audioInput: number
+  if (j.display) {
+    args.push('-i', j.display.file, '-framerate', String(OUT.fps), '-loop', '1', '-t', n(j.length), '-i', j.label)
+    const b = INSET.border
+    // Before the display's recording starts, its first frame is held.
+    const lead = Math.max(0, -j.display.from)
+    const start = lead > 0 ? `start_mode=clone:start_duration=${n(lead)}:` : ''
+    const shown = cut(Math.max(0, j.display.from), Math.max(1 / OUT.fps, j.recorded - lead))
+    const inner = cropScale(j.display.crop, INSET.width - 2 * b, INSET.height - 2 * b)
+    const fades = [
+      j.fade.in ? `fade=t=in:st=0:d=${FADE_SECONDS}:alpha=1` : null,
+      j.fade.out ? `fade=t=out:st=${n(j.length - FADE_SECONDS)}:d=${FADE_SECONDS}:alpha=1` : null,
+    ].filter(Boolean)
+    const x = OUT.width - INSET.width - INSET.margin
+    const y = OUT.height - INSET.height - INSET.label - INSET.margin
+    filter = [
+      `${base}[base]`,
+      `[1:v]${shown},${inner},pad=${INSET.width}:${INSET.height}:${b}:${b}:color=white,` +
+        `tpad=${start}stop_mode=clone:stop_duration=${hold},` +
+        `format=yuva420p,pad=${INSET.width}:${INSET.height + INSET.label}:0:${INSET.label}:color=black@0[ins]`,
+      `[2:v]format=yuva420p[lbl]`,
+      `[ins][lbl]overlay=0:0:format=auto${fades.length > 0 ? `,${fades.join(',')}` : ''}[tv]`,
+      `[base][tv]overlay=x=${x}:y=${y}:format=auto,format=yuv420p[v]`,
+    ].join(';')
+    audioInput = 3
+  } else {
+    filter = `${base},format=yuv420p[v]`
+    audioInput = 1
+  }
+  if (j.audio) args.push('-i', j.audio)
+  else args.push(...SILENCE)
+  return [
+    ...args,
+    '-filter_complex', filter,
+    '-map', '[v]', '-map', `${audioInput}:a`, '-af', 'apad',
+    '-t', n(j.length),
+    ...ENCODE,
+    '-movflags', '+faststart',
+    j.out,
+  ]
+}
+
+export function titleArgs(png: string, out: string): string[] {
+  return [
+    '-loop', '1', '-framerate', String(OUT.fps), '-t', String(TITLE_SECONDS), '-i', png,
+    ...SILENCE,
+    '-map', '0:v', '-map', '1:a', '-t', String(TITLE_SECONDS),
+    '-vf', `scale=${OUT.width}:${OUT.height},format=yuv420p`,
+    ...ENCODE,
+    '-movflags', '+faststart',
+    out,
+  ]
+}
+
+/** The list file for ffmpeg's concat demuxer. */
+export function concatList(files: string[]): string {
+  return files.map(f => `file '${f.replace(/\\/g, '/').replace(/'/g, "'\\''")}'\n`).join('')
+}
