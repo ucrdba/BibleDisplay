@@ -123,10 +123,37 @@ const CHATBOT_ANSWER = [
 
 // ---------- the app ----------
 
+/**
+ * Watching a run: with E2E_SLOW set to a number of milliseconds, every click, key press and typing pauses that long
+ * first, so the steps can be followed in the app's windows. Electron launches have no slowMo option of their own.
+ */
+const SLOW = Number(process.env.E2E_SLOW ?? 0)
+let slowed = false
+function slowDown(p: Page): void {
+  if (!SLOW || slowed) return
+  slowed = true
+  const pause = () => new Promise(r => setTimeout(r, SLOW))
+  const wrap = (proto: Record<string, unknown>, names: string[]) => {
+    for (const name of names) {
+      const real = proto[name] as ((...args: unknown[]) => Promise<unknown>) | undefined
+      if (typeof real !== 'function') continue
+      proto[name] = async function (this: unknown, ...args: unknown[]) {
+        await pause()
+        return real.apply(this, args)
+      }
+    }
+  }
+  const actions = ['click', 'dblclick', 'fill', 'press', 'pressSequentially', 'type', 'check', 'uncheck', 'dragTo', 'selectText']
+  wrap(Object.getPrototypeOf(p.locator('body')), actions)
+  wrap(Object.getPrototypeOf(p.keyboard), ['press', 'type', 'insertText'])
+  wrap(Object.getPrototypeOf(p.mouse), ['click', 'dblclick', 'down', 'up'])
+}
+
 async function launch(): Promise<void> {
   app = await _electron.launch({ args: ['.', `--user-data-dir=${userData}`], cwd: ROOT })
   await app.context().tracing.start({ screenshots: true, snapshots: true })
   page = await app.firstWindow()
+  slowDown(page)
   await page.waitForLoadState('domcontentloaded')
   await expect(page.getByRole('button', { name: 'Show', exact: true })).toBeVisible()
   // The Bible index has loaded once Browse lists the books.
@@ -154,7 +181,7 @@ async function closeApp(name: string): Promise<void> {
   const trace = join(ROOT, 'test-results', `lessons-trace-${name}.zip`)
   await app.context().tracing.stop({ path: trace })
   await app.close()
-  if (!failed) rmSync(trace, { force: true })
+  if (!failed && !process.env.E2E_TRACE) rmSync(trace, { force: true })
 }
 
 /** Replaces the open/save dialogs; null answers as if the dialog was cancelled. Clears the record of dialogs asked for. */
