@@ -1,6 +1,6 @@
 import { readFile, writeFile } from 'node:fs/promises'
 import { decodeTextFile, IMPORT_MAX_BYTES } from '../shared/importList'
-import { UNTITLED, type LessonFileResult, type SaveLessonResult } from '../shared/lesson'
+import { UNTITLED, type KeptLesson, type LessonFileResult, type SaveLessonResult } from '../shared/lesson'
 
 export async function readLessonFile(path: string): Promise<LessonFileResult> {
   try {
@@ -27,4 +27,23 @@ export async function writeLessonFile(path: string, text: string): Promise<SaveL
 export function safeFileName(title: string): string {
   const name = title.replace(/[\\/:*?"<>|]/g, '').replace(/\s+/g, ' ').trim()
   return name || UNTITLED
+}
+
+/** The files the window may write to: ones main got from its own dialogs (or kept from an earlier run). */
+export class LessonPaths {
+  private readonly paths = new Set<string>()
+
+  allow(path: string): void {
+    this.paths.add(path)
+  }
+
+  has(path: string): boolean {
+    return this.paths.has(path)
+  }
+
+  /** The kept lesson with its path dropped unless main allowed it. */
+  keep(kept: KeptLesson | null): KeptLesson | null {
+    if (!kept) return null
+    return kept.path !== null && !this.paths.has(kept.path) ? { ...kept, path: null } : kept
+  }
 }

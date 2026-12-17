@@ -28,7 +28,7 @@ import type { BibleDb } from './bibleDb'
 import type { ExportJobs } from './export/exportJob'
 import { listFonts } from './fonts'
 import { loadGroups } from './loadGroups'
-import { readLessonFile, safeFileName, writeLessonFile } from './lessonFiles'
+import { LessonPaths, readLessonFile, safeFileName, writeLessonFile } from './lessonFiles'
 import type { UserDb } from './userDb'
 
 export interface MainContext {
@@ -50,12 +50,12 @@ export function registerIpc(ctx: MainContext): void {
   const toDisplay = (channel: string, payload: unknown) => ctx.getDisplay()?.webContents.send(channel, payload)
 
   // The window may only save to a file it was given by a dialog, or to the kept lesson's file.
-  const lessonPaths = new Set<string>()
+  const lessonPaths = new LessonPaths()
   const keptPath = ctx.user.getLesson()?.path
-  if (keptPath) lessonPaths.add(keptPath)
+  if (keptPath) lessonPaths.allow(keptPath)
 
   ipcMain.handle(IPC.getLesson, () => ctx.user.getLesson())
-  ipcMain.handle(IPC.setLesson, (_e, raw: unknown) => ctx.user.setLesson(normalizeKeptLesson(raw)))
+  ipcMain.handle(IPC.setLesson, (_e, raw: unknown) => ctx.user.setLesson(lessonPaths.keep(normalizeKeptLesson(raw))))
   ipcMain.handle(IPC.openLessonFile, async () => {
     const options: Electron.OpenDialogOptions = {
       title: 'Open lesson',
@@ -66,7 +66,7 @@ export function registerIpc(ctx: MainContext): void {
     const pick = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options)
     if (pick.canceled || pick.filePaths.length === 0) return { kind: 'canceled' }
     const result = await readLessonFile(pick.filePaths[0])
-    if (result.kind === 'ok') lessonPaths.add(result.path)
+    if (result.kind === 'ok') lessonPaths.allow(result.path)
     return result
   })
   ipcMain.handle(IPC.saveLessonFile, async (_e, path: unknown, title: unknown, text: unknown) => {
@@ -80,7 +80,7 @@ export function registerIpc(ctx: MainContext): void {
     const parent = ctx.getControl()
     const pick = parent ? await dialog.showSaveDialog(parent, options) : await dialog.showSaveDialog(options)
     if (pick.canceled || !pick.filePath) return { kind: 'canceled' }
-    lessonPaths.add(pick.filePath)
+    lessonPaths.allow(pick.filePath)
     return writeLessonFile(pick.filePath, body)
   })
   ipcMain.handle(IPC.readClipboardText, () => clipboard.readText())

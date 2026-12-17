@@ -2,7 +2,8 @@ import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { readLessonFile, safeFileName, writeLessonFile } from '../../src/main/lessonFiles'
+import { LessonPaths, readLessonFile, safeFileName, writeLessonFile } from '../../src/main/lessonFiles'
+import type { KeptLesson } from '../../src/shared/lesson'
 
 const dir = () => mkdtempSync(join(tmpdir(), 'lesson-'))
 
@@ -48,5 +49,20 @@ describe('safeFileName', () => {
   it('removes characters Windows does not allow, and falls back to Untitled lesson', () => {
     expect(safeFileName('Ruth: a <story>?')).toBe('Ruth a story')
     expect(safeFileName(' ?? ')).toBe('Untitled lesson')
+  })
+})
+
+describe('LessonPaths', () => {
+  const kept = (path: string | null): KeptLesson => ({ lesson: { title: 'A', opening: '', steps: [] }, path, dirty: false })
+
+  it('keeps an allowed path, nulls an unknown one, and leaves null alone', () => {
+    const paths = new LessonPaths()
+    paths.allow('C:\\Lessons\\A.txt')
+    expect(paths.has('C:\\Lessons\\A.txt')).toBe(true)
+    expect(paths.has('C:\\Other.txt')).toBe(false)
+    expect(paths.keep(kept('C:\\Lessons\\A.txt'))?.path).toBe('C:\\Lessons\\A.txt')
+    expect(paths.keep(kept('C:\\Other.txt'))?.path).toBeNull()
+    expect(paths.keep(kept(null))?.path).toBeNull()
+    expect(paths.keep(null)).toBeNull()
   })
 })
