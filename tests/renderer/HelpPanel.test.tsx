@@ -158,4 +158,31 @@ describe('HelpPanel', () => {
     expect(out).not.toContain('Imported and Recent lists')
     expect(out).not.toContain('Import list…')
   })
+
+  const vids = [
+    { id: '00-overview', number: 0, title: 'Overview', seconds: 270, topics: [] },
+    { id: '07-maps', number: 7, title: 'Bible maps', seconds: 118, topics: ['maps' as const] },
+    { id: '11-lessons-build', number: 11, title: 'Lessons 1: building a lesson', seconds: 150, topics: ['lessons' as const] },
+    { id: '13-lessons-teach', number: 13, title: 'Lessons 3: teaching from a lesson', seconds: 121, topics: ['lessons' as const] },
+  ]
+
+  it('lists the videos with their lengths near the top', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" videos={vids} onClose={() => {}} />)
+    expect(out.indexOf('Videos')).toBeLessThan(out.indexOf('The window'))
+    for (const text of ['Overview', '4:30', 'Bible maps', '1:58', 'Lessons 3: teaching from a lesson', '2:01']) expect(out).toContain(text)
+  })
+
+  it('links Help sections to their videos', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" videos={vids} onClose={() => {}} />)
+    expect(out).toContain('aria-label="Watch how: Bible maps"')
+    expect(out).toContain('aria-label="Watch how: Lessons 1: building a lesson"')
+    expect(out).toContain('aria-label="Watch how: Lessons 3: teaching from a lesson"')
+    expect(out).not.toContain('Watch how: Overview')
+  })
+
+  it('says when this copy has no videos, and shows no Watch how links', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
+    expect(out).toContain('Videos aren&#x27;t included in this copy.')
+    expect(out).not.toContain('Watch how')
+  })
 })

@@ -18,6 +18,7 @@ import { DEFAULT_STUDY_PREFS, stepReadingSize } from '../../../shared/studyPrefs
 import { stepScale, type Styles } from '../../../shared/styles'
 import { themeVars } from '../../../shared/theme'
 import type { DisplayInfo, RefError, RefGroup, ScrollCommand, VerseRange, VerseSpan } from '../../../shared/types'
+import type { VideoEntry } from '../../../shared/videos'
 import { scrollTarget } from '../display/scroll'
 import { AudioBar } from './AudioBar'
 import { AudioSettings } from './AudioSettings'
@@ -105,6 +106,13 @@ export function ControlScreen() {
     activeMonitorId: null,
   })
   const [helpOpen, setHelpOpen] = useState(false)
+  const [videos, setVideos] = useState<VideoEntry[]>([])
+  useEffect(() => {
+    api()
+      .getVideoCatalog()
+      .then(setVideos)
+      .catch(e => console.error('The video list could not be read:', e))
+  }, [])
   const [exportOpen, setExportOpen] = useState(false)
   const [styleOpen, setStyleOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -966,7 +974,7 @@ export function ControlScreen() {
           onClose={closeSettings}
         />
       )}
-      {helpOpen && <HelpPanel version={__APP_VERSION__} onClose={() => setHelpOpen(false)} />}
+      {helpOpen && <HelpPanel version={__APP_VERSION__} videos={videos} onClose={() => setHelpOpen(false)} />}
     </div>
   )
 }

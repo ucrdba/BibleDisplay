@@ -1,4 +1,7 @@
+import { useState } from 'react'
 import { REGEX_EXAMPLES } from '../../../shared/regexExamples'
+import { formatLength, videosForTopic, type HelpTopic, type VideoEntry } from '../../../shared/videos'
+import { VideoPlayer } from './VideoPlayer'
 
 /** The parts a pattern is built from. */
 const REGEX_PARTS: [string, string][] = [
@@ -16,10 +19,29 @@ const REGEX_PARTS: [string, string][] = [
 
 interface Props {
   version: string
+  /** The bundled instruction videos; none in a copy without them. */
+  videos?: VideoEntry[]
   onClose(): void
 }
 
-export function HelpPanel({ version, onClose }: Props) {
+/** "▶ Watch how" links under a Help heading, one per video on that topic; nothing when there are none. */
+function WatchHow({ topic, videos, onPlay }: { topic: HelpTopic; videos: VideoEntry[]; onPlay(v: VideoEntry): void }) {
+  const list = videosForTopic(videos, topic)
+  if (list.length === 0) return null
+  return (
+    <p className="watch-how">
+      {list.map(v => (
+        <button key={v.id} type="button" className="link-btn" aria-label={`Watch how: ${v.title}`} onClick={() => onPlay(v)}>
+          ▶ Watch how{list.length > 1 ? `: ${v.title}` : ''}
+        </button>
+      ))}
+    </p>
+  )
+}
+
+export function HelpPanel({ version, videos = [], onClose }: Props) {
+  const [playing, setPlaying] = useState<VideoEntry | null>(null)
+  const watch = (topic: HelpTopic) => <WatchHow topic={topic} videos={videos} onPlay={setPlaying} />
   return (
     <div
       className="help-overlay"
@@ -41,7 +63,24 @@ export function HelpPanel({ version, onClose }: Props) {
           ✕
         </button>
 
+        <h3>Videos</h3>
+        {videos.length === 0 ? (
+          <p className="muted">Videos aren&apos;t included in this copy.</p>
+        ) : (
+          <ul className="help-videos">
+            {videos.map(v => (
+              <li key={v.id}>
+                <button type="button" className="link-btn" onClick={() => setPlaying(v)}>
+                  ▶ {v.title}
+                </button>{' '}
+                <span className="muted">{formatLength(v.seconds)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+
         <h3>The window</h3>
+        {watch('window')}
         <p>
           <strong>Find</strong> on the left has Browse, Search and Lists. The middle is for reading.{' '}
           <strong>Study</strong> on the right has Strong&apos;s. Click a section&apos;s name to open or close it, and « or »
@@ -49,6 +88,7 @@ export function HelpPanel({ version, onClose }: Props) {
         </p>
 
         <h3>Reading</h3>
+        {watch('reading')}
         <p>
           <strong>Chapter</strong> shows the whole chapter with your selected verses marked in blue;{' '}
           <strong>Selected verses</strong> shows only those verses. The ‹ and › buttons open the chapters before and after.
@@ -60,6 +100,7 @@ export function HelpPanel({ version, onClose }: Props) {
         </p>
 
         <h3>Typing verses</h3>
+        {watch('typing')}
         <p>Type a reference and press Enter or Show. Its chapter opens with the verses selected. Examples:</p>
         <ul>
           <li>
@@ -114,6 +155,7 @@ export function HelpPanel({ version, onClose }: Props) {
         </p>
 
         <h3>Keyboard shortcuts</h3>
+        {watch('shortcuts')}
         <ul>
           <li>
             <kbd>Enter</kbd> = Show
@@ -158,6 +200,7 @@ export function HelpPanel({ version, onClose }: Props) {
         </p>
 
         <h3>Lessons and the Recent list</h3>
+        {watch('lessons')}
         <p>
           A lesson is a list of passages and maps to step through in class, each with a private note that only you see. Open Lists in
           the Find column and choose <strong>Lesson</strong>.
@@ -198,6 +241,7 @@ export function HelpPanel({ version, onClose }: Props) {
         </p>
 
         <h3>Search</h3>
+        {watch('search')}
         <p>
           Press <kbd>Ctrl</kbd>+<kbd>F</kbd> or open Search in the Find column and type. Results appear as you type, with the
           matching words in bold. Click a result to open it; <kbd>Ctrl+click</kbd> and <kbd>Shift+click</kbd> select
@@ -224,6 +268,7 @@ export function HelpPanel({ version, onClose }: Props) {
         </p>
 
         <h3>Regex searches, step by step</h3>
+        {watch('regex')}
         <p>
           A regex (short for “regular expression”) is a search with a few symbols that mean “anything”, “or” and “only the
           whole word”. You don&apos;t need it for everyday searches: <b>All words</b> and <b>Exact phrase</b> do most of the
@@ -307,6 +352,7 @@ export function HelpPanel({ version, onClose }: Props) {
         </ul>
 
         <h3>Browse</h3>
+        {watch('browse')}
         <p>
           Browse lists Books, Chapters, and Verses. Click a book or a chapter to read it; this does not change the selected
           verses. Click a verse to select it. <kbd>Ctrl+click</kbd> adds or removes verses (even in other chapters or books);{' '}
@@ -316,6 +362,7 @@ export function HelpPanel({ version, onClose }: Props) {
         </p>
 
         <h3>Highlight words</h3>
+        {watch('highlights')}
         <p>
           Highlight: drag across words in the reading pane, then pick a color in the toolbar that pops up under them, or choose
           your own and click Apply color. Remove highlight clears the selected part. Highlights are saved. In the reading pane
@@ -324,6 +371,7 @@ export function HelpPanel({ version, onClose }: Props) {
         </p>
 
         <h3>Strong&apos;s concordance</h3>
+        {watch('strongs')}
         <p>
           Click a word in the reading pane to see its Strong&apos;s Hebrew or Greek entry in the Study column (the original
           word, pronunciation, derivation, definition, and KJV renderings). Click a number such as H430 in an entry to open it;
@@ -332,6 +380,7 @@ export function HelpPanel({ version, onClose }: Props) {
         </p>
 
         <h3>Cross-references</h3>
+        {watch('crossrefs')}
         <p>
           The <strong>Cross-references</strong> section lists verses related to the verse whose number you last clicked (or the
           first verse you showed). They are ranked by the votes of OpenBible.info&apos;s users, so the strongest links come first; the
@@ -350,6 +399,7 @@ export function HelpPanel({ version, onClose }: Props) {
         <p className="muted">Cross references: OpenBible.info, licensed under CC BY 4.0.</p>
 
         <h3>Maps</h3>
+        {watch('maps')}
         <p>
           The <strong>Maps</strong> section in the Study column has 81 Bible maps. While you read a chapter that has maps,
           they are listed first, under <strong>For</strong> and the chapter&apos;s name. Below them are all the maps by period;
@@ -379,6 +429,7 @@ export function HelpPanel({ version, onClose }: Props) {
         </p>
 
         <h3>Listening to the Bible</h3>
+        {watch('audio')}
         <p>
           The bar at the bottom of the reading pane reads the chapter you are reading aloud. The sound comes from this computer,
           never from the display, and the display does not change.
@@ -414,6 +465,7 @@ export function HelpPanel({ version, onClose }: Props) {
         </ul>
 
         <h3>Saving and printing</h3>
+        {watch('saving')}
         <p>
           These work on the selected verses. Right-click the reading pane to <strong>Save verse list…</strong> (a <code>.txt</code> you can bring
           back with Open… in the Lesson tab) or <strong>Save verse text…</strong> (headings and full verse text to paste
@@ -430,6 +482,7 @@ export function HelpPanel({ version, onClose }: Props) {
         </p>
 
         <h3>Exporting the Bible</h3>
+        {watch('export')}
         <p>
           Click <strong>Export…</strong> at the top to save the whole Bible, any books you tick, or passages you type
           (<code>ps 23, jn 3:16-18</code>) as a PDF or plain text. PDFs come in <strong>Standard</strong> or{' '}
@@ -438,6 +491,7 @@ export function HelpPanel({ version, onClose }: Props) {
         </p>
 
         <h3>Settings</h3>
+        {watch('settings')}
         <p>
           <strong>Settings</strong> (top row) chooses what a click does. Every change is saved at once.
         </p>
@@ -464,6 +518,7 @@ export function HelpPanel({ version, onClose }: Props) {
         </ul>
 
         <h3>Text style</h3>
+        {watch('style')}
         <p>
           <strong>Text style</strong> has two tabs. <strong>Reading</strong> sets the font, size and layout of the reading pane.{' '}
           <strong>Display</strong> sets the fonts, sizes and colors of the display, and <strong>Display on</strong> chooses
@@ -471,6 +526,7 @@ export function HelpPanel({ version, onClose }: Props) {
         </p>
 
         <h3>Presenting on a second monitor</h3>
+        {watch('presenting')}
         <p>
           Click <strong>Present</strong> to open the display and show the selected verses on it. With one monitor, it opens in a
           window. After that your reading and searching are private: the display changes only when you click{' '}
@@ -503,6 +559,7 @@ export function HelpPanel({ version, onClose }: Props) {
           With Follow off, Clear and Esc leave the display alone. To go back to the logo, clear the selected verses and then send.
         </p>
       </div>
+      {playing && <VideoPlayer video={playing} onClose={() => setPlaying(null)} />}
     </div>
   )
 }
