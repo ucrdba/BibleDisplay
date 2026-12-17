@@ -1232,6 +1232,15 @@ input[type='color'] {
   flex-wrap: wrap;
 }
 
+textarea.lesson__edit {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 0.85em;
+  resize: vertical;
+}
+
 .lesson-step.is-selected {
   background: var(--current);
 }

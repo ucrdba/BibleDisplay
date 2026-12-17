@@ -62,6 +62,13 @@ afterEach(() => {
   root = null
 })
 const button = (label: string) => [...host.querySelectorAll('button')].find(b => b.textContent?.trim() === label)
+const typeIn = (box: HTMLInputElement | HTMLTextAreaElement, value: string) =>
+  settle(() => {
+    Object.getOwnPropertyDescriptor(Object.getPrototypeOf(box), 'value')!.set!.call(box, value)
+    box.dispatchEvent(new Event('input', { bubbles: true }))
+  })
+const key = (box: HTMLElement, name: string, init: KeyboardEventInit = {}) =>
+  settle(() => box.dispatchEvent(new KeyboardEvent('keydown', { key: name, bubbles: true, cancelable: true, ...init })))
 
 describe('LessonList', () => {
   it('shows the title with the unsaved mark, the opening note, the steps, notes, problems and the current step', () => {
@@ -100,17 +107,71 @@ describe('LessonList', () => {
     expect(p.onCopyPrompt).toHaveBeenCalled()
   })
 
-  it('edits a note in place: Enter keeps, Esc cancels', async () => {
+  it('edits a note in place: Enter keeps', async () => {
     const p = props()
     await mount(p)
     await settle(() => host.querySelector<HTMLElement>('.lesson-step__note')!.click())
-    const box = host.querySelector<HTMLInputElement>('.lesson-step input')!
-    await settle(() => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(box, 'New note')
-      box.dispatchEvent(new Event('input', { bubbles: true }))
-    })
-    await settle(() => box.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })))
+    const box = host.querySelector<HTMLTextAreaElement>('.lesson-step textarea')!
+    await typeIn(box, 'New note')
+    await key(box, 'Enter')
     expect(p.onNote).toHaveBeenCalledWith(0, 'New note')
+  })
+
+  it('keeps the line breaks of a note with several lines; Shift+Enter makes a new line', async () => {
+    const kept = { ...KEPT, lesson: { ...KEPT.lesson, steps: [{ ...KEPT.lesson.steps[0], note: 'Line one\nLine two' }, ...KEPT.lesson.steps.slice(1)] } }
+    const p = props({ kept })
+    await mount(p)
+    await settle(() => host.querySelector<HTMLElement>('.lesson-step__note')!.click())
+    const box = host.querySelector<HTMLTextAreaElement>('.lesson-step textarea')!
+    expect(box.value).toBe('Line one\nLine two')
+    await key(box, 'Enter', { shiftKey: true })
+    expect(p.onNote).not.toHaveBeenCalled()
+    expect(host.querySelector('.lesson-step textarea')).not.toBeNull()
+    // The browser puts the new line in; jsdom does not, so it is typed here.
+    await typeIn(box, 'Line one\nLine two\nLine three')
+    await key(box, 'Enter')
+    expect(p.onNote).toHaveBeenCalledWith(0, 'Line one\nLine two\nLine three')
+  })
+
+  it('the opening note is edited in a box with several lines too', async () => {
+    const p = props()
+    await mount(p)
+    await settle(() => host.querySelector<HTMLElement>('.lesson__opening')!.click())
+    const box = host.querySelector<HTMLTextAreaElement>('textarea[aria-label="Lesson note"]')!
+    await typeIn(box, 'Bring the handout.\nAnd pens.')
+    await key(box, 'Enter')
+    expect(p.onNote).toHaveBeenCalledWith(null, 'Bring the handout.\nAnd pens.')
+  })
+
+  it('Esc cancels a note edit', async () => {
+    const p = props()
+    await mount(p)
+    await settle(() => host.querySelector<HTMLElement>('.lesson-step__note')!.click())
+    const box = host.querySelector<HTMLTextAreaElement>('.lesson-step textarea')!
+    await typeIn(box, 'Changed')
+    await key(box, 'Escape')
+    expect(host.querySelector('.lesson-step textarea')).toBeNull()
+    expect(p.onNote).not.toHaveBeenCalled()
+  })
+
+  it('finishing with the text unchanged changes nothing', async () => {
+    const p = props()
+    await mount(p)
+    await settle(() => host.querySelector<HTMLElement>('.lesson-step__note')!.click())
+    await key(host.querySelector<HTMLTextAreaElement>('.lesson-step textarea')!, 'Enter')
+    expect(p.onNote).not.toHaveBeenCalled()
+    await settle(() => host.querySelector('.lesson__title')!.dispatchEvent(new MouseEvent('dblclick', { bubbles: true })))
+    const title = host.querySelector<HTMLInputElement>('.lesson__head input')!
+    await settle(() => title.blur())
+    expect(p.onRename).not.toHaveBeenCalled()
+  })
+
+  it('a step being edited cannot be dragged, so its text can be selected', async () => {
+    await mount(props())
+    await settle(() => host.querySelector<HTMLElement>('.lesson-step__note')!.click())
+    const items = host.querySelectorAll('.lesson-step')
+    expect(items[0].getAttribute('draggable')).toBe('false')
+    expect(items[1].getAttribute('draggable')).toBe('true')
   })
 
   it('renames on double-click', async () => {

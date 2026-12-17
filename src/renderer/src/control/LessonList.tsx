@@ -26,23 +26,39 @@ export interface LessonListProps {
   onAnswer(answer: 'save' | 'discard' | 'cancel'): void
 }
 
-/** A one-line text box: Enter keeps, Esc cancels. Its keys never reach the study window's shortcuts. */
-function InlineEdit({ value, label, onDone }: { value: string; label: string; onDone(text: string | null): void }) {
+/**
+ * A text box edited in place: Enter keeps, Esc cancels. A multiline box (notes) takes Shift+Enter as a new line.
+ * Keeping the text unchanged gives null, as Esc does, so nothing is marked unsaved. Its keys never reach the study window's shortcuts.
+ */
+function InlineEdit(props: { value: string; label: string; multiline?: boolean; onDone(text: string | null): void }) {
+  const { value, label, multiline, onDone } = props
   const [text, setText] = useState(value)
   // Enter or Esc, then the blur that follows, must finish only once.
   const done = useRef(false)
   const finish = (result: string | null) => {
     if (done.current) return
     done.current = true
-    onDone(result)
+    onDone(result === value ? null : result)
   }
-  const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
+  const onKeyDown = (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
     e.stopPropagation()
-    if (e.key === 'Enter') finish(text)
-    else if (e.key === 'Escape') finish(null)
+    if (e.key === 'Enter' && !(multiline && e.shiftKey)) {
+      e.preventDefault()
+      finish(text)
+    } else if (e.key === 'Escape') finish(null)
   }
-  return (
-    <input className="lesson__edit" aria-label={label} autoFocus value={text} onChange={e => setText(e.target.value)} onKeyDown={onKeyDown} onBlur={() => finish(text)} />
+  const common = {
+    className: 'lesson__edit',
+    'aria-label': label,
+    autoFocus: true,
+    value: text,
+    onKeyDown,
+    onBlur: () => finish(text),
+  }
+  return multiline ? (
+    <textarea {...common} rows={Math.max(2, text.split('\n').length)} onChange={e => setText(e.target.value)} />
+  ) : (
+    <input {...common} onChange={e => setText(e.target.value)} />
   )
 }
 
@@ -149,7 +165,7 @@ export function LessonList(p: LessonListProps) {
       ) : (
         <>
           {editing === 'opening' ? (
-            <InlineEdit value={p.kept.lesson.opening} label="Lesson note" onDone={t => finishNote(null, t)} />
+            <InlineEdit value={p.kept.lesson.opening} label="Lesson note" multiline onDone={t => finishNote(null, t)} />
           ) : (
             p.kept.lesson.opening && (
               <p className="lesson__opening muted" title="Click to edit" onClick={() => setEditing('opening')}>
@@ -166,7 +182,7 @@ export function LessonList(p: LessonListProps) {
                   className={cls}
                   role="option"
                   aria-selected={p.selected.includes(i)}
-                  draggable
+                  draggable={editing !== i}
                   onDragStart={() => (dragFrom.current = i)}
                   onDragOver={e => e.preventDefault()}
                   onDrop={() => {
@@ -189,7 +205,7 @@ export function LessonList(p: LessonListProps) {
                     </span>
                   )}
                   {editing === i ? (
-                    <InlineEdit value={s.note} label="Step note" onDone={t => finishNote(i, t)} />
+                    <InlineEdit value={s.note} label="Step note" multiline onDone={t => finishNote(i, t)} />
                   ) : (
                     s.note && (
                       <span className="lesson-step__note muted" title="Click to edit" onClick={() => setEditing(i)}>
