@@ -1,0 +1,133 @@
+import { IMPORT_LIMIT } from './importList'
+import type { MapView } from './maps'
+import { normalizeMapView } from './mapView'
+
+/** One step of a lesson: verses to show, or a map. The note is private to the teacher. */
+export type LessonStep =
+  | { kind: 'passage'; text: string; note: string }
+  | { kind: 'map'; name: string; view: MapView | null; note: string }
+
+export interface Lesson {
+  title: string
+  /** The note written before the first step, about the whole lesson. */
+  opening: string
+  steps: LessonStep[]
+}
+
+/** The lesson the app keeps between sessions: its file (if saved) and whether it has unsaved changes. */
+export interface KeptLesson {
+  lesson: Lesson
+  path: string | null
+  dirty: boolean
+}
+
+export type LessonFileResult = { kind: 'ok'; path: string; text: string } | { kind: 'canceled' } | { kind: 'error'; message: string }
+export type SaveLessonResult = { kind: 'saved'; path: string } | { kind: 'canceled' } | { kind: 'error'; message: string }
+
+export const UNTITLED = 'Untitled lesson'
+
+const TITLE = /^lesson:(.*)$/i
+const MAP = /^map:(.*)$/i
+const WITH_VIEW = /^(.*?)\s*@\s*(\S+)\s+(\S+)\s+(\S+)\s+(\S+)$/
+
+function mapStep(rest: string): LessonStep {
+  const v = WITH_VIEW.exec(rest.trim())
+  if (!v) return { kind: 'map', name: rest.trim(), view: null, note: '' }
+  const [cx, cy, w, h] = v.slice(2, 6).map(Number)
+  return { kind: 'map', name: v[1].trim(), view: normalizeMapView({ cx, cy, w, h }), note: '' }
+}
+
+/** Reads lesson text. Never fails: lines it cannot use become passage steps, which are checked later. */
+export function parseLesson(text: string, fallbackTitle: string = UNTITLED): Lesson {
+  let title = ''
+  let started = false
+  let full = false
+  const opening: string[] = []
+  const steps: LessonStep[] = []
+  const notes: string[][] = []
+  for (const raw of text.replace(/^﻿/, '').split(/\r\n|\r|\n/)) {
+    const line = raw.trim()
+    if (line === '' || line.startsWith('#')) continue
+    if (!started) {
+      started = true
+      const t = TITLE.exec(line)
+      if (t) {
+        title = t[1].trim()
+        continue
+      }
+    }
+    if (line.startsWith('>')) {
+      if (full) continue
+      const note = line.slice(1).replace(/^ /, '')
+      if (steps.length === 0) opening.push(note)
+      else notes[steps.length - 1].push(note)
+      continue
+    }
+    if (steps.length >= IMPORT_LIMIT) {
+      full = true
+      continue
+    }
+    const m = MAP.exec(line)
+    steps.push(m ? mapStep(m[1]) : { kind: 'passage', text: line, note: '' })
+    notes.push([])
+  }
+  return {
+    title: title || fallbackTitle,
+    opening: opening.join('\n'),
+    steps: steps.map((s, i) => ({ ...s, note: notes[i].join('\n') })),
+  }
+}
+
+const round = (n: number) => String(Math.round(n * 10000) / 10000)
+const noteLines = (note: string) => (note === '' ? [] : note.split('\n').map(l => (l === '' ? '>' : `> ${l}`)))
+
+/** Writes a lesson in the file format, with Windows line endings. Comments and blank lines are not kept. */
+export function formatLesson(lesson: Lesson): string {
+  const out = [`Lesson: ${lesson.title}`, ...noteLines(lesson.opening)]
+  for (const s of lesson.steps) {
+    if (s.kind === 'passage') out.push(s.text)
+    else out.push(`map: ${s.name}${s.view ? ` @ ${[s.view.cx, s.view.cy, s.view.w, s.view.h].map(round).join(' ')}` : ''}`)
+    out.push(...noteLines(s.note))
+  }
+  return out.join('\r\n') + '\r\n'
+}
+
+const FENCED = /```[^\n]*\n([\s\S]*?)\n?```/
+
+/** A chatbot usually puts the lesson in a code block with words around it: take the first code block. */
+export function extractLessonText(text: string): string {
+  const m = FENCED.exec(text.replace(/\r\n?/g, '\n'))
+  return m ? m[1] : text
+}
+
+/** The file name without its folder or a .txt extension. */
+export function titleFromPath(path: string): string {
+  const name = path.split(/[\\/]/).pop() ?? path
+  return name.replace(/\.txt$/i, '')
+}
+
+type Obj = Record<string, unknown>
+const isObj = (v: unknown): v is Obj => typeof v === 'object' && v !== null
+const str = (v: unknown) => (typeof v === 'string' ? v : '')
+
+function normalizeStep(raw: unknown): LessonStep | null {
+  if (!isObj(raw)) return null
+  const note = str(raw.note)
+  if (raw.kind === 'passage' && typeof raw.text === 'string' && raw.text.trim()) return { kind: 'passage', text: raw.text.trim(), note }
+  if (raw.kind === 'map' && typeof raw.name === 'string' && raw.name.trim()) {
+    return { kind: 'map', name: raw.name.trim(), view: normalizeMapView(raw.view), note }
+  }
+  return null
+}
+
+/** Checks a kept lesson read from the database or sent by the window; null when it is not one. */
+export function normalizeKeptLesson(raw: unknown): KeptLesson | null {
+  if (!isObj(raw) || !isObj(raw.lesson) || !Array.isArray(raw.lesson.steps)) return null
+  const l = raw.lesson
+  const steps = (l.steps as unknown[]).map(normalizeStep).filter((s): s is LessonStep => s !== null).slice(0, IMPORT_LIMIT)
+  return {
+    lesson: { title: typeof l.title === 'string' && l.title.trim() ? l.title.trim() : UNTITLED, opening: str(l.opening), steps },
+    path: typeof raw.path === 'string' && raw.path !== '' ? raw.path : null,
+    dirty: raw.dirty === true,
+  }
+}
