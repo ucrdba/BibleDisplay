@@ -1,6 +1,6 @@
 import { BrowserWindow as ElectronBrowserWindow, clipboard, dialog, ipcMain, type BrowserWindow } from 'electron'
 import { basename } from 'node:path'
-import { readFile, writeFile } from 'node:fs/promises'
+import { writeFile } from 'node:fs/promises'
 import { createIndex } from '../shared/bibleIndex'
 import { normalizeChapter } from '../shared/chapters'
 import { toVerseRef } from '../shared/crossRefs'

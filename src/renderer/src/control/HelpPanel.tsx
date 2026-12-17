@@ -176,7 +176,8 @@ export function HelpPanel({ version, onClose }: Props) {
           <li>
             <strong>The format:</strong> <code>Lesson: The Exodus</code> on the first line, then one step per line: a reference such
             as <code>ex 14:21-31</code>, or <code>map: The Exodus and Conquest of Canaan</code>. A line starting with{' '}
-            <code>&gt;</code> is the note for the step above it. Lines starting with <code>#</code> are ignored.
+            <code>&gt;</code> is the note for the step above it. Lines starting with <code>#</code> are ignored. Saving from the app does
+            not keep # lines or blank lines.
           </li>
           <li>
             <strong>Copy AI prompt</strong> puts instructions on the clipboard for any chatbot (ChatGPT, Claude, Gemini…). Fill in the

@@ -150,6 +150,7 @@ describe('HelpPanel', () => {
       'Lesson: The Exodus',
       'map: The Exodus and Conquest of Canaan',
       'old verse lists open as lessons',
+      'Saving from the app does not keep # lines or blank lines',
       'Page Down / Page Up step through a lesson while presenting',
     ]) {
       expect(out).toContain(text)

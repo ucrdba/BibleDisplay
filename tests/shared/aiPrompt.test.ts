@@ -15,6 +15,10 @@ describe('lessonPrompt', () => {
     for (const text of ['Lesson: ', 'map: ', '> ', 'jn 3:16-18', 'one code block']) expect(prompt).toContain(text)
   })
 
+  it('says not to use maps when there are none', () => {
+    expect(lessonPrompt([])).toContain('The maps you may use:\n(none: do not use map: steps)\n')
+  })
+
   it('has an example that reads as a lesson', () => {
     const example = prompt.split('```')[1]
     const lesson = parseLesson(example)

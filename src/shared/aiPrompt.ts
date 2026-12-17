@@ -28,7 +28,7 @@ export function lessonPrompt(mapTitles: string[]): string {
     '```',
     '',
     'The maps you may use:',
-    ...mapTitles.map(t => `- ${t}`),
+    ...(mapTitles.length > 0 ? mapTitles.map(t => `- ${t}`) : ['(none: do not use map: steps)']),
     '',
     'Answer with only the lesson text, in one code block.',
   ].join('\n')
