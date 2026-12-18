@@ -1,0 +1,9 @@
+Commentaries in Bible Display
+
+Jamieson, Fausset and Brown, Commentary Critical and Explanatory on the Whole Bible (1871).
+Matthew Henry, Concise Commentary on the Whole Bible.
+
+Both are in the public domain. The text comes from the CrossWire Bible Society's SWORD modules
+JFB (version 3.0, 2021-02-15) and MHCC (version 2.0, 2021-02-14), both marked "DistributionLicense=Public Domain":
+  https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=JFB
+  https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=MHCC
