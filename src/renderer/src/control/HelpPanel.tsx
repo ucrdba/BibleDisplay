@@ -84,7 +84,9 @@ export function HelpPanel({ version, videos = [], onClose }: Props) {
         <p>
           <strong>Find</strong> on the left has Browse, Search and Lists. The middle is for reading.{' '}
           <strong>Study</strong> on the right has Strong&apos;s. Click a section&apos;s name to open or close it, and « or »
-          to fold a whole column away. <strong>Dark</strong> and <strong>Light</strong> change the look of this window only.
+          to fold a whole column away. <strong>Dark</strong> and <strong>Light</strong> change the look of this window only. Drag
+          the edge between a side column and the text to make the column wider or narrower (or click the edge and use ← →);
+          double-click it for the standard width. The widths are remembered.
         </p>
 
         <h3>Reading</h3>
@@ -399,6 +401,22 @@ export function HelpPanel({ version, videos = [], onClose }: Props) {
         </ul>
         <p className="muted">Cross references: OpenBible.info, licensed under CC BY 4.0.</p>
 
+        <h3>Commentary</h3>
+        <p>
+          The <strong>Commentary</strong> section shows the notes on the verse whose number you last clicked (the same verse as
+          Cross-references). Choose <strong>JFB</strong> (Jamieson, Fausset and Brown: short notes on most verses) or{' '}
+          <strong>Matthew Henry</strong> (his Concise Commentary: one note on a group of verses). Each note says which verses it
+          covers. The commentary is for you; it never goes to the display.
+        </p>
+        <p>
+          The buttons above the notes are your <strong>Online resources</strong>, such as Guzik (Enduring Word) and Chuck Smith
+          (Blue Letter Bible). They open in your web browser at the chapter you are studying, so they need the internet. Add your
+          own in <strong>Settings</strong>.
+        </p>
+        <p className="muted">
+          Both commentaries are in the public domain; see COMMENTARY-SOURCES.txt beside the program.
+        </p>
+
         <h3>Maps</h3>
         {watch('maps')}
         <p>
@@ -515,6 +533,12 @@ export function HelpPanel({ version, videos = [], onClose }: Props) {
           <li>
             <strong>Page Down / Page Up step through a lesson while presenting</strong> is ticked at first; untick it to keep those
             keys for scrolling.
+          </li>
+          <li>
+            <strong>Online resources</strong>: the links in the Commentary section. <strong>Add link</strong> asks for a name and
+            a web address. Tick <strong>Follows the passage</strong> and put codes in the address for the chapter you are reading:{' '}
+            <code>{'{book}'}</code> (john), <code>{'{Book}'}</code> (John), <code>{'{osis}'}</code> (John),{' '}
+            <code>{'{chapter}'}</code> (3) or <code>{'{chapter:3}'}</code> (003). <strong>Try it</strong> opens a link for John 3.
           </li>
         </ul>
 

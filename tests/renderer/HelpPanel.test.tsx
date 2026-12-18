@@ -189,4 +189,18 @@ describe('HelpPanel', () => {
     expect(out).toContain('Videos aren&#x27;t included in this copy.')
     expect(out).not.toContain('Watch how')
   })
+
+  it('explains the Commentary section, online resources and resizable columns', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
+    for (const text of [
+      '<h3>Commentary</h3>',
+      'Jamieson, Fausset and Brown',
+      'Matthew Henry',
+      '<strong>Online resources</strong>',
+      'Drag the edge',
+      'COMMENTARY-SOURCES.txt',
+    ]) {
+      expect(out).toContain(text)
+    }
+  })
 })
