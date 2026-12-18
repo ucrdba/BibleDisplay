@@ -1,7 +1,7 @@
-import { mkdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Director, VideoScript } from '../tool/model'
 import { ROOT } from '../tool/app'
+import { workFolder } from '../tool/workFolder'
 import { helpAt, helpHeading, verseBox } from './ui'
 
 const menuItem = (d: Director, name: string) => d.page.getByRole('menuitem', { name, exact: true })
@@ -12,10 +12,8 @@ let folder = ''
 
 export const saving: VideoScript = {
   async setup(d) {
-    // Files go in a git-ignored folder under the repo, so no path holds the user's Windows name.
-    folder = join(ROOT, 'videos', 'recordings', '_work', '14')
-    rmSync(folder, { recursive: true, force: true })
-    mkdirSync(folder, { recursive: true })
+    // Files go in a git-ignored folder under the repo; workFolder refuses a path holding the user's Windows name.
+    folder = workFolder(ROOT, ['_work', '14'])
     await verseBox(d).fill('ps 23, jn 3:16-18')
     await verseBox(d).press('Enter')
     await d.page.locator('.reading__verse.is-selected').first().waitFor()

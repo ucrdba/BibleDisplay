@@ -1,7 +1,7 @@
-import { mkdirSync, rmSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Director, VideoScript } from '../tool/model'
 import { ROOT } from '../tool/app'
+import { workFolder } from '../tool/workFolder'
 import { helpAt, verseBox } from './ui'
 
 const lists = (d: Director) => d.page.getByRole('region', { name: 'Lists' })
@@ -19,10 +19,8 @@ async function addPassage(d: Director, text: string): Promise<void> {
 
 export const lessonsBuild: VideoScript = {
   async setup(d) {
-    // The lesson file goes in a git-ignored folder under the repo, so no path holds the user's Windows name.
-    const dir = join(ROOT, 'videos', 'recordings', '_work', '11')
-    rmSync(dir, { recursive: true, force: true })
-    mkdirSync(dir, { recursive: true })
+    // The lesson file goes in a git-ignored folder under the repo; workFolder refuses a path holding the user's Windows name.
+    const dir = workFolder(ROOT, ['_work', '11'])
     await d.stubDialogs({ save: join(dir, 'Easter Sunday.txt'), open: join(dir, 'Easter Sunday.txt') })
     await verseBox(d).waitFor()
   },

@@ -12,10 +12,10 @@ export function VideoPlayer({ video, onClose }: Props) {
     // Capture phase on window: runs before the study window's own key handler, which ignores handled keys.
     const onKey = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' && e.key !== 'F1') return
-      // In full screen, Esc belongs to the browser (it leaves full screen).
+      e.stopPropagation()
+      // In full screen, Esc belongs to the browser (it leaves full screen); the player stays open.
       if (e.key === 'Escape' && document.fullscreenElement) return
       e.preventDefault()
-      e.stopPropagation()
       if (e.key === 'Escape') onClose()
     }
     window.addEventListener('keydown', onKey, true)

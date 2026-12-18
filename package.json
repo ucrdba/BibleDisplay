@@ -78,8 +78,11 @@
     },
     "files": [
       "!**/.vscode/*",
-      "!{src,data,tests,docs,resources,videos,e2e,.superpowers,.claude,release}/**",
-      "!{tsconfig.json,electron.vite.config.ts,vitest.config.ts,README.md}"
+      "!{src,data,tests,docs,resources,videos,e2e,scripts,build,playwright-report,test-results,.superpowers,.claude,.idea,release}/**",
+      "!out/*.*",
+      "!out/__pycache__/**",
+      "!*.{txt,swp,log}",
+      "!{tsconfig.json,electron.vite.config.ts,vitest.config.ts,playwright.config.ts,README.md}"
     ],
     "extraResources": [
       {

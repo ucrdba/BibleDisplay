@@ -46,13 +46,19 @@ describe('VideoPlayer', () => {
     expect(onClose).toHaveBeenCalledTimes(2)
   })
 
-  it('leaves Esc to the browser while the video is full screen', () => {
+  it('leaves Esc to the browser while the video is full screen, but keeps it from the rest of the window', () => {
     const { onClose } = open()
+    const later = vi.fn()
+    window.addEventListener('keydown', later)
     Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => host.querySelector('video') })
+    const e = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })
     act(() => {
-      document.body.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }))
+      document.body.dispatchEvent(e)
     })
     expect(onClose).not.toHaveBeenCalled()
+    expect(e.defaultPrevented).toBe(false)
+    expect(later).not.toHaveBeenCalled()
+    window.removeEventListener('keydown', later)
     Object.defineProperty(document, 'fullscreenElement', { configurable: true, get: () => null })
   })
 })

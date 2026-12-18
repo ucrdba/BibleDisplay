@@ -8,22 +8,46 @@ export interface Cue {
 /** Characters per caption line; a caption has at most two lines. */
 export const LINE = 42
 
+/** A caption shorter than this at the end of a broken sentence flashes by too fast to read. */
+export const SHORT_END = 15
+
+const fits = (text: string) => wrap(text).split('\n').length <= 2
+
 /** Breaks narration into captions: whole sentences, long ones broken at words, each at most two lines. */
 export function splitCaption(narration: string): string[] {
   const out: string[] = []
   for (const sentence of narration.trim().split(/(?<=[.!?])\s+/)) {
     if (sentence === '') continue
+    const parts: string[] = []
     let cur = ''
     for (const word of sentence.split(/\s+/)) {
       const next = cur === '' ? word : `${cur} ${word}`
-      if (cur !== '' && wrap(next).split('\n').length > 2) {
-        out.push(cur)
+      if (cur !== '' && !fits(next)) {
+        parts.push(cur)
         cur = word
       } else cur = next
     }
-    if (cur !== '') out.push(cur)
+    if (cur !== '') parts.push(cur)
+    out.push(...mendShortEnd(parts))
   }
   return out
+}
+
+/** Joins a short last part to the one before when it still fits in two lines, or else shares the words of both evenly. */
+function mendShortEnd(parts: string[]): string[] {
+  if (parts.length < 2 || parts[parts.length - 1].length >= SHORT_END) return parts
+  const head = parts.slice(0, -2)
+  const both = `${parts[parts.length - 2]} ${parts[parts.length - 1]}`
+  if (fits(both)) return [...head, both]
+  const words = both.split(' ')
+  let best: [string, string] | null = null
+  for (let k = 1; k < words.length; k++) {
+    const a = words.slice(0, k).join(' ')
+    const b = words.slice(k).join(' ')
+    if (!fits(a) || !fits(b)) continue
+    if (best === null || Math.abs(a.length - b.length) < Math.abs(best[0].length - best[1].length)) best = [a, b]
+  }
+  return best === null ? parts : [...head, ...best]
 }
 
 /** Wraps a caption at words into lines of at most LINE characters (two for anything splitCaption makes). */

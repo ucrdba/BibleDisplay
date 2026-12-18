@@ -1,8 +1,9 @@
-import { mkdirSync, rmSync } from 'node:fs'
+import { mkdirSync } from 'node:fs'
 import { join } from 'node:path'
 import type { Director, VideoScript } from '../tool/model'
 import { copyDemoAudio, findDemoAudio } from '../tool/demo'
 import { ROOT } from '../tool/app'
+import { workFolder } from '../tool/workFolder'
 import { helpAt, verseBox } from './ui'
 
 const audio = (d: Director) => d.page.getByRole('group', { name: 'Audio' })
@@ -16,8 +17,7 @@ export const chapterAudio: VideoScript = {
     if (!file) throw new Error('Video 08 needs the LibriVox recording bible_052_kjv_64kb.mp3 in data/source/audio or Documents\\Bible Display Audio.')
     // Folders under the repo (git-ignored), so no path on screen holds the user's Windows name: not even the default
     // Documents\\Bible Display Audio, which the app would show until a folder is chosen.
-    const base = join(ROOT, 'videos', 'recordings', '_audio')
-    rmSync(base, { recursive: true, force: true })
+    const base = workFolder(ROOT, ['_audio'])
     const empty = join(base, 'empty')
     mkdirSync(empty, { recursive: true })
     const reading = copyDemoAudio(file, join(base, 'reading'))

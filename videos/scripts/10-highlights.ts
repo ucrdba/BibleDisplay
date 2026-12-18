@@ -24,7 +24,7 @@ export const highlights: VideoScript = {
     },
     {
       narration:
-        'Click a color, and the words are highlighted. You can also choose your own color, and click Apply color. Highlights are saved.',
+        'Click a color, and the words are highlighted. You can also choose your own color, and click Apply color.',
       run: async d => {
         await d.click(toolbar(d).getByRole('button', { name: 'Highlight #ffd84a' }))
         await d.pause(1200)

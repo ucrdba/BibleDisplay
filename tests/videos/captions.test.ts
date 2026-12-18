@@ -19,6 +19,26 @@ describe('captions', () => {
     for (const p of parts) expect(wrap(p).split('\n').length).toBeLessThanOrEqual(2)
   })
 
+  it('never leaves a few trailing words of a long sentence as their own caption', () => {
+    const long = 'There are more examples there, such as ps 23.1.3.4 for verses 1, 3 and 4 of Psalm 23.'
+    const parts = splitCaption(long)
+    expect(parts.join(' ')).toBe(long)
+    expect(parts.length).toBe(2)
+    for (const p of parts) {
+      expect(p.length).toBeGreaterThanOrEqual(15)
+      expect(wrap(p).split('\n').length).toBeLessThanOrEqual(2)
+    }
+  })
+
+  it('rebalances the last two captions when the short end cannot join the one before', () => {
+    const tight = `${'a'.repeat(40)} ${'b'.repeat(40)} cc`
+    expect(splitCaption(tight)).toEqual(['a'.repeat(40), `${'b'.repeat(40)} cc`])
+  })
+
+  it('keeps a short sentence whole as its own caption', () => {
+    expect(splitCaption('Or browse. Click a book.')).toEqual(['Or browse.', 'Click a book.'])
+  })
+
   it('wraps a caption into at most two lines', () => {
     expect(wrap('Short one.')).toBe('Short one.')
     const w = wrap('The note strip above the text shows where you are in the lesson.')

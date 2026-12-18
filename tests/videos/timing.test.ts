@@ -34,4 +34,18 @@ describe('scene timing', () => {
     // Never cut into the actions: 1 s of actions plus the 0.6 s tail.
     expect(cutScene(scene, 10_000, 0.5)).toEqual({ from: 1, length: 1.6, recorded: 1.6, pad: 0, overrun: true })
   })
+
+  it('rounds each scene up to a whole frame (1/30 s), so sound, pictures and captions never drift apart', () => {
+    const scene = { id: '13-01', start: 11_000, actionsEnd: 12_000, end: 16_000, tv: false }
+    const a = cutScene(scene, 10_000, 4.01)
+    expect(a.length).toBe(121 / 30)
+    expect(a).toMatchObject({ recorded: 121 / 30, pad: 0 })
+    const b = cutScene(scene, 10_000, 7.3456)
+    expect(b.length).toBe(221 / 30)
+    expect(b.recorded).toBe(5)
+    expect(b.pad).toBeCloseTo(221 / 30 - 5, 3)
+    // Twenty scenes add up to a whole number of frames.
+    const total = Array.from({ length: 20 }, () => cutScene(scene, 10_000, 4.01).length).reduce((x, y) => x + y, 0)
+    expect(Math.abs(total * 30 - Math.round(total * 30))).toBeLessThan(1e-6)
+  })
 })

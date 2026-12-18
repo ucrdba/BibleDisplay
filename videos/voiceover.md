@@ -4,7 +4,7 @@ Record one file per scene and save it in `videos/audio/` with the name shown (WA
 Read the words as written; a short breath of silence at each end is fine (longer silences are trimmed to half a second).
 To redo a line, record that one scene again and run `npm run videos:build`.
 
-173 scenes, about 1824 s of narration.
+173 scenes, about 1823 s of narration.
 
 ## 00 · Overview (aim for 4–5 min)
 
@@ -802,11 +802,11 @@ Save as `videos/audio/10-02.wav` (or .mp3)
 
 > Drag across the words you want, with the mouse. A small toolbar appears under them, with colors to choose from.
 
-### 10-03 · about 9 s
+### 10-03 · about 8 s
 
 Save as `videos/audio/10-03.wav` (or .mp3)
 
-> Click a color, and the words are highlighted. You can also choose your own color, and click Apply color. Highlights are saved.
+> Click a color, and the words are highlighted. You can also choose your own color, and click Apply color.
 
 ### 10-04 · about 11 s
 
