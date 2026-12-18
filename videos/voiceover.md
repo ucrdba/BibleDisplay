@@ -1062,7 +1062,7 @@ Save as `videos/audio/15-04.wav` (or .mp3)
 
 Save as `videos/audio/15-05.wav` (or .mp3)
 
-> Ctrl plus and Ctrl minus resize the reading text. Outside a text box, the Up and Down arrows, Home and End scroll it. So do Page Up and Page Down, unless that Lessons setting is on and you are presenting.
+> Ctrl plus and Ctrl minus resize the reading text. Outside a text box, Up and Down arrows, Home and End scroll it. So do Page Up and Page Down, unless you are presenting a lesson with that Lessons setting on.
 
 ### 15-06 · about 14 s
 
