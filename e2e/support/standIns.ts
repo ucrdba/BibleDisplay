@@ -4,6 +4,7 @@ import type { ElectronApplication } from '@playwright/test'
  * Stand-ins for what a person would do outside the app, shared by the e2e tests and the video recorder:
  * - Open/save dialogs are replaced in the main process; each stub records what the app asked for.
  * - shell.openPath is replaced so no program starts; the paths the app asked to open are recorded.
+ * - shell.openExternal is replaced so no browser starts; the addresses are recorded.
  * All keep their state in globalThis.e2e in the app's main process.
  */
 
@@ -16,6 +17,8 @@ export interface DialogCall {
 export interface E2eState {
   dialogs: DialogCall[]
   opened: string[]
+  /** Addresses shell.openExternal was asked to open. */
+  external?: string[]
 }
 
 export type WithE2e = typeof globalThis & { e2e: E2eState }
@@ -60,4 +63,21 @@ export async function stubOpenPath(app: ElectronApplication): Promise<void> {
 /** The paths the app asked to open since the last stubOpenPath. */
 export function openedPaths(app: ElectronApplication): Promise<string[]> {
   return app.evaluate(() => (globalThis as WithE2e).e2e.opened)
+}
+
+/** Replaces shell.openExternal so no browser starts; records the addresses in globalThis.e2e.external. */
+export async function stubOpenExternal(app: ElectronApplication): Promise<void> {
+  await app.evaluate(({ shell }) => {
+    const g = globalThis as WithE2e
+    g.e2e ??= { dialogs: [], opened: [] }
+    g.e2e.external = []
+    shell.openExternal = async (url: string) => {
+      g.e2e.external!.push(url)
+    }
+  })
+}
+
+/** The addresses the app asked to open since the last stubOpenExternal. */
+export function openedUrls(app: ElectronApplication): Promise<string[]> {
+  return app.evaluate(() => (globalThis as WithE2e).e2e.external ?? [])
 }
