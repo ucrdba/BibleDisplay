@@ -94,6 +94,32 @@ describe('pop-out windows in the study window', () => {
     expect(find('.help-panel')).not.toBeNull()
   })
 
+  it('brings the study window forward when a key in a pop-out opens Help there', async () => {
+    const windows = stubWindowOpen()
+    await openStudyWindow()
+    await click(popButton('Commentary'))
+    const focus = vi.spyOn(window, 'focus')
+    const body = windows.byName('popout:commentary')!.win.document.body
+    await settle(() => body.dispatchEvent(new KeyboardEvent('keydown', { key: 'F1', bubbles: true })))
+    expect(focus).toHaveBeenCalled()
+    expect(find('.help-panel')).not.toBeNull()
+    focus.mockRestore()
+  })
+
+  it('leaves the focus in a pop-out for keys that act there or need no window', async () => {
+    const windows = stubWindowOpen()
+    const api = await openStudyWindow()
+    await click(popButton('Search'))
+    await click(popButton('Commentary'))
+    const focus = vi.spyOn(window, 'focus')
+    const body = windows.byName('popout:commentary')!.win.document.body
+    await settle(() => body.dispatchEvent(new KeyboardEvent('keydown', { key: 'f', ctrlKey: true, bubbles: true })))
+    expect(api.focusPopout).toHaveBeenCalledWith('search')
+    await settle(() => body.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown', bubbles: true })))
+    expect(focus).not.toHaveBeenCalled()
+    focus.mockRestore()
+  })
+
   it('closes the Display window when presenting stops, and reopens it the next time', async () => {
     const windows = stubWindowOpen()
     const api = await openStudyWindow()

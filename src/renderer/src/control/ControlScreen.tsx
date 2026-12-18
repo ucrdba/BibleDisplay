@@ -93,6 +93,12 @@ const isTextEntry = (el: Element | null) =>
   ((el.tagName === 'INPUT' && TEXT_INPUTS.includes((el.getAttribute('type') ?? '').toLowerCase())) ||
     el.tagName === 'TEXTAREA' ||
     (el as HTMLElement).isContentEditable === true)
+/** The document a key event was pressed in: an element's, a document itself, or a window's. */
+const keyDocument = (target: EventTarget | null): Document | null => {
+  if (!target) return null
+  if ('nodeType' in target) return (target as Node).nodeType === 9 ? (target as Document) : (target as Node).ownerDocument
+  return (target as Window).document ?? null
+}
 
 export function ControlScreen() {
   const index = useBibleIndex()
@@ -700,6 +706,12 @@ export function ControlScreen() {
       }
       if (!action) return
       e.preventDefault()
+      // A key from a section's own window that opens something in the study window brings the study
+      // window forward first, so it does not open behind the pop-out. (Ctrl+F with Search popped out
+      // brings that pop-out forward instead; the other shortcuts need no window in front.)
+      const opensHere = action.type === 'help' || (action.type === 'search' && !popoutsRef.current.out.search)
+      const from = keyDocument(e.target)
+      if (opensHere && from && from !== document) window.focus()
       if (action.type === 'scroll') cur.scrollPane(action.cmd)
       else if (action.type === 'scale') cur.stepText(action.dir)
       else if (action.type === 'clear') {
