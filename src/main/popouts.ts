@@ -1,6 +1,13 @@
 import type { BrowserWindow, HandlerDetails } from 'electron'
 import { IPC } from '../shared/ipc'
-import { panelFromFrameName, POPOUT_SIZES, popoutWindowTitle, type PopoutBounds, type PopoutPanel, type PopoutState } from '../shared/popouts'
+import {
+  panelFromFrameName,
+  POPOUT_SIZES,
+  popoutWindowTitle,
+  type PopoutBounds,
+  type PopoutPanel,
+  type PopoutState,
+} from '../shared/popouts'
 import type { PlaceableDisplay } from './placeDisplay'
 import { popoutBounds } from './popoutPlace'
 
@@ -97,15 +104,16 @@ export class Popouts {
     win.on('resize', save)
     win.on('closed', () => {
       if (timer) clearTimeout(timer)
-      if (this.wins.get(panel) === win) this.wins.delete(panel)
-      if (!this.quiet && !control.isDestroyed()) control.webContents.send(IPC.evtPopoutClosed, panel)
+      // A window closeAllQuietly let go of is no longer tracked, however late its 'closed' arrives.
+      const mine = this.wins.get(panel) === win
+      if (mine) this.wins.delete(panel)
+      if (mine && !this.quiet && !control.isDestroyed()) control.webContents.send(IPC.evtPopoutClosed, panel)
     })
   }
 
   private closeAllQuietly(): void {
-    this.quiet = true
-    for (const win of [...this.wins.values()]) if (!win.isDestroyed()) win.close()
+    const open = [...this.wins.values()]
     this.wins.clear()
-    this.quiet = false
+    for (const win of open) if (!win.isDestroyed()) win.close()
   }
 }

@@ -47,18 +47,24 @@ class FakeWindow extends EventEmitter {
   restore = vi.fn()
   show = vi.fn()
   focus = vi.fn()
-  close = vi.fn(() => this.emit('closed'))
+  /** Real windows report 'closed' some time after close() is called. */
+  closeLater = false
+  close = vi.fn(() => {
+    if (this.closeLater) setTimeout(() => this.emit('closed'), 10)
+    else this.emit('closed')
+  })
 }
 
 const setup = () => {
   const store = { getPopouts: vi.fn(() => emptyPopouts()), setPopoutBounds: vi.fn() }
   const control = new FakeWindow()
+  const lock = vi.fn()
   const popouts = new Popouts({
     store,
     displays: () => [{ id: 1, bounds: { x: 0, y: 0, width: 1920, height: 1080 }, workArea: { x: 0, y: 0, width: 1920, height: 1040 } }],
     avoidMonitorId: () => null,
     icon: 'icon.png',
-    lock: () => {},
+    lock,
   })
   popouts.attach(control as never)
   const open = (frameName: string) => {
@@ -67,7 +73,7 @@ const setup = () => {
     if (result.action === 'allow') control.webContents.emit('did-create-window', child, { url: 'about:blank', frameName })
     return { result, child }
   }
-  return { store, control, popouts, open }
+  return { store, control, popouts, open, lock }
 }
 
 describe('Popouts', () => {
@@ -77,11 +83,19 @@ describe('Popouts', () => {
   it('denies every window but a pop-out, which gets the study window as parent', () => {
     const { open, control } = setup()
     expect(open('').result).toEqual({ action: 'deny' })
-    const { result } = open('popout:strongs') as unknown as { result: { action: string; overrideBrowserWindowOptions: Record<string, unknown> } }
+    const { result } = open('popout:strongs') as unknown as {
+      result: { action: string; overrideBrowserWindowOptions: Record<string, unknown> }
+    }
     expect(result.action).toBe('allow')
     expect(result.overrideBrowserWindowOptions.parent).toBe(control)
     expect(result.overrideBrowserWindowOptions.title).toBe("Strong's \u2014 Bible Display")
     expect(result.overrideBrowserWindowOptions.width).toBe(420)
+  })
+
+  it('locks the navigation of each pop-out it tracks', () => {
+    const { open, lock } = setup()
+    const { child } = open('popout:maps')
+    expect(lock).toHaveBeenCalledWith(child)
   })
 
   it('saves where a pop-out is moved, once it stops moving', () => {
@@ -119,8 +133,10 @@ describe('Popouts', () => {
   it('closes the pop-outs quietly when the study window reloads', () => {
     const { open, control } = setup()
     const { child } = open('popout:browse')
+    child.closeLater = true
     control.webContents.emit('did-start-navigation', { isMainFrame: true, isSameDocument: false })
     expect(child.close).toHaveBeenCalled()
+    vi.advanceTimersByTime(50)
     expect(control.webContents.sent).toEqual([])
   })
 })
