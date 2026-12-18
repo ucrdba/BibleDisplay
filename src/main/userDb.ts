@@ -3,6 +3,7 @@ import { existsSync, renameSync, rmSync } from 'node:fs'
 import { normalizeAudioPrefs, type AudioPrefs } from '../shared/audio'
 import { normalizeKeptLesson, type KeptLesson } from '../shared/lesson'
 import { FOLDED_AT_FIRST, type PanelName } from '../shared/panels'
+import { emptyPopouts, normalizePopouts, type PopoutBounds, type PopoutPanel, type PopoutState } from '../shared/popouts'
 import { DEFAULT_SEARCH_PREFS, normalizeSearchPrefs, type SearchPrefs } from '../shared/search'
 import { DEFAULT_LINKS, normalizeLinks, type ResourceLink } from '../shared/resourceLinks'
 import { normalizeStudyPrefs, type StudyPrefs } from '../shared/studyPrefs'
@@ -217,6 +218,35 @@ export class UserDb {
     this.db
       .prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
       .run('displayWindow', JSON.stringify(bounds))
+  }
+
+  /** Which sections are in their own windows, and where each window last was. */
+  getPopouts(): PopoutState {
+    const row = this.db.prepare('SELECT value FROM settings WHERE key = ?').get('popouts') as { value: string } | undefined
+    if (!row) return emptyPopouts()
+    try {
+      return normalizePopouts(JSON.parse(row.value))
+    } catch {
+      return emptyPopouts()
+    }
+  }
+
+  setPopoutOpen(panel: PopoutPanel, open: boolean): void {
+    const s = this.getPopouts()
+    s[panel] = { ...s[panel], open }
+    this.savePopouts(s)
+  }
+
+  setPopoutBounds(panel: PopoutPanel, bounds: PopoutBounds): void {
+    const s = this.getPopouts()
+    s[panel] = { ...s[panel], bounds }
+    this.savePopouts(s)
+  }
+
+  private savePopouts(s: PopoutState): void {
+    this.db
+      .prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+      .run('popouts', JSON.stringify(s))
   }
 
   setDisplayMonitorId(id: number | null): void {
