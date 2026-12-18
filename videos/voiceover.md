@@ -4,7 +4,7 @@ Record one file per scene and save it in `videos/audio/` with the name shown (WA
 Read the words as written; a short breath of silence at each end is fine (longer silences are trimmed to half a second).
 To redo a line, record that one scene again and run `npm run videos:build`.
 
-144 scenes, about 1425 s of narration.
+144 scenes, about 1426 s of narration.
 
 ## 00 · Overview (aim for 4–5 min)
 
@@ -582,7 +582,7 @@ Save as `videos/audio/06-11.wav` (or .mp3)
 
 Save as `videos/audio/06-12.wav` (or .mp3)
 
-> With more than one screen connected, the list beside Present chooses which one the monitor or projector uses. Automatic picks the first extra screen, and your choice is remembered.
+> If you have more than one screen connected, a list beside Present chooses which one shows the monitor or projector. Automatic picks the first extra screen, and your choice is remembered.
 
 ### 06-13 · about 10 s
 

@@ -116,7 +116,7 @@ export const presenting: VideoScript = {
     },
     {
       narration:
-        'With more than one screen connected, the list beside Present chooses which one the monitor or projector uses. Automatic picks the first extra screen, and your choice is remembered.',
+        'If you have more than one screen connected, a list beside Present chooses which one shows the monitor or projector. Automatic picks the first extra screen, and your choice is remembered.',
       tv: true,
       run: async d => {
         const list = d.page.locator('.toolbar__monitor')

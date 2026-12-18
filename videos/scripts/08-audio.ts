@@ -1,3 +1,5 @@
+import { mkdirSync, rmSync } from 'node:fs'
+import { join } from 'node:path'
 import type { Director, VideoScript } from '../tool/model'
 import { copyDemoAudio, findDemoAudio } from '../tool/demo'
 import { ROOT } from '../tool/app'
@@ -12,8 +14,21 @@ export const chapterAudio: VideoScript = {
     const documents = await d.app.evaluate(({ app }) => app.getPath('documents'))
     const file = findDemoAudio(ROOT, documents)
     if (!file) throw new Error('Video 08 needs the LibriVox recording bible_052_kjv_64kb.mp3 in data/source/audio or Documents\\Bible Display Audio.')
-    // The Change... button asks for a folder: the stand-in answers with the copy.
-    await d.stubDialogs({ open: copyDemoAudio(file, d.work) })
+    // Folders under the repo (git-ignored), so no path on screen holds the user's Windows name: not even the default
+    // Documents\\Bible Display Audio, which the app would show until a folder is chosen.
+    const base = join(ROOT, 'videos', 'recordings', '_audio')
+    rmSync(base, { recursive: true, force: true })
+    const empty = join(base, 'empty')
+    mkdirSync(empty, { recursive: true })
+    const reading = copyDemoAudio(file, join(base, 'reading'))
+    await d.stubDialogs({ open: empty })
+    await d.page.evaluate(() =>
+      (window as unknown as { bible: { control: { chooseAudioFolder(k: string): Promise<unknown> } } }).bible.control.chooseAudioFolder('librivox'),
+    )
+    await d.page.reload()
+    // The Change... button asks for a folder: the stand-in answers with the folder holding the recording.
+    await d.stubDialogs({ open: reading })
+    await verseBox(d).waitFor()
     await verseBox(d).fill('ps 23')
     await verseBox(d).press('Enter')
     await d.page.locator('.reading__verse.is-selected').first().waitFor()
