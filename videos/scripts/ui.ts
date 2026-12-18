@@ -1,0 +1,122 @@
+import type { Locator } from '@playwright/test'
+import type { Director } from '../tool/model'
+import { clickRing, showKey } from '../tool/pointer'
+
+/** Places in the study window that several videos use. */
+
+export const verseBox = (d: Director) => d.page.getByPlaceholder('e.g. jn 3:16, mk 3:1-3, ps 23')
+export const searchBox = (d: Director) => d.page.getByLabel('Search text')
+export const searchMode = (d: Director) => d.page.getByLabel('Search mode')
+export const searchScope = (d: Director) => d.page.getByLabel('Search in')
+
+/** A section's name (the button that folds it), e.g. 'Browse'. */
+export const sectionName = (d: Director, title: string) =>
+  d.page.getByRole('region', { name: title, exact: true }).locator('.section__head button')
+
+/** The « / » button of a whole column. */
+export const columnFold = (d: Director, column: 'find' | 'study') =>
+  d.page.locator('aside.panel--side').nth(column === 'find' ? 0 : 1).locator('.panel__toggle')
+
+export const viewButton = (d: Director, name: 'Chapter' | 'Selected verses') =>
+  d.page.getByRole('group', { name: 'View' }).getByRole('button', { name })
+
+/** The list of selected passages above the text: the nth item's name and its ✕. */
+export const passageItem = (d: Director, n: number) => d.page.getByRole('list', { name: 'Selected passages' }).getByRole('listitem').nth(n - 1)
+
+export const book = (d: Director, id: number) => d.page.locator(`[data-book="${id}"]`)
+export const chapterButton = (d: Director, n: number) => d.page.locator(`.browse [data-chapter="${n}"]`)
+export const verseInBrowse = (d: Director, n: number) => d.page.locator(`.browse [data-verse="${n}"]`)
+/** A verse number in the reading pane, e.g. verseNumber(d, 43, 3, 16) for John 3:16. */
+export const verseNumber = (d: Director, bookId: number, chapter: number, verse: number) =>
+  d.page.locator(`[data-number="${bookId}.${chapter}.${verse}"]`)
+
+export const helpHeading = (d: Director, name: string) => d.page.getByRole('dialog', { name: 'Help' }).getByRole('heading', { name, exact: true })
+
+/** Opens Help (the ? Help button) and points at a heading in it. */
+export async function helpAt(d: Director, heading: string): Promise<void> {
+  await d.click('? Help')
+  await d.point(helpHeading(d, heading))
+}
+
+/** Clicks a target with a key held down, naming the key on screen the way press() does. */
+export async function clickWith(d: Director, key: 'Control' | 'Shift', label: string, target: Locator): Promise<void> {
+  await d.page.evaluate(showKey, label)
+  await d.page.keyboard.down(key)
+  try {
+    await d.click(target)
+  } finally {
+    await d.page.keyboard.up(key)
+  }
+}
+
+/** Moves to a word in a verse of the reading pane and clicks it (the word, not the whole verse). */
+export async function clickWord(d: Director, verseKey: string, word: string): Promise<void> {
+  const verse = d.page.locator(`.reading-pane [data-verse-key="${verseKey}"]`)
+  await verse.scrollIntoViewIfNeeded()
+  // A marker over the word, to move to; it does not take the click.
+  await verse.evaluate((el, w) => {
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+      const at = (n.textContent ?? '').search(new RegExp(`\\b${w}\\b`))
+      if (at < 0) continue
+      const r = document.createRange()
+      r.setStart(n, at)
+      r.setEnd(n, at + w.length)
+      const b = r.getBoundingClientRect()
+      const m = document.createElement('div')
+      m.id = 'video-word-target'
+      m.style.cssText = `position:fixed;pointer-events:none;left:${b.left}px;top:${b.top}px;width:${b.width}px;height:${b.height}px`
+      document.body.appendChild(m)
+      return
+    }
+    throw new Error(`No word "${w}" in this verse.`)
+  }, word)
+  const marker = d.page.locator('#video-word-target')
+  await d.point(marker)
+  const box = await marker.boundingBox()
+  await d.page.evaluate(clickRing)
+  await d.page.mouse.click(box!.x + box!.width / 2, box!.y + box!.height / 2)
+  await marker.evaluate(el => el.remove())
+  await d.pause(500)
+}
+
+/** Drags across words of the first selected verse in the reading pane, from the start of word `from` to the end of word `to` (counted from 1). */
+export async function dragWords(d: Director, from: number, to: number): Promise<void> {
+  const verse = d.page.locator('.reading-pane .reading__verse.is-selected .reading__text').first()
+  await verse.scrollIntoViewIfNeeded()
+  await verse.evaluate((el, [a, b]) => {
+    const text = el.textContent ?? ''
+    const words = [...text.matchAll(/[A-Za-z']+/g)]
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
+    const spot = (offset: number) => {
+      let seen = 0
+      for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+        const len = (n.textContent ?? '').length
+        if (offset <= seen + len) return { node: n, at: offset - seen }
+        seen += len
+      }
+      throw new Error('No such word.')
+    }
+    const mark = (id: string, offset: number, length: number) => {
+      walker.currentNode = el
+      const { node, at } = spot(offset)
+      const r = document.createRange()
+      r.setStart(node, at)
+      r.setEnd(node, Math.min(at + length, (node.textContent ?? '').length))
+      const box = r.getBoundingClientRect()
+      const m = document.createElement('div')
+      m.id = id
+      m.style.cssText = `position:fixed;pointer-events:none;left:${box.left}px;top:${box.top}px;width:${box.width}px;height:${box.height}px`
+      document.body.appendChild(m)
+    }
+    const first = words[a - 1]
+    const last = words[b - 1]
+    mark('video-drag-from', first.index!, 1)
+    mark('video-drag-to', last.index! + last[0].length, 1)
+  }, [from, to])
+  try {
+    await d.drag(d.page.locator('#video-drag-from'), d.page.locator('#video-drag-to'))
+  } finally {
+    await d.page.evaluate(() => document.querySelectorAll('#video-drag-from, #video-drag-to').forEach(e => e.remove()))
+  }
+}
