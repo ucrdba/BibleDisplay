@@ -28,12 +28,16 @@ small dialog in the study window:
 
 - **Format:** Word (.docx) or PDF — Word chosen at first; the last choice is remembered for the session.
 - **Include my notes** — a tick box, ticked at first.
+- **Open it when saved** — a tick box, ticked at first: when the file is written it opens in the program Windows
+  uses for that type (Word, or whatever opens .docx; the default PDF reader for .pdf). Both tick boxes are remembered
+  for the session.
 - **Export…** and **Cancel**.
 
 Export… first warns if any step cannot be shown (a ⚠ step: a reference that does not exist or a map that is not
 found): "2 steps can't be shown (⚠). They will appear as "not found". Export anyway?" Then a save dialog opens with
 the lesson title as the file name (`<title>.docx` or `<title>.pdf`, characters Windows forbids replaced). When the
-file is written the app shows "Saved: <file name>", as Save verse list… does; on failure it shows the error and leaves
+file is written the app shows "Saved: <file name>", as Save verse list… does, and opens it if Open it when saved is
+ticked; on failure it shows the error and leaves
 no half-written file.
 
 ### What the document contains
@@ -64,6 +68,8 @@ Notes are never included when the tick box is off; nothing else changes between 
 - `src/main/lessonExport/lessonPdf.ts` draws the document with pdfkit (already a dependency).
 - `src/main/lessonExport/lessonDocx.ts` writes it with the `docx` package (new runtime dependency, plain
   JavaScript). The Word file uses real headings and paragraphs, so it can be edited.
+- Opening uses Electron's `shell.openPath` in the main process, and only for the file the export just wrote (the
+  renderer cannot ask to open any other path).
 - Both writers write to a temporary file beside the target and rename it on success.
 
 ### Errors
@@ -72,6 +78,8 @@ Notes are never included when the tick box is off; nothing else changes between 
 - Steps that cannot be shown: the warning above; they appear as "(not found)".
 - The file cannot be written (for example, open in Word): the app's error notice names the reason; no partial file.
 - Save dialog cancelled: nothing happens.
+- The file was saved but cannot be opened (no program for that type): the file stays; the notice says it was saved
+  and that Windows has no program to open it.
 
 ## Part 3: the instruction videos
 
@@ -88,7 +96,9 @@ Notes are never included when the tick box is off; nothing else changes between 
   reference and a missing map, step order.
 - Writers: the PDF opens and contains the title, a reference, verse text, and one image per map step; the .docx
   unzips and its `word/document.xml` contains the same text, with notes only when included.
-- The dialog: greyed-out button, format and notes choices, the warning, Cancel.
+- The dialog: greyed-out button, format, notes and open choices, the warning, Cancel.
+- Opening: the main process opens only the path it just wrote (unit test with `shell.openPath` stubbed); the e2e test
+  stubs opening so no program starts.
 - `e2e/lessons.spec.ts`: export the demo lesson to Word and PDF (save dialog stubbed) and check the files exist and
   are not empty.
 - `npm test`, `npm run typecheck`, `npm run e2e` all pass.
