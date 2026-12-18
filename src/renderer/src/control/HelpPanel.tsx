@@ -88,6 +88,26 @@ export function HelpPanel({ version, videos = [], onClose }: Props) {
           the edge between a side column and the text to make the column wider or narrower (or click the edge and use ← →);
           double-click it for the standard width. The widths are remembered.
         </p>
+        <p>
+          Any section can also open in its own window: see <strong>Pop-out windows</strong>.
+        </p>
+
+        <h3>Pop-out windows</h3>
+        <p>
+          Click <strong>{'\u29c9'}</strong> beside a section&apos;s name (Browse, Search, Lists, Display, Maps, Strong&apos;s,
+          Cross-references or Commentary) to open it in its own window, for example Commentary on another screen. It works
+          just as in the column: it follows the verse you click, and its buttons still change the passage or the display.
+        </p>
+        <p>
+          Where the section was, the column says <strong>In its own window</strong>. <strong>Show</strong> brings that window
+          to the front; <strong>Bring back</strong>, or closing the window, puts the section back in the column. The windows
+          stay in front of the study window and minimize with it.
+        </p>
+        <p>
+          Bible Display remembers which sections were in their own windows and where, and opens them there next time. A
+          window never reopens on the monitor or projector the display is using: if its place is gone it opens beside the
+          study window. The Display section has its window only while you present.
+        </p>
 
         <h3>Reading</h3>
         {watch('reading')}

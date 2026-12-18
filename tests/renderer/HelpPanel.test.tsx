@@ -203,4 +203,11 @@ describe('HelpPanel', () => {
       expect(out).toContain(text)
     }
   })
+
+  it('explains pop-out windows', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
+    for (const text of ['Pop-out windows', '\u29c9', 'In its own window', 'Bring back', 'monitor or projector']) {
+      expect(out).toContain(text)
+    }
+  })
 })

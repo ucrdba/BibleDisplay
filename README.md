@@ -6,7 +6,8 @@ Read, search and study the KJV Bible in one window, and show verses on a second 
 
 ### The window
 
-- **Find** (left) has **Browse**, **Search** and **Lists**. The middle is for reading. **Study** (right) has **Strong's** and **Cross-references**. Click a section's name to open or close it; **«** and **»** fold a whole column away.
+- **Find** (left) has **Browse**, **Search** and **Lists**. The middle is for reading. **Study** (right) has **Strong's** and **Cross-references**. Click a section's name to open or close it; **«** and **»** fold a whole column away. **⧉** beside a section's name opens it in its own window.
+- **Pop-out windows**: any section (Browse, Search, Lists, Display, Maps, Strong's, Cross-references, Commentary) can open in its own window with **⧉** and works there as in the column. The column shows **In its own window** with **Show** and **Bring back**; closing the window also brings it back. They reopen where you left them, never on the monitor or projector the display is using.
 - **Chapter** shows the whole chapter with the selected verses marked; **Selected verses** shows only those. **‹** and **›** open the chapters before and after. Moving around never changes the selection.
 - The selected passages are listed above the text: click one to go to it, **✕** to remove it. Click a verse number to select it (**Ctrl+click** adds or removes, **Shift+click** selects a range).
 - **Dark** / **Light** changes the look of this window. **Text style** sets the reading text, and separately the fonts, colors and monitor of the display.
