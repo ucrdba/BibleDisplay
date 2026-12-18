@@ -1187,6 +1187,56 @@ input[type='color'] {
   font-size: 12px;
 }
 
+.commentary {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  gap: 6px;
+}
+
+.commentary__works {
+  display: flex;
+  gap: 4px;
+}
+
+.commentary__work--on {
+  background: var(--accent);
+  border-color: var(--accent);
+  font-weight: 600;
+}
+
+.commentary__error {
+  color: var(--error);
+}
+
+.commentary__title {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+
+.commentary__notes {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  user-select: text;
+}
+
+.commentary__note p {
+  margin: 0 0 8px;
+  line-height: 1.45;
+}
+
+.commentary__range {
+  margin: 8px 0 4px;
+  font-size: 12px;
+}
+
+.commentary__credit {
+  margin: 0;
+  font-size: 11px;
+}
+
 .settings h3 {
   margin: 16px 0 6px;
 }

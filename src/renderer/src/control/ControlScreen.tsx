@@ -26,6 +26,7 @@ import { AudioBar } from './AudioBar'
 import { AudioSettings } from './AudioSettings'
 import { BrowsePanel } from './BrowsePanel'
 import { ColumnHandle } from './ColumnHandle'
+import { CommentaryPanel } from './CommentaryPanel'
 import { CrossRefsPanel } from './CrossRefsPanel'
 import './control.css'
 import { ExportPanel } from './ExportPanel'
@@ -60,6 +61,7 @@ import {
 import { TextStyleDialog } from './TextStyleDialog'
 import { useBibleIndex } from './useBibleIndex'
 import { useChapterAudio } from './useChapterAudio'
+import { useCommentary } from './useCommentary'
 import { useCrossRefs } from './useCrossRefs'
 import { useLesson } from './useLesson'
 import { useLessonFiles } from './useLessonFiles'
@@ -151,6 +153,7 @@ export function ControlScreen() {
   // The verse whose cross-references are listed: the last verse clicked, or the first verse shown.
   const [crossRefVerse, setCrossRefVerse] = useState<VerseRef | null>(null)
   const crossRefs = useCrossRefs(crossRefVerse)
+  const commentary = useCommentary(prefs.commentary, crossRefVerse)
   const shownStrongs = useMemo(
     () => displayStrongs(strongs, strongsOnDisplay, strongsMark),
     [strongs, strongsOnDisplay, strongsMark],
@@ -979,6 +982,14 @@ export function ControlScreen() {
               showAdd={prefs.clicks.crossRef === 'show'}
               onOpen={clickCrossRef}
               onAdd={addCrossRef}
+            />
+          </Section>
+          <Section title="Commentary" folded={folded.commentary} onFold={f => fold('commentary', f)}>
+            <CommentaryPanel
+              verse={crossRefVerse}
+              work={prefs.commentary}
+              onWork={work => updatePrefs({ commentary: work })}
+              view={commentary}
             />
           </Section>
         </SidePanel>
