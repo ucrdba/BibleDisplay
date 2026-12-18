@@ -14,6 +14,7 @@ import { NOTHING_SHOWN, type Shown } from '../../../shared/presenting'
 import { parseReferences } from '../../../shared/parser'
 import { toReferenceText, type ClickMods, type VerseRef } from '../../../shared/pickerSelection'
 import { buildPrintHtml } from '../../../shared/printHtml'
+import { SAMPLE_CHAPTER } from '../../../shared/resourceLinks'
 import { DEFAULT_SEARCH_PREFS, hitReference, parseSearchPrefix, type SearchPrefs, type SearchQuery } from '../../../shared/search'
 import { lookupTarget, type VersePoint } from '../../../shared/strongs'
 import { DEFAULT_STUDY_PREFS, stepReadingSize } from '../../../shared/studyPrefs'
@@ -32,6 +33,7 @@ import './control.css'
 import { ExportPanel } from './ExportPanel'
 import { HelpPanel } from './HelpPanel'
 import { SettingsDialog } from './SettingsDialog'
+import { useLinks } from './useLinks'
 import { keyToAction } from './keys'
 import { LessonExportDialog } from './LessonExportDialog'
 import { LessonList } from './LessonList'
@@ -144,6 +146,7 @@ export function ControlScreen() {
   const [styleOpen, setStyleOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const closeSettings = useCallback(() => setSettingsOpen(false), [])
+  const { links, save: saveLinks } = useLinks()
   const [audioState, setAudioState] = useState<AudioState | null>(null)
   const [audioOpen, setAudioOpen] = useState(false)
   const [strongsAvailable, setStrongsAvailable] = useState(false)
@@ -1046,6 +1049,9 @@ export function ControlScreen() {
           onAutoContinue={on => void api().setAudioPrefs({ autoContinue: on }).then(setAudioState)}
           onLessonKeys={on => updatePrefs({ lessonKeys: on })}
           onClose={closeSettings}
+          links={links}
+          onLinks={saveLinks}
+          onTryLink={id => api().openLink(id, SAMPLE_CHAPTER)}
         />
       )}
       {helpOpen && <HelpPanel version={__APP_VERSION__} videos={videos} onClose={() => setHelpOpen(false)} />}

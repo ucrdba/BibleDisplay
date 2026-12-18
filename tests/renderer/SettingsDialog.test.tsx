@@ -24,6 +24,9 @@ function render(clicks = DEFAULTS, autoContinue = false, lessonKeys = true) {
         onAutoContinue={onAutoContinue}
         onLessonKeys={onLessonKeys}
         onClose={onClose}
+        links={[]}
+        onLinks={vi.fn()}
+        onTryLink={vi.fn(async () => ({ ok: true as const }))}
       />,
     ),
   )
@@ -50,7 +53,7 @@ describe('SettingsDialog', () => {
     render()
     expect(host.querySelector('[role="dialog"]')!.getAttribute('aria-label')).toBe('Settings')
     expect(host.querySelector('h2')!.textContent).toBe('Settings')
-    expect([...host.querySelectorAll('h3')].map(h => h.textContent)).toEqual(['When I click…', 'Audio', 'Lessons'])
+    expect([...host.querySelectorAll('h3')].map(h => h.textContent)).toEqual(['When I click…', 'Audio', 'Lessons', 'Online resources'])
   })
 
   it('shows the choices it is given', () => {
@@ -83,6 +86,11 @@ describe('SettingsDialog', () => {
     expect(box.checked).toBe(false)
     click(box)
     expect(onLessonKeys).toHaveBeenCalledWith(true)
+  })
+
+  it('has the Online resources part', () => {
+    render()
+    expect([...host.querySelectorAll('h3')].map(h => h.textContent)).toContain('Online resources')
   })
 
   it('closes with Close or Esc', () => {

@@ -1,5 +1,7 @@
 import { useEffect } from 'react'
+import type { OpenLinkResult, ResourceLink } from '../../../shared/resourceLinks'
 import type { ClickPrefs } from '../../../shared/studyPrefs'
+import { OnlineResources } from './OnlineResources'
 
 interface Props {
   clicks: ClickPrefs
@@ -9,6 +11,9 @@ interface Props {
   onAutoContinue(on: boolean): void
   onLessonKeys(on: boolean): void
   onClose(): void
+  links: ResourceLink[]
+  onLinks(links: ResourceLink[]): void
+  onTryLink(id: string): Promise<OpenLinkResult>
 }
 
 type Choice<K extends keyof ClickPrefs> = { value: ClickPrefs[K]; label: string }
@@ -40,7 +45,7 @@ const GROUPS: { [K in keyof ClickPrefs]: { label: string; choices: Choice<K>[] }
 const KEYS = Object.keys(GROUPS) as (keyof ClickPrefs)[]
 
 /** Choices about how the study window behaves. Every change is saved at once. */
-export function SettingsDialog({ clicks, autoContinue, lessonKeys, onClicks, onAutoContinue, onLessonKeys, onClose }: Props) {
+export function SettingsDialog({ clicks, autoContinue, lessonKeys, onClicks, onAutoContinue, onLessonKeys, onClose, links, onLinks, onTryLink }: Props) {
   // Runs before the study window's own key handler, so Esc only closes this window.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -91,6 +96,8 @@ export function SettingsDialog({ clicks, autoContinue, lessonKeys, onClicks, onA
           <input type="checkbox" checked={lessonKeys} onChange={e => onLessonKeys(e.target.checked)} /> Page Down / Page Up step
           through a lesson while presenting
         </label>
+
+        <OnlineResources links={links} onLinks={onLinks} onTry={onTryLink} />
 
         <div className="settings__actions">
           <button type="button" className="btn" autoFocus onClick={onClose}>
