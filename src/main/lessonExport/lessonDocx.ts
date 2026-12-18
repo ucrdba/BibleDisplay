@@ -37,5 +37,5 @@ export async function lessonDocx(doc: LessonDoc): Promise<Buffer> {
         break
     }
   }
-  return Packer.toBuffer(new Document({ title: doc.title, sections: [{ children }] }))
+  return Packer.toBuffer(new Document({ title: doc.title, sections: [{ properties: { page: { size: { width: 12240, height: 15840 } } }, children }] }))
 }

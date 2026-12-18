@@ -597,7 +597,7 @@ export function ControlScreen() {
 
   const chooseMonitor = (id: number | null) => void api().setDisplayMonitor(id)
   const otherTheme = prefs.theme === 'dark' ? 'light' : 'dark'
-  const dialogOpen = exportOpen || lessonExportOpen || styleOpen || audioOpen || settingsOpen
+  const dialogOpen = exportOpen || (lessonExportOpen && !!lesson.kept) || styleOpen || audioOpen || settingsOpen
   // Esc first drops dragged words (and their toolbar); only the next Esc clears.
   const dropWords = () => {
     window.getSelection()?.removeAllRanges()

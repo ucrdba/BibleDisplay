@@ -1,5 +1,5 @@
 import { rename, rm, writeFile } from 'node:fs/promises'
-import { basename } from 'node:path'
+import { basename, extname } from 'node:path'
 import type { LessonExportFormat, LessonExportRequest, LessonExportResult } from '../../shared/lessonExport'
 import { safeFileName } from '../lessonFiles'
 import { buildLessonDoc, type LessonDocSources } from './lessonDoc'
@@ -28,6 +28,11 @@ export async function exportLesson(request: LessonExportRequest, deps: LessonExp
     await rm(part, { force: true })
     return { kind: 'error', message: (e as Error).message }
   }
-  const openError = request.open ? (await deps.openPath(outPath)) || null : null
+  let openError: string | null = null
+  if (request.open) {
+    // Only a file of the kind we wrote is opened: a name like x.bat would run a program.
+    if (extname(outPath).toLowerCase() === '.' + request.format) openError = (await deps.openPath(outPath)) || null
+    else openError = `the file name does not end in .${request.format}`
+  }
   return { kind: 'saved', fileName: basename(outPath), openError }
 }

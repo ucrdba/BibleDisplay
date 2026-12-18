@@ -48,6 +48,22 @@ describe('exportLesson', () => {
     expect(readFileSync(out).subarray(0, 2).toString('latin1')).toBe('PK')
   })
 
+  it('does not open a file whose name does not end in the format, and says why', async () => {
+    const out = join(dir(), 'x.bat')
+    const d = deps(out)
+    const r = await exportLesson(REQUEST, d)
+    expect(r).toEqual({ kind: 'saved', fileName: 'x.bat', openError: 'the file name does not end in .pdf' })
+    expect(existsSync(out)).toBe(true)
+    expect(d.openPath).not.toHaveBeenCalled()
+  })
+
+  it('still opens a file whose extension is in capitals', async () => {
+    const out = join(dir(), 'RUTH.PDF')
+    const d = deps(out)
+    await exportLesson(REQUEST, d)
+    expect(d.openPath).toHaveBeenCalledWith(out)
+  })
+
   it('does not open the file when not asked to', async () => {
     const d = deps(join(dir(), 'Ruth.pdf'))
     await exportLesson({ ...REQUEST, open: false }, d)

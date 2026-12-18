@@ -13,6 +13,7 @@ export function loadMapPicture(dir: string, map: MapEntry, view: MapView | null)
   const { width, height } = image.getSize()
   let part = image.crop(cropRect(view, width, height))
   if (part.getSize().width > MAX_PICTURE_WIDTH) part = part.resize({ width: MAX_PICTURE_WIDTH, quality: 'good' })
+  if (part.isEmpty()) return null
   const size = part.getSize()
   return { jpeg: part.toJPEG(85), width: size.width, height: size.height }
 }

@@ -34,6 +34,12 @@ describe('lessonDocx', () => {
     expect(xml).toContain('w:val="Heading2"')
   })
 
+  it('makes the pages US Letter', async () => {
+    const { xml } = await unzip(DOC)
+    expect(xml).toContain('w:w="12240"')
+    expect(xml).toContain('w:h="15840"')
+  })
+
   it('keeps each picture in the file', async () => {
     const { names } = await unzip(DOC)
     expect(names.filter(n => n.startsWith('word/media/'))).toHaveLength(1)
