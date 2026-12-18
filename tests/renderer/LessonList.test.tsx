@@ -30,7 +30,6 @@ function props(over: Partial<LessonListProps> = {}): LessonListProps {
     current: 1,
     selected: [1],
     error: null,
-    notice: null,
     asking: null,
     onClick: vi.fn(),
     onContext: vi.fn(),
@@ -42,8 +41,6 @@ function props(over: Partial<LessonListProps> = {}): LessonListProps {
     onOpen: vi.fn(),
     onSave: vi.fn(),
     onSaveAs: vi.fn(),
-    onCopyPrompt: vi.fn(),
-    onPaste: vi.fn(),
     onAnswer: vi.fn(),
     ...over,
   }
@@ -81,12 +78,14 @@ describe('LessonList', () => {
     expect(out).toContain('Ask who remembers.')
     expect(out).toContain('title="Exodus has only 40 chapters"')
     expect(out).toMatch(/class="lesson-step[^"]*is-current/)
-    for (const b of ['New', 'Open…', 'Save', 'Save As…', 'Copy AI prompt', 'Paste lesson']) expect(out).toContain(`>${b}</button>`)
+    for (const b of ['New', 'Open…', 'Save', 'Save As…']) expect(out).toContain(`>${b}</button>`)
+    expect(out).not.toContain('Copy AI prompt')
+    expect(out).not.toContain('Paste lesson')
   })
 
   it('says what to do with no lesson', () => {
     const out = renderToStaticMarkup(<LessonList {...props({ kept: null, labels: [], problems: [], current: null, selected: [] })} />)
-    expect(out).toContain('No lesson open. Click <strong>New</strong>, <strong>Open…</strong> or <strong>Paste lesson</strong>')
+    expect(out).toContain('No lesson open. Click <strong>New</strong> or <strong>Open…</strong>, or use')
   })
 
   it('asks before replacing unsaved changes', async () => {
@@ -97,14 +96,12 @@ describe('LessonList', () => {
     expect(p.onAnswer).toHaveBeenCalledWith('discard')
   })
 
-  it('passes clicks with their keys, and runs the buttons', async () => {
+  it('passes clicks with their keys', async () => {
     const p = props()
     await mount(p)
     const steps = host.querySelectorAll<HTMLButtonElement>('.lesson-step__open')
     await settle(() => steps[2].dispatchEvent(new MouseEvent('click', { bubbles: true, ctrlKey: true })))
     expect(p.onClick).toHaveBeenCalledWith(2, { ctrl: true, shift: false })
-    await settle(() => button('Copy AI prompt')!.click())
-    expect(p.onCopyPrompt).toHaveBeenCalled()
   })
 
   it('edits a note in place: Enter keeps', async () => {

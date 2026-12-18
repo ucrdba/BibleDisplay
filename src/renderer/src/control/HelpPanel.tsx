@@ -223,11 +223,6 @@ export function HelpPanel({ version, videos = [], onClose }: Props) {
             not keep # lines or blank lines.
           </li>
           <li>
-            <strong>Copy AI prompt</strong> puts instructions on the clipboard for any chatbot (ChatGPT, Claude, Gemini…). Fill in the
-            first line, such as the topic and the class, paste it into the chatbot, then copy its answer and click{' '}
-            <strong>Paste lesson</strong>. Check what it wrote: ⚠ marks references that don&apos;t exist and maps that aren&apos;t found.
-          </li>
-          <li>
             <strong>Teaching:</strong> click a step, or press <kbd>N</kbd> for the next step and <kbd>P</kbd> for the one before.
             While presenting, the step goes to the display at once, even with Follow off. A strip above the text shows where you are
             (Step 3 of 8) and the step&apos;s note; the class never sees it. With a presentation clicker, Page Down / Page Up step through

@@ -71,8 +71,6 @@ export interface ControlApi {
   openLessonFile(): Promise<LessonFileResult>
   /** Writes to `path` when main allows it, otherwise asks with the save dialog (suggested name: the title). */
   saveLessonFile(path: string | null, title: string, text: string): Promise<SaveLessonResult>
-  readClipboardText(): Promise<string>
-  writeClipboardText(text: string): Promise<void>
   listFonts(): Promise<string[]>
   getDisplayInfo(): Promise<DisplayInfo>
   setDisplayMonitor(id: number | null): Promise<void>

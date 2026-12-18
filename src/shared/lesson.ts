@@ -92,14 +92,6 @@ export function formatLesson(lesson: Lesson): string {
   return out.join('\r\n') + '\r\n'
 }
 
-const FENCED = /```[^\n]*\n([\s\S]*?)\n?```/
-
-/** A chatbot usually puts the lesson in a code block with words around it: take the first code block. */
-export function extractLessonText(text: string): string {
-  const m = FENCED.exec(text.replace(/\r\n?/g, '\n'))
-  return m ? m[1] : text
-}
-
 /** The file name without its folder or a .txt extension. */
 export function titleFromPath(path: string): string {
   const name = path.split(/[\\/]/).pop() ?? path

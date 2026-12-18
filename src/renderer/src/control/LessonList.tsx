@@ -9,7 +9,6 @@ export interface LessonListProps {
   current: number | null
   selected: number[]
   error: string | null
-  notice: string | null
   asking: string | null
   onClick(index: number, mods: ClickMods): void
   onContext(index: number): void
@@ -21,8 +20,6 @@ export interface LessonListProps {
   onOpen(): void
   onSave(): void
   onSaveAs(): void
-  onCopyPrompt(): void
-  onPaste(): void
   onAnswer(answer: 'save' | 'discard' | 'cancel'): void
 }
 
@@ -147,20 +144,13 @@ export function LessonList(p: LessonListProps) {
           <button type="button" className="btn" disabled={!p.kept} onClick={p.onSaveAs}>
             Save As…
           </button>
-          <button type="button" className="btn" onClick={p.onCopyPrompt}>
-            Copy AI prompt
-          </button>
-          <button type="button" className="btn" onClick={p.onPaste}>
-            Paste lesson
-          </button>
         </div>
       )}
       {p.error && <p className="error-text">{p.error}</p>}
-      {p.notice && <p className="muted">{p.notice}</p>}
       {!p.kept ? (
         <p className="muted">
-          No lesson open. Click <strong>New</strong>, <strong>Open…</strong> or <strong>Paste lesson</strong>, or use{' '}
-          <strong>Add to lesson</strong> while you read.
+          No lesson open. Click <strong>New</strong> or <strong>Open…</strong>, or use <strong>Add to lesson</strong> while you
+          read.
         </p>
       ) : (
         <>

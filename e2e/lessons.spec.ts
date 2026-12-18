@@ -15,11 +15,10 @@ import type { WithE2e as WithStandIns } from './support/standIns'
  * user.db (with an Imported list), so no real settings are touched.
  *
  * Stand-ins for what a person would do outside the app:
- * - Open/save dialogs and the clipboard: e2e/support/standIns.ts (shared with the video recorder).
+ * - Open/save dialogs: e2e/support/standIns.ts (shared with the video recorder).
  * - Notepad: the saved files are read and changed with fs.
  * - What reaches the display: every state the study window sends is recorded in main (an extra listener on the
  *   present channel), and the display window's own page is checked too.
- * G2 (pasting the prompt into a real chatbot) stays manual: a canned chatbot answer is pasted instead.
  */
 
 const ROOT = resolve(__dirname, '..')
@@ -72,7 +71,6 @@ CREATE TABLE IF NOT EXISTS imported (
   input TEXT NOT NULL
 );
 `
-const COPIED = 'Copied. Paste it into a chatbot, fill in the first line, and paste its answer back with Paste lesson.'
 const IMPORTED = ['jn 3:16', 'ps 23', 'gen 1:1-3']
 const RECENT = ['isa 40:31', 'rom 8:28', 'mt 5:3-12']
 
@@ -90,10 +88,7 @@ function makeOldUserDb(path: string): void {
   db.close()
 }
 
-const CHATBOT_ANSWER = [
-  'Sure! Here is a lesson on the Good Samaritan for adults, using the King James Version.',
-  '',
-  '```text',
+const GOOD_SAMARITAN = [
   'Lesson: The Good Samaritan',
   '> About forty minutes. Opening prayer first.',
   'luke 10:25-29',
@@ -107,10 +102,7 @@ const CHATBOT_ANSWER = [
   'map: The Road to Jericho',
   '> Show the steep descent.',
   'jn 15:13',
-  '```',
-  '',
-  'I hope this helps your class! Let me know if you would like discussion questions.',
-].join('\n')
+].join('\r\n')
 
 // ---------- the app ----------
 
@@ -149,9 +141,9 @@ async function launch(): Promise<void> {
   await expect(page.getByRole('button', { name: 'Show', exact: true })).toBeVisible()
   // The Bible index has loaded once Browse lists the books.
   await expect(page.getByRole('button', { name: 'Genesis', exact: true })).toBeVisible()
-  await standIns.installClipboardStandIn(app)
   await app.evaluate(({ ipcMain }, channel) => {
     const g = globalThis as WithE2e
+    g.e2e ??= { dialogs: [], clip: '', presented: [] }
     g.e2e.presented = []
     type Sent = { groups: { label: string }[]; blank: boolean; map: { id: string; title: string; view: MapView } | null }
     ipcMain.on(channel, (_e, s: Sent) =>
@@ -175,8 +167,6 @@ const stubDialogs = (o: { save?: string | null; open?: string | null }) => stand
 const dialogs = () => standIns.dialogsAsked(app)
 const presented = () => app.evaluate(() => (globalThis as WithE2e).e2e.presented)
 const lastShown = async () => (await presented()).at(-1) ?? null
-const setClipboard = (text: string) => standIns.setClipboard(app, text)
-const getClipboard = () => standIns.getClipboard(app)
 const control = () => page.evaluate(() => (window as WithBible).bible.control.getLesson())
 const recentNow = () => page.evaluate(() => (window as WithBible).bible.control.listRecent())
 const studyPrefs = () => page.evaluate(() => (window as WithBible).bible.control.getStudyPrefs())
@@ -655,21 +645,15 @@ test.describe('F. Kept across restart', () => {
   })
 })
 
-test.describe('G. Chatbot', () => {
-  test('G1-G6', async () => {
+test.describe('G. A lesson file with problems', () => {
+  test('G1-G2', async () => {
     const samaritan = join(work, 'The Good Samaritan.txt')
-    await test.step('G1 Copy AI prompt: the notice, and the prompt is on the clipboard', async () => {
-      await button('Copy AI prompt').click()
-      await expect(lists().getByText(COPIED)).toBeVisible()
-      const prompt = await getClipboard()
-      expect(prompt).toContain('Write a Bible lesson on ___')
-      expect(prompt).toContain(`- ${PALESTINE}`)
-    })
-    // G2 stays manual: paste the prompt into a real chatbot and copy its answer. A canned answer stands in for it.
-    await test.step('G3 a whole chatbot answer, Paste lesson: only the code block; title from its Lesson: line; •', async () => {
-      await setClipboard(CHATBOT_ANSWER)
-      await button('Paste lesson').click()
-      await expect(title()).toHaveText('The Good Samaritan •')
+    await test.step('G1 open a lesson file: title, steps, opening note and notes', async () => {
+      writeFileSync(samaritan, `${GOOD_SAMARITAN}\r\n`)
+      await stubDialogs({ open: samaritan })
+      await button('Open…').click()
+      if (await button("Don't save").isVisible()) await button("Don't save").click()
+      await expect(title()).toHaveText('The Good Samaritan')
       await expect(stepLabels()).toHaveText([
         '1. Luke 10:25-29',
         '2. Luke 10:30-37',
@@ -682,29 +666,11 @@ test.describe('G. Chatbot', () => {
       await expect(lists().locator('.lesson__opening')).toHaveText('About forty minutes. Opening prayer first.')
       await expect(step(2).locator('.lesson-step__note')).toHaveText('The priest and the Levite passed by on the other side.')
     })
-    await test.step('G4 ⚠ marks with a reason on hover (bad reference; Map not found: "…")', async () => {
+    await test.step('G2 ⚠ marks with a reason on hover (bad reference; Map not found: "…")', async () => {
       await expect(lists().locator('.lesson-step .warn')).toHaveCount(2)
       await step(5).locator('.warn').hover()
       await expect(step(5).locator('.warn')).toHaveAttribute('title', /\S/)
       await expect(step(6).locator('.warn')).toHaveAttribute('title', 'Map not found: "The Road to Jericho"')
-      await stubDialogs({ save: samaritan })
-      await button('Save').click()
-      await expect(dirtyMark()).toHaveCount(0)
-      expect((await dialogs())[0].defaultPath).toBe('The Good Samaritan.txt')
-    })
-    await test.step('G5 plain text with no references: every step ⚠', async () => {
-      await setClipboard('Remember what we talked about last week\nBring your Bibles and a friend')
-      await button('Paste lesson').click()
-      await expect(title()).toHaveText('Untitled lesson •')
-      await expect(steps()).toHaveCount(2)
-      await expect(lists().locator('.lesson-step .warn')).toHaveCount(2)
-    })
-    await test.step('G6 clipboard with only spaces: "The clipboard has no text to paste."', async () => {
-      await setClipboard('   \n  ')
-      await button('Paste lesson').click()
-      await button("Don't save").click()
-      await expect(lists().getByText('The clipboard has no text to paste.')).toBeVisible()
-      await expect(steps()).toHaveCount(2)
     })
   })
 })
@@ -716,7 +682,6 @@ test.describe('H. Teaching, not presenting', () => {
     await test.step('(setup: open the Good Samaritan lesson again and add a zoomed map as step 8)', async () => {
       await stubDialogs({ open: join(work, 'The Good Samaritan.txt') })
       await button('Open…').click()
-      await button("Don't save").click()
       await expect(title()).toHaveText('The Good Samaritan')
       exodusView = await openZoomedMap(EXODUS)
       await mapAdd().click()

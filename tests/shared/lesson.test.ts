@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { IMPORT_LIMIT } from '../../src/shared/importList'
 import {
-  extractLessonText,
   formatLesson,
   normalizeKeptLesson,
   parseLesson,
@@ -136,17 +135,6 @@ describe('formatLesson', () => {
   it('keeps a note that itself starts with >', () => {
     const quoted: Lesson = { title: 'Q', opening: '', steps: [{ kind: 'passage', text: 'jn 1:1', note: '> a quote' }] }
     expect(parseLesson(formatLesson(quoted)).steps[0].note).toBe('> a quote')
-  })
-})
-
-describe('extractLessonText', () => {
-  it('takes the first code block out of a chatbot answer', () => {
-    const answer = "Here's your lesson:\n\n```text\nLesson: Ruth\nruth 1:16\n```\n\nEnjoy!"
-    expect(extractLessonText(answer)).toBe('Lesson: Ruth\nruth 1:16')
-  })
-
-  it('leaves text with no code block alone', () => {
-    expect(extractLessonText('Lesson: Ruth\nruth 1:16')).toBe('Lesson: Ruth\nruth 1:16')
   })
 })
 

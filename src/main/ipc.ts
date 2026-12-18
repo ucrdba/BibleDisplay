@@ -1,4 +1,4 @@
-import { BrowserWindow as ElectronBrowserWindow, clipboard, dialog, ipcMain, type BrowserWindow } from 'electron'
+import { BrowserWindow as ElectronBrowserWindow, dialog, ipcMain, type BrowserWindow } from 'electron'
 import { basename } from 'node:path'
 import { writeFile } from 'node:fs/promises'
 import { createIndex } from '../shared/bibleIndex'
@@ -83,8 +83,6 @@ export function registerIpc(ctx: MainContext): void {
     lessonPaths.allow(pick.filePath)
     return writeLessonFile(pick.filePath, body)
   })
-  ipcMain.handle(IPC.readClipboardText, () => clipboard.readText())
-  ipcMain.handle(IPC.writeClipboardText, (_e, text: unknown) => clipboard.writeText(typeof text === 'string' ? text : ''))
 
   ipcMain.handle(IPC.verseCounts, () => ctx.bible.verseCounts())
   ipcMain.handle(IPC.allVerses, () => ctx.bible.allVerses())

@@ -145,8 +145,6 @@ describe('HelpPanel', () => {
     for (const text of [
       '<h3>Lessons and the Recent list</h3>',
       'Add to lesson',
-      'Copy AI prompt',
-      'Paste lesson',
       'Lesson: The Exodus',
       'map: The Exodus and Conquest of Canaan',
       'old verse lists open as lessons',
@@ -157,6 +155,9 @@ describe('HelpPanel', () => {
     }
     expect(out).not.toContain('Imported and Recent lists')
     expect(out).not.toContain('Import list…')
+    expect(out).not.toContain('Copy AI prompt')
+    expect(out).not.toContain('Paste lesson')
+    expect(out).not.toContain('chatbot')
   })
 
   const vids = [

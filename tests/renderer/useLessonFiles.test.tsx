@@ -11,8 +11,6 @@ function fakeApi(over: Partial<LessonFilesApi> = {}): LessonFilesApi {
   return {
     openLessonFile: vi.fn(async () => ({ kind: 'ok' as const, path: 'C:\\L\\Jonah.txt', text: 'jonah 1:1\n> Ask where Tarshish is.' })),
     saveLessonFile: vi.fn(async (path: string | null) => ({ kind: 'saved' as const, path: path ?? 'C:\\L\\New.txt' })),
-    readClipboardText: vi.fn(async () => 'Sure!\n```\nLesson: Esther\nesther 4:14\n```'),
-    writeClipboardText: vi.fn(async () => {}),
     ...over,
   }
 }
@@ -20,7 +18,7 @@ function fakeApi(over: Partial<LessonFilesApi> = {}): LessonFilesApi {
 async function setup(kept: KeptLesson | null, api = fakeApi()) {
   const hook = renderHook(() => {
     const lesson = useLesson(async () => kept, () => {})
-    const files = useLessonFiles(api, lesson, ['The Exodus and Conquest of Canaan'], l => l)
+    const files = useLessonFiles(api, lesson, l => l)
     return { lesson, files }
   })
   await settle()
@@ -65,19 +63,6 @@ describe('useLessonFiles', () => {
     expect(hook.current.files.error).toBe('Could not save the file: disk full')
   })
 
-  it('pastes the code block of a chatbot answer as a new unsaved lesson', async () => {
-    const { hook } = await setup(null)
-    await settle(() => hook.current.files.paste())
-    expect(hook.current.lesson.kept).toEqual({ lesson: { title: 'Esther', opening: '', steps: [{ kind: 'passage', text: 'esther 4:14', note: '' }] }, path: null, dirty: true })
-  })
-
-  it('says when the clipboard has no text', async () => {
-    const { hook } = await setup(null, fakeApi({ readClipboardText: vi.fn(async () => '  ') }))
-    await settle(() => hook.current.files.paste())
-    expect(hook.current.files.error).toBe('The clipboard has no text to paste.')
-    expect(hook.current.lesson.kept).toBeNull()
-  })
-
   it('Save As asks even when the lesson has a file, and marks it saved', async () => {
     const { hook, api } = await setup({ ...SAVED, dirty: true })
     let ok = false
@@ -85,12 +70,5 @@ describe('useLessonFiles', () => {
     expect(ok).toBe(true)
     expect(api.saveLessonFile).toHaveBeenCalledWith(null, 'Ruth', expect.any(String))
     expect(hook.current.lesson.kept).toMatchObject({ path: 'C:\\L\\New.txt', dirty: false })
-  })
-
-  it('copies the AI prompt and says what to do next', async () => {
-    const { hook, api } = await setup(null)
-    await settle(() => hook.current.files.copyPrompt())
-    expect(api.writeClipboardText).toHaveBeenCalledWith(expect.stringContaining('- The Exodus and Conquest of Canaan'))
-    expect(hook.current.files.notice).toBe('Copied. Paste it into a chatbot, fill in the first line, and paste its answer back with Paste lesson.')
   })
 })

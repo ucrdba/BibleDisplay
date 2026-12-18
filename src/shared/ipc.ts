@@ -33,8 +33,6 @@ export const IPC = {
   setLesson: 'lesson:set',
   openLessonFile: 'lesson:open-file',
   saveLessonFile: 'lesson:save-file',
-  readClipboardText: 'clipboard:read-text',
-  writeClipboardText: 'clipboard:write-text',
   removeRecent: 'recent:remove',
   clearRecent: 'recent:clear',
   listFonts: 'fonts:list',

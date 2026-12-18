@@ -515,8 +515,7 @@ export function ControlScreen() {
     () => api().getLesson(),
     kept => void api().setLesson(kept),
   )
-  const mapTitles = useMemo(() => (maps ?? []).map(m => m.title), [maps])
-  const lessonFiles = useLessonFiles(api(), lesson, mapTitles, l => withCatalogTitles(l, maps ?? []))
+  const lessonFiles = useLessonFiles(api(), lesson, l => withCatalogTitles(l, maps ?? []))
   const lessonSteps = lesson.kept?.lesson.steps ?? []
   const lessonLabels = useMemo(() => lessonSteps.map(s => stepLabel(s, index, maps ?? [])), [lessonSteps, index, maps])
   const lessonProblems = useMemo(
@@ -789,7 +788,6 @@ export function ControlScreen() {
                 current={lesson.current}
                 selected={lesson.selection.selected}
                 error={lessonFiles.error}
-                notice={lessonFiles.notice}
                 asking={lessonFiles.asking}
                 onClick={(i, mods) => {
                   const target = lesson.click(i, mods)
@@ -804,8 +802,6 @@ export function ControlScreen() {
                 onOpen={lessonFiles.open}
                 onSave={() => void lessonFiles.save()}
                 onSaveAs={() => void lessonFiles.saveAs()}
-                onCopyPrompt={lessonFiles.copyPrompt}
-                onPaste={lessonFiles.paste}
                 onAnswer={lessonFiles.answer}
               />
             ) : (
