@@ -150,6 +150,9 @@ describe('HelpPanel', () => {
       'old verse lists open as lessons',
       'Saving from the app does not keep # lines or blank lines',
       'Page Down / Page Up step through a lesson while presenting',
+      '<strong>Export…</strong> saves the lesson as a Word document or a PDF',
+      'Include my notes',
+      'Open it when saved',
     ]) {
       expect(out).toContain(text)
     }

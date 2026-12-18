@@ -5,6 +5,7 @@ import { bookById } from '../../../shared/books'
 import { sameChapter, type ChapterRef } from '../../../shared/chapters'
 import { toVerseList, toVerseText } from '../../../shared/exportVerses'
 import { EMPTY_SELECTION, clickSelection, contextSelection, joinSelected, type ListSelection } from '../../../shared/listSelection'
+import { DEFAULT_LESSON_EXPORT_PREFS } from '../../../shared/lessonExport'
 import { findMap, stepLabel, stepProblem, withCatalogTitles } from '../../../shared/lessonCheck'
 import { toDisplayMap, type MapEntry } from '../../../shared/maps'
 import { WHOLE_VIEW } from '../../../shared/mapView'
@@ -29,6 +30,7 @@ import { ExportPanel } from './ExportPanel'
 import { HelpPanel } from './HelpPanel'
 import { SettingsDialog } from './SettingsDialog'
 import { keyToAction } from './keys'
+import { LessonExportDialog } from './LessonExportDialog'
 import { LessonList } from './LessonList'
 import { LessonNoteStrip } from './LessonNoteStrip'
 import { ListTabs, type ListTab } from './ListTabs'
@@ -114,6 +116,8 @@ export function ControlScreen() {
       .catch(e => console.error('The video list could not be read:', e))
   }, [])
   const [exportOpen, setExportOpen] = useState(false)
+  const [lessonExportOpen, setLessonExportOpen] = useState(false)
+  const [lessonExportPrefs, setLessonExportPrefs] = useState(DEFAULT_LESSON_EXPORT_PREFS)
   const [styleOpen, setStyleOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const closeSettings = useCallback(() => setSettingsOpen(false), [])
@@ -593,7 +597,7 @@ export function ControlScreen() {
 
   const chooseMonitor = (id: number | null) => void api().setDisplayMonitor(id)
   const otherTheme = prefs.theme === 'dark' ? 'light' : 'dark'
-  const dialogOpen = exportOpen || styleOpen || audioOpen || settingsOpen
+  const dialogOpen = exportOpen || lessonExportOpen || styleOpen || audioOpen || settingsOpen
   // Esc first drops dragged words (and their toolbar); only the next Esc clears.
   const dropWords = () => {
     window.getSelection()?.removeAllRanges()
@@ -802,6 +806,7 @@ export function ControlScreen() {
                 onOpen={lessonFiles.open}
                 onSave={() => void lessonFiles.save()}
                 onSaveAs={() => void lessonFiles.saveAs()}
+                onExport={() => setLessonExportOpen(true)}
                 onAnswer={lessonFiles.answer}
               />
             ) : (
@@ -957,6 +962,15 @@ export function ControlScreen() {
           onCancel={() => void api().cancelExport()}
           onProgress={subscribeExportProgress}
           onClose={() => setExportOpen(false)}
+        />
+      )}
+      {lessonExportOpen && lesson.kept && (
+        <LessonExportDialog
+          problemCount={lessonProblems.filter(Boolean).length}
+          prefs={lessonExportPrefs}
+          onPrefs={setLessonExportPrefs}
+          onExport={prefs => api().exportLesson({ lesson: withCatalogTitles(lesson.kept!.lesson, maps ?? []), ...prefs })}
+          onClose={() => setLessonExportOpen(false)}
         />
       )}
       {settingsOpen && (

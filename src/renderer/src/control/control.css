@@ -636,6 +636,10 @@ input[type='color'] {
   font: 12px Consolas, monospace;
 }
 
+.lesson-export {
+  max-width: 440px;
+}
+
 .export-panel fieldset {
   margin: 0 0 10px;
   padding: 6px 12px 10px;

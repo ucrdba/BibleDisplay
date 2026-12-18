@@ -41,6 +41,7 @@ function props(over: Partial<LessonListProps> = {}): LessonListProps {
     onOpen: vi.fn(),
     onSave: vi.fn(),
     onSaveAs: vi.fn(),
+    onExport: vi.fn(),
     onAnswer: vi.fn(),
     ...over,
   }
@@ -78,7 +79,7 @@ describe('LessonList', () => {
     expect(out).toContain('Ask who remembers.')
     expect(out).toContain('title="Exodus has only 40 chapters"')
     expect(out).toMatch(/class="lesson-step[^"]*is-current/)
-    for (const b of ['New', 'Open…', 'Save', 'Save As…']) expect(out).toContain(`>${b}</button>`)
+    for (const b of ['New', 'Open…', 'Save', 'Save As…', 'Export…']) expect(out).toContain(`>${b}</button>`)
     expect(out).not.toContain('Copy AI prompt')
     expect(out).not.toContain('Paste lesson')
   })
@@ -199,6 +200,17 @@ describe('LessonList', () => {
     }
     expect(host.querySelector('.context-menu')).toBeNull()
     expect(reached).not.toHaveBeenCalled()
+  })
+
+  it('has Export… after Save As…, greyed out with no lesson or no steps', async () => {
+    const p = props()
+    await mount(p)
+    await settle(() => button('Export…')!.click())
+    expect(p.onExport).toHaveBeenCalled()
+    await mount(props({ kept: { ...KEPT, lesson: { ...KEPT.lesson, steps: [] } } }))
+    expect(button('Export…')!.disabled).toBe(true)
+    await mount(props({ kept: null }))
+    expect(button('Export…')!.disabled).toBe(true)
   })
 
   it('moves a dragged step', async () => {

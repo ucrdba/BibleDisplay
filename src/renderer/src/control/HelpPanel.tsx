@@ -223,6 +223,12 @@ export function HelpPanel({ version, videos = [], onClose }: Props) {
             not keep # lines or blank lines.
           </li>
           <li>
+            <strong>Export…</strong> saves the lesson as a Word document or a PDF: the title, each passage with its verses, each map
+            as a picture (zoomed as you saved it), and your notes. Untick <strong>Include my notes</strong> for a handout for the
+            class. <strong>Open it when saved</strong> opens the file in Word or your PDF reader. Steps marked ⚠ appear as
+            &quot;not found&quot;.
+          </li>
+          <li>
             <strong>Teaching:</strong> click a step, or press <kbd>N</kbd> for the next step and <kbd>P</kbd> for the one before.
             While presenting, the step goes to the display at once, even with Follow off. A strip above the text shows where you are
             (Step 3 of 8) and the step&apos;s note; the class never sees it. With a presentation clicker, Page Down / Page Up step through
