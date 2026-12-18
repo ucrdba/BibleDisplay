@@ -68,9 +68,9 @@ export class Popouts {
       }
       this.track(control, panel, win)
     })
-    control.webContents.on('did-start-navigation', (details: { isMainFrame: boolean; isSameDocument: boolean }) => {
-      if (details.isMainFrame && !details.isSameDocument) this.closeAllQuietly()
-    })
+    // Only once the study window's page is really replaced (a reload): a navigation the lock
+    // cancels never gets this far, so it leaves the pop-outs alone.
+    control.webContents.on('did-navigate', () => this.closeAllQuietly())
     control.on('close', () => {
       this.quiet = true
     })

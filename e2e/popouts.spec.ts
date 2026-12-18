@@ -92,6 +92,31 @@ test('Page Down in a pop-out scrolls the reading pane', async () => {
   await expect.poll(top).toBeGreaterThan(before)
 })
 
+test('a navigation the study window cancels leaves its pop-outs open', async () => {
+  const win = (await windowTitled('Commentary'))!
+  const home = page.url()
+  await page.evaluate(() => {
+    location.href = 'file:///C:/'
+  })
+  await page.waitForTimeout(500)
+  expect(win.isClosed()).toBe(false)
+  expect(await windowTitled('Commentary')).toBe(win)
+  expect(page.url()).toBe(home)
+  // (Playwright's locators would wait for the cancelled navigation to finish, so the page is read directly.)
+  expect(await page.evaluate(() => document.querySelector('section[aria-label="Commentary"]')?.textContent)).toContain(
+    'In its own window',
+  )
+})
+
+test('reloading the study window closes its pop-outs and opens them again', async () => {
+  const old = (await windowTitled('Commentary'))!
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Genesis', exact: true })).toBeVisible()
+  await expect.poll(() => old.isClosed()).toBe(true)
+  await expect.poll(async () => (await windowTitled('Commentary')) !== undefined).toBe(true)
+  await expect(page.locator('section[aria-label="Commentary"]')).toContainText('In its own window')
+})
+
 test('pop-outs come back where they were after a restart, and Bring back returns them', async () => {
   const commentary = (await windowTitled('Commentary'))!
   await commentary.evaluate(() => window.moveTo(140, 160))

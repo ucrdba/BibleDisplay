@@ -134,9 +134,19 @@ describe('Popouts', () => {
     const { open, control } = setup()
     const { child } = open('popout:browse')
     child.closeLater = true
-    control.webContents.emit('did-start-navigation', { isMainFrame: true, isSameDocument: false })
+    control.webContents.emit('did-navigate', {}, 'file:///app/index.html')
     expect(child.close).toHaveBeenCalled()
     vi.advanceTimersByTime(50)
     expect(control.webContents.sent).toEqual([])
+  })
+
+  it('leaves the pop-outs open when a navigation starts but is cancelled', () => {
+    const { open, control } = setup()
+    const { child } = open('popout:maps')
+    control.webContents.emit('did-start-navigation', { isMainFrame: true, isSameDocument: false, url: 'file:///C:/' })
+    control.webContents.emit('will-navigate', { preventDefault: () => {} }, 'file:///C:/')
+    expect(child.close).not.toHaveBeenCalled()
+    child.emit('closed')
+    expect(control.webContents.sent).toEqual([['event:popout-closed', 'maps']])
   })
 })
