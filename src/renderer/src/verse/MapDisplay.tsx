@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { mapUrl, type DisplayMap } from '../../../shared/maps'
 import { cameraTransform, viewToCamera, type Size } from '../../../shared/mapView'
 import { fontStack, type Styles } from '../../../shared/styles'
+import { observeSize } from '../control/panelWindow'
 import { DisplayLogo } from './DisplayLogo'
 
 /**
@@ -16,7 +17,7 @@ export function MapDisplay({ map, styles }: { map: DisplayMap; styles: Styles })
   useEffect(() => {
     const el = box.current
     if (!el) return
-    const ro = new ResizeObserver(([entry]) => setSize({ width: entry.contentRect.width, height: entry.contentRect.height }))
+    const ro = observeSize(el, ([entry]) => setSize({ width: entry.contentRect.width, height: entry.contentRect.height }))
     ro.observe(el)
     return () => ro.disconnect()
   }, [failed])

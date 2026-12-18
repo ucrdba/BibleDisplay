@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from 
 import type { DisplayMap } from '../../../shared/maps'
 import { fontStack, type Styles } from '../../../shared/styles'
 import type { DisplayGroup, DisplayStrongs } from '../../../shared/types'
+import { observeSize } from '../control/panelWindow'
 import { StrongsEntryView } from '../control/StrongsEntryView'
 import { DisplayLogo } from './DisplayLogo'
 import { MapDisplay } from './MapDisplay'
@@ -40,7 +41,7 @@ function Band({ strongs, styles }: { strongs: DisplayStrongs; styles: Styles }) 
     const measure = () => setOverflow(el.scrollHeight > el.clientHeight + 1)
     measure()
     if (typeof ResizeObserver === 'undefined') return
-    const ro = new ResizeObserver(measure)
+    const ro = observeSize(el, measure)
     ro.observe(el)
     return () => ro.disconnect()
   }, [strongs, styles])
