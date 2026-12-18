@@ -81,6 +81,7 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     setLesson: vi.fn(async () => {}),
     openLessonFile: vi.fn(async (): Promise<LessonFileResult> => ({ kind: 'canceled' })),
     saveLessonFile: vi.fn(async (): Promise<SaveLessonResult> => ({ kind: 'canceled' })),
+    exportLesson: vi.fn(async () => ({ kind: 'canceled' as const })),
     listFonts: vi.fn(async () => ['Georgia', 'Arial']),
     getDisplayInfo: vi.fn(async () => ({ width: 1920, height: 1080, secondMonitor: true, monitors: [], chosenMonitorId: null, activeMonitorId: null })),
     setDisplayMonitor: vi.fn(async () => {}),

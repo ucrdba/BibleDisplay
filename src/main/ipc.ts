@@ -1,4 +1,4 @@
-import { BrowserWindow as ElectronBrowserWindow, dialog, ipcMain, type BrowserWindow } from 'electron'
+import { BrowserWindow as ElectronBrowserWindow, dialog, ipcMain, shell, type BrowserWindow } from 'electron'
 import { basename } from 'node:path'
 import { writeFile } from 'node:fs/promises'
 import { createIndex } from '../shared/bibleIndex'
@@ -8,6 +8,7 @@ import { normalizeExportRequest, suggestedFileName } from '../shared/exportSelec
 import { IPC } from '../shared/ipc'
 import { isPanelName } from '../shared/panels'
 import { normalizeKeptLesson } from '../shared/lesson'
+import { normalizeLessonExportRequest, type LessonExportResult } from '../shared/lessonExport'
 import type { MapEntry } from '../shared/maps'
 import type { VideoEntry } from '../shared/videos'
 import type { SearchPrefs } from '../shared/search'
@@ -27,6 +28,8 @@ import type { BibleDb } from './bibleDb'
 import type { ExportJobs } from './export/exportJob'
 import { listFonts } from './fonts'
 import { loadGroups } from './loadGroups'
+import { exportLesson } from './lessonExport/exportLesson'
+import { loadMapPicture } from './lessonExport/mapPicture'
 import { LessonPaths, readLessonFile, safeFileName, writeLessonFile } from './lessonFiles'
 import type { UserDb } from './userDb'
 
@@ -35,6 +38,8 @@ export interface MainContext {
   user: UserDb
   exports: ExportJobs
   maps: MapEntry[]
+  /** The folder with the map pictures. */
+  mapsDir: string
   videos: VideoEntry[]
   audio: AudioService
   getControl(): BrowserWindow | null
@@ -82,6 +87,30 @@ export function registerIpc(ctx: MainContext): void {
     if (pick.canceled || !pick.filePath) return { kind: 'canceled' }
     lessonPaths.allow(pick.filePath)
     return writeLessonFile(pick.filePath, body)
+  })
+  ipcMain.handle(IPC.exportLesson, async (_e, raw: unknown): Promise<LessonExportResult> => {
+    const request = normalizeLessonExportRequest(raw)
+    if (!request) return { kind: 'error', message: 'This lesson has no steps to export.' }
+    return exportLesson(request, {
+      sources: {
+        index: createIndex(ctx.bible.verseCounts()),
+        getVerses: span => ctx.bible.getVerses(span),
+        maps: ctx.maps,
+        picture: (map, view) => loadMapPicture(ctx.mapsDir, map, view),
+      },
+      askPath: async (suggestedName, format) => {
+        const options: Electron.SaveDialogOptions = {
+          title: 'Export lesson',
+          defaultPath: suggestedName,
+          filters: [format === 'pdf' ? { name: 'PDF files', extensions: ['pdf'] } : { name: 'Word documents', extensions: ['docx'] }],
+        }
+        const parent = ctx.getControl()
+        const pick = parent ? await dialog.showSaveDialog(parent, options) : await dialog.showSaveDialog(options)
+        return pick.canceled || !pick.filePath ? null : pick.filePath
+      },
+      // Only the file just written: the window never names a path to open.
+      openPath: path => shell.openPath(path),
+    })
   })
 
   ipcMain.handle(IPC.verseCounts, () => ctx.bible.verseCounts())

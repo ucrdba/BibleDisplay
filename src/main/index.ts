@@ -218,6 +218,7 @@ if (!app.requestSingleInstanceLock()) {
       user,
       exports,
       maps,
+      mapsDir: mapsDir(),
       videos,
       audio,
       getControl: () => control,

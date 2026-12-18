@@ -3,6 +3,7 @@ import type { ChapterRef } from './chapters'
 import type { CrossRef } from './crossRefs'
 import type { ExportProgress, ExportRequest } from './exportSelection'
 import type { KeptLesson, LessonFileResult, SaveLessonResult } from './lesson'
+import type { LessonExportRequest, LessonExportResult } from './lessonExport'
 import type { MapEntry } from './maps'
 import type { VideoEntry } from './videos'
 import type { PanelName } from './panels'
@@ -71,6 +72,8 @@ export interface ControlApi {
   openLessonFile(): Promise<LessonFileResult>
   /** Writes to `path` when main allows it, otherwise asks with the save dialog (suggested name: the title). */
   saveLessonFile(path: string | null, title: string, text: string): Promise<SaveLessonResult>
+  /** Asks where to save, writes the lesson as Word or PDF, and opens it if asked. */
+  exportLesson(request: LessonExportRequest): Promise<LessonExportResult>
   listFonts(): Promise<string[]>
   getDisplayInfo(): Promise<DisplayInfo>
   setDisplayMonitor(id: number | null): Promise<void>
