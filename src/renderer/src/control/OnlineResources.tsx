@@ -20,7 +20,7 @@ interface Props {
 }
 
 const SAMPLE = 'John 3'
-const CODES_HELP = 'Codes: {book} john · {Book} John · {osis} John · {chapter} 3 · {chapter:3} 003'
+const CODES_HELP = 'Codes: {book} john Â· {Book} John Â· {osis} John Â· {chapter} 3 Â· {chapter:3} 003'
 
 /** Settings' list of online resource links, with an editor for one link at a time. */
 export function OnlineResources({ links, onLinks, onTry }: Props) {

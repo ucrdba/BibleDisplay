@@ -86,6 +86,13 @@ describe('OnlineResources', () => {
     expect(lastLinks().map(l => l.name)).toEqual(['Guzik (Enduring Word)', 'Chuck Smith'])
   })
 
+  it('shows the codes help when the link follows the passage', () => {
+    render()
+    click(button('Add link'))
+    click(input('Follows the passage'))
+    expect(form().textContent).toContain('Codes: {book} john · {Book} John · {osis} John · {chapter} 3 · {chapter:3} 003')
+  })
+
   it('stops adding at 20 links', () => {
     render(Array.from({ length: 20 }, (_, i) => ({ id: `l${i}`, name: `Link ${i}`, url: 'https://x.org', follows: false })))
     expect(button('Add link')!.disabled).toBe(true)
