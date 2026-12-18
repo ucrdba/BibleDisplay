@@ -10,7 +10,11 @@ import { mapsVideo } from './07-maps'
 import { chapterAudio } from './08-audio'
 import { crossReferences } from './09-cross-references'
 import { highlights } from './10-highlights'
+import { lessonsBuild } from './11-lessons-build'
+import { lessonsAi } from './12-lessons-ai'
 import { lessonsTeach } from './13-lessons-teach'
+import { saving } from './14-saving'
+import { settingsVideo } from './15-settings'
 
 /** Each video's script, by video id (videos/list.ts). Videos with no entry have no script yet. */
 export const SCRIPTS: Record<string, VideoScript> = {
@@ -25,5 +29,9 @@ export const SCRIPTS: Record<string, VideoScript> = {
   '08-audio': chapterAudio,
   '09-cross-references': crossReferences,
   '10-highlights': highlights,
+  '11-lessons-build': lessonsBuild,
+  '12-lessons-ai': lessonsAi,
   '13-lessons-teach': lessonsTeach,
+  '14-saving': saving,
+  '15-settings': settingsVideo,
 }

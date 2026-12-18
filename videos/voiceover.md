@@ -4,7 +4,7 @@ Record one file per scene and save it in `videos/audio/` with the name shown (WA
 Read the words as written; a short breath of silence at each end is fine (longer silences are trimmed to half a second).
 To redo a line, record that one scene again and run `npm run videos:build`.
 
-144 scenes, about 1426 s of narration.
+173 scenes, about 1822 s of narration.
 
 ## 00 · Overview (aim for 4–5 min)
 
@@ -840,11 +840,103 @@ Save as `videos/audio/10-08.wav` (or .mp3)
 
 ## 11 · Lessons 1: building a lesson (aim for 2½ min)
 
-No script yet.
+### 11-01 · about 16 s
+
+Save as `videos/audio/11-01.wav` (or .mp3)
+
+> This video shows how to build a lesson: a list of passages and maps that you step through in class. Each step can have a private note, and the whole lesson is a plain text file you can share.
+
+### 11-02 · about 14 s
+
+Save as `videos/audio/11-02.wav` (or .mp3)
+
+> Open Lists in the Find column. It has two tabs: Recent, which keeps what you typed and showed, and Lesson. Click Lesson, then click New to start an empty lesson. It begins as Untitled lesson.
+
+### 11-03 · about 11 s
+
+Save as `videos/audio/11-03.wav` (or .mp3)
+
+> Double-click the title to rename the lesson. Type a name, such as Easter Sunday, and press Enter. You can rename it again at any time, the same way.
+
+### 11-04 · about 15 s
+
+Save as `videos/audio/11-04.wav` (or .mp3)
+
+> Now add passages. Type one in the verse box, here Matthew 28, verses 1 to 10, and press Enter. Then click Add to lesson, at the top of the reading pane. Do the same for each passage.
+
+### 11-05 · about 15 s
+
+Save as `videos/audio/11-05.wav` (or .mp3)
+
+> A step can be a map too. Open a map from the Maps section, here Palestine in the time of Christ, and click Add to lesson on its tab. It is added just as you have zoomed it.
+
+### 11-06 · about 15 s
+
+Save as `videos/audio/11-06.wav` (or .mp3)
+
+> To add a note, right-click a step and choose Add note. Type it and press Enter to keep it. Only you see notes: they never go to the monitor or projector. Click a note later to change it.
+
+### 11-07 · about 14 s
+
+Save as `videos/audio/11-07.wav` (or .mp3)
+
+> Drag a step to move it, here the map up to second place. To remove a step, select it and press the Delete key, or right-click it and choose Delete. Here the Luke passage goes.
+
+### 11-08 · about 14 s
+
+Save as `videos/audio/11-08.wav` (or .mp3)
+
+> Click Save. A new lesson asks where to keep it, as a plain text file. A dot after the title means unsaved changes. Save again later, and it goes straight to the same file.
+
+### 11-09 · about 12 s
+
+Save as `videos/audio/11-09.wav` (or .mp3)
+
+> Open brings a lesson file back later, for you or for a friend you shared it with. You will find all of this in Help, under Lessons and the Recent list.
 
 ## 12 · Lessons 2: having a chatbot write one (aim for 2 min)
 
-No script yet.
+### 12-01 · about 14 s
+
+Save as `videos/audio/12-01.wav` (or .mp3)
+
+> This video shows how to have a chatbot write the first draft of a lesson, and how to bring it into Bible Display. You stay in charge: you check the lesson before you teach it.
+
+### 12-02 · about 14 s
+
+Save as `videos/audio/12-02.wav` (or .mp3)
+
+> In the Lesson tab, click Copy AI prompt. It copies instructions for a chatbot, which tell it the plain text format and which maps it may use. The app then tells you what to do next.
+
+### 12-03 · about 14 s
+
+Save as `videos/audio/12-03.wav` (or .mp3)
+
+> Open any chatbot, such as ChatGPT, Claude or Gemini, and paste the prompt. Fill in the first line with your topic and your class, and send it. When it answers, copy its whole answer.
+
+### 12-04 · about 15 s
+
+Save as `videos/audio/12-04.wav` (or .mp3)
+
+> Back in Bible Display, click Paste lesson. If the answer has a lesson in a box of text, the app takes just that. The steps appear, with a dot by the title because it is not saved yet.
+
+### 12-05 · about 16 s
+
+Save as `videos/audio/12-05.wav` (or .mp3)
+
+> A warning mark beside a step means the app could not read it: a verse that does not exist, or a map it cannot find. Point at the mark to see why. Here the chatbot made up a verse.
+
+### 12-06 · about 14 s
+
+Save as `videos/audio/12-06.wav` (or .mp3)
+
+> Delete a step like that, or add the right passage yourself with Add to lesson. To delete it, click it and press the Delete key. The rest of the lesson stays as the chatbot wrote it.
+
+### 12-07 · about 15 s
+
+Save as `videos/audio/12-07.wav` (or .mp3)
+
+> Chatbots make mistakes, and the app only checks that references and maps exist, not what the notes say. Read the lesson before you teach it. You will find this in Help, under Lessons and the Recent list.
 
 ## 13 · Lessons 3: teaching from a lesson (aim for 2 min)
 
@@ -904,8 +996,82 @@ Save as `videos/audio/13-09.wav` (or .mp3)
 
 ## 14 · Saving, printing and exporting (aim for 1½ min)
 
-No script yet.
+### 14-01 · about 13 s
+
+Save as `videos/audio/14-01.wav` (or .mp3)
+
+> This video shows how to save the verses you have selected, print them, and export all or part of the Bible as a PDF or a text file. First, select some verses.
+
+### 14-02 · about 16 s
+
+Save as `videos/audio/14-02.wav` (or .mp3)
+
+> Right-click the reading pane. Save verse list keeps the references as a text file, and Save verse text keeps the headings and the full words of each verse, to paste elsewhere. A note at the top confirms the file name.
+
+### 14-03 · about 14 s
+
+Save as `videos/audio/14-03.wav` (or .mp3)
+
+> Print opens your computer's print dialog for the selected passages, with the words of Jesus in red. Choose Microsoft Print to PDF there if you would rather have a file. We will not print now.
+
+### 14-04 · about 15 s
+
+Save as `videos/audio/14-04.wav` (or .mp3)
+
+> To save more, click Export at the top. Choose Books, with buttons for the Whole Bible, either Testament or the Gospels, or tick books one by one. Or choose Passages, and type references such as Psalm 23.
+
+### 14-05 · about 16 s
+
+Save as `videos/audio/14-05.wav` (or .mp3)
+
+> Then choose the format: PDF, or Plain text. A PDF can be Standard or Large print. Large print of the whole Bible warns you that it can run to thousands of pages. Then Export asks where to save it.
+
+### 14-06 · about 8 s
+
+Save as `videos/audio/14-06.wav` (or .mp3)
+
+> You will find all of this in Help. Saving and printing is one section, and Exporting the Bible is the next.
 
 ## 15 · Settings and keyboard shortcuts (aim for 1½ min)
 
-No script yet.
+### 15-01 · about 10 s
+
+Save as `videos/audio/15-01.wav` (or .mp3)
+
+> This video shows Settings, where you choose how the window behaves, and the keyboard shortcuts that make teaching quicker. Neither takes long to learn.
+
+### 15-02 · about 15 s
+
+Save as `videos/audio/15-02.wav` (or .mp3)
+
+> Click Settings in the top row. The first choices are what a click does: on a cross-reference, a search result, or a verse in Browse, show it instead, or add it to the selection. Pick what suits you.
+
+### 15-03 · about 15 s
+
+Save as `videos/audio/15-03.wav` (or .mp3)
+
+> Under Audio, you can have the next chapter read when one ends. Under Lessons, Page Down and Page Up step through a lesson while presenting. Every change is saved at once. Click Close when you are done.
+
+### 15-04 · about 10 s
+
+Save as `videos/audio/15-04.wav` (or .mp3)
+
+> F1 opens Help, and Esc closes it again. Ctrl+F jumps to the search box, wherever you are, so you can start typing a word at once.
+
+### 15-05 · about 13 s
+
+Save as `videos/audio/15-05.wav` (or .mp3)
+
+> Ctrl plus and Ctrl minus make the reading text bigger or smaller. When the cursor is not in a text box, the arrow keys, Page Up, Page Down, Home and End scroll it.
+
+### 15-06 · about 14 s
+
+Save as `videos/audio/15-06.wav` (or .mp3)
+
+> While presenting, Ctrl+Enter sends the selected verses to the monitor or projector, and B blanks it and brings it back. With a lesson open, N goes to the next step and P to the one before.
+
+### 15-07 · about 8 s
+
+Save as `videos/audio/15-07.wav` (or .mp3)
+
+> Esc clears the selected verses. All the shortcuts are in Help, under Keyboard shortcuts, and the choices above are under Settings.

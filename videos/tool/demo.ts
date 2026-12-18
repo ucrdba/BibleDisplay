@@ -19,6 +19,25 @@ export const DEMO_LESSON = [
   '> The shepherd goes after the one that is lost.',
 ].join('\r\n')
 
+/** What a chatbot might answer to the AI prompt, for video 12: a short lesson in a code block, with one deliberate bad step. */
+export const DEMO_CHATBOT_ANSWER = [
+  'Sure! Here is a short lesson on the lost sheep for a children\'s class, using the King James Version.',
+  '',
+  '```text',
+  'Lesson: The Lost Sheep',
+  '> About twenty minutes. Start with a song.',
+  'luke 15:3-7',
+  '> Ask: how would you feel if you lost something you loved?',
+  'mt 18:12-14',
+  'map: Palestine in the time of Christ',
+  '> Show where shepherds kept their flocks.',
+  'luke 15:99',
+  'jn 10:11-16',
+  '```',
+  '',
+  'I hope this helps your class! Let me know if you would like more questions.',
+].join('\n')
+
 /** Writes the sample lesson as "The Good Shepherd.txt" in dir and returns its path. */
 export function writeDemoLesson(dir: string): string {
   const file = join(dir, 'The Good Shepherd.txt')
