@@ -15,6 +15,7 @@ describe('normalizeStudyPrefs', () => {
       theme: 'dark', view: 'selected', text: { font: 'Arial', size: 24, numbers: false, layout: 'paragraph' }, chapter: { bookId: 43, chapter: 3 }, map: null, front: 'text', follow: false, lessonKeys: false,
       clicks: { crossRef: 'add', search: 'add', browse: 'add' },
       columns: DEFAULT_COLUMN_WIDTHS,
+      commentary: 'jfb',
     }
     expect(normalizeStudyPrefs(prefs)).toEqual(prefs)
   })
@@ -82,6 +83,14 @@ describe('normalizeStudyPrefs: the map tab', () => {
     expect(normalizeStudyPrefs({ map: { id: 'x', view: { cx: 9 } }, front: 'map' })).toMatchObject({ map: null, front: 'text' })
     expect(normalizeStudyPrefs({ front: 'map' }).front).toBe('text')
     expect(normalizeStudyPrefs({ map: { id: 'x', view }, front: 'sideways' }).front).toBe('text')
+  })
+})
+
+describe('normalizeStudyPrefs: commentary', () => {
+  it('keeps the chosen commentary, JFB at first', () => {
+    expect(DEFAULT_STUDY_PREFS.commentary).toBe('jfb')
+    expect(normalizeStudyPrefs({ commentary: 'mhc' }).commentary).toBe('mhc')
+    expect(normalizeStudyPrefs({ commentary: 'gill' }).commentary).toBe('jfb')
   })
 })
 

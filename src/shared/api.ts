@@ -1,5 +1,6 @@
 import type { AudioPrefs, AudioSource, AudioState, ChapterAudio, DownloadState } from './audio'
 import type { ChapterRef } from './chapters'
+import type { CommentaryNote, CommentaryWork } from './commentary'
 import type { CrossRef } from './crossRefs'
 import type { ExportProgress, ExportRequest } from './exportSelection'
 import type { KeptLesson, LessonFileResult, SaveLessonResult } from './lesson'
@@ -33,6 +34,8 @@ export interface ControlApi {
   getStrongsEntry(id: string): Promise<StrongsEntry | null>
   /** The verse's cross-references, most votes first; null when the Bible database has none. */
   getCrossRefs(verse: VerseRef): Promise<CrossRef[] | null>
+  /** The notes of one commentary on a verse; null when this copy has no commentary. */
+  getCommentary(work: CommentaryWork, verse: VerseRef): Promise<CommentaryNote[] | null>
   getStrongsOnDisplay(): Promise<boolean>
   setStrongsOnDisplay(on: boolean): Promise<void>
   getSearchPrefs(): Promise<SearchPrefs>

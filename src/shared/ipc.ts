@@ -4,6 +4,7 @@ export const IPC = {
   hasStrongs: 'strongs:available',
   getStrongsEntry: 'strongs:entry',
   getCrossRefs: 'crossrefs:get',
+  getCommentary: 'commentary:get',
   getStrongsOnDisplay: 'strongs:get-on-display',
   setStrongsOnDisplay: 'strongs:set-on-display',
   getSearchPrefs: 'search:get-prefs',

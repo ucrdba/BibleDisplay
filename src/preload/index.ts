@@ -15,6 +15,7 @@ const api: BibleApi = {
     hasStrongs: () => ipcRenderer.invoke(IPC.hasStrongs),
     getStrongsEntry: id => ipcRenderer.invoke(IPC.getStrongsEntry, id),
     getCrossRefs: verse => ipcRenderer.invoke(IPC.getCrossRefs, verse),
+    getCommentary: (work, verse) => ipcRenderer.invoke(IPC.getCommentary, work, verse),
     getStrongsOnDisplay: () => ipcRenderer.invoke(IPC.getStrongsOnDisplay),
     setStrongsOnDisplay: on => ipcRenderer.invoke(IPC.setStrongsOnDisplay, on),
     getSearchPrefs: () => ipcRenderer.invoke(IPC.getSearchPrefs),

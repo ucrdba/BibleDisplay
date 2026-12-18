@@ -3,6 +3,7 @@ import { basename } from 'node:path'
 import { writeFile } from 'node:fs/promises'
 import { createIndex } from '../shared/bibleIndex'
 import { normalizeChapter } from '../shared/chapters'
+import { isCommentaryWork } from '../shared/commentary'
 import { toVerseRef } from '../shared/crossRefs'
 import { normalizeExportRequest, suggestedFileName } from '../shared/exportSelection'
 import { IPC } from '../shared/ipc'
@@ -123,6 +124,11 @@ export function registerIpc(ctx: MainContext): void {
     const verse = toVerseRef(raw)
     if (verse) return ctx.bible.crossRefs(verse)
     return ctx.bible.hasCrossRefs ? [] : null
+  })
+  ipcMain.handle(IPC.getCommentary, (_e, rawWork: unknown, rawVerse: unknown) => {
+    const verse = toVerseRef(rawVerse)
+    if (isCommentaryWork(rawWork) && verse) return ctx.bible.commentary(rawWork, verse)
+    return ctx.bible.hasCommentary ? [] : null
   })
   ipcMain.handle(IPC.getStrongsOnDisplay, () => ctx.user.getStrongsOnDisplay())
   ipcMain.handle(IPC.setStrongsOnDisplay, (_e, on: unknown) => ctx.user.setStrongsOnDisplay(on === true))

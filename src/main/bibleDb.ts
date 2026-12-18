@@ -1,5 +1,6 @@
 import Database from 'better-sqlite3'
 import { existsSync } from 'node:fs'
+import type { CommentaryNote, CommentaryWork } from '../shared/commentary'
 import type { CrossRef } from '../shared/crossRefs'
 import type { VerseRef } from '../shared/pickerSelection'
 import type { VerseRow } from '../shared/search'
@@ -19,6 +20,7 @@ export class BibleDb {
     private readonly db: Database.Database,
     readonly hasStrongs: boolean,
     readonly hasCrossRefs: boolean,
+    readonly hasCommentary: boolean,
   ) {}
 
   static open(path: string): BibleDb {
@@ -32,7 +34,8 @@ export class BibleDb {
         .prepare("SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name IN ('word_strongs', 'strongs_entries')")
         .get() as { n: number }
       const crossRefs = db.prepare("SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name = 'cross_refs'").get() as { n: number }
-      return new BibleDb(db, tables.n === 2, crossRefs.n === 1)
+      const commentary = db.prepare("SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name = 'commentary'").get() as { n: number }
+      return new BibleDb(db, tables.n === 2, crossRefs.n === 1, commentary.n === 1)
     } catch (e) {
       db?.close()
       throw new BibleDbError(`Bible database is damaged (${(e as Error).message}): ${path}`)
@@ -129,6 +132,27 @@ export class BibleDb {
   crossRefCount(): number {
     if (!this.hasCrossRefs) return 0
     return (this.db.prepare('SELECT count(*) AS n FROM cross_refs').get() as { n: number }).n
+  }
+
+  /** The notes of one commentary covering a verse, in order; null when this database has no commentary. */
+  commentary(work: CommentaryWork, v: VerseRef): CommentaryNote[] | null {
+    if (!this.hasCommentary) return null
+    const at = key(v.chapter, v.verse)
+    const rows = this.db
+      .prepare(
+        `SELECT book_id AS b, start_chapter AS sc, start_verse AS sv, end_chapter AS ec, end_verse AS ev, text
+         FROM commentary
+         WHERE work = ? AND book_id = ? AND start_chapter <= ? AND end_chapter >= ?
+           AND start_chapter * 1000 + start_verse <= ? AND end_chapter * 1000 + end_verse >= ?
+         ORDER BY start_chapter, start_verse, rowid`,
+      )
+      .all(work, v.bookId, v.chapter, v.chapter, at, at) as { b: number; sc: number; sv: number; ec: number; ev: number; text: string }[]
+    return rows.map(r => ({ range: { bookId: r.b, startChapter: r.sc, startVerse: r.sv, endChapter: r.ec, endVerse: r.ev }, text: r.text }))
+  }
+
+  commentaryCount(work: CommentaryWork): number {
+    if (!this.hasCommentary) return 0
+    return (this.db.prepare('SELECT count(*) AS n FROM commentary WHERE work = ?').get(work) as { n: number }).n
   }
 
   close(): void {

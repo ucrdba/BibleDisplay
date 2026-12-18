@@ -2,6 +2,7 @@ import { vi } from 'vitest'
 import type { ControlApi } from '../../src/shared/api'
 import { DEFAULT_AUDIO_PREFS, type AudioState, type ChapterAudio } from '../../src/shared/audio'
 import { BOOKS } from '../../src/shared/books'
+import type { CommentaryNote } from '../../src/shared/commentary'
 import type { CrossRef } from '../../src/shared/crossRefs'
 import type { KeptLesson, LessonFileResult, SaveLessonResult } from '../../src/shared/lesson'
 import type { MapEntry } from '../../src/shared/maps'
@@ -50,6 +51,7 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     hasStrongs: vi.fn(async () => true),
     getStrongsEntry: vi.fn(async (id: string) => ({ id, lemma: 'x', xlit: 'theos', pron: '', derivation: '', definition: `about ${id}`, kjvDef: '' })),
     getCrossRefs: vi.fn(async (): Promise<CrossRef[] | null> => []),
+    getCommentary: vi.fn(async (): Promise<CommentaryNote[] | null> => []),
     getStrongsOnDisplay: vi.fn(async () => false),
     setStrongsOnDisplay: vi.fn(async () => {}),
     getSearchPrefs: vi.fn(async () => DEFAULT_SEARCH_PREFS),
