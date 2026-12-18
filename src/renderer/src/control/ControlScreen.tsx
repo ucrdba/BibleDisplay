@@ -37,6 +37,7 @@ import { useLinks } from './useLinks'
 import { keyToAction } from './keys'
 import { LessonExportDialog } from './LessonExportDialog'
 import { LessonList } from './LessonList'
+import { LinkButtons } from './LinkButtons'
 import { LessonNoteStrip } from './LessonNoteStrip'
 import { ListTabs, type ListTab } from './ListTabs'
 import { MonitorList } from './MonitorSelect'
@@ -702,6 +703,9 @@ export function ControlScreen() {
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
+  // Links follow the chapter of the verse the Commentary section shows, or else the chapter being read.
+  const linkChapter = crossRefVerse ? { bookId: crossRefVerse.bookId, chapter: crossRefVerse.chapter } : reading.chapter
+
   return (
     <div className="control" style={{ ...themeVars(prefs.theme), colorScheme: prefs.theme }}>
       <div className="toolbar">
@@ -993,7 +997,9 @@ export function ControlScreen() {
               work={prefs.commentary}
               onWork={work => updatePrefs({ commentary: work })}
               view={commentary}
-            />
+            >
+              <LinkButtons links={links} chapter={linkChapter} onOpen={id => api().openLink(id, linkChapter)} />
+            </CommentaryPanel>
           </Section>
         </SidePanel>
       </div>

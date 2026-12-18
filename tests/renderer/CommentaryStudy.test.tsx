@@ -31,4 +31,12 @@ describe('the Commentary section in the study window', () => {
     expect(panel().textContent).toContain('John 3:1-21')
     expect(api.setStudyPrefs).toHaveBeenLastCalledWith(expect.objectContaining({ commentary: 'mhc' }))
   })
+
+  it('opens a link for the chapter of the clicked verse', async () => {
+    const api = await openStudyWindow({ getCommentary: vi.fn(notesFor) })
+    await show('John 3')
+    await click(verseNumber('43.3.16'))
+    await click(button('Guzik (Enduring Word) ↗'))
+    expect(api.openLink).toHaveBeenCalledWith('guzik', { bookId: 43, chapter: 3 })
+  })
 })
