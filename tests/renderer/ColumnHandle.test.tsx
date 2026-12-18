@@ -8,10 +8,11 @@ let root: Root
 let host: HTMLDivElement
 const onDrag = vi.fn()
 const onSet = vi.fn()
+const onDragEnd = vi.fn()
 
 function render(column: 'find' | 'study', width: number) {
   act(() =>
-    root.render(<ColumnHandle column={column} label={column === 'find' ? 'Find' : 'Study'} width={width} min={220} max={600} onDrag={onDrag} onSet={onSet} />),
+    root.render(<ColumnHandle column={column} label={column === 'find' ? 'Find' : 'Study'} width={width} min={220} max={600} onDrag={onDrag} onSet={onSet} onDragEnd={onDragEnd} />),
   )
 }
 const edge = () => host.querySelector<HTMLElement>('[role="separator"]')!
@@ -25,6 +26,7 @@ beforeEach(() => {
   root = createRoot(host)
   onDrag.mockClear()
   onSet.mockClear()
+  onDragEnd.mockClear()
 })
 
 afterEach(() => {
@@ -71,6 +73,24 @@ describe('ColumnHandle', () => {
     pointer('pointerdown', 100)
     pointer('pointerup', 100)
     expect(onSet).not.toHaveBeenCalled()
+    expect(onDragEnd).toHaveBeenCalledTimes(1)
+  })
+
+  it('ends a cancelled drag that moved nowhere without keeping a width', () => {
+    render('find', 290)
+    pointer('pointerdown', 100)
+    pointer('pointercancel', 100)
+    expect(onSet).not.toHaveBeenCalled()
+    expect(onDragEnd).toHaveBeenCalledTimes(1)
+  })
+
+  it('ends a drag that moved after keeping the width', () => {
+    render('find', 290)
+    pointer('pointerdown', 100)
+    pointer('pointermove', 160)
+    pointer('pointerup', 160)
+    expect(onSet).toHaveBeenCalledWith(350)
+    expect(onDragEnd).toHaveBeenCalledTimes(1)
   })
 
   it('moves with the arrow keys and resets with Home or a double-click', () => {

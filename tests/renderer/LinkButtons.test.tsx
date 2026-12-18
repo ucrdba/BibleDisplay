@@ -47,6 +47,15 @@ describe('LinkButtons', () => {
     expect(host.querySelector('[role="alert"]')!.textContent).toBe('Could not open the link.')
   })
 
+  it('says so when opening a link fails outright, and forgets it for another chapter', async () => {
+    onOpen.mockRejectedValueOnce(new Error('boom'))
+    act(() => root.render(<LinkButtons links={LINKS} chapter={{ bookId: 43, chapter: 3 }} onOpen={onOpen} />))
+    await act(async () => buttons()[1].click())
+    expect(host.querySelector('[role="alert"]')!.textContent).toBe('Could not open the link.')
+    act(() => root.render(<LinkButtons links={LINKS} chapter={{ bookId: 43, chapter: 4 }} onOpen={onOpen} />))
+    expect(host.querySelector('[role="alert"]')).toBeNull()
+  })
+
   it('shows nothing without links', () => {
     act(() => root.render(<LinkButtons links={[]} chapter={null} onOpen={onOpen} />))
     expect(host.innerHTML).toBe('')

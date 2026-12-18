@@ -20,7 +20,7 @@ interface Props {
 }
 
 const SAMPLE = 'John 3'
-const CODES_HELP = 'Codes: {book} john · {Book} John · {osis} John · {chapter} 3 · {chapter:3} 003'
+const CODES_HELP = 'Codes: {book} john · {Book} John · {osis} John · {chapter} 3 · {chapter:3} 003 · {enduringword} john-3 · {c2000} Jhn/Jhn_003'
 
 /** Settings' list of online resource links, with an editor for one link at a time. */
 export function OnlineResources({ links, onLinks, onTry }: Props) {
@@ -34,16 +34,19 @@ export function OnlineResources({ links, onLinks, onTry }: Props) {
   }
   const tryLink = (id: string) => {
     setFailed(null)
-    void onTry(id).then(r => {
-      if (!r.ok) setFailed({ id, error: r.error })
-    })
+    onTry(id).then(
+      r => {
+        if (!r.ok) setFailed({ id, error: r.error })
+      },
+      e => setFailed({ id, error: e instanceof Error ? e.message : 'something went wrong' }),
+    )
   }
 
   return (
     <div className="links">
       <h3>Online resources</h3>
       <p className="muted">
-        Buttons in the Commentary section. A link that follows the passage opens the chapter you are reading.
+        Buttons in the Commentary section. A link that follows the passage opens the chapter of the verse the Commentary section shows, or else the chapter you are reading.
       </p>
       <ul className="links__list">
         {links.map(l =>

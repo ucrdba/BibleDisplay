@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import type { ChapterRef } from '../../../shared/chapters'
 import { BOOKS } from '../../../shared/books'
 import type { OpenLinkResult, ResourceLink } from '../../../shared/resourceLinks'
@@ -13,11 +13,15 @@ interface Props {
 /** The online resources as buttons; each opens in the web browser. */
 export function LinkButtons({ links, chapter, onOpen }: Props) {
   const [failed, setFailed] = useState(false)
+  useEffect(() => setFailed(false), [chapter?.bookId, chapter?.chapter])
   if (links.length === 0) return null
   const where = chapter ? `${BOOKS[chapter.bookId - 1].name} ${chapter.chapter}` : null
   const open = (id: string) => {
     setFailed(false)
-    void onOpen(id).then(r => setFailed(!r.ok))
+    onOpen(id).then(
+      r => setFailed(!r.ok),
+      () => setFailed(true),
+    )
   }
   return (
     <div className="commentary__links">

@@ -32,6 +32,11 @@ describe('the Commentary section in the study window', () => {
     expect(api.setStudyPrefs).toHaveBeenLastCalledWith(expect.objectContaining({ commentary: 'mhc' }))
   })
 
+  it('gives the section the class that bounds its notes', async () => {
+    await openStudyWindow({ getCommentary: vi.fn(notesFor) })
+    expect(panel().classList.contains('section--commentary')).toBe(true)
+  })
+
   it('opens a link for the chapter of the clicked verse', async () => {
     const api = await openStudyWindow({ getCommentary: vi.fn(notesFor) })
     await show('John 3')

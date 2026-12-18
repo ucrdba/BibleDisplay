@@ -90,7 +90,7 @@ describe('OnlineResources', () => {
     render()
     click(button('Add link'))
     click(input('Follows the passage'))
-    expect(form().textContent).toContain('Codes: {book} john · {Book} John · {osis} John · {chapter} 3 · {chapter:3} 003')
+    expect(form().textContent).toContain('Codes: {book} john · {Book} John · {osis} John · {chapter} 3 · {chapter:3} 003 · {enduringword} john-3 · {c2000} Jhn/Jhn_003')
   })
 
   it('stops adding at 20 links', () => {

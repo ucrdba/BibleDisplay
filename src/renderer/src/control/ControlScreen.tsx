@@ -868,6 +868,7 @@ export function ControlScreen() {
             max={sideMax(shown.study)}
             onDrag={w => setDraggedWidths({ ...widths, find: w })}
             onSet={w => setColumn('find', w)}
+            onDragEnd={() => setDraggedWidths(null)}
           />
         )}
 
@@ -937,6 +938,7 @@ export function ControlScreen() {
             max={sideMax(shown.find)}
             onDrag={w => setDraggedWidths({ ...widths, study: w })}
             onSet={w => setColumn('study', w)}
+            onDragEnd={() => setDraggedWidths(null)}
           />
         )}
 
@@ -991,7 +993,7 @@ export function ControlScreen() {
               onAdd={addCrossRef}
             />
           </Section>
-          <Section title="Commentary" folded={folded.commentary} onFold={f => fold('commentary', f)}>
+          <Section title="Commentary" className="section--commentary" folded={folded.commentary} onFold={f => fold('commentary', f)}>
             <CommentaryPanel
               verse={crossRefVerse}
               work={prefs.commentary}

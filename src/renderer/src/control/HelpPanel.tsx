@@ -403,14 +403,14 @@ export function HelpPanel({ version, videos = [], onClose }: Props) {
 
         <h3>Commentary</h3>
         <p>
-          The <strong>Commentary</strong> section shows the notes on the verse whose number you last clicked (the same verse as
+          The <strong>Commentary</strong> section shows the notes on the verse you last clicked or showed (the same verse as
           Cross-references). Choose <strong>JFB</strong> (Jamieson, Fausset and Brown: short notes on most verses) or{' '}
           <strong>Matthew Henry</strong> (his Concise Commentary: one note on a group of verses). Each note says which verses it
           covers. The commentary is for you; it never goes to the display.
         </p>
         <p>
           The buttons above the notes are your <strong>Online resources</strong>, such as Guzik (Enduring Word) and Chuck Smith
-          (Blue Letter Bible). They open in your web browser at the chapter you are studying, so they need the internet. Add your
+          (Blue Letter Bible). They open in your web browser at the chapter of that verse, so they need the internet. Add your
           own in <strong>Settings</strong>.
         </p>
         <p className="muted">
@@ -538,7 +538,8 @@ export function HelpPanel({ version, videos = [], onClose }: Props) {
             <strong>Online resources</strong>: the links in the Commentary section. <strong>Add link</strong> asks for a name and
             a web address. Tick <strong>Follows the passage</strong> and put codes in the address for the chapter you are reading:{' '}
             <code>{'{book}'}</code> (john), <code>{'{Book}'}</code> (John), <code>{'{osis}'}</code> (John),{' '}
-            <code>{'{chapter}'}</code> (3) or <code>{'{chapter:3}'}</code> (003). <strong>Try it</strong> opens a link for John 3.
+            <code>{'{chapter}'}</code> (3), <code>{'{chapter:3}'}</code> (003), <code>{'{enduringword}'}</code> (john-3) or{' '}
+            <code>{'{c2000}'}</code> (Jhn/Jhn_003). <strong>Try it</strong> opens a link for John 3.
           </li>
         </ul>
 

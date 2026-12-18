@@ -14,10 +14,12 @@ interface Props {
   onDrag(width: number): void
   /** The width to keep; null puts the standard width back. */
   onSet(width: number | null): void
+  /** A drag ended (also when it moved nowhere or was cancelled): stop showing the unsaved width. */
+  onDragEnd(): void
 }
 
 /** The edge between a side column and the reading pane: drag it, or use ← → and Home; double-click for the standard width. */
-export function ColumnHandle({ column, label, width, min, max, onDrag, onSet }: Props) {
+export function ColumnHandle({ column, label, width, min, max, onDrag, onSet, onDragEnd }: Props) {
   const drag = useRef<{ x: number; width: number; last: number } | null>(null)
   const clamp = (w: number) => Math.min(max, Math.max(min, Math.round(w)))
   // Moving right widens Find and narrows the study column.
@@ -38,7 +40,9 @@ export function ColumnHandle({ column, label, width, min, max, onDrag, onSet }: 
   const up = () => {
     const d = drag.current
     drag.current = null
-    if (d && d.last !== d.width) onSet(d.last)
+    if (!d) return
+    if (d.last !== d.width) onSet(d.last)
+    onDragEnd()
   }
   const key = (e: KeyboardEvent<HTMLDivElement>) => {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {

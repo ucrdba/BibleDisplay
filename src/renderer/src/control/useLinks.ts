@@ -7,7 +7,10 @@ export function useLinks(): { links: ResourceLink[]; save(links: ResourceLink[])
 
   useEffect(() => {
     let live = true
-    void window.bible.control.getLinks().then(l => live && setLinks(l))
+    window.bible.control.getLinks().then(
+      l => live && setLinks(l),
+      e => console.error('Could not read the online resources', e),
+    )
     return () => {
       live = false
     }
@@ -15,7 +18,10 @@ export function useLinks(): { links: ResourceLink[]; save(links: ResourceLink[])
 
   const save = useCallback((next: ResourceLink[]) => {
     setLinks(next)
-    void window.bible.control.setLinks(next).then(setLinks)
+    window.bible.control.setLinks(next).then(setLinks, () => {
+      // The save failed: show what is really saved, not the list that was not.
+      window.bible.control.getLinks().then(setLinks, () => {})
+    })
   }, [])
 
   return { links, save }
