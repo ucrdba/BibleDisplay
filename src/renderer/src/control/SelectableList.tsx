@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import { usePanelWindow } from './panelWindow'
 
 export interface ClickMods {
   ctrl: boolean
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export function SelectableList({ items, selected, problems, onClick, onContext, onDelete }: Props) {
+  const win = usePanelWindow()
   const [menu, setMenu] = useState<{ x: number; y: number } | null>(null)
   const menuRef = useRef<HTMLDivElement>(null)
 
@@ -23,9 +25,9 @@ export function SelectableList({ items, selected, problems, onClick, onContext, 
     const close = (e: globalThis.MouseEvent) => {
       if (!menuRef.current?.contains(e.target as Node)) setMenu(null)
     }
-    window.addEventListener('mousedown', close)
-    return () => window.removeEventListener('mousedown', close)
-  }, [menu])
+    win.addEventListener('mousedown', close)
+    return () => win.removeEventListener('mousedown', close)
+  }, [menu, win])
 
   const openMenu = (e: MouseEvent, i: number) => {
     e.preventDefault()

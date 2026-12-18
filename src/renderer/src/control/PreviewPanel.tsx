@@ -4,6 +4,7 @@ import type { Styles } from '../../../shared/styles'
 import type { DisplayGroup, DisplayInfo, DisplayStrongs, ScrollCommand } from '../../../shared/types'
 import { DisplayLayout } from '../verse/DisplayLayout'
 import { setHighlight } from '../verse/highlights'
+import { observeSize } from './panelWindow'
 import { verseTextRange } from './selection'
 
 interface Size {
@@ -58,7 +59,7 @@ export function PreviewPanel({
   useEffect(() => {
     const el = outer.current
     if (!el) return
-    const ro = new ResizeObserver(([entry]) => {
+    const ro = observeSize(el, ([entry]) => {
       setPanel({ width: entry.contentRect.width, height: entry.contentRect.height })
     })
     ro.observe(el)
@@ -78,7 +79,7 @@ export function PreviewPanel({
         c.scroll === el.scrollHeight && c.client === el.clientHeight ? c : { scroll: el.scrollHeight, client: el.clientHeight },
       )
     measure()
-    const ro = new ResizeObserver(measure)
+    const ro = observeSize(el, measure)
     ro.observe(el)
     if (el.firstElementChild) ro.observe(el.firstElementChild)
     return () => ro.disconnect()

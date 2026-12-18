@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import type { KeptLesson } from '../../../shared/lesson'
 import type { ClickMods } from './SelectableList'
+import { usePanelWindow } from './panelWindow'
 
 export interface LessonListProps {
   kept: KeptLesson | null
@@ -62,6 +63,7 @@ function InlineEdit(props: { value: string; label: string; multiline?: boolean; 
 
 /** The Lesson tab: the open lesson's steps, the file buttons, and the save-changes question. */
 export function LessonList(p: LessonListProps) {
+  const win = usePanelWindow()
   const [renaming, setRenaming] = useState(false)
   // The note being edited: a step index, 'opening', or null.
   const [editing, setEditing] = useState<number | 'opening' | null>(null)
@@ -79,9 +81,9 @@ export function LessonList(p: LessonListProps) {
   useEffect(() => {
     if (!menu) return
     const close = () => setMenu(null)
-    window.addEventListener('mousedown', close)
-    return () => window.removeEventListener('mousedown', close)
-  }, [menu])
+    win.addEventListener('mousedown', close)
+    return () => win.removeEventListener('mousedown', close)
+  }, [menu, win])
 
   const finishNote = (index: number | null, text: string | null) => {
     setEditing(null)
