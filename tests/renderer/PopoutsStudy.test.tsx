@@ -1,0 +1,124 @@
+// @vitest-environment jsdom
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { emptyPopouts, openFlags } from '../../src/shared/popouts'
+import { stubWindowOpen } from '../helpers/fakePopouts'
+import { settle } from '../helpers/renderHook'
+import { all, button, click, closeStudyWindow, find, openStudyWindow, show } from '../helpers/studyWindow'
+
+vi.mock('../../src/renderer/src/control/useSearch', () => {
+  const state = { status: 'done', total: 0, hits: [], note: null, retry: () => {} }
+  return { useSearch: () => state }
+})
+
+afterEach(closeStudyWindow)
+
+const popButton = (title: string) => all('button').find(b => b.getAttribute('aria-label') === `Pop out ${title}`)
+/** A button on a popped-out section's strip (the toolbar has a Show button too). */
+const stripButton = (title: string, label: string) =>
+  [...find(`section[aria-label="${title}"]`)!.querySelectorAll('button')].find(b => b.textContent === label)
+
+describe('pop-out windows in the study window', () => {
+  it('offers every section of both columns', async () => {
+    stubWindowOpen()
+    await openStudyWindow()
+    for (const title of ['Browse', 'Search', 'Lists', "Strong's", 'Cross-references', 'Commentary']) {
+      expect(popButton(title), title).toBeDefined()
+    }
+  })
+
+  it('moves a section into its own window and back', async () => {
+    const windows = stubWindowOpen()
+    const api = await openStudyWindow()
+    await click(popButton('Commentary'))
+    const win = windows.byName('popout:commentary')!
+    expect(win.win.document.querySelector('section[aria-label="Commentary"] .section__body')).not.toBeNull()
+    expect(find('section[aria-label="Commentary"]')!.textContent).toContain('In its own window')
+    expect(api.setPopoutOpen).toHaveBeenLastCalledWith('commentary', true)
+    await click(stripButton('Commentary', 'Show'))
+    expect(api.focusPopout).toHaveBeenCalledWith('commentary')
+    await click(stripButton('Commentary', 'Bring back'))
+    expect(win.closed).toBe(true)
+    expect(find('section[aria-label="Commentary"] .section__body')).not.toBeNull()
+    expect(api.setPopoutOpen).toHaveBeenLastCalledWith('commentary', false)
+  })
+
+  it('brings a section back when the user closes its window', async () => {
+    stubWindowOpen()
+    const api = await openStudyWindow()
+    await click(popButton('Cross-references'))
+    await settle(() => api.popoutClosed('crossrefs'))
+    expect(find('section[aria-label="Cross-references"] .section__body')).not.toBeNull()
+    expect(api.setPopoutOpen).toHaveBeenLastCalledWith('crossrefs', false)
+  })
+
+  it('reopens the sections that were popped out', async () => {
+    const windows = stubWindowOpen()
+    await openStudyWindow({ getPopouts: async () => ({ ...openFlags(emptyPopouts()), strongs: true, lists: true }) })
+    expect(windows.byName('popout:strongs')).toBeDefined()
+    expect(windows.byName('popout:lists')).toBeDefined()
+  })
+
+  it('keeps a pop-out open when its column is folded', async () => {
+    const windows = stubWindowOpen()
+    await openStudyWindow()
+    await click(popButton('Search'))
+    await click(all('button').find(b => b.title === 'Hide Find'))
+    expect(windows.byName('popout:search')).toBeDefined()
+  })
+
+  it('shows only the strips when every section of a column is out', async () => {
+    stubWindowOpen()
+    await openStudyWindow()
+    for (const t of ['Browse', 'Search', 'Lists']) await click(popButton(t))
+    const left = find('.panel--side')!
+    expect(left.querySelectorAll('.section--popped')).toHaveLength(3)
+    expect(left.querySelectorAll('.section__body')).toHaveLength(0)
+  })
+
+  it('keeps the section in the column and says so when no window opens', async () => {
+    Object.defineProperty(window, 'open', { configurable: true, value: vi.fn(() => null) })
+    await openStudyWindow()
+    await click(popButton('Commentary'))
+    await settle()
+    expect(find('section[aria-label="Commentary"] [role="alert"]')!.textContent).toBe("Couldn't open a separate window.")
+    expect(find('section[aria-label="Commentary"] .section__body')).not.toBeNull()
+  })
+
+  it('passes keys pressed in a pop-out to the study window', async () => {
+    const windows = stubWindowOpen()
+    await openStudyWindow()
+    await click(popButton('Commentary'))
+    const win = windows.byName('popout:commentary')!.win
+    await settle(() => win.dispatchEvent(new KeyboardEvent('keydown', { key: 'F1', bubbles: true })))
+    expect(find('.help-panel')).not.toBeNull()
+  })
+
+  it('closes the Display window when presenting stops, and reopens it the next time', async () => {
+    const windows = stubWindowOpen()
+    const api = await openStudyWindow()
+    await click(button('Present \u25b6'))
+    await click(popButton('Display'))
+    const first = windows.byName('popout:display')!
+    await click(button('Stop'))
+    expect(first.closed).toBe(true)
+    expect(api.setPopoutOpen).not.toHaveBeenCalledWith('display', false)
+    await click(button('Present \u25b6'))
+    expect(windows.byName('popout:display')).toBeDefined()
+    expect(windows.opened.filter(o => o.name === 'popout:display')).toHaveLength(2)
+  })
+
+  it('lets a text box in a pop-out take the keys it is typed into', async () => {
+    const windows = stubWindowOpen()
+    const api = await openStudyWindow()
+    await show('jn 3:16')
+    await click(button('Present \u25b6'))
+    await click(popButton('Search'))
+    const win = windows.byName('popout:search')!.win
+    const box = win.document.querySelector<HTMLInputElement>('section[aria-label="Search"] input')!
+    box.focus()
+    const presentCalls = vi.mocked(api.present).mock.calls.length
+    await settle(() => box.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', bubbles: true, cancelable: true })))
+    expect(vi.mocked(api.present).mock.calls.length).toBe(presentCalls)
+    expect(button('Unblank')).toBeUndefined()
+  })
+})

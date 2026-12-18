@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { ControlApi } from '../../../shared/api'
 import { DEFAULT_AUDIO_PREFS, nextSpeed, type AudioState } from '../../../shared/audio'
 import { bookById } from '../../../shared/books'
@@ -10,6 +10,7 @@ import { DEFAULT_LESSON_EXPORT_PREFS } from '../../../shared/lessonExport'
 import { findMap, stepLabel, stepProblem, withCatalogTitles } from '../../../shared/lessonCheck'
 import { toDisplayMap, type MapEntry } from '../../../shared/maps'
 import { WHOLE_VIEW } from '../../../shared/mapView'
+import { POPOUT_PANELS, POPOUT_TITLES, type PopoutPanel } from '../../../shared/popouts'
 import { NOTHING_SHOWN, type Shown } from '../../../shared/presenting'
 import { parseReferences } from '../../../shared/parser'
 import { toReferenceText, type ClickMods, type VerseRef } from '../../../shared/pickerSelection'
@@ -41,13 +42,15 @@ import { LinkButtons } from './LinkButtons'
 import { LessonNoteStrip } from './LessonNoteStrip'
 import { ListTabs, type ListTab } from './ListTabs'
 import { MonitorList } from './MonitorSelect'
+import { PopoutHostContext, type PopoutHost } from './popoutHost'
+import { PopoutWindow } from './PopoutWindow'
 import { PresentBar } from './PresentBar'
 import { PreviewPanel } from './PreviewPanel'
 import { ReadingPane } from './ReadingPane'
 import { RecentList } from './RecentList'
 import { ReferenceInput } from './ReferenceInput'
 import { SearchPanel } from './SearchPanel'
-import { Section } from './Section'
+import { Section, type SectionPopout } from './Section'
 import { SidePanel } from './SidePanel'
 import { MapsPanel } from './MapsPanel'
 import { MapViewer } from './MapViewer'
@@ -73,6 +76,7 @@ import { useReading } from './useReading'
 import { useSearch } from './useSearch'
 import { useSelection } from './useSelection'
 import { useMapTab } from './useMapTab'
+import { usePopouts } from './usePopouts'
 import { usePanels, useStudyPrefs } from './useStudyPrefs'
 
 const api = () => window.bible.control
@@ -96,6 +100,9 @@ export function ControlScreen() {
   const { prefs: savedPrefs, update: updatePrefs } = useStudyPrefs()
   const prefs = savedPrefs ?? DEFAULT_STUDY_PREFS
   const { folded, fold } = usePanels()
+  const popouts = usePopouts()
+  const popoutsRef = useRef(popouts)
+  popoutsRef.current = popouts
   // The columns area's width, measured, so the side columns can give way in a narrow window.
   const [columnsWidth, setColumnsWidth] = useState(0)
   const columnsObserver = useRef<ResizeObserver | null>(null)
@@ -400,8 +407,11 @@ export function ControlScreen() {
 
   const openSearch = (text?: string) => {
     if (text !== undefined) setSearchText(text)
-    fold('find', false)
-    fold('search', false)
+    if (popoutsRef.current.out.search) popoutsRef.current.show('search')
+    else {
+      fold('find', false)
+      fold('search', false)
+    }
     requestAnimationFrame(() => {
       searchInputRef.current?.focus()
       searchInputRef.current?.select()
@@ -664,11 +674,14 @@ export function ControlScreen() {
     stepLesson,
   }
 
+  const keyHandler = useRef<(e: KeyboardEvent) => void>(() => {})
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       // The book menu handles its own keys (e.g. Esc closes it) and marks them handled.
       if (e.defaultPrevented) return
-      const el = document.activeElement
+      // A key pressed in a section's own window: its focused element decides whether the user is typing.
+      // (The event's view is not always set, so it is found from the element the key went to.)
+      const el = (e.target as Node | null)?.ownerDocument?.activeElement ?? document.activeElement
       const inputFocused = !!el && ['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)
       const cur = latest.current
       const typing = isTextEntry(el)
@@ -700,369 +713,446 @@ export function ControlScreen() {
       else cur.presenting.toggleBlank()
     }
     window.addEventListener('keydown', onKey)
+    keyHandler.current = onKey
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
   // Links follow the chapter of the verse the Commentary section shows, or else the chapter being read.
   const linkChapter = crossRefVerse ? { bookId: crossRefVerse.bookId, chapter: crossRefVerse.chapter } : reading.chapter
 
-  return (
-    <div className="control" style={{ ...themeVars(prefs.theme), colorScheme: prefs.theme }}>
-      <div className="toolbar">
-        <div className="toolbar__verses">
-          <ReferenceInput
-            value={input}
-            onChange={v => {
-              setInput(v)
-              setErrors([])
+  // Each section's contents, drawn in its column or, when it is popped out, in its own window.
+  const sectionBody: Record<PopoutPanel, ReactNode> = {
+    browse: (
+      <BrowsePanel
+        index={index}
+        open={reading.chapter}
+        passages={selection.passages}
+        focus={reading.target.verse}
+        onOpen={readChapter}
+        onVerse={pickInBrowse}
+        onWholeChapter={c => picked(selection.pickChapter(c))}
+      />
+    ),
+    search: (
+      <SearchPanel
+        inputRef={searchInputRef}
+        text={searchText}
+        mode={searchPrefs.mode}
+        scope={searchPrefs.scope}
+        state={search}
+        selected={searchSel.selected}
+        onText={setSearchText}
+        onMode={mode => updateSearchPrefs({ mode })}
+        onScope={scope => updateSearchPrefs({ scope })}
+        onClick={clickSearch}
+        onSubmit={submitSearch}
+      />
+    ),
+    lists: (
+      <>
+        <ListTabs active={listTab} onChange={setListTab} />
+        {listTab === 'lesson' ? (
+          <LessonList
+            kept={lesson.kept}
+            labels={lessonLabels}
+            problems={lessonProblems}
+            current={lesson.current}
+            selected={lesson.selection.selected}
+            error={lessonFiles.error}
+            asking={lessonFiles.asking}
+            onClick={(i, mods) => {
+              const target = lesson.click(i, mods)
+              if (target !== null) goToStep(target)
             }}
-            onSubmit={submitInput}
-            errors={errors}
-            index={index}
-            inputRef={verseInputRef}
+            onContext={lesson.context}
+            onDelete={lesson.removeSelected}
+            onMove={lesson.move}
+            onNote={lesson.setNote}
+            onRename={lesson.rename}
+            onNew={lessonFiles.newLesson}
+            onOpen={lessonFiles.open}
+            onSave={() => void lessonFiles.save()}
+            onSaveAs={() => void lessonFiles.saveAs()}
+            onExport={() => setLessonExportOpen(true)}
+            onAnswer={lessonFiles.answer}
           />
-        </div>
-        <button type="button" className="btn btn--primary" onClick={submitInput}>
-          Show
-        </button>
-        <button type="button" className="btn" onClick={clear}>
-          Clear
-        </button>
-        <button type="button" className="btn" disabled={!styles} onClick={() => setStyleOpen(true)}>
-          Text style
-        </button>
-        <button
-          type="button"
-          className="btn"
-          title={`Use the ${otherTheme} look for this window`}
-          onClick={() => updatePrefs({ theme: otherTheme })}
-        >
-          {otherTheme === 'dark' ? 'Dark' : 'Light'}
-        </button>
-        <button type="button" className="btn" disabled={!index} onClick={() => setExportOpen(true)}>
-          Export…
-        </button>
-        <button type="button" className="btn" onClick={() => setSettingsOpen(true)}>
-          Settings
-        </button>
-        <button type="button" className="btn" title="Help (F1)" onClick={() => setHelpOpen(true)}>
-          ? Help
-        </button>
-        {info.monitors.length > 1 && (
-          <MonitorList
-            className="toolbar__monitor"
-            monitors={info.monitors}
-            chosenId={info.chosenMonitorId}
-            onChange={chooseMonitor}
-            blurOnChange
+        ) : (
+          <RecentList
+            items={recent}
+            selected={recentSelected}
+            onClick={clickList}
+            onContext={contextList}
+            onDelete={() => void deleteFromList()}
+            onClear={() => void clearRecent()}
           />
         )}
-        {!presenting.presenting && (
+      </>
+    ),
+    display:
+      presenting.presenting && styles ? (
+        <PreviewPanel
+          groups={presenting.shown.groups}
+          strongs={presenting.shown.strongs}
+          map={presenting.shown.map}
+          styles={styles}
+          blank={presenting.blank}
+          info={info}
+          scrollTop={scrollTop}
+          onScroll={cmd => api().scroll(cmd)}
+        />
+      ) : null,
+    maps:
+      maps && maps.length > 0 ? (
+        <MapsPanel
+          maps={maps}
+          chapter={prefs.view === 'chapter' ? reading.chapter : null}
+          presenting={presenting.presenting}
+          onOpen={mapTab.open}
+          onShow={showMapNow}
+        />
+      ) : null,
+    strongs: (
+      <StrongsPanel
+        state={strongs}
+        onLink={id => void followStrongsLink(id)}
+        onBack={() => setStrongs(goBack)}
+        onDisplay={strongsOnDisplay}
+        onToggleDisplay={toggleStrongsOnDisplay}
+      />
+    ),
+    crossrefs: (
+      <CrossRefsPanel
+        key={crossRefVerse ? `${crossRefVerse.bookId}.${crossRefVerse.chapter}.${crossRefVerse.verse}` : 'none'}
+        verse={crossRefVerse}
+        view={crossRefs}
+        showAdd={prefs.clicks.crossRef === 'show'}
+        onOpen={clickCrossRef}
+        onAdd={addCrossRef}
+      />
+    ),
+    commentary: (
+      <CommentaryPanel
+        verse={crossRefVerse}
+        work={prefs.commentary}
+        onWork={work => updatePrefs({ commentary: work })}
+        view={commentary}
+      >
+        <LinkButtons links={links} chapter={linkChapter} onOpen={id => api().openLink(id, linkChapter)} />
+      </CommentaryPanel>
+    ),
+  }
+  const SECTION_CLASS: Partial<Record<PopoutPanel, string>> = { display: 'section--display', commentary: 'section--commentary' }
+
+  const popout = (p: PopoutPanel): SectionPopout => ({
+    out: popouts.out[p],
+    failed: popouts.failed === p,
+    onPopOut: () => popouts.popOut(p),
+    onShow: () => popouts.show(p),
+    onBringBack: () => {
+      popouts.bringBack(p)
+      fold(p, false)
+    },
+  })
+
+  const popoutHost: PopoutHost = {
+    style: { ...themeVars(prefs.theme), colorScheme: prefs.theme },
+    onKey: e => keyHandler.current(e),
+    onPopoutClosed: (p, cb) => api().onPopoutClosed(q => q === p && cb()),
+  }
+
+  return (
+    <PopoutHostContext.Provider value={popoutHost}>
+      <div className="control" style={{ ...themeVars(prefs.theme), colorScheme: prefs.theme }}>
+        <div className="toolbar">
+          <div className="toolbar__verses">
+            <ReferenceInput
+              value={input}
+              onChange={v => {
+                setInput(v)
+                setErrors([])
+              }}
+              onSubmit={submitInput}
+              errors={errors}
+              index={index}
+              inputRef={verseInputRef}
+            />
+          </div>
+          <button type="button" className="btn btn--primary" onClick={submitInput}>
+            Show
+          </button>
+          <button type="button" className="btn" onClick={clear}>
+            Clear
+          </button>
+          <button type="button" className="btn" disabled={!styles} onClick={() => setStyleOpen(true)}>
+            Text style
+          </button>
           <button
             type="button"
-            className="btn btn--primary"
-            title="Show the selected verses, or the open map, on the display"
-            onClick={presenting.start}
+            className="btn"
+            title={`Use the ${otherTheme} look for this window`}
+            onClick={() => updatePrefs({ theme: otherTheme })}
           >
-            Present ▶
+            {otherTheme === 'dark' ? 'Dark' : 'Light'}
           </button>
-        )}
-      </div>
-      {presenting.presenting && (
-        <PresentBar
-          presenting={presenting}
-          onScroll={cmd => api().scroll(cmd)}
-          onScale={dir => styles && updateStyles({ ...styles, scale: stepScale(styles.scale, dir) })}
-        />
-      )}
-      {presenting.presenting && !info.secondMonitor && info.chosenMonitorId === null && (
-        <div className="banner">No second monitor detected — the display is showing in a window on this screen.</div>
-      )}
-
-      <div
-        ref={columnsRef}
-        className={`columns${folded.find ? ' columns--find-folded' : ''}${folded.study ? ' columns--study-folded' : ''}`}
-        style={{ gridTemplateColumns: columnTemplate(shown) }}
-      >
-        <SidePanel
-          side="left"
-          label="Find"
-          className="panel--side"
-          collapsed={folded.find}
-          onToggle={() => fold('find', !folded.find)}
-        >
-          <Section title="Browse" folded={folded.browse} onFold={f => fold('browse', f)}>
-            <BrowsePanel
-              index={index}
-              open={reading.chapter}
-              passages={selection.passages}
-              focus={reading.target.verse}
-              onOpen={readChapter}
-              onVerse={pickInBrowse}
-              onWholeChapter={c => picked(selection.pickChapter(c))}
+          <button type="button" className="btn" disabled={!index} onClick={() => setExportOpen(true)}>
+            Export…
+          </button>
+          <button type="button" className="btn" onClick={() => setSettingsOpen(true)}>
+            Settings
+          </button>
+          <button type="button" className="btn" title="Help (F1)" onClick={() => setHelpOpen(true)}>
+            ? Help
+          </button>
+          {info.monitors.length > 1 && (
+            <MonitorList
+              className="toolbar__monitor"
+              monitors={info.monitors}
+              chosenId={info.chosenMonitorId}
+              onChange={chooseMonitor}
+              blurOnChange
             />
-          </Section>
-          <Section title="Search" folded={folded.search} onFold={f => fold('search', f)}>
-            <SearchPanel
-              inputRef={searchInputRef}
-              text={searchText}
-              mode={searchPrefs.mode}
-              scope={searchPrefs.scope}
-              state={search}
-              selected={searchSel.selected}
-              onText={setSearchText}
-              onMode={mode => updateSearchPrefs({ mode })}
-              onScope={scope => updateSearchPrefs({ scope })}
-              onClick={clickSearch}
-              onSubmit={submitSearch}
-            />
-          </Section>
-          <Section title="Lists" folded={folded.lists} onFold={f => fold('lists', f)}>
-            <ListTabs active={listTab} onChange={setListTab} />
-            {listTab === 'lesson' ? (
-              <LessonList
-                kept={lesson.kept}
-                labels={lessonLabels}
-                problems={lessonProblems}
-                current={lesson.current}
-                selected={lesson.selection.selected}
-                error={lessonFiles.error}
-                asking={lessonFiles.asking}
-                onClick={(i, mods) => {
-                  const target = lesson.click(i, mods)
-                  if (target !== null) goToStep(target)
-                }}
-                onContext={lesson.context}
-                onDelete={lesson.removeSelected}
-                onMove={lesson.move}
-                onNote={lesson.setNote}
-                onRename={lesson.rename}
-                onNew={lessonFiles.newLesson}
-                onOpen={lessonFiles.open}
-                onSave={() => void lessonFiles.save()}
-                onSaveAs={() => void lessonFiles.saveAs()}
-                onExport={() => setLessonExportOpen(true)}
-                onAnswer={lessonFiles.answer}
-              />
-            ) : (
-              <RecentList
-                items={recent}
-                selected={recentSelected}
-                onClick={clickList}
-                onContext={contextList}
-                onDelete={() => void deleteFromList()}
-                onClear={() => void clearRecent()}
-              />
-            )}
-          </Section>
-        </SidePanel>
-
-        {folded.find ? (
-          <div className="col-edge col-edge--off" />
-        ) : (
-          <ColumnHandle
-            column="find"
-            label="Find"
-            width={shown.find}
-            min={MIN_SIDE}
-            max={sideMax(shown.study)}
-            onDrag={w => setDraggedWidths({ ...widths, find: w })}
-            onSet={w => setColumn('find', w)}
-            onDragEnd={() => setDraggedWidths(null)}
-          />
-        )}
-
-        <ReadingPane
-          chapter={reading.chapter}
-          group={reading.group}
-          view={prefs.view}
-          passages={selection.passages}
-          selected={selection.groups}
-          text={prefs.text}
-          theme={prefs.theme}
-          target={reading.target}
-          error={reading.error ?? selection.error}
-          notice={saveNotice}
-          scrollerRef={paneRef}
-          onView={view => {
-            byHand()
-            updatePrefs({ view })
-          }}
-          onChapter={readChapter}
-          onPassage={goToPassage}
-          onRemove={i => {
-            byHand()
-            selection.remove(i)
-          }}
-          onVerseNumber={(verse, mods) => {
-            setCrossRefVerse(verse)
-            picked(selection.pick(verse, mods))
-          }}
-          words={words}
-          onWords={setWords}
-          onHighlight={c => void highlight(c)}
-          onRemoveHighlight={() => void removeHighlight()}
-          strongsEnabled={strongsAvailable}
-          strongsMark={strongsMark}
-          onLookup={p => void lookupWord(p)}
-          onSaveList={saveList}
-          onSaveText={saveText}
-          onPrint={() => void print()}
-          onAddRecent={() => void addShownToRecent()}
-          canAddToLesson={canAddToLesson}
-          onAddToLesson={addToLesson}
-          lessonStrip={lessonStrip}
-          onClear={clear}
-          mapTitle={mapTab.entry?.title ?? null}
-          front={mapTab.front}
-          onFront={mapTab.setFront}
-          onCloseMap={mapTab.close}
-          map={
-            mapTab.entry && <MapViewer key={mapTab.entry.id} map={mapTab.entry} view={mapTab.view} onView={mapTab.setView} />
-          }
-          audio={
-            audioState && (
-              <AudioBar chapter={audioChapter} player={player} speed={audioPrefs.speed} onSpeed={stepSpeed} onSettings={openAudioSettings} />
-            )
-          }
-        />
-
-        {folded.study ? (
-          <div className="col-edge col-edge--off" />
-        ) : (
-          <ColumnHandle
-            column="study"
-            label="Study"
-            width={shown.study}
-            min={MIN_SIDE}
-            max={sideMax(shown.find)}
-            onDrag={w => setDraggedWidths({ ...widths, study: w })}
-            onSet={w => setColumn('study', w)}
-            onDragEnd={() => setDraggedWidths(null)}
-          />
-        )}
-
-        <SidePanel
-          side="right"
-          label="Study"
-          className="panel--side"
-          collapsed={folded.study}
-          onToggle={() => fold('study', !folded.study)}
-        >
-          {presenting.presenting && styles && (
-            <Section title="Display" className="section--display" folded={folded.display} onFold={f => fold('display', f)}>
-              <PreviewPanel
-                groups={presenting.shown.groups}
-                strongs={presenting.shown.strongs}
-                map={presenting.shown.map}
-                styles={styles}
-                blank={presenting.blank}
-                info={info}
-                scrollTop={scrollTop}
-                onScroll={cmd => api().scroll(cmd)}
-              />
-            </Section>
           )}
-          {maps && maps.length > 0 && (
-            <Section title="Maps" folded={folded.maps} onFold={f => fold('maps', f)}>
-              <MapsPanel
-                maps={maps}
-                chapter={prefs.view === 'chapter' ? reading.chapter : null}
-                presenting={presenting.presenting}
-                onOpen={mapTab.open}
-                onShow={showMapNow}
-              />
-            </Section>
-          )}
-          <Section title="Strong's" folded={folded.strongs} onFold={f => fold('strongs', f)}>
-            <StrongsPanel
-              state={strongs}
-              onLink={id => void followStrongsLink(id)}
-              onBack={() => setStrongs(goBack)}
-              onDisplay={strongsOnDisplay}
-              onToggleDisplay={toggleStrongsOnDisplay}
-            />
-          </Section>
-          <Section title="Cross-references" folded={folded.crossrefs} onFold={f => fold('crossrefs', f)}>
-            <CrossRefsPanel
-              key={crossRefVerse ? `${crossRefVerse.bookId}.${crossRefVerse.chapter}.${crossRefVerse.verse}` : 'none'}
-              verse={crossRefVerse}
-              view={crossRefs}
-              showAdd={prefs.clicks.crossRef === 'show'}
-              onOpen={clickCrossRef}
-              onAdd={addCrossRef}
-            />
-          </Section>
-          <Section title="Commentary" className="section--commentary" folded={folded.commentary} onFold={f => fold('commentary', f)}>
-            <CommentaryPanel
-              verse={crossRefVerse}
-              work={prefs.commentary}
-              onWork={work => updatePrefs({ commentary: work })}
-              view={commentary}
+          {!presenting.presenting && (
+            <button
+              type="button"
+              className="btn btn--primary"
+              title="Show the selected verses, or the open map, on the display"
+              onClick={presenting.start}
             >
-              <LinkButtons links={links} chapter={linkChapter} onOpen={id => api().openLink(id, linkChapter)} />
-            </CommentaryPanel>
-          </Section>
-        </SidePanel>
-      </div>
+              Present ▶
+            </button>
+          )}
+        </div>
+        {presenting.presenting && (
+          <PresentBar
+            presenting={presenting}
+            onScroll={cmd => api().scroll(cmd)}
+            onScale={dir => styles && updateStyles({ ...styles, scale: stepScale(styles.scale, dir) })}
+          />
+        )}
+        {presenting.presenting && !info.secondMonitor && info.chosenMonitorId === null && (
+          <div className="banner">No second monitor detected — the display is showing in a window on this screen.</div>
+        )}
 
-      {styleOpen && styles && (
-        <TextStyleDialog
-          fonts={fonts}
-          text={prefs.text}
-          onText={text => updatePrefs({ text })}
-          styles={styles}
-          onStyles={updateStyles}
-          monitors={info.monitors}
-          chosenMonitorId={info.chosenMonitorId}
-          onMonitor={chooseMonitor}
-          onClose={() => setStyleOpen(false)}
-        />
-      )}
-      {audioOpen && audioState && (
-        <AudioSettings
-          state={audioState}
-          onPrefs={patch => void api().setAudioPrefs(patch).then(setAudioState)}
-          onChooseFolder={kind => void api().chooseAudioFolder(kind).then(setAudioState)}
-          onDownload={() => void api().startLibrivoxDownload()}
-          onCancel={() => void api().cancelLibrivoxDownload()}
-          onClose={() => setAudioOpen(false)}
-        />
-      )}
-      {exportOpen && index && (
-        <ExportPanel
-          index={index}
-          strongsAvailable={strongsAvailable}
-          onExport={request => api().exportBible(request)}
-          onCancel={() => void api().cancelExport()}
-          onProgress={subscribeExportProgress}
-          onClose={() => setExportOpen(false)}
-        />
-      )}
-      {lessonExportOpen && lesson.kept && (
-        <LessonExportDialog
-          problemCount={lessonProblems.filter(Boolean).length}
-          prefs={lessonExportPrefs}
-          onPrefs={setLessonExportPrefs}
-          onExport={prefs => api().exportLesson({ lesson: withCatalogTitles(lesson.kept!.lesson, maps ?? []), ...prefs })}
-          onClose={() => setLessonExportOpen(false)}
-        />
-      )}
-      {settingsOpen && (
-        <SettingsDialog
-          clicks={prefs.clicks}
-          autoContinue={audioPrefs.autoContinue}
-          lessonKeys={savedPrefs?.lessonKeys ?? true}
-          onClicks={clicks => updatePrefs({ clicks })}
-          onAutoContinue={on => void api().setAudioPrefs({ autoContinue: on }).then(setAudioState)}
-          onLessonKeys={on => updatePrefs({ lessonKeys: on })}
-          onClose={closeSettings}
-          links={links}
-          onLinks={saveLinks}
-          onTryLink={id => api().openLink(id, SAMPLE_CHAPTER)}
-        />
-      )}
-      {helpOpen && <HelpPanel version={__APP_VERSION__} videos={videos} onClose={() => setHelpOpen(false)} />}
-    </div>
+        <div
+          ref={columnsRef}
+          className={`columns${folded.find ? ' columns--find-folded' : ''}${folded.study ? ' columns--study-folded' : ''}`}
+          style={{ gridTemplateColumns: columnTemplate(shown) }}
+        >
+          <SidePanel
+            side="left"
+            label="Find"
+            className="panel--side"
+            collapsed={folded.find}
+            onToggle={() => fold('find', !folded.find)}
+          >
+            <Section title="Browse" folded={folded.browse} onFold={f => fold('browse', f)} popout={popout('browse')}>
+              {sectionBody.browse}
+            </Section>
+            <Section title="Search" folded={folded.search} onFold={f => fold('search', f)} popout={popout('search')}>
+              {sectionBody.search}
+            </Section>
+            <Section title="Lists" folded={folded.lists} onFold={f => fold('lists', f)} popout={popout('lists')}>
+              {sectionBody.lists}
+            </Section>
+          </SidePanel>
+
+          {folded.find ? (
+            <div className="col-edge col-edge--off" />
+          ) : (
+            <ColumnHandle
+              column="find"
+              label="Find"
+              width={shown.find}
+              min={MIN_SIDE}
+              max={sideMax(shown.study)}
+              onDrag={w => setDraggedWidths({ ...widths, find: w })}
+              onSet={w => setColumn('find', w)}
+              onDragEnd={() => setDraggedWidths(null)}
+            />
+          )}
+
+          <ReadingPane
+            chapter={reading.chapter}
+            group={reading.group}
+            view={prefs.view}
+            passages={selection.passages}
+            selected={selection.groups}
+            text={prefs.text}
+            theme={prefs.theme}
+            target={reading.target}
+            error={reading.error ?? selection.error}
+            notice={saveNotice}
+            scrollerRef={paneRef}
+            onView={view => {
+              byHand()
+              updatePrefs({ view })
+            }}
+            onChapter={readChapter}
+            onPassage={goToPassage}
+            onRemove={i => {
+              byHand()
+              selection.remove(i)
+            }}
+            onVerseNumber={(verse, mods) => {
+              setCrossRefVerse(verse)
+              picked(selection.pick(verse, mods))
+            }}
+            words={words}
+            onWords={setWords}
+            onHighlight={c => void highlight(c)}
+            onRemoveHighlight={() => void removeHighlight()}
+            strongsEnabled={strongsAvailable}
+            strongsMark={strongsMark}
+            onLookup={p => void lookupWord(p)}
+            onSaveList={saveList}
+            onSaveText={saveText}
+            onPrint={() => void print()}
+            onAddRecent={() => void addShownToRecent()}
+            canAddToLesson={canAddToLesson}
+            onAddToLesson={addToLesson}
+            lessonStrip={lessonStrip}
+            onClear={clear}
+            mapTitle={mapTab.entry?.title ?? null}
+            front={mapTab.front}
+            onFront={mapTab.setFront}
+            onCloseMap={mapTab.close}
+            map={
+              mapTab.entry && <MapViewer key={mapTab.entry.id} map={mapTab.entry} view={mapTab.view} onView={mapTab.setView} />
+            }
+            audio={
+              audioState && (
+                <AudioBar chapter={audioChapter} player={player} speed={audioPrefs.speed} onSpeed={stepSpeed} onSettings={openAudioSettings} />
+              )
+            }
+          />
+
+          {folded.study ? (
+            <div className="col-edge col-edge--off" />
+          ) : (
+            <ColumnHandle
+              column="study"
+              label="Study"
+              width={shown.study}
+              min={MIN_SIDE}
+              max={sideMax(shown.find)}
+              onDrag={w => setDraggedWidths({ ...widths, study: w })}
+              onSet={w => setColumn('study', w)}
+              onDragEnd={() => setDraggedWidths(null)}
+            />
+          )}
+
+          <SidePanel
+            side="right"
+            label="Study"
+            className="panel--side"
+            collapsed={folded.study}
+            onToggle={() => fold('study', !folded.study)}
+          >
+            {sectionBody.display && (
+              <Section
+                title="Display"
+                className="section--display"
+                folded={folded.display}
+                onFold={f => fold('display', f)}
+                popout={popout('display')}
+              >
+                {sectionBody.display}
+              </Section>
+            )}
+            {sectionBody.maps && (
+              <Section title="Maps" folded={folded.maps} onFold={f => fold('maps', f)} popout={popout('maps')}>
+                {sectionBody.maps}
+              </Section>
+            )}
+            <Section title="Strong's" folded={folded.strongs} onFold={f => fold('strongs', f)} popout={popout('strongs')}>
+              {sectionBody.strongs}
+            </Section>
+            <Section
+              title="Cross-references"
+              folded={folded.crossrefs}
+              onFold={f => fold('crossrefs', f)}
+              popout={popout('crossrefs')}
+            >
+              {sectionBody.crossrefs}
+            </Section>
+            <Section
+              title="Commentary"
+              className="section--commentary"
+              folded={folded.commentary}
+              onFold={f => fold('commentary', f)}
+              popout={popout('commentary')}
+            >
+              {sectionBody.commentary}
+            </Section>
+          </SidePanel>
+        </div>
+
+        {styleOpen && styles && (
+          <TextStyleDialog
+            fonts={fonts}
+            text={prefs.text}
+            onText={text => updatePrefs({ text })}
+            styles={styles}
+            onStyles={updateStyles}
+            monitors={info.monitors}
+            chosenMonitorId={info.chosenMonitorId}
+            onMonitor={chooseMonitor}
+            onClose={() => setStyleOpen(false)}
+          />
+        )}
+        {audioOpen && audioState && (
+          <AudioSettings
+            state={audioState}
+            onPrefs={patch => void api().setAudioPrefs(patch).then(setAudioState)}
+            onChooseFolder={kind => void api().chooseAudioFolder(kind).then(setAudioState)}
+            onDownload={() => void api().startLibrivoxDownload()}
+            onCancel={() => void api().cancelLibrivoxDownload()}
+            onClose={() => setAudioOpen(false)}
+          />
+        )}
+        {exportOpen && index && (
+          <ExportPanel
+            index={index}
+            strongsAvailable={strongsAvailable}
+            onExport={request => api().exportBible(request)}
+            onCancel={() => void api().cancelExport()}
+            onProgress={subscribeExportProgress}
+            onClose={() => setExportOpen(false)}
+          />
+        )}
+        {lessonExportOpen && lesson.kept && (
+          <LessonExportDialog
+            problemCount={lessonProblems.filter(Boolean).length}
+            prefs={lessonExportPrefs}
+            onPrefs={setLessonExportPrefs}
+            onExport={prefs => api().exportLesson({ lesson: withCatalogTitles(lesson.kept!.lesson, maps ?? []), ...prefs })}
+            onClose={() => setLessonExportOpen(false)}
+          />
+        )}
+        {settingsOpen && (
+          <SettingsDialog
+            clicks={prefs.clicks}
+            autoContinue={audioPrefs.autoContinue}
+            lessonKeys={savedPrefs?.lessonKeys ?? true}
+            onClicks={clicks => updatePrefs({ clicks })}
+            onAutoContinue={on => void api().setAudioPrefs({ autoContinue: on }).then(setAudioState)}
+            onLessonKeys={on => updatePrefs({ lessonKeys: on })}
+            onClose={closeSettings}
+            links={links}
+            onLinks={saveLinks}
+            onTryLink={id => api().openLink(id, SAMPLE_CHAPTER)}
+          />
+        )}
+        {helpOpen && <HelpPanel version={__APP_VERSION__} videos={videos} onClose={() => setHelpOpen(false)} />}
+        {POPOUT_PANELS.filter(p => popouts.out[p] && sectionBody[p] !== null).map(p => (
+          <PopoutWindow key={p} panel={p} onClosed={() => popout(p).onBringBack()} onFailed={() => popouts.failedToOpen(p)}>
+            <section className={`section section--open ${SECTION_CLASS[p] ?? ''}`} aria-label={POPOUT_TITLES[p]}>
+              <div className="section__body">{sectionBody[p]}</div>
+            </section>
+          </PopoutWindow>
+        ))}
+      </div>
+    </PopoutHostContext.Provider>
   )
 }
