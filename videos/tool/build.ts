@@ -55,7 +55,7 @@ export function buildVideo(info: VideoInfo, script: VideoScript, o: { recordings
   const tvInset = (scene: SceneLog) => {
     if (!scene.tv) return null
     const from = displayFrom(scene, log.display)
-    if (!displayFile || !displayCrop) throw new Error(`Scene ${scene.id} shows the TV, but there is no display recording.`)
+    if (!displayFile || !displayCrop) throw new Error(`Scene ${scene.id} shows the monitor or projector, but there is no display recording.`)
     return { file: displayFile, from, crop: displayCrop }
   }
   for (const [i, scene] of log.scenes.entries()) {

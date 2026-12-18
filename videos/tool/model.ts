@@ -31,7 +31,7 @@ export interface Director {
 export interface Scene {
   /** The exact words the user records for this scene. */
   narration: string
-  /** Show the "On the TV" inset during this scene. */
+  /** Show the "On the monitor or projector" inset during this scene. */
   tv?: boolean
   /** What happens on screen; runs from the start of the scene. */
   run?(d: Director): Promise<void>

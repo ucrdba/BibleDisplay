@@ -4,7 +4,7 @@ import { concatList, displayFrom, fadePlan, sceneArgs, titleArgs } from '../../v
 const crop = { x: 7, y: 31, width: 1920, height: 1080 }
 
 describe('assembling scenes', () => {
-  it('fades the TV inset in and out only where it starts and stops', () => {
+  it('fades the monitor inset in and out only where it starts and stops', () => {
     expect(fadePlan([false, true, true, false, true])).toEqual([
       { in: false, out: false },
       { in: true, out: false },
@@ -25,7 +25,7 @@ describe('assembling scenes', () => {
     expect(() => displayFrom(scene, null)).toThrow(/13-04/)
   })
 
-  it('builds a silent scene without the TV: 30 fps, cut, crop, scale, hold the last frame, silence', () => {
+  it('builds a silent scene without the monitor inset: 30 fps, cut, crop, scale, hold the last frame, silence', () => {
     const args = sceneArgs({
       study: { file: 's.webm', from: 1.5, crop },
       display: null,
@@ -52,7 +52,7 @@ describe('assembling scenes', () => {
     expect(s).not.toContain('overlay')
   })
 
-  it('adds the TV inset with its label and fades, and the scene\'s audio', () => {
+  it('adds the monitor inset with its label and fades, and the scene\'s audio', () => {
     const s = sceneArgs({
       study: { file: 's.webm', from: 10, crop },
       display: { file: 'd.webm', from: 4, crop },

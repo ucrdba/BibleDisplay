@@ -16,7 +16,7 @@ export const VIDEOS: VideoInfo[] = [
   { number: 3, slug: 'searching', title: 'Searching words and phrases', target: '2 min', topics: ['search', 'regex'] },
   { number: 4, slug: 'browsing', title: 'Browsing books and chapters', target: '1½ min', topics: ['browse'] },
   { number: 5, slug: 'reading', title: 'Reading', target: '2 min', topics: ['reading', 'style', 'strongs'] },
-  { number: 6, slug: 'presenting', title: 'Presenting on the TV', target: '2½ min', topics: ['presenting'] },
+  { number: 6, slug: 'presenting', title: 'Presenting on a monitor or projector', target: '2½ min', topics: ['presenting'] },
   { number: 7, slug: 'maps', title: 'Bible maps', target: '2 min', topics: ['maps'] },
   { number: 8, slug: 'audio', title: 'Chapter audio', target: '1½ min', topics: ['audio'] },
   { number: 9, slug: 'cross-references', title: 'Cross-references', target: '1½ min', topics: ['crossrefs'] },

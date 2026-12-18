@@ -29,11 +29,11 @@ export const lessonsTeach: VideoScript = {
       },
     },
     {
-      narration: 'The strip above the text shows where you are, step one of four, and your note for this step. Only you see it. It never goes to the TV.',
+      narration: 'The strip above the text shows where you are, step one of four, and your note for this step. Only you see it. It never goes to the monitor or projector.',
       run: async d => d.point(strip(d)),
     },
     {
-      narration: 'Now click Present. The TV shows the step you are on.',
+      narration: 'Now click Present. The monitor or projector shows the step you are on.',
       tv: true,
       run: async d => {
         await d.click('Present ▶')
@@ -41,7 +41,7 @@ export const lessonsTeach: VideoScript = {
       },
     },
     {
-      narration: 'Press N for the next step. The TV changes with you.',
+      narration: 'Press N for the next step. The monitor or projector changes with you.',
       tv: true,
       run: async d => {
         await d.press('n')
@@ -49,7 +49,7 @@ export const lessonsTeach: VideoScript = {
       },
     },
     {
-      narration: 'A map step opens the map, here Palestine in the time of Christ, and shows it on the TV too.',
+      narration: 'A map step opens the map, here Palestine in the time of Christ, and shows it on the monitor or projector too.',
       tv: true,
       run: async d => {
         await d.press('n')
@@ -70,7 +70,7 @@ export const lessonsTeach: VideoScript = {
       },
     },
     {
-      narration: 'Press B to blank the TV while you talk, and B again to bring it back.',
+      narration: 'Press B to blank the monitor or projector while you talk, and B again to bring it back.',
       tv: true,
       run: async d => {
         await d.press('b')

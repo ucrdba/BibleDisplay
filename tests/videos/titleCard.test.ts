@@ -14,9 +14,9 @@ describe('title card and label', () => {
     expect(svg).toContain(`data:image/png;base64,${Buffer.from('PNG').toString('base64')}`)
   })
 
-  it('draws the "On the TV" label at the inset\'s width', () => {
+  it('draws the "On the monitor or projector" label at the inset\'s width', () => {
     const svg = labelSvg()
     expect(svg).toContain('width="480" height="36"')
-    expect(svg).toContain('On the TV')
+    expect(svg).toContain('On the monitor or projector')
   })
 })

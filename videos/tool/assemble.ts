@@ -2,7 +2,7 @@ import type { Rect } from './layout'
 import type { SceneLog, WindowLog } from './model'
 
 export const OUT = { width: 1920, height: 1080, fps: 30 }
-/** The "On the TV" inset: 480×270 including a 2 px border, a 36 px label above it, 40 px from the frame's edges. */
+/** The "On the monitor or projector" inset: 480×270 including a 2 px border, a 36 px label above it, 40 px from the frame's edges. */
 export const INSET = { width: 480, height: 270, border: 2, label: 36, margin: 40 }
 export const TITLE_SECONDS = 2
 export const FADE_SECONDS = 0.4
@@ -37,7 +37,7 @@ export function fadePlan(tv: boolean[]): Fade[] {
  */
 export function displayFrom(scene: SceneLog, display: WindowLog | null): number {
   if (!display || display.t0 >= scene.end || (display.stoppedAt !== null && scene.end > display.stoppedAt)) {
-    throw new Error(`Scene ${scene.id} shows the TV, but the display window was not being recorded for all of it.`)
+    throw new Error(`Scene ${scene.id} shows the monitor or projector, but the display window was not being recorded for all of it.`)
   }
   return (scene.start - display.t0) / 1000
 }
@@ -53,7 +53,7 @@ export interface SceneJob {
   pad: number
   /** The trimmed WAV, or null for silence. */
   audio: string | null
-  /** The "On the TV" label picture. */
+  /** The "On the monitor or projector" label picture. */
   label: string
   out: string
 }

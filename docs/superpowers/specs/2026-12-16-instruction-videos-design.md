@@ -20,7 +20,7 @@ In:
 - A voice-over document for recording.
 - Playing the videos inside the app, from Help, bundled with the installer.
 
-Out (for now): music; uploading to YouTube or Drive; translations; camera footage of a real clicker or TV;
+Out (for now): music; uploading to YouTube or Drive; translations; camera footage of a real clicker, monitor or projector;
 recording the user's own data.
 
 Audience: mostly teachers preparing and teaching a class; volunteers running the screen in a service. The overview
@@ -36,8 +36,8 @@ and most videos follow a teacher; video 6 (presenting) also speaks to volunteers
 | 03 | Searching words and phrases (including advanced search help) | 2 min |
 | 04 | Browsing books and chapters (including Shift+click ranges) | 1½ min |
 | 05 | Reading: chapter and passage views, text style, Strong's | 2 min |
-| 06 | Presenting on the TV: Present, Follow, Blank, text size | 2½ min |
-| 07 | Bible maps: open, zoom, show on the TV | 2 min |
+| 06 | Presenting on a monitor or projector: Present, Follow, Blank, text size | 2½ min |
+| 07 | Bible maps: open, zoom, show on the monitor or projector | 2 min |
 | 08 | Chapter audio: download and play | 1½ min |
 | 09 | Cross-references | 1½ min |
 | 10 | Highlights | 1 min |
@@ -56,7 +56,7 @@ About 30 minutes in all. File names use the number and a short slug, e.g. `11-le
   - `narration`: the exact words the user reads;
   - `actions`: what the app does in the scene (click a named button, type text, press a key, open a map, step a
     lesson…), written with the director's helpers (section 5);
-  - `tv`: whether the "On the TV" inset shows in this scene.
+  - `tv`: whether the "On the monitor or projector" inset shows in this scene.
 - The scripts also produce `videos/voiceover.md`: every video and scene with its narration, the audio file name to
   save (`11-03.wav`) and a target length. The user records from this document.
 - Audio: one file per scene in `videos/audio/`, WAV or MP3, named `<video>-<scene>.wav|mp3` (two-digit numbers). A
@@ -99,7 +99,7 @@ About 30 minutes in all. File names use the number and a short slug, e.g. `11-le
   not bundled with the app.
 - For each video:
   1. cut the study-window recording into scenes from the logged times;
-  2. where a scene has `tv`, add the "On the TV" inset: the display recording scaled to about a quarter of the
+  2. where a scene has `tv`, add the "On the monitor or projector" inset: the display recording scaled to about a quarter of the
      frame width, bottom right, thin border, small label, fading in and out;
   3. lay each scene's audio under it (silence when missing);
   4. make captions from the narration, timed from the real audio lengths: WebVTT (for the in-app player) and SRT,

@@ -8,7 +8,7 @@ pointer) and play them offline from Help inside the app.
 **Architecture:** A recording tool in `videos/tool/` launches the built app with Playwright's `_electron`, seeds a demo
 settings folder, and runs one script per video (`videos/scripts/`). A hidden recorder window inside the running app captures
 the study window and the display window with Electron's window capture (getUserMedia on `BrowserWindow.getMediaSourceId()`,
-recorded with MediaRecorder). An assembly step drives ffmpeg to cut scenes, add the "On the TV" inset, lay the user's
+recorded with MediaRecorder). An assembly step drives ffmpeg to cut scenes, add the "On the monitor or projector" inset, lay the user's
 recorded voice under each scene, and write finished MP4s, per-scene clips and captions. The app serves the bundled videos
 over a private `app-video:` scheme and plays them in a player over the Help panel.
 
@@ -38,12 +38,13 @@ entries (the repo's existing pattern for scripts).
 - Commands: `npm test` (Vitest, all must pass), `npm run typecheck` (must be clean), `npm run e2e` (must still pass).
 - Frame: 1920×1080, 30 fps. Captured windows: the study window's content is exactly 1920×1080; the display window's content
   is 1920×1080, as an ordinary window, never full screen.
+- The second screen is called "the monitor or projector" in narration, labels and titles, never "the TV" (user, 2026-12-17).
 - Words-per-minute estimate: 150 words a minute, minimum 2 s per scene.
 - Silence trimming: leading and trailing silence longer than 0.5 s is cut down to 0.5 s.
 - Audio files: `videos/audio/<NN>-<SS>.wav` or `.mp3` (two-digit video and scene numbers), one per scene.
 - Title card: 2 seconds, the video's name and the Bible Display logo; no music.
-- "On the TV" inset: the display recording scaled to a quarter of the frame width (480×270 including a 2 px white border),
-  bottom right, 40 px from the edges, with a small "On the TV" label above it; fades in and out (0.4 s).
+- "On the monitor or projector" inset: the display recording scaled to a quarter of the frame width (480×270 including a 2 px white border),
+  bottom right, 40 px from the edges, with a small "On the monitor or projector" label above it; fades in and out (0.4 s).
 - Captions: WebVTT and SRT, separate files, never burned in; on by default in the in-app player.
 - Encoding: H.264, tuned for sharp text (`-crf 20 -tune animation -preset slow`), AAC audio. Size warning when all
   finished videos together pass 400 MB.
@@ -289,7 +290,7 @@ export const VIDEOS: VideoInfo[] = [
   { number: 3, slug: 'searching', title: 'Searching words and phrases', target: '2 min', topics: ['search', 'regex'] },
   { number: 4, slug: 'browsing', title: 'Browsing books and chapters', target: '1½ min', topics: ['browse'] },
   { number: 5, slug: 'reading', title: 'Reading', target: '2 min', topics: ['reading', 'style', 'strongs'] },
-  { number: 6, slug: 'presenting', title: 'Presenting on the TV', target: '2½ min', topics: ['presenting'] },
+  { number: 6, slug: 'presenting', title: 'Presenting on a monitor or projector', target: '2½ min', topics: ['presenting'] },
   { number: 7, slug: 'maps', title: 'Bible maps', target: '2 min', topics: ['maps'] },
   { number: 8, slug: 'audio', title: 'Chapter audio', target: '1½ min', topics: ['audio'] },
   { number: 9, slug: 'cross-references', title: 'Cross-references', target: '1½ min', topics: ['crossrefs'] },
@@ -349,7 +350,7 @@ export interface Director {
 export interface Scene {
   /** The exact words the user records for this scene. */
   narration: string
-  /** Show the "On the TV" inset during this scene. */
+  /** Show the "On the monitor or projector" inset during this scene. */
   tv?: boolean
   /** What happens on screen; runs from the start of the scene. */
   run?(d: Director): Promise<void>
@@ -2571,7 +2572,7 @@ const CHECK_SCRIPT: VideoScript = {
       run: async d => d.type(d.page.getByPlaceholder('e.g. jn 3:16, mk 3:1-3, ps 23'), 'ps 23', { enter: true }),
     },
     {
-      narration: 'Click Present, and the TV shows the passage.',
+      narration: 'Click Present, and the monitor or projector shows the passage.',
       tv: true,
       run: async d => {
         await d.click('Present ▶')
@@ -2649,7 +2650,7 @@ import { concatList, displayFrom, fadePlan, sceneArgs, titleArgs } from '../../v
 const crop = { x: 7, y: 31, width: 1920, height: 1080 }
 
 describe('assembling scenes', () => {
-  it('fades the TV inset in and out only where it starts and stops', () => {
+  it('fades the monitor inset in and out only where it starts and stops', () => {
     expect(fadePlan([false, true, true, false, true])).toEqual([
       { in: false, out: false },
       { in: true, out: false },
@@ -2668,7 +2669,7 @@ describe('assembling scenes', () => {
     expect(() => displayFrom(scene, null)).toThrow(/13-04/)
   })
 
-  it('builds a silent scene without the TV: crop, scale, hold the last frame, silence', () => {
+  it('builds a silent scene without the monitor or projector: crop, scale, hold the last frame, silence', () => {
     const args = sceneArgs({
       study: { file: 's.webm', from: 1.5, crop },
       display: null,
@@ -2690,7 +2691,7 @@ describe('assembling scenes', () => {
     expect(s).not.toContain('overlay')
   })
 
-  it('adds the TV inset with its label and fades, and the scene\'s audio', () => {
+  it('adds the monitor inset with its label and fades, and the scene\'s audio', () => {
     const s = sceneArgs({
       study: { file: 's.webm', from: 10, crop },
       display: { file: 'd.webm', from: 4, crop },
@@ -2744,10 +2745,10 @@ describe('title card and label', () => {
     expect(svg).toContain(`data:image/png;base64,${Buffer.from('PNG').toString('base64')}`)
   })
 
-  it('draws the "On the TV" label at the inset\'s width', () => {
+  it('draws the "On the monitor or projector" label at the inset\'s width', () => {
     const svg = labelSvg()
     expect(svg).toContain('width="480" height="36"')
-    expect(svg).toContain('On the TV')
+    expect(svg).toContain('On the monitor or projector')
   })
 })
 ```
@@ -2761,7 +2762,7 @@ import type { Rect } from './layout'
 import type { SceneLog, WindowLog } from './model'
 
 export const OUT = { width: 1920, height: 1080, fps: 30 }
-/** The "On the TV" inset: 480×270 including a 2 px border, a 36 px label above it, 40 px from the frame's edges. */
+/** The "On the monitor or projector" inset: 480×270 including a 2 px border, a 36 px label above it, 40 px from the frame's edges. */
 export const INSET = { width: 480, height: 270, border: 2, label: 36, margin: 40 }
 export const TITLE_SECONDS = 2
 export const FADE_SECONDS = 0.4
@@ -2784,7 +2785,7 @@ export function fadePlan(tv: boolean[]): Fade[] {
 /** Where the scene starts in the display recording, in seconds; throws when the display was not recorded for all of it. */
 export function displayFrom(scene: SceneLog, display: WindowLog | null): number {
   if (!display || scene.start < display.t0 || (display.stoppedAt !== null && scene.end > display.stoppedAt)) {
-    throw new Error(`Scene ${scene.id} shows the TV, but the display window was not being recorded for all of it.`)
+    throw new Error(`Scene ${scene.id} shows the monitor or projector, but the display window was not being recorded for all of it.`)
   }
   return (scene.start - display.t0) / 1000
 }
@@ -2799,7 +2800,7 @@ export interface SceneJob {
   pad: number
   /** The trimmed WAV, or null for silence. */
   audio: string | null
-  /** The "On the TV" label picture. */
+  /** The "On the monitor or projector" label picture. */
   label: string
   out: string
 }
@@ -2888,8 +2889,8 @@ export function titleSvg(title: string, logoPng: Buffer): string {
 </svg>`
 }
 
-/** The small label above the "On the TV" inset. */
-export function labelSvg(text = 'On the TV'): string {
+/** The small label above the "On the monitor or projector" inset. */
+export function labelSvg(text = 'On the monitor or projector'): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="36" viewBox="0 0 480 36">
   <rect x="0" y="4" width="150" height="32" rx="6" fill="#000000" fill-opacity="0.75"/>
   <text x="75" y="27" text-anchor="middle" font-family="Segoe UI" font-weight="600" font-size="20" fill="#ffffff">${escapeXml(text)}</text>
@@ -3072,7 +3073,7 @@ const built = buildVideo(CHECK_INFO, CHECK_SCRIPT, { recordings: dir2, out: outD
 const final = probeVideo(join(outDir, '99-check.mp4'))
 if (final.width !== 1920 || final.height !== 1080 || !final.hasAudio) throw new Error(`The check video is ${final.width}×${final.height}, audio: ${final.hasAudio}`)
 if (Math.abs(final.seconds - built.entry.seconds) > 0.3) throw new Error(`The check video is ${final.seconds} s; expected ${built.entry.seconds} s`)
-console.log(`Build check passed: ${join(outDir, '99-check.mp4')} (${final.seconds.toFixed(1)} s). Watch it: title card, then two scenes, the TV inset in the second.`)
+console.log(`Build check passed: ${join(outDir, '99-check.mp4')} (${final.seconds.toFixed(1)} s). Watch it: title card, then two scenes, the monitor inset in the second.`)
 ```
 
 (`buildVideo`'s `ROOT/videos/audio` has no `99-*` files, so the check video is silent, with captions.)
@@ -3082,7 +3083,7 @@ console.log(`Build check passed: ${join(outDir, '99-check.mp4')} (${final.second
 Run: `npm run videos:check` — Expected: all three parts pass. Extract frames from
 `videos/recordings/check-out/99-check.mp4` at 1 s (title card), 4 s (scene 1) and near the end (scene 2 with the inset:
 `ffmpeg -sseof -1 -i … -frames:v 1 …`) and Read them: the title card shows the logo and "Recording check"; scene 2 shows
-the "On the TV" inset bottom right with Psalm 23 in it. Read `99-check.vtt`: two cues per scene line up after 2 s.
+the "On the monitor or projector" inset bottom right with Psalm 23 in it. Read `99-check.vtt`: two cues per scene line up after 2 s.
 
 - [ ] **Step 7: Update `videos/README.md` with the outputs, run all tests and typecheck**
 
@@ -3093,7 +3094,7 @@ Run: `npm test`, `npm run typecheck` — Expected: all pass.
 
 ```bash
 git add videos/tool/assemble.ts videos/tool/titleCard.ts videos/tool/build.ts videos/tool/cli-build.ts videos/tool/check.ts videos/README.md package.json tests/videos/assemble.test.ts tests/videos/titleCard.test.ts
-git commit -m "feat(videos): assemble scene clips, the TV inset, captions and finished videos"
+git commit -m "feat(videos): assemble scene clips, the monitor inset, captions and finished videos"
 ```
 
 ---
@@ -3144,11 +3145,11 @@ export const lessonsTeach: VideoScript = {
       },
     },
     {
-      narration: 'The strip above the text shows where you are, step one of four, and your note for this step. Only you see it. It never goes to the TV.',
+      narration: 'The strip above the text shows where you are, step one of four, and your note for this step. Only you see it. It never goes to the monitor or projector.',
       run: async d => d.point(strip(d)),
     },
     {
-      narration: 'Now click Present. The TV shows the step you are on.',
+      narration: 'Now click Present. The monitor or projector shows the step you are on.',
       tv: true,
       run: async d => {
         await d.click('Present ▶')
@@ -3156,7 +3157,7 @@ export const lessonsTeach: VideoScript = {
       },
     },
     {
-      narration: 'Press N for the next step. The TV changes with you.',
+      narration: 'Press N for the next step. The monitor or projector changes with you.',
       tv: true,
       run: async d => {
         await d.press('n')
@@ -3164,7 +3165,7 @@ export const lessonsTeach: VideoScript = {
       },
     },
     {
-      narration: 'A map step opens the map, here Palestine in the time of Christ, and shows it on the TV too.',
+      narration: 'A map step opens the map, here Palestine in the time of Christ, and shows it on the monitor or projector too.',
       tv: true,
       run: async d => {
         await d.press('n')
@@ -3185,7 +3186,7 @@ export const lessonsTeach: VideoScript = {
       },
     },
     {
-      narration: 'Press B to blank the TV while you talk, and B again to bring it back.',
+      narration: 'Press B to blank the monitor or projector while you talk, and B again to bring it back.',
       tv: true,
       run: async d => {
         await d.press('b')
@@ -3235,7 +3236,7 @@ that scene, then record again).
 - Extract one frame per scene (the log in `videos/recordings/13-lessons-teach/log.json` gives scene times; or step through
   `videos/out/scenes/13/13-0N.mp4` with `-sseof -0.5`) and Read them: the pointer is visible at each action, the note strip
   shows "Step 1 of 4" in scene 3, the inset appears from scene 4 and shows the passage, then the map in scene 6, then a
-  blank TV in scene 8, and is gone in scene 9.
+  blank monitor in scene 8, and is gone in scene 9.
 - Run the app in development (`npm run dev`), open Help: the Videos section lists "Lessons 3: teaching from a lesson" with
   its length; the Lessons section has "▶ Watch how"; clicking it plays the video with captions; Esc closes the player and
   leaves Help open. (Stop the dev app afterwards: only the process you started.)
@@ -3278,7 +3279,7 @@ within the narration (no overruns reported by `videos:record`); add `d.pause(...
 
 - [ ] **Step 1: 01 Installing and first start (1½ min)**, 5–6 scenes:
   1. What the video shows: the first start and where things are.
-  2. After installing, Bible Display opens one window, the study window; the TV (second screen) shows only what you send.
+  2. After installing, Bible Display opens one window, the study window; the monitor or projector (second screen) shows only what you send.
      Action: point at the whole window title area.
   3. Find on the left (Browse, Search, Lists). Actions: point at each section's name.
   4. The middle is for reading; Study on the right has Strong's and cross-references. Actions: point at each.
@@ -3299,8 +3300,8 @@ within the narration (no overruns reported by `videos:record`); add `d.pause(...
   Shift+click; Text style (open the dialog, change the size, close); Strong's: click a word to see its Strong's entry in
   Study (use a verse that has Strong's numbers); Help → Reading and Text style.
 - [ ] **Step 6: 00 Overview (4–5 min)**, 14–18 scenes, written last in this task: what Bible Display is for (showing the
-  King James Bible on a TV while you teach); one scene each, briefly, for finding verses, searching, browsing, reading,
-  presenting (with the TV inset), maps (inset), chapter audio, cross-references, highlights, lessons (build, chatbot,
+  King James Bible on a monitor or projector while you teach); one scene each, briefly, for finding verses, searching, browsing, reading,
+  presenting (with the monitor inset), maps (inset), chapter audio, cross-references, highlights, lessons (build, chatbot,
   teach — inset when presenting), saving/printing/exporting, settings; the closing scene points to Help → Videos for the
   short videos on each subject. Reuse the actions of the topic videos in short form.
 - [ ] **Step 7: Register, regenerate, record, build, check frames** for 00–05 (as Task 9 Steps 2–4; the dev-app check is
@@ -3317,15 +3318,15 @@ git commit -m "feat(videos): scripts for videos 00-05"
 **Files:** Create `videos/scripts/06-presenting.ts`, `07-maps.ts`, `08-audio.ts`, `09-cross-references.ts`,
 `10-highlights.ts`; Modify `videos/scripts/index.ts`, `videos/voiceover.md`, `videos/tool/demo.ts` (audio for 08).
 
-- [ ] **Step 1: 06 Presenting on the TV (2½ min)**, 8–9 scenes, written for teachers and volunteers alike: Present opens
-  the display on the second screen (the TV), full screen there (in the video it is a window: say "the TV"); the inset shows
+- [ ] **Step 1: 06 Presenting on a monitor or projector (2½ min)**, 8–9 scenes, written for teachers and volunteers alike: Present opens
+  the display on the second screen (the monitor or projector), full screen there (in the video it is a window: say "the monitor or projector"); the inset shows
   it; Show sends what you selected; Follow (ticked) sends what you open automatically, unticked lets you look ahead
-  privately and send with Show or Ctrl+Enter; B blanks the TV (the logo shows) and B brings it back; text size on the TV
-  (Ctrl + and Ctrl −, or the size control in the Display toolbar); scrolling the TV with Page Down/Up, arrows, Home/End;
-  choosing which screen is the TV (the monitor menu: point at it, do not change it); Stop. Ends: Help → Presenting on a
+  privately and send with Show or Ctrl+Enter; B blanks the monitor or projector (the logo shows) and B brings it back; text size on the monitor or projector
+  (Ctrl + and Ctrl −, or the size control in the Display toolbar); scrolling the monitor or projector with Page Down/Up, arrows, Home/End;
+  choosing which screen is the monitor or projector (the monitor menu: point at it, do not change it); Stop. Ends: Help → Presenting on a
   second monitor. All scenes after Present have `tv: true` until Stop.
 - [ ] **Step 2: 07 Bible maps (2 min)**, 6–7 scenes: open the Maps section, filter by name, preview, Open; Whole map, zoom
-  in, drag to move; the map opens beside the text in a tab; showing it on the TV (inset; check how a map is sent in Help →
+  in, drag to move; the map opens beside the text in a tab; showing it on the monitor or projector (inset; check how a map is sent in Help →
   Maps); Esc brings the text forward again; Add to lesson exists (point at it, covered in the lessons videos); Help → Maps.
 - [ ] **Step 3: 08 Chapter audio (1½ min)**, 5–6 scenes: the voice download is in Settings (point at the download button
   and say it downloads free LibriVox recordings once; do not click it); in setup, give the app the demo recording:
@@ -3339,7 +3340,7 @@ git commit -m "feat(videos): scripts for videos 00-05"
   verses, most votes first; click one to open it; add it to the selection or the lesson as the panel allows (check the
   panel's buttons); Help → Cross-references.
 - [ ] **Step 5: 10 Highlights (1 min)**, 4 scenes: drag across words in the reading pane; the highlight toolbar; pick a
-  colour; the highlight also shows on the TV when presenting (skip the TV if it does not); remove a highlight; Help →
+  colour; the highlight also shows on the monitor or projector when presenting (skip the monitor or projector if it does not); remove a highlight; Help →
   Highlight words. Use `d.drag(...)` over the words (locate word spans in `ReadingView.tsx`).
 - [ ] **Step 6: Register, regenerate, record, build, check frames** for 06–10.
 - [ ] **Step 7: Commit**

@@ -88,7 +88,7 @@ const CHECK_SCRIPT: VideoScript = {
       },
     },
     {
-      narration: 'Click Present, and the TV shows the passage.',
+      narration: 'Click Present, and the monitor or projector shows the passage.',
       tv: true,
       run: async d => {
         await d.click('Present ▶')
@@ -135,14 +135,14 @@ function checkBuild(recordings: string): void {
     const clip = join(outDir, 'scenes', '99', `${sceneId(CHECK_INFO, i)}.mp4`)
     const seconds = probeSeconds(clip)
     total += seconds
-    console.log(`  scene clip ${clip}: ${seconds.toFixed(3)} s${s.tv ? ' (with the TV inset)' : ''}`)
+    console.log(`  scene clip ${clip}: ${seconds.toFixed(3)} s${s.tv ? ' (with the monitor inset)' : ''}`)
   }
   if (Math.abs(total - built.entry.seconds) > LENGTH_TOLERANCE) {
     throw new Error(`The title and scene clips add up to ${total.toFixed(3)} s; the video should be ${built.entry.seconds} s`)
   }
   console.log(
     `Build check passed: ${join(outDir, '99-check.mp4')} (${final.seconds.toFixed(1)} s). ` +
-      'Watch it: title card, then two scenes, the TV inset in the second.',
+      'Watch it: title card, then two scenes, the monitor inset in the second.',
   )
 }
 

@@ -4,7 +4,7 @@ Record one file per scene and save it in `videos/audio/` with the name shown (WA
 Read the words as written; a short breath of silence at each end is fine (longer silences are trimmed to half a second).
 To redo a line, record that one scene again and run `npm run videos:build`.
 
-9 scenes, about 76 s of narration.
+9 scenes, about 80 s of narration.
 
 ## 00 · Overview (aim for 4–5 min)
 
@@ -30,7 +30,7 @@ No script yet.
 
 No script yet.
 
-## 06 · Presenting on the TV (aim for 2½ min)
+## 06 · Presenting on a monitor or projector (aim for 2½ min)
 
 No script yet.
 
@@ -76,25 +76,25 @@ Save as `videos/audio/13-02.wav` (or .mp3)
 
 Save as `videos/audio/13-03.wav` (or .mp3)
 
-> The strip above the text shows where you are, step one of four, and your note for this step. Only you see it. It never goes to the TV.
+> The strip above the text shows where you are, step one of four, and your note for this step. Only you see it. It never goes to the monitor or projector.
 
-### 13-04 · about 4 s
+### 13-04 · about 5 s
 
 Save as `videos/audio/13-04.wav` (or .mp3)
 
-> Now click Present. The TV shows the step you are on.
+> Now click Present. The monitor or projector shows the step you are on.
 
-### 13-05 · about 4 s
+### 13-05 · about 5 s
 
 Save as `videos/audio/13-05.wav` (or .mp3)
 
-> Press N for the next step. The TV changes with you.
+> Press N for the next step. The monitor or projector changes with you.
 
-### 13-06 · about 8 s
+### 13-06 · about 9 s
 
 Save as `videos/audio/13-06.wav` (or .mp3)
 
-> A map step opens the map, here Palestine in the time of Christ, and shows it on the TV too.
+> A map step opens the map, here Palestine in the time of Christ, and shows it on the monitor or projector too.
 
 ### 13-07 · about 15 s
 
@@ -102,11 +102,11 @@ Save as `videos/audio/13-07.wav` (or .mp3)
 
 > Press P to go back a step. Page Down and Page Up step through the lesson too, as long as you are not typing in a text box, so a presentation clicker works: most clickers send those keys.
 
-### 13-08 · about 6 s
+### 13-08 · about 7 s
 
 Save as `videos/audio/13-08.wav` (or .mp3)
 
-> Press B to blank the TV while you talk, and B again to bring it back.
+> Press B to blank the monitor or projector while you talk, and B again to bring it back.
 
 ### 13-09 · about 6 s
 

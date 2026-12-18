@@ -15,11 +15,11 @@ export function titleSvg(title: string, logoPng: Buffer): string {
 </svg>`
 }
 
-/** The small label above the "On the TV" inset. */
-export function labelSvg(text = 'On the TV'): string {
+/** The small label above the "On the monitor or projector" inset. */
+export function labelSvg(text = 'On the monitor or projector'): string {
   return `<svg xmlns="http://www.w3.org/2000/svg" width="480" height="36" viewBox="0 0 480 36">
-  <rect x="0" y="4" width="150" height="32" rx="6" fill="#000000" fill-opacity="0.75"/>
-  <text x="75" y="27" text-anchor="middle" font-family="Segoe UI" font-weight="600" font-size="20" fill="#ffffff">${escapeXml(text)}</text>
+  <rect x="0" y="4" width="300" height="32" rx="6" fill="#000000" fill-opacity="0.75"/>
+  <text x="150" y="27" text-anchor="middle" font-family="Segoe UI" font-weight="600" font-size="20" fill="#ffffff">${escapeXml(text)}</text>
 </svg>`
 }
 
