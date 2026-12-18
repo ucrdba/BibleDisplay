@@ -4,7 +4,7 @@ Record one file per scene and save it in `videos/audio/` with the name shown (WA
 Read the words as written; a short breath of silence at each end is fine (longer silences are trimmed to half a second).
 To redo a line, record that one scene again and run `npm run videos:build`.
 
-173 scenes, about 1822 s of narration.
+173 scenes, about 1824 s of narration.
 
 ## 00 · Overview (aim for 4–5 min)
 
@@ -1058,11 +1058,11 @@ Save as `videos/audio/15-04.wav` (or .mp3)
 
 > F1 opens Help, and Esc closes it again. Ctrl+F jumps to the search box, wherever you are, so you can start typing a word at once.
 
-### 15-05 · about 14 s
+### 15-05 · about 16 s
 
 Save as `videos/audio/15-05.wav` (or .mp3)
 
-> Ctrl plus and Ctrl minus change the reading text size. Outside a text box, the Up and Down arrows, Home and End scroll it. Page Up and Page Down too, unless you are presenting a lesson.
+> Ctrl plus and Ctrl minus resize the reading text. Outside a text box, the Up and Down arrows, Home and End scroll it. So do Page Up and Page Down, unless that Lessons setting is on and you are presenting.
 
 ### 15-06 · about 14 s
 

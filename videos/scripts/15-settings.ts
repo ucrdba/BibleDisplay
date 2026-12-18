@@ -56,7 +56,7 @@ export const settingsVideo: VideoScript = {
     },
     {
       narration:
-        'Ctrl plus and Ctrl minus change the reading text size. Outside a text box, the Up and Down arrows, Home and End scroll it. Page Up and Page Down too, unless you are presenting a lesson.',
+        'Ctrl plus and Ctrl minus resize the reading text. Outside a text box, the Up and Down arrows, Home and End scroll it. So do Page Up and Page Down, unless that Lessons setting is on and you are presenting.',
       run: async d => {
         await d.click(d.page.locator('.reading-pane__title'))
         await d.press('Control+=')
