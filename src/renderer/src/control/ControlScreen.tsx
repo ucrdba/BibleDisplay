@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ControlApi } from '../../../shared/api'
 import { DEFAULT_AUDIO_PREFS, nextSpeed, type AudioState } from '../../../shared/audio'
 import { bookById } from '../../../shared/books'
+import { columnTemplate, DEFAULT_COLUMN_WIDTHS, fitColumns, MAX_SIDE, maxSide, MIN_SIDE, type ColumnWidths } from '../../../shared/columns'
 import { sameChapter, type ChapterRef } from '../../../shared/chapters'
 import { toVerseList, toVerseText } from '../../../shared/exportVerses'
 import { EMPTY_SELECTION, clickSelection, contextSelection, joinSelected, type ListSelection } from '../../../shared/listSelection'
@@ -24,6 +25,7 @@ import { scrollTarget } from '../display/scroll'
 import { AudioBar } from './AudioBar'
 import { AudioSettings } from './AudioSettings'
 import { BrowsePanel } from './BrowsePanel'
+import { ColumnHandle } from './ColumnHandle'
 import { CrossRefsPanel } from './CrossRefsPanel'
 import './control.css'
 import { ExportPanel } from './ExportPanel'
@@ -89,6 +91,25 @@ export function ControlScreen() {
   const { prefs: savedPrefs, update: updatePrefs } = useStudyPrefs()
   const prefs = savedPrefs ?? DEFAULT_STUDY_PREFS
   const { folded, fold } = usePanels()
+  // The columns area's width, measured, so the side columns can give way in a narrow window.
+  const [columnsWidth, setColumnsWidth] = useState(0)
+  const columnsObserver = useRef<ResizeObserver | null>(null)
+  const columnsRef = useCallback((el: HTMLDivElement | null) => {
+    columnsObserver.current?.disconnect()
+    columnsObserver.current = null
+    if (!el) return
+    columnsObserver.current = new ResizeObserver(([entry]) => setColumnsWidth(entry.contentRect.width))
+    columnsObserver.current.observe(el)
+  }, [])
+  // While an edge is dragged its width is shown here and saved when it is let go.
+  const [draggedWidths, setDraggedWidths] = useState<ColumnWidths | null>(null)
+  const widths = draggedWidths ?? prefs.columns
+  const shown = fitColumns(columnsWidth, widths, { find: folded.find, study: folded.study })
+  const sideMax = (other: number) => (columnsWidth > 0 ? maxSide(columnsWidth, other) : MAX_SIDE)
+  const setColumn = (column: keyof ColumnWidths, width: number | null) => {
+    setDraggedWidths(null)
+    updatePrefs({ columns: { ...prefs.columns, [column]: width ?? DEFAULT_COLUMN_WIDTHS[column] } })
+  }
   const [maps, setMaps] = useState<MapEntry[] | null>(null)
   const mapTab = useMapTab(maps, savedPrefs, updatePrefs)
   const mapFront = mapTab.front === 'map' && mapTab.entry !== null
@@ -748,7 +769,11 @@ export function ControlScreen() {
         <div className="banner">No second monitor detected — the display is showing in a window on this screen.</div>
       )}
 
-      <div className={`columns${folded.find ? ' columns--find-folded' : ''}${folded.study ? ' columns--study-folded' : ''}`}>
+      <div
+        ref={columnsRef}
+        className={`columns${folded.find ? ' columns--find-folded' : ''}${folded.study ? ' columns--study-folded' : ''}`}
+        style={{ gridTemplateColumns: columnTemplate(shown) }}
+      >
         <SidePanel
           side="left"
           label="Find"
@@ -822,6 +847,20 @@ export function ControlScreen() {
           </Section>
         </SidePanel>
 
+        {folded.find ? (
+          <div className="col-edge col-edge--off" />
+        ) : (
+          <ColumnHandle
+            column="find"
+            label="Find"
+            width={shown.find}
+            min={MIN_SIDE}
+            max={sideMax(shown.study)}
+            onDrag={w => setDraggedWidths({ ...widths, find: w })}
+            onSet={w => setColumn('find', w)}
+          />
+        )}
+
         <ReadingPane
           chapter={reading.chapter}
           group={reading.group}
@@ -876,6 +915,20 @@ export function ControlScreen() {
             )
           }
         />
+
+        {folded.study ? (
+          <div className="col-edge col-edge--off" />
+        ) : (
+          <ColumnHandle
+            column="study"
+            label="Study"
+            width={shown.study}
+            min={MIN_SIDE}
+            max={sideMax(shown.find)}
+            onDrag={w => setDraggedWidths({ ...widths, study: w })}
+            onSet={w => setColumn('study', w)}
+          />
+        )}
 
         <SidePanel
           side="right"

@@ -66,23 +66,29 @@
 
 .columns {
   display: grid;
-  grid-template-columns: 290px minmax(0, 1fr) 320px;
-  gap: 8px;
+  gap: 0;
   padding: 8px;
   flex: 1;
   min-height: 0;
 }
 
-.columns--find-folded {
-  grid-template-columns: 30px minmax(0, 1fr) 320px;
+/* The edge between two columns; the grid gives it 8px. */
+.col-edge {
+  cursor: col-resize;
+  touch-action: none;
+  border-radius: 3px;
 }
 
-.columns--study-folded {
-  grid-template-columns: 290px minmax(0, 1fr) 30px;
+.col-edge:hover,
+.col-edge:focus-visible {
+  background: var(--border);
+  outline: none;
 }
 
-.columns--find-folded.columns--study-folded {
-  grid-template-columns: 30px minmax(0, 1fr) 30px;
+.col-edge--off,
+.col-edge--off:hover {
+  cursor: default;
+  background: none;
 }
 
 .panel {
