@@ -3,14 +3,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { emptyPopouts, openFlags } from '../../src/shared/popouts'
 import { stubWindowOpen } from '../helpers/fakePopouts'
 import { settle } from '../helpers/renderHook'
-import { all, button, click, closeStudyWindow, find, openStudyWindow, show } from '../helpers/studyWindow'
+import { all, button, click, closeStudyWindow, find, openStudyWindow, press, show } from '../helpers/studyWindow'
 
-vi.mock('../../src/renderer/src/control/useSearch', () => {
-  const state = { status: 'done', total: 0, hits: [], note: null, retry: () => {} }
-  return { useSearch: () => state }
+const searchState = vi.hoisted(() => ({ status: 'done', total: 0, hits: [], note: null, retry: (() => {}) as () => void }))
+vi.mock('../../src/renderer/src/control/useSearch', () => ({ useSearch: () => searchState }))
+
+afterEach(() => {
+  closeStudyWindow()
+  Object.assign(searchState, { status: 'done', retry: () => {} })
 })
-
-afterEach(closeStudyWindow)
 
 const popButton = (title: string) => all('button').find(b => b.getAttribute('aria-label') === `Pop out ${title}`)
 /** A button on a popped-out section's strip (the toolbar has a Show button too). */
@@ -120,5 +121,35 @@ describe('pop-out windows in the study window', () => {
     await settle(() => box.dispatchEvent(new KeyboardEvent('keydown', { key: 'b', bubbles: true, cancelable: true })))
     expect(vi.mocked(api.present).mock.calls.length).toBe(presentCalls)
     expect(button('Unblank')).toBeUndefined()
+  })
+
+  it('retries loading the Bible text when a folded Search is popped out', async () => {
+    stubWindowOpen()
+    await openStudyWindow()
+    await click(button('\u25be Search'))
+    const retry = vi.fn()
+    Object.assign(searchState, { status: 'unavailable', retry })
+    await click(popButton('Search'))
+    expect(retry).toHaveBeenCalled()
+  })
+
+  it('brings a section back into its column, opening the column', async () => {
+    stubWindowOpen()
+    const api = await openStudyWindow()
+    await click(popButton('Commentary'))
+    await click(all('button').find(b => b.title === 'Hide Study'))
+    expect(find('section[aria-label="Commentary"]')).toBeNull()
+    await settle(() => api.popoutClosed('commentary'))
+    expect(all('button').find(b => b.title === 'Hide Study')).toBeDefined()
+    expect(find('section[aria-label="Commentary"] .section__body')).not.toBeNull()
+  })
+
+  it('brings a popped-out Search to the front on Ctrl+F', async () => {
+    stubWindowOpen()
+    const api = await openStudyWindow()
+    await click(popButton('Search'))
+    await press('f', { ctrlKey: true })
+    expect(api.focusPopout).toHaveBeenCalledWith('search')
+    expect(find('.panel--side section[aria-label="Search"]')!.classList.contains('section--popped')).toBe(true)
   })
 })

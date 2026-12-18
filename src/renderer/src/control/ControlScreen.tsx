@@ -83,6 +83,9 @@ const api = () => window.bible.control
 /** Matches line-height in reading.css. */
 const READING_LINE_HEIGHT = 1.6
 const subscribeExportProgress: ControlApi['onExportProgress'] = cb => api().onExportProgress(cb)
+const SECTION_CLASS: Partial<Record<PopoutPanel, string>> = { display: 'section--display', commentary: 'section--commentary' }
+/** The side column each section sits in. */
+const FIND_SECTIONS: readonly PopoutPanel[] = ['browse', 'search', 'lists']
 const TEXT_INPUTS = ['', 'text', 'search', 'number', 'email', 'url', 'tel', 'password']
 /** Text is typed here: a text box, not a slider, checkbox or button. */
 const isTextEntry = (el: Element | null) =>
@@ -290,8 +293,8 @@ export function ControlScreen() {
   // New results invalidate the old selection.
   useEffect(() => setSearchSel(EMPTY_SELECTION), [search.hits])
 
-  // Opening the Search section retries loading the Bible text if it failed.
-  const searchHidden = folded.find || folded.search
+  // Opening the Search section (in its column or in its own window) retries loading the Bible text if it failed.
+  const searchHidden = !popouts.out.search && (folded.find || folded.search)
   useEffect(() => {
     if (!searchHidden && search.status === 'unavailable') search.retry()
   }, [searchHidden])
@@ -841,15 +844,15 @@ export function ControlScreen() {
       </CommentaryPanel>
     ),
   }
-  const SECTION_CLASS: Partial<Record<PopoutPanel, string>> = { display: 'section--display', commentary: 'section--commentary' }
-
   const popout = (p: PopoutPanel): SectionPopout => ({
     out: popouts.out[p],
     failed: popouts.failed === p,
     onPopOut: () => popouts.popOut(p),
     onShow: () => popouts.show(p),
+    // Back in its column, open: the column too.
     onBringBack: () => {
       popouts.bringBack(p)
+      fold(FIND_SECTIONS.includes(p) ? 'find' : 'study', false)
       fold(p, false)
     },
   })
