@@ -4,7 +4,7 @@ Record one file per scene and save it in `videos/audio/` with the name shown (WA
 Read the words as written; a short breath of silence at each end is fine (longer silences are trimmed to half a second).
 To redo a line, record that one scene again and run `npm run videos:build`.
 
-91 scenes, about 935 s of narration.
+144 scenes, about 1425 s of narration.
 
 ## 00 · Overview (aim for 4–5 min)
 
@@ -512,23 +512,331 @@ Save as `videos/audio/05-15.wav` (or .mp3)
 
 ## 06 · Presenting on a monitor or projector (aim for 2½ min)
 
-No script yet.
+### 06-01 · about 11 s
+
+Save as `videos/audio/06-01.wav` (or .mp3)
+
+> This video shows how to present on a monitor or projector: sending verses to it, keeping your reading private, blanking it, and changing the size of the text.
+
+### 06-02 · about 13 s
+
+Save as `videos/audio/06-02.wav` (or .mp3)
+
+> Select the verses you want, here John 3, verses 1 to 21, and click Present. The monitor or projector opens and shows them. With a second screen connected, it fills that screen.
+
+### 06-03 · about 11 s
+
+Save as `videos/audio/06-03.wav` (or .mp3)
+
+> If you only have one monitor, the monitor or projector opens in a window on your own screen, like this, so you can practise before the class.
+
+### 06-04 · about 11 s
+
+Save as `videos/audio/06-04.wav` (or .mp3)
+
+> The bar under the buttons says what is on display. The small picture under Display, in the Study column, shows what the monitor or projector looks like.
+
+### 06-05 · about 12 s
+
+Save as `videos/audio/06-05.wav` (or .mp3)
+
+> Follow starts ticked. That means whatever you open goes to the monitor or projector at once. Type Psalm 23 and press Enter, and the monitor or projector changes with you.
+
+### 06-06 · about 11 s
+
+Save as `videos/audio/06-06.wav` (or .mp3)
+
+> Untick Follow to look ahead in private. Now open Romans 8, verses 28 to 39. You see it, but the monitor or projector stays exactly as it was.
+
+### 06-07 · about 10 s
+
+Save as `videos/audio/06-07.wav` (or .mp3)
+
+> When you are ready, click Send to display. Ctrl+Enter does the same. The monitor or projector changes to what you have in front of you.
+
+### 06-08 · about 9 s
+
+Save as `videos/audio/06-08.wav` (or .mp3)
+
+> Tick Follow again, and the monitor or projector goes back to following you. Your choice is remembered, even after you stop presenting.
+
+### 06-09 · about 12 s
+
+Save as `videos/audio/06-09.wav` (or .mp3)
+
+> Press B to blank the monitor or projector. It shows the Bible Display logo while you talk. Press B again to bring the verses back, as long as you are presenting.
+
+### 06-10 · about 7 s
+
+Save as `videos/audio/06-10.wav` (or .mp3)
+
+> The A plus and A minus buttons make the text on the monitor or projector bigger or smaller.
+
+### 06-11 · about 12 s
+
+Save as `videos/audio/06-11.wav` (or .mp3)
+
+> The arrow buttons scroll the monitor or projector, and so does the mouse wheel over the small picture. Page Down and the arrow keys scroll only your own reading pane.
+
+### 06-12 · about 12 s
+
+Save as `videos/audio/06-12.wav` (or .mp3)
+
+> With more than one screen connected, the list beside Present chooses which one the monitor or projector uses. Automatic picks the first extra screen, and your choice is remembered.
+
+### 06-13 · about 10 s
+
+Save as `videos/audio/06-13.wav` (or .mp3)
+
+> When you are finished, click Stop, and the monitor or projector closes. You will find all of this in Help, under Presenting on a second monitor.
 
 ## 07 · Bible maps (aim for 2 min)
 
-No script yet.
+### 07-01 · about 8 s
+
+Save as `videos/audio/07-01.wav` (or .mp3)
+
+> This video shows the Bible maps: finding one, looking around it, and showing it on the monitor or projector.
+
+### 07-02 · about 11 s
+
+Save as `videos/audio/07-02.wav` (or .mp3)
+
+> While you read a chapter that has maps, here Genesis 12, they are listed first in the Maps section, under For and the name of the chapter.
+
+### 07-03 · about 10 s
+
+Save as `videos/audio/07-03.wav` (or .mp3)
+
+> Below them are all 81 maps, by period. Type part of a name in the filter box, such as Christ, to shorten the list.
+
+### 07-04 · about 10 s
+
+Save as `videos/audio/07-04.wav` (or .mp3)
+
+> Click a map to see a small picture of it. Then click Open, or double-click the map, and it opens in a tab beside the text.
+
+### 07-05 · about 9 s
+
+Save as `videos/audio/07-05.wav` (or .mp3)
+
+> Turn the mouse wheel to zoom in, or use the plus and minus buttons. Then drag the map to move around it.
+
+### 07-06 · about 5 s
+
+Save as `videos/audio/07-06.wav` (or .mp3)
+
+> The button with the arrows, called Whole map, shows the whole map again.
+
+### 07-07 · about 12 s
+
+Save as `videos/audio/07-07.wav` (or .mp3)
+
+> Click Present while the map is in front, and the monitor or projector shows the map just as you see it. With Follow ticked, it moves when you zoom or drag.
+
+### 07-08 · about 9 s
+
+Save as `videos/audio/07-08.wav` (or .mp3)
+
+> While you are presenting, Show on display opens another map and sends it at once. Pick a map, and click Show on display.
+
+### 07-09 · about 9 s
+
+Save as `videos/audio/07-09.wav` (or .mp3)
+
+> The scroll and text size buttons are greyed out while a map is on the monitor or projector, because they work on verses.
+
+### 07-10 · about 8 s
+
+Save as `videos/audio/07-10.wav` (or .mp3)
+
+> Add to lesson, above the map, adds it to your lesson as a step. The lesson videos show how.
+
+### 07-11 · about 10 s
+
+Save as `videos/audio/07-11.wav` (or .mp3)
+
+> Press Esc, or click the chapter's tab, to bring the text forward again. The monitor or projector follows, as long as Follow is ticked.
+
+### 07-12 · about 10 s
+
+Save as `videos/audio/07-12.wav` (or .mp3)
+
+> The map stays open in its own tab, so click that tab to go back to it. The cross beside the tab closes the map.
+
+### 07-13 · about 6 s
+
+Save as `videos/audio/07-13.wav` (or .mp3)
+
+> Click Stop when you are done. You will find all of this in Help, under Maps.
 
 ## 08 · Chapter audio (aim for 1½ min)
 
-No script yet.
+### 08-01 · about 8 s
+
+Save as `videos/audio/08-01.wav` (or .mp3)
+
+> This video shows how to have Bible Display read a chapter aloud: setting up the audio, then playing and pausing.
+
+### 08-02 · about 11 s
+
+Save as `videos/audio/08-02.wav` (or .mp3)
+
+> The bar at the bottom of the reading pane plays the chapter you are reading. Until audio is set up, it says Set up audio. Click it.
+
+### 08-03 · about 12 s
+
+Save as `videos/audio/08-03.wav` (or .mp3)
+
+> The Download button fetches the free LibriVox reading of the whole Bible, once, about 2.9 gigabytes. After that it works without the internet. We will not click it now.
+
+### 08-04 · about 7 s
+
+Save as `videos/audio/08-04.wav` (or .mp3)
+
+> If the reading is already on this computer, click Change, and choose the folder that holds it.
+
+### 08-05 · about 9 s
+
+Save as `videos/audio/08-05.wav` (or .mp3)
+
+> Now the bar has a play button, and shows the chapter, Psalm 23. Click the play button, and the chapter is read aloud.
+
+### 08-06 · about 9 s
+
+Save as `videos/audio/08-06.wav` (or .mp3)
+
+> Click the button again to pause. Ctrl+Space does the same from anywhere, as long as the cursor is not in a text box.
+
+### 08-07 · about 9 s
+
+Save as `videos/audio/08-07.wav` (or .mp3)
+
+> Click the bar, or drag it, to jump to another place in the chapter. The time beside it shows where you are.
+
+### 08-08 · about 12 s
+
+Save as `videos/audio/08-08.wav` (or .mp3)
+
+> The speed button steps through three quarters, normal, one and a quarter, and one and a half times. The sound comes from this computer, never from the monitor or projector.
+
+### 08-09 · about 10 s
+
+Save as `videos/audio/08-09.wav` (or .mp3)
+
+> Open Audio settings again with the gear button. Tick Auto-continue, and the reading goes on into the next chapter, with the text moving along.
+
+### 08-10 · about 5 s
+
+Save as `videos/audio/08-10.wav` (or .mp3)
+
+> You will find all of this in Help, under Listening to the Bible.
 
 ## 09 · Cross-references (aim for 1½ min)
 
-No script yet.
+### 09-01 · about 7 s
+
+Save as `videos/audio/09-01.wav` (or .mp3)
+
+> This video shows cross-references: other verses that speak about the same thing as the verse you are reading.
+
+### 09-02 · about 8 s
+
+Save as `videos/audio/09-02.wav` (or .mp3)
+
+> Click the number of the verse you want, here John 3:16. In the Study column, the Cross-references section lists related verses.
+
+### 09-03 · about 10 s
+
+Save as `videos/audio/09-03.wav` (or .mp3)
+
+> They are ranked by the votes of the readers of OpenBible.info, so the strongest links come first. Ten are listed, and Show all lists the rest.
+
+### 09-04 · about 9 s
+
+Save as `videos/audio/09-04.wav` (or .mp3)
+
+> Each line shows the reference and the words of that verse, so you can tell what it says before you open it.
+
+### 09-05 · about 9 s
+
+Save as `videos/audio/09-05.wav` (or .mp3)
+
+> Click a reference to open it in the reading pane, in place of your selected verses. The list stays on John 3:16.
+
+### 09-06 · about 8 s
+
+Save as `videos/audio/09-06.wav` (or .mp3)
+
+> The plus button beside a reference adds it to the verses you have selected instead, so you can show them together.
+
+### 09-07 · about 8 s
+
+Save as `videos/audio/09-07.wav` (or .mp3)
+
+> In Settings you can choose what a click does. If a click adds the verse, the plus buttons are hidden.
+
+### 09-08 · about 10 s
+
+Save as `videos/audio/09-08.wav` (or .mp3)
+
+> While you are presenting with Follow ticked, clicking a reference sends it to the monitor or projector at once. The list stays on your first verse.
+
+### 09-09 · about 6 s
+
+Save as `videos/audio/09-09.wav` (or .mp3)
+
+> Click Stop when you are done. You will find all of this in Help, under Cross-references.
 
 ## 10 · Highlights (aim for 1 min)
 
-No script yet.
+### 10-01 · about 6 s
+
+Save as `videos/audio/10-01.wav` (or .mp3)
+
+> This video shows how to highlight words in the reading pane, so they stand out.
+
+### 10-02 · about 8 s
+
+Save as `videos/audio/10-02.wav` (or .mp3)
+
+> Drag across the words you want, with the mouse. A small toolbar appears under them, with colors to choose from.
+
+### 10-03 · about 9 s
+
+Save as `videos/audio/10-03.wav` (or .mp3)
+
+> Click a color, and the words are highlighted. You can also choose your own color, and click Apply color. Highlights are saved.
+
+### 10-04 · about 11 s
+
+Save as `videos/audio/10-04.wav` (or .mp3)
+
+> In the reading pane, the color goes behind the words, like a marker. Highlights are saved, so they are there the next time you open the verse.
+
+### 10-05 · about 8 s
+
+Save as `videos/audio/10-05.wav` (or .mp3)
+
+> You can use as many colors as you like. Drag across some other words, and click a different color.
+
+### 10-06 · about 8 s
+
+Save as `videos/audio/10-06.wav` (or .mp3)
+
+> When you present, the highlight shows on the monitor or projector too. There the letters themselves take the color.
+
+### 10-07 · about 9 s
+
+Save as `videos/audio/10-07.wav` (or .mp3)
+
+> To remove a highlight, drag across the words again, and click Remove highlight. It goes from the monitor or projector at once.
+
+### 10-08 · about 7 s
+
+Save as `videos/audio/10-08.wav` (or .mp3)
+
+> Click Stop when you are done. You will find all of this in Help, under Highlight words.
 
 ## 11 · Lessons 1: building a lesson (aim for 2½ min)
 

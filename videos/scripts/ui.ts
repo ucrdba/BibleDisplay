@@ -92,7 +92,8 @@ export async function dragWords(d: Director, from: number, to: number): Promise<
       let seen = 0
       for (let n = walker.nextNode(); n; n = walker.nextNode()) {
         const len = (n.textContent ?? '').length
-        if (offset <= seen + len) return { node: n, at: offset - seen }
+        // The node holding the character at this offset: at a boundary between highlights, the later one (an empty range has no box).
+        if (offset < seen + len) return { node: n, at: offset - seen }
         seen += len
       }
       throw new Error('No such word.')
@@ -118,5 +119,29 @@ export async function dragWords(d: Director, from: number, to: number): Promise<
     await d.drag(d.page.locator('#video-drag-from'), d.page.locator('#video-drag-to'))
   } finally {
     await d.page.evaluate(() => document.querySelectorAll('#video-drag-from, #video-drag-to').forEach(e => e.remove()))
+  }
+}
+
+/** Drags from the middle of a target by dx, dy pixels (the target has no second place to drag to). */
+export async function dragBy(d: Director, from: Locator, dx: number, dy: number): Promise<void> {
+  const box = await from.boundingBox()
+  if (!box) throw new Error(`Not on screen: ${from}`)
+  const x = box.x + box.width / 2
+  const y = box.y + box.height / 2
+  await d.page.evaluate(
+    ([a, b, c, e]) => {
+      for (const [id, px, py] of [['video-dragby-from', a, b], ['video-dragby-to', c, e]] as const) {
+        const m = document.createElement('div')
+        m.id = id
+        m.style.cssText = `position:fixed;pointer-events:none;left:${px}px;top:${py}px;width:2px;height:2px`
+        document.body.appendChild(m)
+      }
+    },
+    [x, y, x + dx, y + dy],
+  )
+  try {
+    await d.drag(d.page.locator('#video-dragby-from'), d.page.locator('#video-dragby-to'))
+  } finally {
+    await d.page.evaluate(() => document.querySelectorAll('#video-dragby-from, #video-dragby-to').forEach(e => e.remove()))
   }
 }
