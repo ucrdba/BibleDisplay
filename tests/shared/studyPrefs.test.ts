@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { DEFAULT_COLUMN_WIDTHS } from '../../src/shared/columns'
 import { DEFAULT_STUDY_PREFS, normalizeStudyPrefs, stepReadingSize } from '../../src/shared/studyPrefs'
 
 describe('normalizeStudyPrefs', () => {
@@ -13,6 +14,7 @@ describe('normalizeStudyPrefs', () => {
     const prefs = {
       theme: 'dark', view: 'selected', text: { font: 'Arial', size: 24, numbers: false, layout: 'paragraph' }, chapter: { bookId: 43, chapter: 3 }, map: null, front: 'text', follow: false, lessonKeys: false,
       clicks: { crossRef: 'add', search: 'add', browse: 'add' },
+      columns: DEFAULT_COLUMN_WIDTHS,
     }
     expect(normalizeStudyPrefs(prefs)).toEqual(prefs)
   })
@@ -20,6 +22,14 @@ describe('normalizeStudyPrefs', () => {
   it('keeps the text size within limits', () => {
     expect(normalizeStudyPrefs({ text: { size: 500 } }).text.size).toBe(60)
     expect(normalizeStudyPrefs({ text: { size: 1 } }).text.size).toBe(10)
+  })
+})
+
+describe('normalizeStudyPrefs: column widths', () => {
+  it('keeps the column widths, or the standard ones', () => {
+    expect(DEFAULT_STUDY_PREFS.columns).toEqual(DEFAULT_COLUMN_WIDTHS)
+    expect(normalizeStudyPrefs({ columns: { find: 350, study: 400 } }).columns).toEqual({ find: 350, study: 400 })
+    expect(normalizeStudyPrefs({ columns: 'wide' }).columns).toEqual(DEFAULT_COLUMN_WIDTHS)
   })
 })
 

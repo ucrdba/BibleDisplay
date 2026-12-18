@@ -1,3 +1,4 @@
+import { DEFAULT_COLUMN_WIDTHS, normalizeColumnWidths, type ColumnWidths } from './columns'
 import { FIRST_CHAPTER, normalizeChapter, type ChapterRef } from './chapters'
 import type { MapView } from './maps'
 import { normalizeMapView } from './mapView'
@@ -43,6 +44,8 @@ export interface StudyPrefs {
   clicks: ClickPrefs
   /** Page Down / Page Up step through a lesson while presenting. */
   lessonKeys: boolean
+  /** The side columns' widths, as the user dragged them. */
+  columns: ColumnWidths
 }
 
 export const READING_SIZE_MIN = 10
@@ -59,6 +62,7 @@ export const DEFAULT_STUDY_PREFS: StudyPrefs = {
   follow: true,
   clicks: { crossRef: 'show', search: 'show', browse: 'only' },
   lessonKeys: true,
+  columns: DEFAULT_COLUMN_WIDTHS,
 }
 
 const clampSize = (n: number) => Math.min(READING_SIZE_MAX, Math.max(READING_SIZE_MIN, Math.round(n)))
@@ -95,5 +99,6 @@ export function normalizeStudyPrefs(raw: unknown): StudyPrefs {
       browse: c.browse === 'add' ? 'add' : 'only',
     },
     lessonKeys: typeof r.lessonKeys === 'boolean' ? r.lessonKeys : D.lessonKeys,
+    columns: normalizeColumnWidths(r.columns),
   }
 }
