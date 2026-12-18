@@ -31,6 +31,7 @@ import { listFonts } from './fonts'
 import { loadGroups } from './loadGroups'
 import { exportLesson } from './lessonExport/exportLesson'
 import { loadMapPicture } from './lessonExport/mapPicture'
+import { openLink } from './openLink'
 import { LessonPaths, readLessonFile, safeFileName, writeLessonFile } from './lessonFiles'
 import type { UserDb } from './userDb'
 
@@ -136,6 +137,12 @@ export function registerIpc(ctx: MainContext): void {
   ipcMain.handle(IPC.setSearchPrefs, (_e, prefs: SearchPrefs) => ctx.user.setSearchPrefs(prefs))
   ipcMain.handle(IPC.getStudyPrefs, () => ctx.user.getStudyPrefs())
   ipcMain.handle(IPC.setStudyPrefs, (_e, prefs: StudyPrefs) => ctx.user.setStudyPrefs(prefs))
+  ipcMain.handle(IPC.getLinks, () => ctx.user.getLinks())
+  ipcMain.handle(IPC.setLinks, (_e, links: unknown) => ctx.user.setLinks(links))
+  // The address is built here from the saved link; the window never names one.
+  ipcMain.handle(IPC.openLink, (_e, id: unknown, chapter: unknown) =>
+    openLink(ctx.user.getLinks(), id, chapter, url => shell.openExternal(url)),
+  )
   ipcMain.handle(IPC.getMapCatalog, () => ctx.maps)
   ipcMain.handle(IPC.getVideoCatalog, () => ctx.videos)
   ipcMain.handle(IPC.getAudioState, (_e, rescan: unknown) => (rescan === true ? ctx.audio.refresh() : ctx.audio.state()))

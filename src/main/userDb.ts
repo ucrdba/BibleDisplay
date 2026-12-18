@@ -4,6 +4,7 @@ import { normalizeAudioPrefs, type AudioPrefs } from '../shared/audio'
 import { normalizeKeptLesson, type KeptLesson } from '../shared/lesson'
 import { FOLDED_AT_FIRST, type PanelName } from '../shared/panels'
 import { DEFAULT_SEARCH_PREFS, normalizeSearchPrefs, type SearchPrefs } from '../shared/search'
+import { DEFAULT_LINKS, normalizeLinks, type ResourceLink } from '../shared/resourceLinks'
 import { normalizeStudyPrefs, type StudyPrefs } from '../shared/studyPrefs'
 import { normalizeStyles, type Styles } from '../shared/styles'
 import type { Highlight, VerseRange, VerseSpan } from '../shared/types'
@@ -260,6 +261,27 @@ export class UserDb {
     this.db
       .prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
       .run('study', JSON.stringify(normalizeStudyPrefs(prefs)))
+  }
+
+  /** The online resource links: the ready-made ones until a list has been saved (an empty list stays empty). */
+  getLinks(): ResourceLink[] {
+    const row = this.db.prepare('SELECT value FROM settings WHERE key = ?').get('links') as { value: string } | undefined
+    const ready = () => DEFAULT_LINKS.map(l => ({ ...l }))
+    if (!row) return ready()
+    try {
+      return normalizeLinks(JSON.parse(row.value))
+    } catch {
+      return ready()
+    }
+  }
+
+  /** Saves the links, cleaned; returns what was saved. */
+  setLinks(raw: unknown): ResourceLink[] {
+    const links = normalizeLinks(raw)
+    this.db
+      .prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+      .run('links', JSON.stringify(links))
+    return links
   }
 
   getAudioPrefs(): AudioPrefs {

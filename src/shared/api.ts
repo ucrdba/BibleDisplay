@@ -6,6 +6,7 @@ import type { ExportProgress, ExportRequest } from './exportSelection'
 import type { KeptLesson, LessonFileResult, SaveLessonResult } from './lesson'
 import type { LessonExportRequest, LessonExportResult } from './lessonExport'
 import type { MapEntry } from './maps'
+import type { OpenLinkResult, ResourceLink } from './resourceLinks'
 import type { VideoEntry } from './videos'
 import type { PanelName } from './panels'
 import type { VerseRef } from './pickerSelection'
@@ -42,6 +43,12 @@ export interface ControlApi {
   setSearchPrefs(prefs: SearchPrefs): Promise<void>
   getStudyPrefs(): Promise<StudyPrefs>
   setStudyPrefs(prefs: StudyPrefs): Promise<void>
+  /** The online resource links. */
+  getLinks(): Promise<ResourceLink[]>
+  /** Saves the links; returns them as saved (cleaned). */
+  setLinks(links: ResourceLink[]): Promise<ResourceLink[]>
+  /** Opens a saved link in the web browser, filled in for the chapter. */
+  openLink(id: string, chapter: ChapterRef): Promise<OpenLinkResult>
   /** The bundled maps; [] when there are none. */
   getMapCatalog(): Promise<MapEntry[]>
   /** The bundled instruction videos; [] when this copy has none. */
