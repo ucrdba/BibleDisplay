@@ -137,12 +137,14 @@ export const overview: VideoScript = {
     },
     {
       narration:
-        'A chatbot can write a lesson for you. Copy AI prompt puts instructions on the clipboard. Paste them into any chatbot, copy its answer, and click Paste lesson. A warning mark shows a reference that does not exist.',
+        'Export saves a lesson as a Word document or a PDF, with the verses and the maps, and your notes if you want them. Untick the notes for a handout.',
       run: async d => {
         const lists = d.page.getByRole('region', { name: 'Lists' })
-        await d.click(lists.getByRole('button', { name: 'Copy AI prompt', exact: true }))
-        await d.pause(500)
-        await d.point(lists.getByRole('button', { name: 'Paste lesson', exact: true }))
+        await d.click(lists.getByRole('button', { name: 'Export…', exact: true }))
+        await d.pause(900)
+        await d.point(d.page.getByRole('dialog', { name: 'Export lesson' }).getByLabel('Include my notes'))
+        await d.pause(600)
+        await d.click(d.page.getByRole('dialog', { name: 'Export lesson' }).getByRole('button', { name: 'Cancel', exact: true }))
       },
     },
     {

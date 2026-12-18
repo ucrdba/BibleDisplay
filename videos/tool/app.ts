@@ -2,7 +2,7 @@ import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { _electron, type ElectronApplication, type Page } from '@playwright/test'
-import { installClipboardStandIn } from '../../e2e/support/standIns'
+import { stubOpenPath } from '../../e2e/support/standIns'
 import { seedDemo } from './demo'
 import { chooseMonitor, FRAME, RECORDER_PAGE, type Monitor } from './layout'
 
@@ -30,7 +30,7 @@ export async function launchVideoApp(): Promise<VideoApp> {
   const page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
   await page.getByRole('button', { name: 'Genesis', exact: true }).waitFor({ timeout: 30_000 })
-  await installClipboardStandIn(app)
+  await stubOpenPath(app)
   await seedDemo(page)
   await page.getByRole('button', { name: 'Genesis', exact: true }).waitFor({ timeout: 30_000 })
 

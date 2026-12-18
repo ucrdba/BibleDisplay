@@ -22,7 +22,7 @@ export const VIDEOS: VideoInfo[] = [
   { number: 9, slug: 'cross-references', title: 'Cross-references', target: '1½ min', topics: ['crossrefs'] },
   { number: 10, slug: 'highlights', title: 'Highlights', target: '1 min', topics: ['highlights'] },
   { number: 11, slug: 'lessons-build', title: 'Lessons 1: building a lesson', target: '2½ min', topics: ['lessons'] },
-  { number: 12, slug: 'lessons-ai', title: 'Lessons 2: having a chatbot write one', target: '2 min', topics: ['lessons'] },
+  { number: 12, slug: 'lessons-export', title: 'Lessons 2: saving a lesson as Word or PDF', target: '1½ min', topics: ['lessons'] },
   { number: 13, slug: 'lessons-teach', title: 'Lessons 3: teaching from a lesson', target: '2 min', topics: ['lessons'] },
   { number: 14, slug: 'saving', title: 'Saving, printing and exporting', target: '1½ min', topics: ['saving', 'export'] },
   { number: 15, slug: 'settings', title: 'Settings and keyboard shortcuts', target: '1½ min', topics: ['settings', 'shortcuts'] },

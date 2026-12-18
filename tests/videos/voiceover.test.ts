@@ -16,7 +16,7 @@ describe('the voice-over document', () => {
   })
 
   it('says which videos have no script yet', () => {
-    expect(doc).toContain('## 12 · Lessons 2: having a chatbot write one (aim for 2 min)\n\nNo script yet.')
+    expect(doc).toContain('## 12 · Lessons 2: saving a lesson as Word or PDF (aim for 1½ min)\n\nNo script yet.')
   })
 
   it('gives the totals and how to record', () => {

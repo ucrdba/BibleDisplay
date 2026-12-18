@@ -4,7 +4,7 @@ Record one file per scene and save it in `videos/audio/` with the name shown (WA
 Read the words as written; a short breath of silence at each end is fine (longer silences are trimmed to half a second).
 To redo a line, record that one scene again and run `npm run videos:build`.
 
-173 scenes, about 1823 s of narration.
+172 scenes, about 1784 s of narration.
 
 ## 00 · Overview (aim for 4–5 min)
 
@@ -92,11 +92,11 @@ Save as `videos/audio/00-14.wav` (or .mp3)
 
 > Add to lesson adds the selected verses as a step. Drag a step to move it, and right-click one to add a note.
 
-### 00-15 · about 15 s
+### 00-15 · about 12 s
 
 Save as `videos/audio/00-15.wav` (or .mp3)
 
-> A chatbot can write a lesson for you. Copy AI prompt puts instructions on the clipboard. Paste them into any chatbot, copy its answer, and click Paste lesson. A warning mark shows a reference that does not exist.
+> Export saves a lesson as a Word document or a PDF, with the verses and the maps, and your notes if you want them. Untick the notes for a handout.
 
 ### 00-16 · about 12 s
 
@@ -894,49 +894,43 @@ Save as `videos/audio/11-09.wav` (or .mp3)
 
 > Open brings a lesson file back later, for you or for a friend you shared it with. You will find all of this in Help, under Lessons and the Recent list.
 
-## 12 · Lessons 2: having a chatbot write one (aim for 2 min)
+## 12 · Lessons 2: saving a lesson as Word or PDF (aim for 1½ min)
 
-### 12-01 · about 14 s
+### 12-01 · about 10 s
 
 Save as `videos/audio/12-01.wav` (or .mp3)
 
-> This video shows how to have a chatbot write the first draft of a lesson, and how to bring it into Bible Display. You stay in charge: you check the lesson before you teach it.
+> This video shows how to save a lesson as a Word document or a PDF: your own teaching notes, or a handout for the class.
 
-### 12-02 · about 14 s
+### 12-02 · about 8 s
 
 Save as `videos/audio/12-02.wav` (or .mp3)
 
-> In the Lesson tab, click Copy AI prompt. It copies instructions for a chatbot, which tell it the plain text format and which maps it may use. The app then tells you what to do next.
+> Open the lesson in the Lesson tab, then click Export, next to Save As. The Export lesson window opens.
 
-### 12-03 · about 14 s
+### 12-03 · about 13 s
 
 Save as `videos/audio/12-03.wav` (or .mp3)
 
-> Open any chatbot, such as ChatGPT, Claude or Gemini, and paste the prompt. Fill in the first line with your topic and your class, and send it. When it answers, copy its whole answer.
+> Choose Word if you want to change the text afterwards, or PDF for a file that looks the same everywhere. Each passage comes with its verses, and each map as a picture.
 
-### 12-04 · about 15 s
+### 12-04 · about 10 s
 
 Save as `videos/audio/12-04.wav` (or .mp3)
 
-> Back in Bible Display, click Paste lesson. If the answer has a lesson in a box of text, the app takes just that. The steps appear, with a dot by the title because it is not saved yet.
+> Include my notes puts your notes under each step, for you as the teacher. Untick it to make a handout for the class without them.
 
-### 12-05 · about 16 s
+### 12-05 · about 12 s
 
 Save as `videos/audio/12-05.wav` (or .mp3)
 
-> A warning mark beside a step means the app could not read it: a verse that does not exist, or a map it cannot find. Point at the mark to see why. Here the chatbot made up a verse.
+> Open it when saved opens the file straight away, in Word or in your PDF reader. Click Export, choose where to save it, and the app tells you it is saved.
 
-### 12-06 · about 14 s
+### 12-06 · about 13 s
 
 Save as `videos/audio/12-06.wav` (or .mp3)
 
-> Delete a step like that, or add the right passage yourself with Add to lesson. To delete it, click it and press the Delete key. The rest of the lesson stays as the chatbot wrote it.
-
-### 12-07 · about 15 s
-
-Save as `videos/audio/12-07.wav` (or .mp3)
-
-> Chatbots make mistakes, and the app only checks that references and maps exist, not what the notes say. Read the lesson before you teach it. You will find this in Help, under Lessons and the Recent list.
+> A step marked with a warning cannot be shown, so it appears as not found, and the app asks before saving. You will find this in Help, under Lessons and the Recent list.
 
 ## 13 · Lessons 3: teaching from a lesson (aim for 2 min)
 

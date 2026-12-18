@@ -24,8 +24,6 @@ export interface Director {
   pause(ms: number): Promise<void>
   /** Replaces the open/save dialogs: each answers with this path, or as if cancelled when null. */
   stubDialogs(o: { open?: string | null; save?: string | null }): Promise<void>
-  /** Sets the stand-in clipboard the app reads and writes. */
-  setClipboard(text: string): Promise<void>
 }
 
 export interface Scene {

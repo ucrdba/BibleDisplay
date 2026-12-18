@@ -1,6 +1,6 @@
 import { join } from 'node:path'
 import type { Locator } from '@playwright/test'
-import { setClipboard, stubDialogs } from '../../e2e/support/standIns'
+import { stubDialogs } from '../../e2e/support/standIns'
 import { displayWindow, placeDisplay, type VideoApp } from './app'
 import { openRecorder, startCapture, stopCapture } from './capture'
 import type { Director, Target, WindowLog } from './model'
@@ -123,10 +123,6 @@ export class VideoDirector implements Director {
 
   stubDialogs(o: { open?: string | null; save?: string | null }): Promise<void> {
     return stubDialogs(this.app, o)
-  }
-
-  setClipboard(text: string): Promise<void> {
-    return setClipboard(this.app, text)
   }
 
   /** Installs the pointer and starts recording the study window (and the display, if it is open). */

@@ -143,7 +143,7 @@ async function launch(): Promise<void> {
   await expect(page.getByRole('button', { name: 'Genesis', exact: true })).toBeVisible()
   await app.evaluate(({ ipcMain }, channel) => {
     const g = globalThis as WithE2e
-    g.e2e ??= { dialogs: [], clip: '', presented: [] }
+    g.e2e ??= { dialogs: [], opened: [], presented: [] }
     g.e2e.presented = []
     type Sent = { groups: { label: string }[]; blank: boolean; map: { id: string; title: string; view: MapView } | null }
     ipcMain.on(channel, (_e, s: Sent) =>

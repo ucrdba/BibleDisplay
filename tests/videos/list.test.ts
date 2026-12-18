@@ -8,7 +8,7 @@ describe('the video list', () => {
     expect(VIDEOS.map(videoId)).toEqual([
       '00-overview', '01-first-start', '02-finding-verses', '03-searching', '04-browsing', '05-reading',
       '06-presenting', '07-maps', '08-audio', '09-cross-references', '10-highlights', '11-lessons-build',
-      '12-lessons-ai', '13-lessons-teach', '14-saving', '15-settings',
+      '12-lessons-export', '13-lessons-teach', '14-saving', '15-settings',
     ])
   })
 

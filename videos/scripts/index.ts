@@ -11,7 +11,7 @@ import { chapterAudio } from './08-audio'
 import { crossReferences } from './09-cross-references'
 import { highlights } from './10-highlights'
 import { lessonsBuild } from './11-lessons-build'
-import { lessonsAi } from './12-lessons-ai'
+import { lessonsExport } from './12-lessons-export'
 import { lessonsTeach } from './13-lessons-teach'
 import { saving } from './14-saving'
 import { settingsVideo } from './15-settings'
@@ -30,7 +30,7 @@ export const SCRIPTS: Record<string, VideoScript> = {
   '09-cross-references': crossReferences,
   '10-highlights': highlights,
   '11-lessons-build': lessonsBuild,
-  '12-lessons-ai': lessonsAi,
+  '12-lessons-export': lessonsExport,
   '13-lessons-teach': lessonsTeach,
   '14-saving': saving,
   '15-settings': settingsVideo,
