@@ -1044,7 +1044,7 @@ Save as `videos/audio/15-01.wav` (or .mp3)
 
 Save as `videos/audio/15-02.wav` (or .mp3)
 
-> Click Settings in the top row. The first choices are what a click does: on a cross-reference, a search result, or a verse in Browse, show it instead, or add it to the selection. Pick what suits you.
+> Click Settings in the top row. First come the click choices. A cross-reference or a search result: show it instead, or add it to the selection. A verse in Browse: select only that verse, or add it.
 
 ### 15-03 · about 15 s
 
@@ -1058,11 +1058,11 @@ Save as `videos/audio/15-04.wav` (or .mp3)
 
 > F1 opens Help, and Esc closes it again. Ctrl+F jumps to the search box, wherever you are, so you can start typing a word at once.
 
-### 15-05 · about 13 s
+### 15-05 · about 14 s
 
 Save as `videos/audio/15-05.wav` (or .mp3)
 
-> Ctrl plus and Ctrl minus make the reading text bigger or smaller. When the cursor is not in a text box, the arrow keys, Page Up, Page Down, Home and End scroll it.
+> Ctrl plus and Ctrl minus change the reading text size. Outside a text box, the Up and Down arrows, Home and End scroll it. Page Up and Page Down too, unless you are presenting a lesson.
 
 ### 15-06 · about 14 s
 

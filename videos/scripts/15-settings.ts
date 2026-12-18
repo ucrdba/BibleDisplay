@@ -27,7 +27,7 @@ export const settingsVideo: VideoScript = {
     },
     {
       narration:
-        'Click Settings in the top row. The first choices are what a click does: on a cross-reference, a search result, or a verse in Browse, show it instead, or add it to the selection. Pick what suits you.',
+        'Click Settings in the top row. First come the click choices. A cross-reference or a search result: show it instead, or add it to the selection. A verse in Browse: select only that verse, or add it.',
       run: async d => {
         await d.click('Settings')
         await d.point(settings(d).getByRole('group', { name: 'A cross-reference' }))
@@ -56,7 +56,7 @@ export const settingsVideo: VideoScript = {
     },
     {
       narration:
-        'Ctrl plus and Ctrl minus make the reading text bigger or smaller. When the cursor is not in a text box, the arrow keys, Page Up, Page Down, Home and End scroll it.',
+        'Ctrl plus and Ctrl minus change the reading text size. Outside a text box, the Up and Down arrows, Home and End scroll it. Page Up and Page Down too, unless you are presenting a lesson.',
       run: async d => {
         await d.click(d.page.locator('.reading-pane__title'))
         await d.press('Control+=')
