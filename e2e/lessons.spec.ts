@@ -217,7 +217,7 @@ async function showRef(text: string): Promise<void> {
 }
 
 async function openLists(): Promise<void> {
-  const head = lists().getByRole('button', { name: /Lists/ })
+  const head = lists().getByRole('button', { name: /^\W*Lists$/ })
   if ((await head.getAttribute('aria-expanded')) === 'false') await head.click()
   await expect(lists().getByRole('tablist')).toBeVisible()
 }
@@ -234,7 +234,7 @@ async function noteOn(n: number, text: string): Promise<void> {
 /** Opens a map from the Maps section at its whole view, then zooms in twice. Returns the zoomed view. */
 async function openZoomedMap(name: string): Promise<MapView> {
   const maps = page.getByRole('region', { name: 'Maps' })
-  const head = maps.getByRole('button', { name: /Maps/ })
+  const head = maps.getByRole('button', { name: /^\W*Maps$/ })
   if ((await head.getAttribute('aria-expanded')) === 'false') await head.click()
   await maps.getByLabel('Filter maps').fill(name)
   await maps.locator('.maps__all').getByRole('button', { name: new RegExp(`^${escape(name)}`) }).click()
