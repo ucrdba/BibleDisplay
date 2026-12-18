@@ -33,7 +33,7 @@ export const lessonsBuild: VideoScript = {
       narration:
         'Open Lists in the Find column. It has two tabs: Recent, which keeps what you typed and showed, and Lesson. Click Lesson, then click New to start an empty lesson. It begins as Untitled lesson.',
       run: async d => {
-        const head = lists(d).getByRole('button', { name: /Lists/ })
+        const head = lists(d).getByRole('button', { name: /^\W*Lists$/ })
         if ((await head.getAttribute('aria-expanded')) === 'false') await d.click(head)
         await d.click(tab(d, 'Recent'))
         await d.click(tab(d, 'Lesson'))

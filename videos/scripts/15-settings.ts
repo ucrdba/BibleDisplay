@@ -11,7 +11,7 @@ export const settingsVideo: VideoScript = {
   async setup(d) {
     // The sample lesson is open before filming starts, for the lesson keys.
     await d.stubDialogs({ open: writeDemoLesson(d.work) })
-    const head = lists(d).getByRole('button', { name: /Lists/ })
+    const head = lists(d).getByRole('button', { name: /^\W*Lists$/ })
     if ((await head.getAttribute('aria-expanded')) === 'false') await head.click()
     await lists(d).getByRole('tab', { name: 'Lesson' }).click()
     await lists(d).getByRole('button', { name: 'Open…', exact: true }).click()

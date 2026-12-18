@@ -11,7 +11,7 @@ export const searchScope = (d: Director) => d.page.getByLabel('Search in')
 
 /** A section's name (the button that folds it), e.g. 'Browse'. */
 export const sectionName = (d: Director, title: string) =>
-  d.page.getByRole('region', { name: title, exact: true }).locator('.section__head button')
+  d.page.getByRole('region', { name: title, exact: true }).locator('.section__head button[aria-expanded]')
 
 /** The « / » button of a whole column. */
 export const columnFold = (d: Director, column: 'find' | 'study') =>
