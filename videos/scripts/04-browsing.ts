@@ -10,12 +10,21 @@ export const browsing: VideoScript = {
     },
     {
       narration:
-        'Browse is the first section of the Find column. It has three lists side by side: Books, Chapters and Verses. The Chapters and Verses lists follow the book and chapter you choose, so you always see the numbers for the book that is open.',
+        'Browse is the first section of the Find column. It has three lists side by side: Books, Chapters and Verses.',
       run: async d => {
         const heads = d.page.locator('.browse__head')
         await d.point(heads.nth(0))
         await d.point(heads.nth(1))
         await d.point(heads.nth(2))
+      },
+    },
+    {
+      narration:
+        'The Chapters and Verses lists follow the book and chapter you choose, so you always see the numbers for the book that is open.',
+      run: async d => {
+        await d.click(book(d, 41))
+        await d.pause(900)
+        await d.point(d.page.locator('.browse__head').nth(1))
       },
     },
     {

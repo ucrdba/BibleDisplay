@@ -5,7 +5,11 @@ export const firstStart: VideoScript = {
   scenes: [
     {
       narration:
-        'This video shows what you see when you open Bible Display for the first time, and where things are. To install it, run the Bible Display setup file. It shows the license and lets you choose the folder. The installer is not filmed here, so we start with the program open.',
+        'This video shows what you see when you open Bible Display for the first time, and where things are. We start with the program already open.',
+    },
+    {
+      narration:
+        'To install it, run the Bible Display setup file. It shows the license and lets you choose the folder. The installer is not filmed here.',
     },
     {
       narration:
@@ -46,14 +50,17 @@ export const firstStart: VideoScript = {
     },
     {
       narration:
-        'Dark and Light change the look of this window only. The button names the look you will get, and the monitor or projector does not change. If you ever need help, click ? Help, or press F1. Help is also where this and every topic is written down, in the section called The window.',
+        'Dark and Light change the look of this window only. The button names the look you will get, and the monitor or projector does not change.',
       run: async d => {
         await d.click('Dark')
         await d.pause(900)
         await d.click('Light')
         await d.pause(500)
-        await d.point('? Help')
       },
+    },
+    {
+      narration: 'If you ever need help, click ? Help, or press F1. This is written down in Help, in the section called The window.',
+      run: async d => d.point('? Help'),
     },
   ],
 }

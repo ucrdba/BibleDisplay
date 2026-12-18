@@ -9,9 +9,16 @@ export const findingVerses: VideoScript = {
     },
     {
       narration:
-        'Click the verse box and type a book and a verse, like jn 3:16. Then press Enter. The chapter opens with that verse selected, and marked in blue. You can use the full name, John, a short form, jn, or just the first letters of a name.',
+        'Click the verse box and type a book and a verse, like jn 3:16. Then press Enter. The chapter opens with that verse selected, and marked in blue.',
       run: async d => {
         await d.type(verseBox(d), 'jn 3:16', { enter: true })
+        await d.pause(800)
+      },
+    },
+    {
+      narration: 'You can use the full name, John, a short form, jn, or just the first letters of a name.',
+      run: async d => {
+        await d.type(verseBox(d), 'john 3:16', { enter: true })
         await d.pause(800)
       },
     },

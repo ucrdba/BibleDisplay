@@ -13,11 +13,15 @@ export const overview: VideoScript = {
   scenes: [
     {
       narration:
-        'Bible Display is for showing the King James Bible on a monitor or projector while you teach. You choose the verses on your computer, and the people in front of you see only what you send. This video is a quick tour of everything it does. There is a short video on each part. Everything is in one window: find on the left, read in the middle, and study on the right.',
+        'Bible Display is for showing the King James Bible on a monitor or projector while you teach. You choose the verses on your computer, and the people in front of you see only what you send.',
     },
     {
       narration:
-        'To find a verse, type it in the verse box at the top and press Enter. jn 3:16 is John chapter 3, verse 16. You can type ranges, lists and whole chapters too. Short forms work, like jn for John, and the verse box suggests book names as you type.',
+        'This video is a quick tour of everything it does, and there is a short video on each part. Everything is in one window: find on the left, read in the middle, and study on the right.',
+    },
+    {
+      narration:
+        'To find a verse, type it in the verse box and press Enter: jn 3:16 is John chapter 3, verse 16. Ranges, lists and whole chapters work too. Short forms like jn work, and book names are suggested.',
       run: async d => {
         await d.type(verseBox(d), 'jn 3:16', { enter: true })
         await d.pause(800)
@@ -59,7 +63,7 @@ export const overview: VideoScript = {
     },
     {
       narration:
-        'Click a word to see its Strong\'s entry in the Study column: the Hebrew or Greek word behind the English. Words that have a Strong\'s number are tinted as you move over them.',
+        'Click a word to see its Strong\'s entry in the Study column: the Hebrew or Greek word behind the English. Words that have a Strong\'s number are underlined with dots as you move over them.',
       run: async d => {
         await clickWord(d, '43.3.16', 'God')
         await d.point(sectionName(d, 'Strong\'s'))
@@ -117,18 +121,23 @@ export const overview: VideoScript = {
     },
     {
       narration:
-        'A lesson is a list of passages and maps to step through in class, each with a private note. Open Lists, choose Lesson, and open a lesson or build one: Add to lesson adds the selected verses as a step. Drag a step to move it, and right-click one to add a note.',
+        'A lesson is a list of passages and maps to step through in class, each with a private note. Open Lists, choose Lesson, and open a lesson, or build one.',
       run: async d => {
         await d.click(sectionName(d, 'Lists'))
         await d.click(d.page.getByRole('region', { name: 'Lists' }).getByRole('button', { name: 'Open…', exact: true }))
         await d.pause(800)
+      },
+    },
+    {
+      narration: 'Add to lesson adds the selected verses as a step. Drag a step to move it, and right-click one to add a note.',
+      run: async d => {
         await d.click('Add to lesson')
         await d.pause(900)
       },
     },
     {
       narration:
-        'A chatbot can write a lesson for you. Copy AI prompt puts instructions on the clipboard. Paste them into any chatbot, copy its answer, and click Paste lesson. Then check what it wrote: a warning mark shows a reference that does not exist.',
+        'A chatbot can write a lesson for you. Copy AI prompt puts instructions on the clipboard. Paste them into any chatbot, copy its answer, and click Paste lesson. A warning mark shows a reference that does not exist.',
       run: async d => {
         const lists = d.page.getByRole('region', { name: 'Lists' })
         await d.click(lists.getByRole('button', { name: 'Copy AI prompt', exact: true }))
@@ -138,7 +147,7 @@ export const overview: VideoScript = {
     },
     {
       narration:
-        'To teach, click a step, then press N for the next step and P for the one before. The strip above the text shows your note, and only you see it. Page Down and Page Up step through the lesson too, so a presentation clicker works.',
+        'To teach, click a step, then press N for the next step and P for the one before. The strip above the text shows your note, and only you see it.',
       tv: true,
       run: async d => {
         await d.click(d.page.getByRole('region', { name: 'Lists' }).locator('.lesson-step__open').first())
@@ -150,11 +159,28 @@ export const overview: VideoScript = {
     },
     {
       narration:
-        'Right-click the reading pane to save the selected verses as a list or as text, print them, or add them to Recent. Export saves the whole Bible, or passages you choose, as a PDF or plain text. A saved verse list can be opened again later from the Lesson tab.',
+        'While you are presenting a lesson, Page Down and Page Up step through it too, so a presentation clicker works. You can turn this off in Settings.',
+      tv: true,
+      run: async d => {
+        await d.press('PageDown')
+        await d.pause(1500)
+        // The next step is a map: go back to the passage before the next scenes need the text.
+        await d.press('PageUp')
+        await d.pause(900)
+      },
+    },
+    {
+      narration:
+        'Right-click the reading pane to save the selected verses as a list or as text, print them, or add them to Recent. A saved verse list can be opened again later from the Lesson tab.',
       run: async d => {
         await d.click(d.page.locator('.reading-pane__scroll'), { right: true })
         await d.pause(1500)
         await d.press('Escape')
+      },
+    },
+    {
+      narration: 'Export saves the whole Bible, or passages you choose, as a PDF or plain text.',
+      run: async d => {
         await d.click('Export…')
         await d.pause(1500)
         await d.click(d.page.getByRole('button', { name: 'Close export' }))

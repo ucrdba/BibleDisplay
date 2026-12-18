@@ -12,7 +12,10 @@ export const reading: VideoScript = {
   },
   scenes: [
     {
-      narration: 'This video shows how to read in the middle of the window: moving about, choosing verses, looking up a word, and changing the text size. Everything here is for you at the computer. Nothing changes on the monitor or projector until you present.',
+      narration: 'This video shows how to read in the middle of the window: moving about, choosing verses, looking up a word, and changing the text size.',
+    },
+    {
+      narration: 'Everything here is for you at the computer. Nothing changes on the monitor or projector until you present.',
     },
     {
       narration:
@@ -43,7 +46,7 @@ export const reading: VideoScript = {
     },
     {
       narration:
-        'To scroll, use the mouse wheel, or the keys. Page Down and Page Up move a page, the arrow keys move a little, and Home and End go to the top and the bottom. The keys work when the cursor is not in a text box.',
+        'To scroll, use the mouse wheel, or the keys. Page Down and Page Up move a page, and Home and End go to the top and the bottom.',
       run: async d => {
         await d.click(d.page.locator('.reading-pane__title'))
         await d.press('PageDown')
@@ -55,7 +58,18 @@ export const reading: VideoScript = {
       },
     },
     {
-      narration: 'Click a verse number to select just that verse.',
+      narration: 'The arrow keys move a little. These keys work when the cursor is not in a text box.',
+      run: async d => {
+        await d.press('ArrowDown')
+        await d.pause(300)
+        await d.press('ArrowDown')
+        await d.pause(300)
+        await d.press('ArrowUp')
+        await d.pause(600)
+      },
+    },
+    {
+      narration: 'Click a verse number to select just that verse, and no other.',
       run: async d => {
         await d.click(verseNumber(d, JOHN, 3, 16))
         await d.pause(900)
@@ -72,17 +86,24 @@ export const reading: VideoScript = {
     },
     {
       narration:
-        'Click a word to see its Strong\'s entry in the Study column: the Hebrew or Greek word behind it. Here is God, in John 3:16. This works on words that have a Strong\'s number. Tick Show on display if you want the entry on the monitor or projector too, under the verses, while you are presenting.',
+        'Click a word to see its Strong\'s entry in the Study column: the Hebrew or Greek word behind it. Here is God, in John 3:16. This works on words that have a Strong\'s number.',
       run: async d => {
         await clickWord(d, '43.3.16', 'God')
         await d.point(sectionName(d, 'Strong\'s'))
-        await d.point(d.page.getByLabel('Show on display'))
-        await d.pause(1500)
+        await d.pause(900)
       },
     },
     {
       narration:
-        'Text style opens a window where you choose how the text looks. The Reading tab is for this window, and the Display tab is for the monitor or projector. On the Reading tab you can change the font, the size and the layout. Change the size, and the text changes at once. Close the window when you are done.',
+        'Tick Show on display if you want the entry on the monitor or projector too, under the verses, while you are presenting.',
+      run: async d => {
+        await d.point(d.page.getByLabel('Show on display'))
+        await d.pause(900)
+      },
+    },
+    {
+      narration:
+        'Text style opens a window where you choose how the text looks. The Reading tab is for this window, and the Display tab is for the monitor or projector.',
       run: async d => {
         await d.click('Text style')
         await d.pause(500)
@@ -90,6 +111,13 @@ export const reading: VideoScript = {
         await d.click(dialog.getByRole('tab', { name: 'Display' }))
         await d.pause(900)
         await d.click(dialog.getByRole('tab', { name: 'Reading' }))
+      },
+    },
+    {
+      narration:
+        'On the Reading tab you can change the font, the size and the layout. Change the size, and the text changes at once. Close the window when you are done.',
+      run: async d => {
+        const dialog = d.page.getByRole('dialog', { name: 'Text style' })
         await d.type(dialog.getByLabel('Size'), '26')
         await d.pause(1500)
         await d.click(dialog.getByRole('button', { name: 'Close text style' }))

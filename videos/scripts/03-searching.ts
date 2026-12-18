@@ -16,10 +16,18 @@ export const searching: VideoScript = {
     },
     {
       narration:
-        'Type the words you want, here still waters. Results appear as you type, with the matching words in bold, and a line above them says how many matches there are. Only one verse in the whole Bible has both of these words, so there is just one result here.',
+        'Type the words you want, here still waters. Results appear as you type, with the matching words in bold.',
       run: async d => {
         await d.type(searchBox(d), 'still waters')
-        await d.pause(1500)
+        await d.pause(1000)
+      },
+    },
+    {
+      narration:
+        'A line above the results says how many matches there are. Only one verse in the whole Bible has both of these words, so there is just one result here.',
+      run: async d => {
+        await d.point(d.page.locator('.search__status'))
+        await d.pause(600)
       },
     },
     {
@@ -32,9 +40,15 @@ export const searching: VideoScript = {
     },
     {
       narration:
-        'The first list under the search box chooses how the words are matched. All words needs every word, in any order. Exact phrase wants the words side by side, in order, and the first and last word can be partial, like still wat. Any word needs at least one.',
+        'The first list under the search box chooses how the words are matched. All words needs every word, in any order. Any word needs at least one.',
       run: async d => {
         await d.point(searchMode(d))
+        await d.pause(600)
+      },
+    },
+    {
+      narration: 'Exact phrase wants the words side by side, in order. The first and last word can be partial, like still wat.',
+      run: async d => {
         await searchMode(d).selectOption('phrase')
         await d.pause(500)
         await d.type(searchBox(d), 'still wat')
@@ -80,7 +94,7 @@ export const searching: VideoScript = {
     },
     {
       narration:
-        'The last choice, Regex, is for exact patterns that the others cannot find. For example, faith.*love finds verses where love comes after faith. You do not need it for everyday searching, and the Help section on it goes step by step.',
+        'The last choice, Regex, is for exact patterns that the others cannot find. For example, faith.*love finds verses where love comes after faith. You do not need it for everyday searching.',
       run: async d => {
         await d.point(searchMode(d))
         await searchMode(d).selectOption('regex')
