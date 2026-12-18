@@ -9,6 +9,7 @@ import type { MapEntry } from '../../src/shared/maps'
 import type { VideoEntry } from '../../src/shared/videos'
 import { DEFAULT_LINKS, normalizeLinks, type OpenLinkResult, type ResourceLink } from '../../src/shared/resourceLinks'
 import { FOLDED_AT_FIRST } from '../../src/shared/panels'
+import { emptyPopouts, openFlags, type PopoutPanel } from '../../src/shared/popouts'
 import { DEFAULT_SEARCH_PREFS } from '../../src/shared/search'
 import { DEFAULT_STUDY_PREFS } from '../../src/shared/studyPrefs'
 import { DEFAULT_STYLES } from '../../src/shared/styles'
@@ -46,6 +47,7 @@ const nothing = () => {}
 
 /** A complete ControlApi whose calls can be inspected; pass overrides to change some of it. */
 export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
+  const popoutClosedListeners = new Set<(panel: PopoutPanel) => void>()
   const fake = {
     verseCounts: vi.fn(async () => COUNTS),
     allVerses: vi.fn(async () => []),
@@ -93,6 +95,13 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     setDisplayMonitor: vi.fn(async () => {}),
     getPanelCollapsed: vi.fn(async (panel: Parameters<ControlApi['getPanelCollapsed']>[0]) => FOLDED_AT_FIRST.includes(panel)),
     setPanelCollapsed: vi.fn(async () => {}),
+    getPopouts: vi.fn(async () => openFlags(emptyPopouts())),
+    setPopoutOpen: vi.fn(async () => {}),
+    focusPopout: vi.fn(async () => {}),
+    onPopoutClosed: vi.fn((cb: (panel: PopoutPanel) => void) => {
+      popoutClosedListeners.add(cb)
+      return () => popoutClosedListeners.delete(cb)
+    }),
     startPresenting: vi.fn(async () => {}),
     stopPresenting: vi.fn(async () => {}),
     present: vi.fn(),
@@ -104,7 +113,9 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     onAudioState: vi.fn(() => nothing),
     onDownloadProgress: vi.fn(() => nothing),
   } satisfies ControlApi
-  const api = Object.assign(fake, overrides as object)
+  /** Test-only: as if the user closed this section's window. */
+  const popoutClosed = (panel: PopoutPanel) => popoutClosedListeners.forEach(cb => cb(panel))
+  const api = Object.assign(fake, { popoutClosed }, overrides as object)
   ;(window as unknown as { bible: { control: ControlApi } }).bible = { control: api }
   return api
 }

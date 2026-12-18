@@ -44,8 +44,9 @@ style, Help, audio settings, lesson export, videos) stay in the main window.
   React portal, so it remains part of the main window's React tree and state.
 - The main process's window-open handler (today: deny everything) allows only `about:blank` with a frame name
   `popout:<panel>` where `<panel>` is one of the eight poppable panel names; everything else is still denied. The pop-out
-  gets the main window as parent, no preload, `contextIsolation` and `sandbox` on, no node integration, the app icon,
-  `autoHideMenuBar`, and the same navigation lock (will-navigate prevented, its own window.open denied).
+  gets the main window as parent, the app icon, `autoHideMenuBar`, and the same navigation lock
+  (will-navigate prevented, its own window.open denied). It keeps the web preferences it inherits from the main window:
+  it is part of the main window's page, which can only draw into it while both share one renderer process.
 - Code inside a section that listens on, measures or creates things in "the window" or "the document" uses the window
   the section is drawn in (a `PanelWindow` context giving `window`/`document`; the main window by default). Known cases:
   the click-elsewhere-to-close menus (SelectableList, LessonList, ReadingPane's menu if it is used by a section),

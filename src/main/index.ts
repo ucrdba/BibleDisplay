@@ -19,7 +19,8 @@ import { isOn, placeDisplay, sameRect, type Rect } from './placeDisplay'
 import { serveFile } from './serveFile'
 import { UserDb } from './userDb'
 import { loadVideoCatalog, videoFilePath } from './videoFiles'
-import { createControlWindow, createDisplayWindow } from './windows'
+import { Popouts } from './popouts'
+import { createControlWindow, createDisplayWindow, iconPath, lockNavigation } from './windows'
 
 let control: BrowserWindow | null = null
 let preferredMonitorId: number | null = null
@@ -159,6 +160,14 @@ if (!app.requestSingleInstanceLock()) {
       return
     }
 
+    const popouts = new Popouts({
+      store: user,
+      displays: () => screen.getAllDisplays(),
+      avoidMonitorId: () => (display.current ? activeMonitorId : null),
+      icon: iconPath(),
+      lock: lockNavigation,
+    })
+
     preferredMonitorId = user.getDisplayMonitorId()
     windowBounds = user.getDisplayWindowBounds()
     saveWindowBounds = b => user.setDisplayWindowBounds(b)
@@ -222,6 +231,7 @@ if (!app.requestSingleInstanceLock()) {
       videos,
       audio,
       getControl: () => control,
+      focusPopout: panel => popouts.focus(panel),
       getDisplay: () => display.current,
       startPresenting: () => display.start(),
       stopPresenting: () => {
@@ -235,6 +245,7 @@ if (!app.requestSingleInstanceLock()) {
     })
 
     control = createControlWindow()
+    popouts.attach(control)
     home.seen()
     control.on('move', () => home.moved())
     // Closing it closes the display too, when it is too late to tell which monitor this one was on.

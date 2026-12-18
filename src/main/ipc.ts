@@ -8,6 +8,7 @@ import { toVerseRef } from '../shared/crossRefs'
 import { normalizeExportRequest, suggestedFileName } from '../shared/exportSelection'
 import { IPC } from '../shared/ipc'
 import { isPanelName } from '../shared/panels'
+import { isPopoutPanel, openFlags, type PopoutPanel } from '../shared/popouts'
 import { normalizeKeptLesson } from '../shared/lesson'
 import { normalizeLessonExportRequest, type LessonExportResult } from '../shared/lessonExport'
 import type { MapEntry } from '../shared/maps'
@@ -48,6 +49,7 @@ export interface MainContext {
   getDisplay(): BrowserWindow | null
   startPresenting(): void
   stopPresenting(): void
+  focusPopout(panel: PopoutPanel): void
   displayInfo(): DisplayInfo
   setMonitor(id: number | null): void
 }
@@ -235,6 +237,13 @@ export function registerIpc(ctx: MainContext): void {
   ipcMain.handle(IPC.getPanelCollapsed, (_e, panel: unknown) => (isPanelName(panel) ? ctx.user.getPanelCollapsed(panel) : false))
   ipcMain.handle(IPC.setPanelCollapsed, (_e, panel: unknown, collapsed: unknown) => {
     if (isPanelName(panel)) ctx.user.setPanelCollapsed(panel, collapsed === true)
+  })
+  ipcMain.handle(IPC.getPopouts, () => openFlags(ctx.user.getPopouts()))
+  ipcMain.handle(IPC.setPopoutOpen, (_e, panel: unknown, open: unknown) => {
+    if (isPopoutPanel(panel)) ctx.user.setPopoutOpen(panel, open === true)
+  })
+  ipcMain.handle(IPC.focusPopout, (_e, panel: unknown) => {
+    if (isPopoutPanel(panel)) ctx.focusPopout(panel)
   })
   ipcMain.handle(IPC.startPresenting, () => ctx.startPresenting())
   ipcMain.handle(IPC.stopPresenting, () => ctx.stopPresenting())

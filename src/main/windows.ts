@@ -8,7 +8,7 @@ const PRELOAD = join(__dirname, '../preload/index.js')
  * ship it as an extraResource alongside bible.db; in dev it is read straight from the
  * repo's resources folder.
  */
-function iconPath(): string {
+export function iconPath(): string {
   return app.isPackaged
     ? join(process.resourcesPath, 'icon.png')
     : join(app.getAppPath(), 'resources', 'icon.png')
@@ -27,7 +27,7 @@ function load(win: BrowserWindow, route: 'control' | 'display'): void {
  * dev-mode HMR, which reloads via location.reload()), only for navigation to a new document,
  * so this does not interfere with `npm run dev` hot reload.
  */
-function lockNavigation(win: BrowserWindow): void {
+export function lockNavigation(win: BrowserWindow): void {
   win.webContents.on('will-navigate', e => e.preventDefault())
   win.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
 }

@@ -9,6 +9,7 @@ import type { MapEntry } from './maps'
 import type { OpenLinkResult, ResourceLink } from './resourceLinks'
 import type { VideoEntry } from './videos'
 import type { PanelName } from './panels'
+import type { PopoutOpen, PopoutPanel } from './popouts'
 import type { VerseRef } from './pickerSelection'
 import type { SearchPrefs, VerseRow } from './search'
 import type { StudyPrefs } from './studyPrefs'
@@ -89,6 +90,11 @@ export interface ControlApi {
   setDisplayMonitor(id: number | null): Promise<void>
   getPanelCollapsed(panel: PanelName): Promise<boolean>
   setPanelCollapsed(panel: PanelName, collapsed: boolean): Promise<void>
+  /** Which sections are in their own windows. */
+  getPopouts(): Promise<PopoutOpen>
+  setPopoutOpen(panel: PopoutPanel, open: boolean): Promise<void>
+  /** Brings a section's window to the front. */
+  focusPopout(panel: PopoutPanel): Promise<void>
   /** Opens the display window, which shows whatever was last given to present(). */
   startPresenting(): Promise<void>
   stopPresenting(): Promise<void>
@@ -98,6 +104,8 @@ export interface ControlApi {
   onScrollPos(cb: (top: number) => void): Unsubscribe
   /** The display window was closed some way other than stopPresenting(). */
   onPresentingEnded(cb: () => void): Unsubscribe
+  /** The user closed a section's window. */
+  onPopoutClosed(cb: (panel: PopoutPanel) => void): Unsubscribe
   onExportProgress(cb: (progress: ExportProgress) => void): Unsubscribe
   onAudioState(cb: (state: AudioState) => void): Unsubscribe
   onDownloadProgress(cb: (download: DownloadState) => void): Unsubscribe
