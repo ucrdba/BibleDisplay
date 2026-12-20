@@ -18,6 +18,8 @@ function view(patch: Partial<ChapterAudioView> = {}): ChapterAudioView {
     length: 465,
     toggle: vi.fn(),
     seek: vi.fn(),
+    playFrom: vi.fn(),
+    fixVerse: vi.fn(async () => {}),
     ...patch,
   }
 }

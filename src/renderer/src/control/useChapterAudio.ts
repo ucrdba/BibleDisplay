@@ -29,6 +29,10 @@ export interface ChapterAudioView {
   length: number
   toggle(): void
   seek(t: number): void
+  /** Plays from `t` seconds into the chapter (just before a verse's start). */
+  playFrom(t: number): void
+  /** Saves (or, with null, removes) the user's start for a verse of this chapter's audio, and takes up the result. */
+  fixVerse(verse: number, seconds: number | null): Promise<void>
 }
 
 /** The same stretches of the same files. The voice's wording may differ (recordings renamed): that alone keeps playing. */
@@ -286,6 +290,28 @@ export function useChapterAudio(o: ChapterAudioOptions): ChapterAudioView {
       const { index, fileTime } = locate(a.parts, s.current.lengths, target)
       loadPart(index, fileTime)
       if (s.current.status === 'playing') resume()
+    },
+    playFrom: (t: number) => {
+      const a = s.current.audio
+      const cur = s.current.status
+      if (!a || (cur !== 'ready' && cur !== 'playing' && cur !== 'paused')) return
+      continueInto.current = null
+      const target = Math.min(Math.max(0, t), trackLength(a.parts, s.current.lengths))
+      setPosition(target)
+      play(target)
+    },
+    fixVerse: async (verse: number, seconds: number | null) => {
+      const a = s.current.audio
+      const chapter = s.current.o.chapter
+      if (!a?.fixKey || !chapter) return
+      await window.bible.control.setVerseFix(a.fixKey, verse, seconds)
+      const fresh = await window.bible.control.getChapterAudio(chapter)
+      const now = s.current.audio
+      // Still the same chapter and recording: take up the corrected starts and keep playing.
+      if (fresh && now && sameAudio(fresh, now)) {
+        s.current.audio = fresh
+        setAudio(fresh)
+      }
     },
   }
 }

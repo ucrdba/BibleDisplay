@@ -335,4 +335,47 @@ describe('useChapterAudio', () => {
     expect(el().plays).toBe(plays)
     expect(view.status).toBe('ready')
   })
+
+  it('plays from a time in the chapter, in whichever file it falls', async () => {
+    fakeControlApi({ getChapterAudio: vi.fn(async () => ACTS_10) })
+    await render()
+    await settle(() => view.playFrom(45))
+    expect(el().src).toBe('bible-audio://librivox/b.mp3')
+    await settle(() => el().fire('loadedmetadata'))
+    expect(el().currentTime).toBe(8)
+    expect(el().paused).toBe(false)
+    expect(view.status).toBe('playing')
+    expect(view.position).toBe(45)
+  })
+
+  it('plays from a time while playing, without starting the chapter over', async () => {
+    fakeControlApi({ getChapterAudio: vi.fn(async () => ACTS_10) })
+    await render()
+    await settle(() => view.toggle())
+    await settle(() => view.playFrom(10))
+    expect(el().src).toBe('bible-audio://librivox/a.mp3')
+    expect(el().currentTime).toBe(60)
+    expect(view.status).toBe('playing')
+  })
+
+  it('saves a verse correction and takes up the corrected starts without stopping', async () => {
+    const timed: ChapterAudio = { ...ACTS_10, verseStarts: [0.5, 9, 20], fixKey: 'librivox|Acts 10', fixedVerses: [] }
+    const corrected: ChapterAudio = { ...timed, verseStarts: [0.5, 9.5, 20], fixedVerses: [2] }
+    const getChapterAudio = vi.fn().mockResolvedValueOnce(timed).mockResolvedValue(corrected)
+    const api = fakeControlApi({ getChapterAudio })
+    await render()
+    await settle(() => view.toggle())
+    await settle(() => view.fixVerse(2, 9.5))
+    expect(api.setVerseFix).toHaveBeenCalledWith('librivox|Acts 10', 2, 9.5)
+    expect(view.audio?.verseStarts).toEqual([0.5, 9.5, 20])
+    expect(view.audio?.fixedVerses).toEqual([2])
+    expect(view.status).toBe('playing')
+  })
+
+  it('saves nothing for audio with no verse starts', async () => {
+    const api = fakeControlApi({ getChapterAudio: vi.fn(async () => ACTS_10) })
+    await render()
+    await settle(() => view.fixVerse(2, 9.5))
+    expect(api.setVerseFix).not.toHaveBeenCalled()
+  })
 })
