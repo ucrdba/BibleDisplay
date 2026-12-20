@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   applyVerseFixes,
   checkVerseFix,
+  checkLibrivoxVerses,
   checkVerseList,
   entryFits,
   librivoxFixKey,
@@ -94,5 +95,22 @@ describe('the own verse-times file', () => {
     expect(entryFits(entry, 11, '2026-03-01T10:00:00.000Z')).toBe(false)
     expect(entryFits(entry, 10, '2026-03-02T10:00:00.000Z')).toBe(false)
     expect(entryFits(undefined, 10, '2026-03-01T10:00:00.000Z')).toBe(false)
+  })
+})
+
+describe('checkLibrivoxVerses', () => {
+  const timings = { source: 'librivox-10501', chapters: { 'Jude 1': [{ file: 'f.mp3', start: 10, end: 40 }] } }
+  const count = () => 3
+  it('passes good starts', () =>
+    expect(checkLibrivoxVerses({ source: 'librivox-10501', chapters: { 'Jude 1': [1, 5, 9] } }, timings, count)).toEqual([]))
+  it('lists what is wrong', () =>
+    expect(
+      checkLibrivoxVerses({ source: 'librivox-10501', chapters: { 'Jude 1': [1, 5, 31], 'Gen 1': [0] } }, timings, count),
+    ).toEqual(['Jude 1: verse 3 starts after the chapter ends', 'Gen 1: verse starts for a chapter with no timing']))
+  it('wants every timed chapter, made for the same timings', () => {
+    expect(checkLibrivoxVerses({ source: 'librivox-10501', chapters: {} }, timings, count)).toEqual(['Jude 1: no verse starts'])
+    expect(checkLibrivoxVerses({ source: 'other', chapters: { 'Jude 1': [1, 5, 9] } }, timings, count)).toEqual([
+      'made for other, but the timings are for librivox-10501',
+    ])
   })
 })

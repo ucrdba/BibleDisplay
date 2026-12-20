@@ -1,4 +1,5 @@
 // Where each verse starts in a chapter's audio: the rules shared by the build scripts, the main process and the window.
+import type { TimingTable } from './audioTimings'
 
 /** "Play from verse N" starts this long before the verse's first word, so the word is not clipped. */
 export const VERSE_LEAD = 0.15
@@ -118,3 +119,22 @@ export function parseOwnVerseTimes(text: string): OwnVerseTimes | null {
 /** The entry was made for this recording: same size and modified time. */
 export const entryFits = (e: OwnVerseEntry | undefined, size: number, modified: string): boolean =>
   e !== undefined && e.size === size && e.modified === modified
+
+/** Problems with the LibriVox verse starts; [] when every timed chapter has one rising start per verse inside its audio. */
+export function checkLibrivoxVerses(verses: LibrivoxVerses, timings: TimingTable, verseCount: (key: string) => number): string[] {
+  const problems: string[] = []
+  if (verses.source !== timings.source) problems.push(`made for ${verses.source}, but the timings are for ${timings.source}`)
+  for (const [key, parts] of Object.entries(timings.chapters)) {
+    const starts = verses.chapters[key]
+    if (!starts) {
+      problems.push(`${key}: no verse starts`)
+      continue
+    }
+    const bad = checkVerseList(starts, verseCount(key), parts.reduce((n, p) => n + p.end - p.start, 0))
+    if (bad) problems.push(`${key}: ${bad}`)
+  }
+  for (const key of Object.keys(verses.chapters)) {
+    if (!(key in timings.chapters)) problems.push(`${key}: verse starts for a chapter with no timing`)
+  }
+  return problems
+}
