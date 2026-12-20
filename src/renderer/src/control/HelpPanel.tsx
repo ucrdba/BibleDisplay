@@ -499,6 +499,20 @@ export function HelpPanel({ version, videos = [], onClose }: Props) {
             The speed button steps through 0.75×, 1×, 1.25× and 1.5×.
           </li>
           <li>
+            <strong>Play from a verse</strong>: right-click a verse of the chapter in the bar and choose{' '}
+            <strong>Play from verse 16</strong>. It starts at the beginning of that verse, never in the middle. This works for
+            the LibriVox reading, and for your own recordings once their verse times are made (see below). If a verse starts in
+            the wrong place, right-click it while the chapter plays: <strong>Verse 16 starts here</strong> saves the spot you
+            are listening to, <strong>Start ½ second earlier</strong> and <strong>later</strong> nudge it, and{' '}
+            <strong>Use the automatic time</strong> takes your correction away. Corrections are kept on this computer.
+          </li>
+          <li>
+            Verse times for your own recordings are made once, on a computer with the development tools, by running{' '}
+            <code>npm run own-verse-times -- &quot;your recordings folder&quot;</code>. It listens to every recording (hours for
+            a whole Bible) and saves <code>Bible Display verse times.json</code> in the folder, which goes with the folder if
+            you copy it. A recording that is later replaced plays from the start of the chapter until it is run again.
+          </li>
+          <li>
             Opening another chapter stops the reading. With <strong>Auto-continue</strong> ticked, it goes on into the next
             chapter and the text moves with it.
           </li>

@@ -49,6 +49,7 @@ Read, search and study the KJV Bible in one window, and show verses on a second 
 ### Listening
 
 - The bar under the reading pane plays the chapter being read: **▶/⏸** or **Ctrl+Space**, drag to jump, speed 0.75×–1.5×. Opening another chapter stops it; **Auto-continue** goes on into the next chapter. Audio never changes the display.
+- **Play from a verse**: right-click a verse of the chapter in the bar → **Play from verse N**; it always starts at a verse's beginning. Wrong place? While it plays, right-click → **Verse N starts here**, **Start ½ second earlier/later**, or **Use the automatic time**; corrections are saved in this computer's settings. LibriVox verse times ship with the app (`resources/audio/librivox-verses.json`, built by `npm run import-verse-times`). For your own recordings run `npm run own-verse-times -- "<folder>"` once; it writes `Bible Display verse times.json` beside them (never shipped).
 - **⚙ Audio settings**: download the free LibriVox KJV reading (Michael Armenta, public domain, 2.9 GB) once into a folder you choose (`Documents\Bible Display Audio` unless you change it); if it stops, press **Download** again: files already downloaded are kept, and the file that was cut off starts again. Or choose a folder of your own chapter recordings (`Genesis 01.mp3`, `Psalm 023.mp3`, `Jude.mp3`…). Pick the preferred voice; the other reads the chapters it lacks. The LibriVox reading leaves out Exodus 22, 2 Chronicles 4 and 8, and Job 14. See `AUDIO-LICENSE.txt`.
 
 ## License

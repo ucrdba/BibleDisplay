@@ -210,4 +210,11 @@ describe('HelpPanel', () => {
       expect(out).toContain(text)
     }
   })
+
+  it('explains playing from a verse and correcting its start', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
+    expect(out).toContain('Play from verse 16')
+    expect(out).toContain('Verse 16 starts here')
+    expect(out).toContain('npm run own-verse-times')
+  })
 })
