@@ -13,6 +13,7 @@ import { WHOLE_VIEW } from '../../../shared/mapView'
 import { POPOUT_PANELS, POPOUT_TITLES, type PopoutPanel } from '../../../shared/popouts'
 import { NOTHING_SHOWN, type Shown } from '../../../shared/presenting'
 import { parseReferences } from '../../../shared/parser'
+import { checkVerseFix, NUDGE, playFromTime, REACTION, roundTime } from '../../../shared/verseStarts'
 import { toReferenceText, type ClickMods, type VerseRef } from '../../../shared/pickerSelection'
 import { buildPrintHtml } from '../../../shared/printHtml'
 import { SAMPLE_CHAPTER } from '../../../shared/resourceLinks'
@@ -75,6 +76,7 @@ import { usePresenting } from './usePresenting'
 import { useReading } from './useReading'
 import { useSearch } from './useSearch'
 import { useSelection } from './useSelection'
+import { verseAudioItems, type VerseAudioActions } from './verseAudioMenu'
 import { useMapTab } from './useMapTab'
 import { usePopouts } from './usePopouts'
 import { usePanels, useStudyPrefs } from './useStudyPrefs'
@@ -482,6 +484,28 @@ export function ControlScreen() {
     if (saveNoticeTimer.current) clearTimeout(saveNoticeTimer.current)
     setSaveNotice(message)
     saveNoticeTimer.current = setTimeout(() => setSaveNotice(null), 4000)
+  }
+
+  // Right-click on a verse of the chapter in the audio bar: play from it, or correct where it starts.
+  const verseAudioMenu = (v: VerseRef): VerseAudioActions | null => {
+    const info = verseAudioItems({ verse: v, chapter: audioChapter, audio: player.audio, status: player.status })
+    const starts = player.audio?.verseStarts
+    if (!info || !starts) return null
+    const failed = () => notify('Could not save the verse start.')
+    const save = (t: number) => {
+      const at = roundTime(t)
+      const why = checkVerseFix(starts, info.verse, at)
+      if (why) notify(why)
+      else player.fixVerse(info.verse, at).catch(failed)
+    }
+    return {
+      ...info,
+      onPlay: () => player.playFrom(playFromTime(starts, info.verse)),
+      onMark: () => save(player.position - REACTION),
+      onEarlier: () => save(starts[info.verse - 1] - NUDGE),
+      onLater: () => save(starts[info.verse - 1] + NUDGE),
+      onAutomatic: () => player.fixVerse(info.verse, null).catch(failed),
+    }
   }
 
   const save = async (suggestedName: string, content: string) => {
@@ -988,6 +1012,7 @@ export function ControlScreen() {
           )}
 
           <ReadingPane
+            verseAudioMenu={verseAudioMenu}
             chapter={reading.chapter}
             group={reading.group}
             view={prefs.view}

@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from 'react'
+import type { VerseAudioActions } from './verseAudioMenu'
 
 interface Props {
   x: number
@@ -13,6 +14,8 @@ interface Props {
   onAddRecent(): void
   onAddToLesson(): void
   onClear(): void
+  /** Play from and correct the right-clicked verse; null or missing when its chapter's audio has no verse starts. */
+  verseAudio?: VerseAudioActions | null
 }
 
 /** The reading pane's right-click menu. */
@@ -28,6 +31,7 @@ export function PreviewMenu({
   onAddRecent,
   onAddToLesson,
   onClear,
+  verseAudio,
 }: Props) {
   // Runs before the study window's own key handler, so Esc only closes the menu, wherever focus is.
   useEffect(() => {
@@ -41,12 +45,12 @@ export function PreviewMenu({
     return () => window.removeEventListener('keydown', onKey, true)
   }, [onClose])
 
-  const item = (label: string, action: () => void, autoFocus = false) => (
+  const item = (label: string, action: () => void, o: { autoFocus?: boolean; enabled?: boolean } = {}) => (
     <button
       type="button"
       role="menuitem"
-      autoFocus={autoFocus}
-      disabled={!canSave}
+      autoFocus={o.autoFocus ?? false}
+      disabled={!(o.enabled ?? canSave)}
       onClick={() => {
         onClose()
         action()
@@ -55,15 +59,21 @@ export function PreviewMenu({
       {label}
     </button>
   )
+  const v = verseAudio
 
   return (
-    <div
-      className="context-menu"
-      ref={menuRef}
-      style={{ left: x, top: y }}
-      role="menu"
-    >
-      {item('Save verse list…', onSaveList, true)}
+    <div className="context-menu" ref={menuRef} style={{ left: x, top: y }} role="menu">
+      {v && (
+        <>
+          {item(`Play from verse ${v.verse}`, v.onPlay, { autoFocus: true, enabled: true })}
+          {v.canMark && item(`Verse ${v.verse} starts here`, v.onMark, { enabled: true })}
+          {item('Start ½ second earlier', v.onEarlier, { enabled: true })}
+          {item('Start ½ second later', v.onLater, { enabled: true })}
+          {v.fixed && item('Use the automatic time', v.onAutomatic, { enabled: true })}
+          <div className="context-menu__sep" role="separator" />
+        </>
+      )}
+      {item('Save verse list…', onSaveList, { autoFocus: !v })}
       {item('Save verse text…', onSaveText)}
       {item('Print…', onPrint)}
       <div className="context-menu__sep" role="separator" />

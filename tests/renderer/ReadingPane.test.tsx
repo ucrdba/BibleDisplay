@@ -128,4 +128,27 @@ describe('ReadingPane', () => {
     render({ canAddToLesson: true, mapTitle: 'Acts 13', front: 'map', map: <div className="the-map" /> })
     expect(host.querySelector('.reading-tabs')!.textContent).toContain('Add to lesson')
   })
+
+  it('offers the verse audio items for the verse right-clicked', () => {
+    const onPlay = vi.fn()
+    const verseAudioMenu = vi.fn(() => ({
+      verse: 10, fixed: false, canMark: false,
+      onPlay, onMark: vi.fn(), onEarlier: vi.fn(), onLater: vi.fn(), onAutomatic: vi.fn(),
+    }))
+    render({ verseAudioMenu })
+    act(() =>
+      void host.querySelector('[data-verse-key="43.3.10"] span')!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })),
+    )
+    expect(verseAudioMenu).toHaveBeenCalledWith({ bookId: 43, chapter: 3, verse: 10 })
+    click('Play from verse 10')
+    expect(onPlay).toHaveBeenCalled()
+  })
+
+  it('offers no verse audio items for a right-click outside a verse', () => {
+    const verseAudioMenu = vi.fn(() => null)
+    render({ verseAudioMenu })
+    act(() => void host.querySelector('.reading-pane__scroll')!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })))
+    expect(verseAudioMenu).not.toHaveBeenCalled()
+    expect(host.textContent).not.toContain('Play from verse')
+  })
 })

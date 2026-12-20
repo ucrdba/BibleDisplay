@@ -10,6 +10,7 @@ import { PreviewMenu } from './PreviewMenu'
 import { ReadingView } from './ReadingView'
 import { pointToVerseOffset, selectionToRanges, verseTextRange } from './selection'
 import type { ScrollRequest } from './useReading'
+import type { VerseAudioActions } from './verseAudioMenu'
 
 interface Anchor {
   x: number
@@ -20,6 +21,8 @@ const TOOLBAR_WIDTH = 480
 const TOOLBAR_HEIGHT = 40
 const MENU_WIDTH = 190
 const MENU_HEIGHT = 200
+/** The verse-audio items, at most five and a separator. */
+const AUDIO_MENU_HEIGHT = 170
 
 interface Props {
   chapter: ChapterRef
@@ -40,6 +43,8 @@ interface Props {
   onPassage(passage: RefGroup): void
   onRemove(i: number): void
   onVerseNumber(verse: VerseRef, mods: ClickMods): void
+  /** The verse-audio items for a right-clicked verse, or null when it has none. */
+  verseAudioMenu?(verse: VerseRef): VerseAudioActions | null
   /** Words dragged over, for highlighting; [] when nothing is. */
   words: VerseRange[]
   onWords(ranges: VerseRange[]): void
@@ -85,7 +90,7 @@ export function ReadingPane(props: Props) {
   const { chapter, group, view, passages, selected, text, theme, target, scrollerRef, strongsMark } = props
   const menuRef = useRef<HTMLDivElement>(null)
   const [anchor, setAnchor] = useState<Anchor | null>(null)
-  const [menu, setMenu] = useState<Anchor | null>(null)
+  const [menu, setMenu] = useState<(Anchor & { verse: VerseRef | null }) | null>(null)
 
   const groups = view === 'selected' ? selected : group ? [group] : []
   const verses = groups.flatMap(g => g.verses)
@@ -174,9 +179,14 @@ export function ReadingPane(props: Props) {
 
   const handleContextMenu = (e: ReactMouseEvent<HTMLDivElement>) => {
     e.preventDefault()
+    const key = (e.target as Element).closest?.('.reading__verse')?.querySelector('[data-verse-key]')?.getAttribute('data-verse-key')
+    const [bookId, chapter, verse] = key ? key.split('.').map(Number) : []
+    const at = key ? { bookId, chapter, verse } : null
+    const height = MENU_HEIGHT + (at && props.verseAudioMenu?.(at) ? AUDIO_MENU_HEIGHT : 0)
     setMenu({
       x: Math.min(e.clientX, Math.max(0, window.innerWidth - MENU_WIDTH)),
-      y: Math.min(e.clientY, Math.max(0, window.innerHeight - MENU_HEIGHT)),
+      y: Math.min(e.clientY, Math.max(0, window.innerHeight - height)),
+      verse: at,
     })
   }
 
@@ -318,6 +328,7 @@ export function ReadingPane(props: Props) {
           onAddRecent={props.onAddRecent}
           onAddToLesson={props.onAddToLesson}
           onClear={props.onClear}
+          verseAudio={menu.verse ? (props.verseAudioMenu?.(menu.verse) ?? null) : null}
         />
       )}
     </main>

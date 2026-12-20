@@ -92,3 +92,39 @@ describe('PreviewMenu', () => {
     })
   })
 })
+
+describe('PreviewMenu verse audio', () => {
+  const actions = (o: { fixed?: boolean; canMark?: boolean } = {}) => ({
+    verse: 16,
+    fixed: o.fixed ?? false,
+    canMark: o.canMark ?? false,
+    onPlay: vi.fn(),
+    onMark: vi.fn(),
+    onEarlier: vi.fn(),
+    onLater: vi.fn(),
+    onAutomatic: vi.fn(),
+  })
+
+  it('puts Play from verse first, then the corrections, above the other items, never disabled', () => {
+    const out = renderToStaticMarkup(<PreviewMenu {...props(false)} verseAudio={actions({ fixed: true, canMark: true })} />)
+    const at = (s: string) => out.indexOf(s)
+    expect(at('>Play from verse 16<')).toBeGreaterThan(-1)
+    expect(at('>Play from verse 16<')).toBeLessThan(at('>Verse 16 starts here<'))
+    expect(at('>Verse 16 starts here<')).toBeLessThan(at('>Start ½ second earlier<'))
+    expect(at('>Start ½ second earlier<')).toBeLessThan(at('>Start ½ second later<'))
+    expect(at('>Start ½ second later<')).toBeLessThan(at('>Use the automatic time<'))
+    expect(at('>Use the automatic time<')).toBeLessThan(at('Save verse list'))
+    expect(out.match(/disabled/g)).toHaveLength(6)
+  })
+
+  it('offers Verse N starts here only while the audio is playing or paused, and the automatic time only after a correction', () => {
+    const out = renderToStaticMarkup(<PreviewMenu {...props(true)} verseAudio={actions()} />)
+    expect(out).toContain('Play from verse 16')
+    expect(out).not.toContain('starts here')
+    expect(out).not.toContain('Use the automatic time')
+  })
+
+  it('has no verse audio items without them', () => {
+    expect(renderToStaticMarkup(<PreviewMenu {...props(true)} verseAudio={null} />)).not.toContain('Play from verse')
+  })
+})
