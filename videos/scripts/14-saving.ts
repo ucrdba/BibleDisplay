@@ -52,7 +52,7 @@ export const saving: VideoScript = {
       narration:
         'To save more, click Export at the top. Choose Books, with buttons for the Whole Bible, either Testament or the Gospels, or tick books one by one. Or choose Passages, and type references such as Psalm 23.',
       run: async d => {
-        await d.click('Export…')
+        await d.click(d.page.locator('.toolbar').getByRole('button', { name: 'Export…', exact: true }))
         await d.click(exportDialog(d).getByRole('button', { name: 'Whole Bible', exact: true }))
         await d.click(exportDialog(d).getByRole('button', { name: 'Gospels', exact: true }))
         await d.click(exportDialog(d).getByRole('radio', { name: 'Passages' }))

@@ -9,11 +9,12 @@ import { requireTools } from './ffmpeg'
 
 const SIZE_WARNING = 400 * 1024 * 1024
 
-/** Adds or replaces entries in videos/out/catalog.json, keeping the others. */
+/** Adds or replaces entries in videos/out/catalog.json, keeping the others that are still in the video list. */
 function updateCatalog(out: string, entries: VideoEntry[]): void {
   const file = join(out, 'catalog.json')
   const old = existsSync(file) ? ((JSON.parse(readFileSync(file, 'utf8')) as { videos: VideoEntry[] }).videos ?? []) : []
-  const byId = new Map([...old, ...entries].map(e => [e.id, e]))
+  const current = new Set(VIDEOS.map(videoId))
+  const byId = new Map([...old.filter(e => current.has(e.id)), ...entries].map(e => [e.id, e]))
   const videos = [...byId.values()].sort((a, b) => a.number - b.number)
   writeFileSync(file, `${JSON.stringify({ videos }, null, 2)}\n`)
 }

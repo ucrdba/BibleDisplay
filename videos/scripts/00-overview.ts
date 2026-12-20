@@ -183,7 +183,7 @@ export const overview: VideoScript = {
     {
       narration: 'Export saves the whole Bible, or passages you choose, as a PDF or plain text.',
       run: async d => {
-        await d.click('Export…')
+        await d.click(d.page.locator('.toolbar').getByRole('button', { name: 'Export…', exact: true }))
         await d.pause(1500)
         await d.click(d.page.getByRole('button', { name: 'Close export' }))
       },
