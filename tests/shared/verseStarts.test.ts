@@ -32,8 +32,16 @@ describe('checkVerseFix', () => {
 describe('applyVerseFixes', () => {
   it('puts the corrections in and lists them', () =>
     expect(applyVerseFixes([1, 5, 9], { 2: 6 })).toEqual({ starts: [1, 6, 9], fixed: [2] }))
+  it('keeps corrections that fit each other', () =>
+    expect(applyVerseFixes([1, 5, 9], { 2: 10, 3: 12 })).toEqual({ starts: [1, 10, 12], fixed: [2, 3] }))
   it('leaves out a correction that no longer fits', () =>
-    expect(applyVerseFixes([1, 5, 9], { 2: 10, 3: 12 })).toEqual({ starts: [1, 5, 12], fixed: [3] }))
+    expect(applyVerseFixes([1, 5, 9], { 2: 10 })).toEqual({ starts: [1, 5, 9], fixed: [] }))
+  it('keeps a correction made earlier that fits the one made after it', () =>
+    expect(applyVerseFixes([0, 10, 20, 30], { 2: 25, 3: 28 })).toEqual({ starts: [0, 25, 28, 30], fixed: [2, 3] }))
+  it('leaves out both of two corrections that conflict, and keeps the others', () => {
+    expect(applyVerseFixes([0, 10, 20, 30], { 2: 25, 3: 22 })).toEqual({ starts: [0, 10, 20, 30], fixed: [] })
+    expect(applyVerseFixes([0, 10, 20, 30], { 1: 2, 2: 25, 3: 22 })).toEqual({ starts: [2, 10, 20, 30], fixed: [1] })
+  })
   it('checks each correction against the ones before it', () =>
     expect(applyVerseFixes([1, 5, 9], { 1: 4, 2: 4.5 })).toEqual({ starts: [4, 4.5, 9], fixed: [1, 2] }))
 })

@@ -57,16 +57,32 @@ export function checkVerseFix(starts: number[], verse: number, t: number): strin
   return null
 }
 
-/** The automatic starts with the corrections put in, in verse order; one that no longer fits its neighbours is left out. */
+/**
+ * The automatic starts with all the corrections put in together. A correction that does not fit its final neighbours
+ * (the neighbour's correction if that is kept, else its automatic start) is left out, and the rest are checked again.
+ * Two corrections that conflict with each other are both left out.
+ */
 export function applyVerseFixes(auto: number[], fixes: VerseFixes): { starts: number[]; fixed: number[] } {
-  const starts = [...auto]
-  const fixed: number[] = []
-  for (const verse of Object.keys(fixes).map(Number).sort((a, b) => a - b)) {
-    if (checkVerseFix(starts, verse, fixes[verse]) !== null) continue
-    starts[verse - 1] = fixes[verse]
-    fixed.push(verse)
+  const kept = new Map<number, number>()
+  for (const [key, t] of Object.entries(fixes)) {
+    const verse = Number(key)
+    if (Number.isInteger(verse) && verse >= 1 && verse <= auto.length && typeof t === 'number' && Number.isFinite(t) && t >= 0) kept.set(verse, t)
   }
-  return { starts, fixed }
+  const at = (verse: number): number => kept.get(verse) ?? auto[verse - 1]
+  let changed = true
+  while (changed) {
+    changed = false
+    const drop: number[] = []
+    for (const [verse, t] of kept) {
+      if ((verse > 1 && t <= at(verse - 1)) || (verse < auto.length && t >= at(verse + 1))) drop.push(verse)
+    }
+    for (const verse of drop) {
+      kept.delete(verse)
+      changed = true
+    }
+  }
+  const fixed = [...kept.keys()].sort((x, y) => x - y)
+  return { starts: auto.map((t, i) => kept.get(i + 1) ?? t), fixed }
 }
 
 /** What is wrong with a chapter's list of starts, or null: one per verse, rising, from 0 and before `length`. */

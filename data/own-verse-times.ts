@@ -32,9 +32,29 @@ const db = new Database(join('resources', 'bible.db'), { readonly: true })
 const verseTexts = db.prepare('SELECT text FROM verses WHERE book_id = ? AND chapter = ? ORDER BY verse')
 const outPath = join(folder, OWN_VERSE_FILE)
 const data: OwnVerseTimes = (existsSync(outPath) && parseOwnVerseTimes(readFileSync(outPath, 'utf8'))) || { version: 1, files: {} }
+const wait = (ms: number) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
+/** Writes the file; a brief lock (antivirus, indexer, cloud sync) is waited out, and a lasting one only warned about: the next save writes everything. */
 const save = () => {
-  writeFileSync(`${outPath}.tmp`, JSON.stringify(data))
-  renameSync(`${outPath}.tmp`, outPath)
+  try {
+    writeFileSync(`${outPath}.tmp`, JSON.stringify(data))
+    for (let attempt = 1; ; attempt++) {
+      try {
+        renameSync(`${outPath}.tmp`, outPath)
+        return
+      } catch (e) {
+        const code = (e as NodeJS.ErrnoException).code
+        if (attempt >= 5 || (code !== 'EPERM' && code !== 'EBUSY' && code !== 'EACCES')) throw e
+        wait(500)
+      }
+    }
+  } catch (e) {
+    console.error(`  Warning: could not save ${outPath}: ${(e as Error).message}; the next recording will save it again.`)
+    try {
+      rmSync(`${outPath}.tmp`, { force: true })
+    } catch {
+      // a leftover .tmp is harmless
+    }
+  }
 }
 
 const names = readdirSync(folder, { withFileTypes: true }).filter(d => d.isFile()).map(d => d.name)
@@ -50,24 +70,29 @@ const failed: string[] = []
 try {
   todo.forEach(([key, name], i) => {
     const started = Date.now()
-    const path = join(folder, name)
-    const s = statSync(path)
-    const words = join(work, 'words.json')
     console.log(`${i + 1}/${todo.length}: ${name}`)
-    const run = spawnSync(PY, ['-I', join('data', 'audio', 'transcribe.py'), path, words], { stdio: 'inherit' })
-    if (run.status !== 0 || !existsSync(words)) {
-      console.error(`  Could not read ${name}${run.error ? `: ${run.error.message}` : ''}; going on with the next.`)
+    try {
+      const path = join(folder, name)
+      const s = statSync(path)
+      const words = join(work, 'words.json')
+      const run = spawnSync(PY, ['-I', join('data', 'audio', 'transcribe.py'), path, words], { stdio: 'inherit', timeout: 30 * 60 * 1000 })
+      if (run.status !== 0 || !existsSync(words)) {
+        console.error(`  Could not read ${name}${run.error ? `: ${run.error.message}` : ''}; going on with the next.`)
+        failed.push(name)
+        return
+      }
+      const t = JSON.parse(readFileSync(words, 'utf8')) as Transcript
+      rmSync(words)
+      const ref = parseChapterKey(key)!
+      const verses = (verseTexts.all(ref.bookId, ref.chapter) as { text: string }[]).map(r => r.text)
+      const r = alignVerses(t.words, verses, 0, t.duration)
+      data.files[name] = { size: s.size, modified: s.mtime.toISOString(), verses: r.starts }
+      save()
+      console.log(`  ${r.heard} of ${verses.length} verses heard; ${Math.round((Date.now() - started) / 1000)} s`)
+    } catch (e) {
+      console.error(`  Could not do ${name}: ${(e as Error).message}; going on with the next.`)
       failed.push(name)
-      return
     }
-    const t = JSON.parse(readFileSync(words, 'utf8')) as Transcript
-    rmSync(words)
-    const ref = parseChapterKey(key)!
-    const verses = (verseTexts.all(ref.bookId, ref.chapter) as { text: string }[]).map(r => r.text)
-    const r = alignVerses(t.words, verses, 0, t.duration)
-    data.files[name] = { size: s.size, modified: s.mtime.toISOString(), verses: r.starts }
-    save()
-    console.log(`  ${r.heard} of ${verses.length} verses heard; ${Math.round((Date.now() - started) / 1000)} s`)
   })
 } finally {
   rmSync(work, { recursive: true, force: true })

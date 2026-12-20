@@ -499,7 +499,7 @@ export function HelpPanel({ version, videos = [], onClose }: Props) {
             The speed button steps through 0.75×, 1×, 1.25× and 1.5×.
           </li>
           <li>
-            <strong>Play from a verse</strong>: right-click a verse of the chapter in the bar and choose{' '}
+            <strong>Play from a verse</strong>: right-click a verse of the chapter playing in the audio bar and choose{' '}
             <strong>Play from verse 16</strong>. It starts at the beginning of that verse, never in the middle. This works for
             the LibriVox reading, and for your own recordings once their verse times are made (see below). If a verse starts in
             the wrong place, right-click it while the chapter plays: <strong>Verse 16 starts here</strong> saves the spot you
