@@ -58,7 +58,7 @@ describe('HelpPanel', () => {
 
   it('shows the copyright and license terms', () => {
     const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
-    expect(out).toContain('© 2026 Landmark Missionary Church of Banning CA')
+    expect(out).toContain('© 2026 Landmark Missionary Baptist Church of Banning CA')
     expect(out).toContain('may not be sold')
     expect(out).toContain('public domain')
   })

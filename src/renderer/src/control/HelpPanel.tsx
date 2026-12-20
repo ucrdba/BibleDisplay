@@ -56,7 +56,7 @@ export function HelpPanel({ version, videos = [], onClose }: Props) {
         <h2>Help</h2>
         <p className="muted">
           Bible Display — version {version}
-          <br />© 2026 Landmark Missionary Church of Banning CA. Free to install, use, and share; may not be sold.
+          <br />© 2026 Landmark Missionary Baptist Church of Banning CA. Free to install, use, and share; may not be sold.
           See LICENSE.txt. The King James Version text is in the public domain. The maps have their own terms: see MAPS-LICENSE.txt.
         </p>
         <button type="button" className="icon-btn help-close" aria-label="Close help" autoFocus onClick={onClose}>

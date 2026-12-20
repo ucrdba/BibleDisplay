@@ -53,7 +53,7 @@ Read, search and study the KJV Bible in one window, and show verses on a second 
 
 ## License
 
-Copyright © 2026 Landmark Missionary Church of Banning CA. Free to install, use, copy, and share; may not be sold or modified. See [LICENSE.txt](LICENSE.txt). The King James Version text is in the public domain.
+Copyright © 2026 Landmark Missionary Baptist Church of Banning CA. Free to install, use, copy, and share; may not be sold or modified. See [LICENSE.txt](LICENSE.txt). The King James Version text is in the public domain.
 
 ## Development
 

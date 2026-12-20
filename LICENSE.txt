@@ -1,5 +1,5 @@
 Bible Display
-Copyright (c) 2026 Landmark Missionary Church of Banning CA. All rights reserved.
+Copyright (c) 2026 Landmark Missionary Baptist Church of Banning CA. All rights reserved.
 
 Permission is granted, free of charge, to any person or organization to install,
 use, copy, and distribute this software, subject to the following conditions:
