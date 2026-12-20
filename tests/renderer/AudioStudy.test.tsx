@@ -25,6 +25,9 @@ const audioFor = async (c: ChapterRef): Promise<ChapterAudio> => ({
   source: 'librivox',
   filling: false,
   voice: 'LibriVox',
+  verseStarts: null,
+  fixKey: null,
+  fixedVerses: [],
   parts: [{ url: `bible-audio://librivox/${c.bookId}-${c.chapter}.mp3`, start: 0, end: 100 }],
 })
 const el = () => fakeAudios.at(-1)!

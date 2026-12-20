@@ -64,6 +64,8 @@ export interface ControlApi {
   cancelLibrivoxDownload(): Promise<void>
   /** What plays for a chapter; null when neither voice has it. */
   getChapterAudio(chapter: ChapterRef): Promise<ChapterAudio | null>
+  /** Saves the user's start for a verse of one recording of a chapter (ChapterAudio.fixKey); null removes it. */
+  setVerseFix(fixKey: string, verse: number, seconds: number | null): Promise<void>
   loadGroups(groups: RefGroup[]): Promise<DisplayGroup[]>
   getStyles(): Promise<Styles>
   setStyles(styles: Styles): Promise<void>

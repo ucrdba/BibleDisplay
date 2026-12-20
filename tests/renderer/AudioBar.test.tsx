@@ -13,7 +13,7 @@ let host: HTMLElement
 function view(patch: Partial<ChapterAudioView> = {}): ChapterAudioView {
   return {
     status: 'ready',
-    audio: { source: 'librivox', filling: true, voice: 'LibriVox (no Scourby for Acts)', parts: [] },
+    audio: { source: 'librivox', filling: true, voice: 'LibriVox (no Scourby for Acts)', parts: [], verseStarts: null, fixKey: null, fixedVerses: [] },
     position: 192,
     length: 465,
     toggle: vi.fn(),

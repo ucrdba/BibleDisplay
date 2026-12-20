@@ -1,6 +1,7 @@
 import Database from 'better-sqlite3'
 import { existsSync, renameSync, rmSync } from 'node:fs'
 import { normalizeAudioPrefs, type AudioPrefs } from '../shared/audio'
+import type { VerseFixes } from '../shared/verseStarts'
 import { normalizeKeptLesson, type KeptLesson } from '../shared/lesson'
 import { FOLDED_AT_FIRST, type PanelName } from '../shared/panels'
 import { emptyPopouts, normalizePopouts, type PopoutBounds, type PopoutPanel, type PopoutState } from '../shared/popouts'
@@ -32,6 +33,12 @@ CREATE TABLE IF NOT EXISTS recent (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   input TEXT NOT NULL,
   used_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS verse_time_fixes (
+  fix_key TEXT NOT NULL,
+  verse INTEGER NOT NULL,
+  seconds REAL NOT NULL,
+  PRIMARY KEY (fix_key, verse)
 );
 `
 
@@ -328,6 +335,29 @@ export class UserDb {
     this.db
       .prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
       .run('audio', JSON.stringify(normalizeAudioPrefs(prefs)))
+  }
+
+  /** The user's corrected verse starts for one recording of a chapter (see librivoxFixKey and ownFixKey). */
+  getVerseFixes(fixKey: string): VerseFixes {
+    const rows = this.db.prepare('SELECT verse, seconds FROM verse_time_fixes WHERE fix_key = ?').all(fixKey) as {
+      verse: number
+      seconds: number
+    }[]
+    return Object.fromEntries(rows.map(r => [r.verse, r.seconds]))
+  }
+
+  /** Saves a corrected start for a verse; null goes back to the automatic one. */
+  setVerseFix(fixKey: string, verse: number, seconds: number | null): void {
+    if (seconds === null) {
+      this.db.prepare('DELETE FROM verse_time_fixes WHERE fix_key = ? AND verse = ?').run(fixKey, verse)
+      return
+    }
+    this.db
+      .prepare(
+        `INSERT INTO verse_time_fixes (fix_key, verse, seconds) VALUES (?, ?, ?)
+         ON CONFLICT (fix_key, verse) DO UPDATE SET seconds = excluded.seconds`,
+      )
+      .run(fixKey, verse, seconds)
   }
 
   getSearchPrefs(): SearchPrefs {

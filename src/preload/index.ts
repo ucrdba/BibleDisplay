@@ -33,6 +33,7 @@ const api: BibleApi = {
     startLibrivoxDownload: () => ipcRenderer.invoke(IPC.startLibrivoxDownload),
     cancelLibrivoxDownload: () => ipcRenderer.invoke(IPC.cancelLibrivoxDownload),
     getChapterAudio: chapter => ipcRenderer.invoke(IPC.getChapterAudio, chapter),
+    setVerseFix: (fixKey, verse, seconds) => ipcRenderer.invoke(IPC.setVerseFix, fixKey, verse, seconds),
     loadGroups: groups => ipcRenderer.invoke(IPC.loadGroups, groups),
     getStyles: () => ipcRenderer.invoke(IPC.getStyles),
     setStyles: styles => ipcRenderer.invoke(IPC.setStyles, styles),

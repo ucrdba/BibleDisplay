@@ -1,10 +1,11 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { AudioLibrary, loadLibrivoxData, type LibrivoxData } from '../../src/main/audio/audioLibrary'
 import { DEFAULT_AUDIO_PREFS } from '../../src/shared/audio'
 import { BOOKS } from '../../src/shared/books'
+import { OWN_VERSE_FILE } from '../../src/shared/verseStarts'
 
 /** Folders whose reads wait until their gate opens, to run two rescans side by side; `reached` hears of each wait. */
 const gates = vi.hoisted(() => new Map<string, Promise<void>>())
@@ -119,6 +120,9 @@ describe('AudioLibrary', () => {
       filling: false,
       voice: 'Scourby',
       parts: [{ url: 'bible-audio://own/Acts%2009.mp3', start: 0, end: null }],
+      verseStarts: null,
+      fixKey: null,
+      fixedVerses: [],
     })
     expect(lib.chapterAudio(ref('Acts', 10), prefs)).toEqual({
       source: 'librivox',
@@ -128,6 +132,9 @@ describe('AudioLibrary', () => {
         { url: 'bible-audio://librivox/bible_102_kjv_64kb.mp3', start: 50, end: 90 },
         { url: 'bible-audio://librivox/bible_103_kjv_64kb.mp3', start: 3, end: 30 },
       ],
+      verseStarts: null,
+      fixKey: null,
+      fixedVerses: [],
     })
     expect(lib.chapterAudio(ref('Gen', 1), prefs)).toBeNull()
   })
@@ -147,6 +154,40 @@ describe('AudioLibrary', () => {
     await lib.rescan(null, lv)
     expect(lib.summary().librivox.count).toBe(0)
   })
+
+  const ACTS = BOOKS.find(b => b.osis === 'Acts')!.id
+  const THREE_VERSES = { [ACTS]: Array(28).fill(3) }
+
+  it('gives LibriVox verse starts that fit the chapter, with a key for corrections', async () => {
+    const lv = dir()
+    writeFileSync(join(lv, 'bible_102_kjv_64kb.mp3'), 'xxxx')
+    writeFileSync(join(lv, 'bible_103_kjv_64kb.mp3'), 'xxxxxx')
+    const verses = { source: 'librivox-10501', chapters: { 'Acts 9': [0.5, 7, 20], 'Acts 11': [1, 2] } }
+    const lib = new AudioLibrary({ ...DATA, verses }, THREE_VERSES)
+    await lib.rescan(null, lv)
+    const prefs = { ...DEFAULT_AUDIO_PREFS, preferred: 'librivox' as const }
+    expect(lib.chapterAudio(ref('Acts', 9), prefs)).toMatchObject({ verseStarts: [0.5, 7, 20], fixKey: 'librivox|Acts 9', fixedVerses: [] })
+    // Two starts for three verses, and no starts at all.
+    expect(lib.chapterAudio(ref('Acts', 11), prefs)).toMatchObject({ verseStarts: null, fixKey: null })
+    expect(lib.chapterAudio(ref('Acts', 10), prefs)).toMatchObject({ verseStarts: null, fixKey: null })
+  })
+
+  it('gives own verse starts only while the recording is the one they were made for', async () => {
+    const own = dir()
+    writeFileSync(join(own, 'Acts 09.mp3'), 'abc')
+    const modified = statSync(join(own, 'Acts 09.mp3')).mtime.toISOString()
+    writeFileSync(
+      join(own, OWN_VERSE_FILE),
+      JSON.stringify({ version: 1, files: { 'Acts 09.mp3': { size: 3, modified, verses: [0.5, 4, 8] } } }),
+    )
+    const lib = new AudioLibrary(DATA, THREE_VERSES)
+    const prefs = { ...DEFAULT_AUDIO_PREFS, preferred: 'own' as const }
+    await lib.rescan(own, dir())
+    expect(lib.chapterAudio(ref('Acts', 9), prefs)).toMatchObject({ verseStarts: [0.5, 4, 8], fixKey: 'own|Acts 09.mp3|3' })
+    writeFileSync(join(own, 'Acts 09.mp3'), 'abcd')
+    await lib.rescan(own, dir())
+    expect(lib.chapterAudio(ref('Acts', 9), prefs)).toMatchObject({ verseStarts: null, fixKey: null })
+  })
 })
 
 describe('loadLibrivoxData', () => {
@@ -154,12 +195,12 @@ describe('loadLibrivoxData', () => {
     const d = dir()
     writeFileSync(join(d, 'librivox-files.json'), JSON.stringify(DATA.list))
     writeFileSync(join(d, 'librivox-timings.json'), JSON.stringify(DATA.timings))
-    expect(loadLibrivoxData(d)).toEqual(DATA)
+    expect(loadLibrivoxData(d)).toEqual({ ...DATA, verses: null })
   })
 
   it('has no LibriVox audio when the files are missing', () => {
     const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
-    expect(loadLibrivoxData(dir())).toEqual({ list: { item: '', files: [] }, timings: null })
+    expect(loadLibrivoxData(dir())).toEqual({ list: { item: '', files: [] }, timings: null, verses: null })
     quiet.mockRestore()
   })
 })

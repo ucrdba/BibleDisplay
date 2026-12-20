@@ -22,6 +22,7 @@ export const IPC = {
   startLibrivoxDownload: 'audio:download-start',
   cancelLibrivoxDownload: 'audio:download-cancel',
   getChapterAudio: 'audio:chapter',
+  setVerseFix: 'audio:set-verse-fix',
   loadGroups: 'bible:load-groups',
   getStyles: 'styles:get',
   setStyles: 'styles:set',

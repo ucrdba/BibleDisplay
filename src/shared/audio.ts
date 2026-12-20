@@ -1,6 +1,7 @@
 import { BOOKS, bookById } from './books'
 import type { ChapterRef } from './chapters'
 import type { Book } from './types'
+import type { VerseTimed } from './verseStarts'
 
 export type AudioSource = 'own' | 'librivox'
 
@@ -172,7 +173,7 @@ export interface AudioPart {
 }
 
 /** What plays for a chapter. */
-export interface ChapterAudio {
+export interface ChapterAudio extends VerseTimed {
   source: AudioSource
   filling: boolean
   /** e.g. "Scourby" or "LibriVox (no Scourby for Acts)". */

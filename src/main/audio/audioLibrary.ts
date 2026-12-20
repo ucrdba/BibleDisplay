@@ -16,11 +16,16 @@ import {
 } from '../../shared/audio'
 import type { LibrivoxList, TimingTable } from '../../shared/audioTimings'
 import type { ChapterRef } from '../../shared/chapters'
+import type { VerseCounts } from '../../shared/types'
+import { checkVerseList, librivoxFixKey, ownFixKey, type LibrivoxVerses } from '../../shared/verseStarts'
+import { readOwnVerses, type OwnVerses } from './ownVerses'
 
 export interface LibrivoxData {
   list: LibrivoxList
   /** null: no table, so no LibriVox chapter can be played. */
   timings: TimingTable | null
+  /** Where each verse starts in each LibriVox chapter; missing or null: no verse starts. */
+  verses?: LibrivoxVerses | null
 }
 
 function readJson<T>(path: string): T | null {
@@ -37,6 +42,7 @@ export function loadLibrivoxData(dir: string): LibrivoxData {
   return {
     list: readJson<LibrivoxList>(join(dir, 'librivox-files.json')) ?? { item: '', files: [] },
     timings: readJson<TimingTable>(join(dir, 'librivox-timings.json')),
+    verses: readJson<LibrivoxVerses>(join(dir, 'librivox-verses.json')),
   }
 }
 
@@ -61,17 +67,21 @@ async function sizeOf(path: string): Promise<number | null> {
 /** What each voice can play, from the files on disk. */
 export class AudioLibrary {
   private own: RecordingScan = EMPTY_SCAN
+  private ownVerses = new Map<string, OwnVerses>()
   private librivox = new Set<string>()
 
-  constructor(private readonly data: LibrivoxData) {}
+  /** counts: verses in each chapter (book id → per chapter), so starts that do not fit the chapter are not used. */
+  constructor(private readonly data: LibrivoxData, private readonly counts: VerseCounts = {}) {}
 
   async rescan(ownFolder: string | null, librivoxFolder: string): Promise<void> {
     const own = ownFolder ? scanRecordings(await fileNames(ownFolder)) : EMPTY_SCAN
+    const ownVerses = ownFolder ? await readOwnVerses(ownFolder, own.files) : new Map<string, OwnVerses>()
     const present = new Set<string>()
     for (const f of this.data.list.files) if ((await sizeOf(join(librivoxFolder, f.name))) === f.size) present.add(f.name)
     const chapters = this.data.timings?.chapters ?? {}
-    // Both at once, so overlapping rescans never leave one voice from each.
+    // All at once, so overlapping rescans never leave one voice from each.
     this.own = own
+    this.ownVerses = ownVerses
     this.librivox = new Set(Object.keys(chapters).filter(k => chapters[k].every(p => present.has(p.file))))
   }
 
@@ -96,10 +106,32 @@ export class AudioLibrary {
     const choice = pickSource(chapter, prefs.preferred, { own: new Set(this.own.files.keys()), librivox: this.librivox })
     if (!choice) return null
     const key = chapterKey(chapter)
-    const parts =
-      choice.source === 'own'
-        ? [{ url: audioUrl('own', this.own.files.get(key)!), start: 0, end: null }]
-        : this.data.timings!.chapters[key].map(p => ({ url: audioUrl('librivox', p.file), start: p.start, end: p.end }))
-    return { ...choice, voice: voiceText(choice, prefs, chapter), parts }
+    const voice = voiceText(choice, prefs, chapter)
+    const count = this.counts[chapter.bookId]?.[chapter.chapter - 1]
+    const fit = (starts: number[] | undefined, length?: number): number[] | null =>
+      starts && checkVerseList(starts, count ?? starts.length, length) === null ? starts : null
+    if (choice.source === 'own') {
+      const name = this.own.files.get(key)!
+      const v = this.ownVerses.get(key)
+      const verseStarts = fit(v?.starts)
+      return {
+        ...choice,
+        voice,
+        parts: [{ url: audioUrl('own', name), start: 0, end: null }],
+        verseStarts,
+        fixKey: verseStarts && v ? ownFixKey(name, v.size) : null,
+        fixedVerses: [],
+      }
+    }
+    const timed = this.data.timings!.chapters[key]
+    const verseStarts = fit(this.data.verses?.chapters[key], timed.reduce((n, p) => n + p.end - p.start, 0))
+    return {
+      ...choice,
+      voice,
+      parts: timed.map(p => ({ url: audioUrl('librivox', p.file), start: p.start, end: p.end })),
+      verseStarts,
+      fixKey: verseStarts ? librivoxFixKey(key) : null,
+      fixedVerses: [],
+    }
   }
 }

@@ -11,6 +11,7 @@ import { isPanelName } from '../shared/panels'
 import { isPopoutPanel, openFlags, type PopoutPanel } from '../shared/popouts'
 import { normalizeKeptLesson } from '../shared/lesson'
 import { normalizeLessonExportRequest, type LessonExportResult } from '../shared/lessonExport'
+import { roundTime, withVerseFixes } from '../shared/verseStarts'
 import type { MapEntry } from '../shared/maps'
 import type { VideoEntry } from '../shared/videos'
 import type { SearchPrefs } from '../shared/search'
@@ -164,7 +165,16 @@ export function registerIpc(ctx: MainContext): void {
   )
   ipcMain.handle(IPC.startLibrivoxDownload, () => ctx.audio.startDownload())
   ipcMain.handle(IPC.cancelLibrivoxDownload, () => ctx.audio.cancelDownload())
-  ipcMain.handle(IPC.getChapterAudio, (_e, chapter: unknown) => ctx.audio.chapterAudio(normalizeChapter(chapter)))
+  ipcMain.handle(IPC.getChapterAudio, (_e, chapter: unknown) =>
+    withVerseFixes(ctx.audio.chapterAudio(normalizeChapter(chapter)), key => ctx.user.getVerseFixes(key)),
+  )
+  // The window has checked the start fits between its neighbours; anything malformed is ignored.
+  ipcMain.handle(IPC.setVerseFix, (_e, fixKey: unknown, verse: unknown, seconds: unknown) => {
+    if (typeof fixKey !== 'string' || !/^(own|librivox)\|/.test(fixKey)) return
+    if (typeof verse !== 'number' || !Number.isInteger(verse) || verse < 1) return
+    if (seconds !== null && (typeof seconds !== 'number' || !Number.isFinite(seconds) || seconds < 0)) return
+    ctx.user.setVerseFix(fixKey, verse, seconds === null ? null : roundTime(seconds))
+  })
   ipcMain.handle(IPC.loadGroups, (_e, groups: RefGroup[]) => loadGroups(ctx.bible, ctx.user, groups))
   ipcMain.handle(IPC.getStyles, () => ctx.user.getStyles())
   ipcMain.handle(IPC.setStyles, (_e, styles: Styles) => {

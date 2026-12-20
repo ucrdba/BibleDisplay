@@ -72,6 +72,7 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     startLibrivoxDownload: vi.fn(async () => {}),
     cancelLibrivoxDownload: vi.fn(async () => {}),
     getChapterAudio: vi.fn(async (): Promise<ChapterAudio | null> => null),
+    setVerseFix: vi.fn(async () => {}),
     loadGroups: vi.fn(async (groups: RefGroup[]) => fakeGroups(groups)),
     getStyles: vi.fn(async () => DEFAULT_STYLES),
     setStyles: vi.fn(async () => {}),

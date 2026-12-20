@@ -181,7 +181,7 @@ if (!app.requestSingleInstanceLock()) {
     const librivox = loadLibrivoxData(audioDir())
     const audio = new AudioService({
       store: user,
-      library: new AudioLibrary(librivox),
+      library: new AudioLibrary(librivox, bible.verseCounts()),
       list: librivox.list,
       defaultLibrivoxFolder: join(app.getPath('documents'), 'Bible Display Audio'),
       // Chromium's network stack, so downloads go through the Windows proxy settings and certificate store.

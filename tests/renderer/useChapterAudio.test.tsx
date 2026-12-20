@@ -20,12 +20,23 @@ const ACTS_10: ChapterAudio = {
   source: 'librivox',
   filling: false,
   voice: 'LibriVox',
+  verseStarts: null,
+  fixKey: null,
+  fixedVerses: [],
   parts: [
     { url: 'bible-audio://librivox/a.mp3', start: 50, end: 90 },
     { url: 'bible-audio://librivox/b.mp3', start: 3, end: 30 },
   ],
 }
-const OWN: ChapterAudio = { source: 'own', filling: false, voice: 'Scourby', parts: [{ url: 'bible-audio://own/x.mp3', start: 0, end: null }] }
+const OWN: ChapterAudio = {
+  source: 'own',
+  filling: false,
+  voice: 'Scourby',
+  parts: [{ url: 'bible-audio://own/x.mp3', start: 0, end: null }],
+  verseStarts: null,
+  fixKey: null,
+  fixedVerses: [],
+}
 
 let root: Root
 let view: ChapterAudioView
