@@ -73,12 +73,20 @@ export async function displayWindow(v: VideoApp): Promise<Page | null> {
   return v.app.windows().find(w => isDisplay(w.url())) ?? null
 }
 
+/** A section's own window (opened with its pop-out button), if one is open. */
+export async function popoutWindow(v: VideoApp): Promise<Page | null> {
+  return v.app.windows().find(w => w.url() === 'about:blank') ?? null
+}
+
 /** Puts the open display window's content at 1920×1080 on the recording monitor, behind the study window. */
 export async function placeDisplay(v: VideoApp): Promise<void> {
   const size = await v.app.evaluate(async ({ BrowserWindow }, { m, frame, recorderPage }) => {
     const all = BrowserWindow.getAllWindows()
     const display = all.find(w => w.webContents.getURL().includes('#/display'))
-    const study = all.find(w => !w.webContents.getURL().includes('#/display') && !w.webContents.getURL().endsWith(recorderPage))
+    const study = all.find(w => {
+      const url = w.webContents.getURL()
+      return !url.includes('#/display') && !url.endsWith(recorderPage) && url !== 'about:blank'
+    })
     if (!display) return null
     display.setPosition(m.workArea.x, m.workArea.y)
     // As for the study window above.

@@ -108,6 +108,7 @@ export function HelpPanel({ version, videos = [], onClose }: Props) {
           window never reopens on the monitor or projector the display is using: if its place is gone it opens beside the
           study window. The Display section has its window only while you present.
         </p>
+        {watch('popouts')}
 
         <h3>Reading</h3>
         {watch('reading')}

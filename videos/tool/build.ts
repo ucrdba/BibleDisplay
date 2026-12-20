@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import type { VideoEntry } from '../../src/shared/videos'
 import { pad2, sceneId, videoId, type VideoInfo } from '../list'
 import { ROOT } from './app'
-import { concatList, displayFrom, ENCODE, fadePlan, sceneArgs, TITLE_SECONDS, titleArgs } from './assemble'
+import { concatList, displayFrom, ENCODE, fadePlan, popoutBox, sceneArgs, TITLE_SECONDS, titleArgs } from './assemble'
 import { prepareAudio } from './audio'
 import { sceneCues, toSrt, toVtt, type Cue } from './captions'
 import { remuxWithDuration } from './capture'
@@ -44,9 +44,15 @@ export function buildVideo(info: VideoInfo, script: VideoScript, o: { recordings
   const displayCrop = log.display && displayFile
     ? contentCrop(probeRecording(displayFile), log.display.content, log.display.scale)
     : null
+  const popoutFile = log.popout ? join(rec, log.popout.file) : null
+  const popoutCrop = log.popout && popoutFile
+    ? contentCrop(probeRecording(popoutFile), log.popout.content, log.popout.scale)
+    : null
   const label = join(rec, 'label.png')
   renderPng(labelSvg(), label)
-  const fades = fadePlan(log.scenes.map(s => s.tv))
+  const popoutLabel = join(rec, 'label-popout.png')
+  if (log.popout) renderPng(labelSvg('In its own window'), popoutLabel)
+  const fades = fadePlan(log.scenes.map(s => (s.tv ? 'tv' : s.popout ? 'popout' : false)))
   const clips: string[] = []
   const cues: Cue[] = []
   const overruns: string[] = []
@@ -58,6 +64,11 @@ export function buildVideo(info: VideoInfo, script: VideoScript, o: { recordings
     if (!displayFile || !displayCrop) throw new Error(`Scene ${scene.id} shows the monitor or projector, but there is no display recording.`)
     return { file: displayFile, from, crop: displayCrop }
   }
+  const popoutInset = (scene: SceneLog) => {
+    const from = displayFrom(scene, log.popout ?? null, 'a pop-out window')
+    if (!popoutFile || !popoutCrop || !log.popout) throw new Error(`Scene ${scene.id} shows a pop-out window, but there is no recording of one.`)
+    return { file: popoutFile, from, crop: popoutCrop, box: popoutBox(log.popout.content) }
+  }
   for (const [i, scene] of log.scenes.entries()) {
     const narration = script.scenes[i].narration
     const a = audio.get(ids[i]) ?? null
@@ -67,13 +78,13 @@ export function buildVideo(info: VideoInfo, script: VideoScript, o: { recordings
     ffmpeg(
       sceneArgs({
         study: { file: studyFile, from: cut.from, crop: studyCrop },
-        display: tvInset(scene),
+        display: scene.popout ? popoutInset(scene) : tvInset(scene),
         fade: fades[i],
         length: cut.length,
         recorded: cut.recorded,
         pad: cut.pad,
         audio: a?.file ?? null,
-        label,
+        label: scene.popout ? popoutLabel : label,
         out: clip,
       }),
     )

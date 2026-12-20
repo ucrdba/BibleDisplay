@@ -31,6 +31,8 @@ export interface Scene {
   narration: string
   /** Show the "On the monitor or projector" inset during this scene. */
   tv?: boolean
+  /** Show the "In its own window" inset: the section window opened with the pop-out button. */
+  popout?: boolean
   /** What happens on screen; runs from the start of the scene. */
   run?(d: Director): Promise<void>
 }
@@ -48,6 +50,8 @@ export interface SceneLog {
   actionsEnd: number
   end: number
   tv: boolean
+  /** Missing in recordings made before pop-out windows. */
+  popout?: boolean
 }
 
 export interface WindowLog {
@@ -67,5 +71,7 @@ export interface RecordingLog {
   recordedAt: string
   study: WindowLog
   display: WindowLog | null
+  /** The first pop-out window opened during the video; missing in older recordings. */
+  popout?: WindowLog | null
   scenes: SceneLog[]
 }

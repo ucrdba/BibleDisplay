@@ -5,7 +5,7 @@ import type { ElectronApplication, Page } from '@playwright/test'
 import { ffmpeg } from './ffmpeg'
 import { RECORDER_PAGE } from './layout'
 
-type Which = 'study' | 'display'
+type Which = 'study' | 'display' | 'popout'
 
 /**
  * Opens a hidden window inside the app that records the other windows. Node is enabled there to write the files. Its page
@@ -48,7 +48,9 @@ export async function startCapture(
     const w = BrowserWindow.getAllWindows().find(b => {
       const url = b.webContents.getURL()
       if (url.endsWith(recorderPage)) return false
-      return which === 'display' ? url.includes('#/display') : !url.includes('#/display')
+      // A pop-out window (a section in its own window) is about:blank: the study window draws into it.
+      if (which === 'popout') return url === 'about:blank'
+      return which === 'display' ? url.includes('#/display') : !url.includes('#/display') && url !== 'about:blank'
     })
     if (!w) return null
     const [width, height] = w.getContentSize()

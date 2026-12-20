@@ -26,6 +26,7 @@ export const VIDEOS: VideoInfo[] = [
   { number: 13, slug: 'lessons-teach', title: 'Lessons 3: teaching from a lesson', target: '2 min', topics: ['lessons'] },
   { number: 14, slug: 'saving', title: 'Saving, printing and exporting', target: '1½ min', topics: ['saving', 'export'] },
   { number: 15, slug: 'settings', title: 'Settings and keyboard shortcuts', target: '1½ min', topics: ['settings', 'shortcuts'] },
+  { number: 16, slug: 'popouts', title: 'Pop-out windows', target: '1 min', topics: ['popouts'] },
 ]
 
 export const pad2 = (n: number) => String(n).padStart(2, '0')

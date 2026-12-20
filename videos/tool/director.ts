@@ -1,7 +1,7 @@
 import { join } from 'node:path'
 import type { Locator } from '@playwright/test'
 import { stubDialogs } from '../../e2e/support/standIns'
-import { displayWindow, placeDisplay, type VideoApp } from './app'
+import { displayWindow, placeDisplay, popoutWindow, type VideoApp } from './app'
 import { openRecorder, startCapture, stopCapture } from './capture'
 import type { Director, Target, WindowLog } from './model'
 import { clickRing, installPointer, keyLabel, movePointer, showKey } from './pointer'
@@ -21,6 +21,8 @@ export class VideoDirector implements Director {
   private study: WindowLog | null = null
   private display: WindowLog | null = null
   private displayStarting: Promise<void> | null = null
+  private popout: WindowLog | null = null
+  private popoutStarting: Promise<void> | null = null
 
   constructor(
     private readonly v: VideoApp,
@@ -134,8 +136,9 @@ export class VideoDirector implements Director {
     await this.afterAction()
   }
 
-  /** Called after every action: starts recording the display window as soon as it appears. */
+  /** Called after every action: starts recording the display window, and a pop-out window, as soon as they appear. */
   async afterAction(waitMs = 0): Promise<void> {
+    await this.watchPopout(0)
     if (!this.recorder || this.display) return
     if (this.displayStarting) return this.displayStarting
     const until = Date.now() + waitMs
@@ -151,15 +154,40 @@ export class VideoDirector implements Director {
     await this.displayStarting
   }
 
+  /**
+   * Starts recording the first pop-out window as soon as it appears, waiting up to waitMs for it. Only the first is
+   * recorded: when it closes (Bring back), its recording stops with it.
+   */
+  async watchPopout(waitMs: number): Promise<void> {
+    if (!this.recorder || this.popout) return
+    if (this.popoutStarting) return this.popoutStarting
+    const until = Date.now() + waitMs
+    while (!(await popoutWindow(this.v))) {
+      if (Date.now() >= until) return
+      await sleep(100)
+    }
+    this.popoutStarting = (async () => {
+      const p = await startCapture(this.app, this.recorder!, 'popout', join(this.dir, 'popout.webm'))
+      this.popout = { file: 'popout.webm', t0: p.t0, stoppedAt: null, content: p.content, scale: p.scale }
+    })()
+    await this.popoutStarting
+  }
+
+  /** Whether a pop-out window is being recorded. */
+  get recordingPopout(): boolean {
+    return this.popout !== null
+  }
+
   /** Whether the display window is being recorded. */
   get recordingDisplay(): boolean {
     return this.display !== null
   }
 
-  async stopRecording(): Promise<{ study: WindowLog; display: WindowLog | null }> {
+  async stopRecording(): Promise<{ study: WindowLog; display: WindowLog | null; popout: WindowLog | null }> {
     if (!this.recorder || !this.study) throw new Error('Not recording.')
     if (this.display) this.display.stoppedAt = (await stopCapture(this.recorder, 'display')).stoppedAt
+    if (this.popout) this.popout.stoppedAt = (await stopCapture(this.recorder, 'popout')).stoppedAt
     this.study.stoppedAt = (await stopCapture(this.recorder, 'study')).stoppedAt
-    return { study: this.study, display: this.display }
+    return { study: this.study, display: this.display, popout: this.popout }
   }
 }

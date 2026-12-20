@@ -36,13 +36,18 @@ export async function recordVideo(
       } catch (e) {
         throw new Error(`${ids[i]}: ${e instanceof Error ? e.message.split('\n')[0] : e}`)
       }
+      if (scene.tv && scene.popout) throw new Error(`${ids[i]}: a scene can show the display or a pop-out window, not both.`)
       if (scene.tv) await d.afterAction(DISPLAY_WAIT_MS)
+      if (scene.popout) await d.watchPopout(DISPLAY_WAIT_MS)
       const actionsEnd = Date.now()
       if (scene.tv && !d.recordingDisplay) throw new Error(`${ids[i]}: the scene is marked tv, but the display was never opened and recorded.`)
+      if (scene.popout && !d.recordingPopout) {
+        throw new Error(`${ids[i]}: the scene is marked popout, but no pop-out window was opened and recorded.`)
+      }
       const { until, overrun } = holdUntil(start, actionsEnd, narrationSeconds(scene.narration, audio.get(ids[i])?.seconds ?? null))
       if (overrun) overruns.push(ids[i])
       await sleep(until - Date.now())
-      scenes.push({ id: ids[i], start, actionsEnd, end: Date.now(), tv: scene.tv ?? false })
+      scenes.push({ id: ids[i], start, actionsEnd, end: Date.now(), tv: scene.tv ?? false, popout: scene.popout ?? false })
     }
     const windows = await d.stopRecording()
     const log: RecordingLog = { video: id, recordedAt: new Date().toISOString(), ...windows, scenes }

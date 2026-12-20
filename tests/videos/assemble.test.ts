@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { concatList, displayFrom, fadePlan, sceneArgs, titleArgs } from '../../videos/tool/assemble'
+import { concatList, displayFrom, fadePlan, popoutBox, sceneArgs, titleArgs } from '../../videos/tool/assemble'
 
 const crop = { x: 7, y: 31, width: 1920, height: 1080 }
 
@@ -23,6 +23,40 @@ describe('assembling scenes', () => {
     expect(() => displayFrom({ ...scene, start: 15_000, end: 20_000 }, display)).toThrow(/13-04/)
     expect(() => displayFrom({ ...scene, end: 41_000 }, display)).toThrow(/13-04/)
     expect(() => displayFrom(scene, null)).toThrow(/13-04/)
+  })
+
+  it('fades between two different insets, not only where one starts and stops', () => {
+    expect(fadePlan([false, 'popout', 'popout', 'tv', false])).toEqual([
+      { in: false, out: false },
+      { in: true, out: false },
+      { in: false, out: true },
+      { in: true, out: true },
+      { in: false, out: false },
+    ])
+  })
+
+  it('shapes a pop-out inset like its window, 640 px tall at the bottom left, with even sizes', () => {
+    // 460×640 content: the inside is 636 tall, so 636 × 460 / 640 = 457.1, rounded to an even 458, plus the border.
+    expect(popoutBox({ width: 460, height: 640 })).toEqual({ x: 40, y: 1080 - 640 - 36 - 40, width: 462, height: 640 })
+  })
+
+  it('puts a pop-out inset where its box says, at its size', () => {
+    const s = sceneArgs({
+      study: { file: 's.webm', from: 10, crop },
+      display: { file: 'p.webm', from: 2, crop: { x: 8, y: 31, width: 460, height: 640 }, box: { x: 40, y: 364, width: 462, height: 640 } },
+      fade: { in: true, out: false },
+      length: 8,
+      recorded: 8,
+      pad: 0,
+      audio: null,
+      label: 'label-popout.png',
+      out: 'out.mp4',
+    }).join(' ')
+    expect(s).toContain('-i p.webm')
+    expect(s).toContain('-i label-popout.png')
+    expect(s).toContain('crop=460:640:8:31,scale=458:636:flags=lanczos,setsar=1,pad=462:640:2:2:color=white')
+    expect(s).toContain('pad=462:676:0:36:color=black@0')
+    expect(s).toContain('overlay=x=40:y=364')
   })
 
   it('builds a silent scene without the monitor inset: 30 fps, cut, crop, scale, hold the last frame, silence', () => {

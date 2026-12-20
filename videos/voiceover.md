@@ -4,7 +4,7 @@ Record one file per scene and save it in `videos/audio/` with the name shown (WA
 Read the words as written; a short breath of silence at each end is fine (longer silences are trimmed to half a second).
 To redo a line, record that one scene again and run `npm run videos:build`.
 
-172 scenes, about 1784 s of narration.
+178 scenes, about 1833 s of narration.
 
 ## 00 · Overview (aim for 4–5 min)
 
@@ -1069,3 +1069,41 @@ Save as `videos/audio/15-06.wav` (or .mp3)
 Save as `videos/audio/15-07.wav` (or .mp3)
 
 > Esc clears the selected verses. All the shortcuts are in Help, under Keyboard shortcuts, and the choices above are under Settings.
+
+## 16 · Pop-out windows (aim for 1 min)
+
+### 16-01 · about 9 s
+
+Save as `videos/audio/16-01.wav` (or .mp3)
+
+> This video shows how to open a section of the study window in its own window: for example, Commentary on a second screen.
+
+### 16-02 · about 9 s
+
+Save as `videos/audio/16-02.wav` (or .mp3)
+
+> Click the pop-out button beside the section's name. The section opens in its own window, and you can move it wherever you like.
+
+### 16-03 · about 7 s
+
+Save as `videos/audio/16-03.wav` (or .mp3)
+
+> Where the section was, the column says In its own window. Show brings that window to the front.
+
+### 16-04 · about 7 s
+
+Save as `videos/audio/16-04.wav` (or .mp3)
+
+> It works just as it did in the column. Click a verse number, and the commentary follows it.
+
+### 16-05 · about 12 s
+
+Save as `videos/audio/16-05.wav` (or .mp3)
+
+> Pop-out windows stay in front of the study window, and Bible Display remembers where they were, so they open there next time, but never on the monitor or projector.
+
+### 16-06 · about 5 s
+
+Save as `videos/audio/16-06.wav` (or .mp3)
+
+> To put the section back, click Bring back, or just close its window.
