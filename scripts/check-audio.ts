@@ -1,6 +1,8 @@
 // Run before building an installer: the LibriVox list, the chapter timing table and the verse starts must pass their checks.
 import Database from 'better-sqlite3'
 import { readFileSync } from 'node:fs'
+import { join } from 'node:path'
+import { loadSpeechPackInfo } from '../src/main/audio/speechPack'
 import { parseChapterKey } from '../src/shared/audio'
 import { checkLibrivoxList, checkTimings, type LibrivoxList, type TimingTable } from '../src/shared/audioTimings'
 import { checkLibrivoxVerses, type LibrivoxVerses } from '../src/shared/verseStarts'
@@ -27,6 +29,9 @@ const problems = [...checkLibrivoxList(list), ...checkTimings(timings, list), ..
 if (problems.length > 0) {
   console.error(problems.join('\n'))
   process.exit(1)
+}
+if (!loadSpeechPackInfo(join('resources', 'audio'))) {
+  console.warn('Note: no speech pack is set up (resources/audio/speech-pack.json is empty), so "Find verse times" will not be offered.')
 }
 console.log(
   `Audio timings are good: ${Object.keys(timings.chapters).length} chapters in ${list.files.length} files, ` +

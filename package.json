@@ -30,6 +30,7 @@
     "import-audio-timings": "esbuild data/import-audio-timings.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --outfile=out/import-audio-timings.cjs && cross-env ELECTRON_RUN_AS_NODE=1 electron out/import-audio-timings.cjs",
     "import-verse-times": "esbuild data/import-verse-times.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --outfile=out/import-verse-times.cjs && cross-env ELECTRON_RUN_AS_NODE=1 electron out/import-verse-times.cjs",
     "own-verse-times": "esbuild data/own-verse-times.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --outfile=out/own-verse-times.cjs && cross-env ELECTRON_RUN_AS_NODE=1 electron out/own-verse-times.cjs",
+    "build-speech-pack": "esbuild scripts/build-speech-pack.ts --bundle --platform=node --format=cjs --outfile=out/build-speech-pack.cjs && node out/build-speech-pack.cjs",
     "check-audio": "esbuild scripts/check-audio.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --outfile=out/check-audio.cjs && cross-env ELECTRON_RUN_AS_NODE=1 electron out/check-audio.cjs",
     "check-videos": "esbuild scripts/check-videos.ts --bundle --platform=node --format=cjs --outfile=out/check-videos.cjs && node out/check-videos.cjs",
     "check-crossrefs": "esbuild scripts/check-crossrefs.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --outfile=out/check-crossrefs.cjs && cross-env ELECTRON_RUN_AS_NODE=1 electron out/check-crossrefs.cjs",
