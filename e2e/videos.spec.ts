@@ -35,7 +35,7 @@ test('plays a help video with seeking and captions, and Esc closes only the play
   await page.keyboard.press('F1')
   const help = page.getByRole('dialog', { name: 'Help' })
   await expect(help).toBeVisible()
-  await expect(help.locator('.help-videos li')).toHaveCount(17)
+  await expect(help.locator('.help-videos li')).toHaveCount(18)
 
   await help.locator('.help-videos').getByRole('button', { name: '▶ Lessons 3: teaching from a lesson' }).click()
   const player = page.getByRole('dialog', { name: 'Lessons 3: teaching from a lesson' })
