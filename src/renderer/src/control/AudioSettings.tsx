@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { LIBRIVOX_CHAPTERS, type AudioPrefs, type AudioSource, type AudioState } from '../../../shared/audio'
+import { VerseTimesFinder } from './VerseTimesFinder'
 
 interface Props {
   state: AudioState
@@ -8,12 +9,15 @@ interface Props {
   onDownload(): void
   onCancel(): void
   onClose(): void
+  onFindVerseTimes(): void
+  onPauseFinder(paused: boolean): void
+  onStopFinder(): void
 }
 
 const gb = (n: number) => `${(n / 1e9).toFixed(1)} GB`
 const count = (n: number) => n.toLocaleString('en-US')
 
-export function AudioSettings({ state, onPrefs, onChooseFolder, onDownload, onCancel, onClose }: Props) {
+export function AudioSettings({ state, onPrefs, onChooseFolder, onDownload, onCancel, onClose, onFindVerseTimes, onPauseFinder, onStopFinder }: Props) {
   const { prefs, own, librivox, download } = state
   const [name, setName] = useState(prefs.ownName)
   const [showUnmatched, setShowUnmatched] = useState(false)
@@ -123,7 +127,12 @@ export function AudioSettings({ state, onPrefs, onChooseFolder, onDownload, onCa
             <span className="audio-settings__path" title={prefs.ownFolder ?? ''}>
               {prefs.ownFolder ?? 'No folder chosen'}
             </span>
-            <button type="button" className="btn" onClick={() => onChooseFolder('own')}>
+            <button
+              type="button"
+              className="btn"
+              disabled={state.finder.kind === 'running' || state.finder.kind === 'downloading'}
+              onClick={() => onChooseFolder('own')}
+            >
               Choose…
             </button>
           </div>
@@ -143,6 +152,7 @@ export function AudioSettings({ state, onPrefs, onChooseFolder, onDownload, onCa
             </>
           )}
           {own.duplicates.length > 0 && <p className="muted">Second copies, not played: {own.duplicates.join(', ')}</p>}
+          <VerseTimesFinder state={state} onStart={onFindVerseTimes} onPause={onPauseFinder} onStop={onStopFinder} />
         </section>
 
         <label className="audio-settings__continue">

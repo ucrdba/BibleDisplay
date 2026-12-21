@@ -241,6 +241,7 @@ export function ControlScreen() {
     const offs = [
       api().onAudioState(setAudioState),
       api().onDownloadProgress(download => setAudioState(s => (s ? { ...s, download } : s))),
+      api().onFinderProgress(finder => setAudioState(s => (s ? { ...s, finder } : s))),
     ]
     return () => offs.forEach(off => off())
   }, [])
@@ -1149,6 +1150,9 @@ export function ControlScreen() {
             onDownload={() => void api().startLibrivoxDownload()}
             onCancel={() => void api().cancelLibrivoxDownload()}
             onClose={() => setAudioOpen(false)}
+            onFindVerseTimes={() => void api().startVerseFinder()}
+            onPauseFinder={paused => void api().pauseVerseFinder(paused)}
+            onStopFinder={() => void api().stopVerseFinder()}
           />
         )}
         {exportOpen && index && (

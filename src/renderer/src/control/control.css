@@ -1195,6 +1195,15 @@ input[type='color'] {
   flex: 1;
 }
 
+.audio-settings__finder,
+.audio-settings__ask {
+  margin-top: 8px;
+}
+
+.audio-settings__ask .btn {
+  margin-right: 8px;
+}
+
 .audio-settings__unmatched {
   max-height: 120px;
   margin: 4px 0;

@@ -8,7 +8,10 @@ import { FAKE_AUDIO_STATE } from '../helpers/fakeControlApi'
 
 let root: Root | null = null
 let host: HTMLElement
-const handlers = () => ({ onPrefs: vi.fn(), onChooseFolder: vi.fn(), onDownload: vi.fn(), onCancel: vi.fn(), onClose: vi.fn() })
+const handlers = () => ({
+  onPrefs: vi.fn(), onChooseFolder: vi.fn(), onDownload: vi.fn(), onCancel: vi.fn(), onClose: vi.fn(),
+  onFindVerseTimes: vi.fn(), onPauseFinder: vi.fn(), onStopFinder: vi.fn(),
+})
 
 function render(state: AudioState, h = handlers()) {
   host = document.createElement('div')
@@ -75,6 +78,12 @@ describe('AudioSettings', () => {
     act(() => button('Choose…').click())
     expect(h.onChooseFolder).toHaveBeenCalledWith('own')
     expect(host.querySelector<HTMLInputElement>('input[value="own"]')!.checked).toBe(true)
+  })
+
+  it('offers to find verse times for own recordings', () => {
+    const h = render({ ...FAKE_AUDIO_STATE, prefs: { ...FAKE_AUDIO_STATE.prefs, ownFolder: 'D:\\Scourby' }, own: { ...FAKE_AUDIO_STATE.own, count: 3, withTimes: 1 }, speechAvailable: true })
+    act(() => button('Carry on finding verse times (2 chapters left)').click())
+    expect(h.onFindVerseTimes).toHaveBeenCalled()
   })
 
   it('saves the preferred voice, the name and auto-continue', () => {
