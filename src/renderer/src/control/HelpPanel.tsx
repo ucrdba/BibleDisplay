@@ -548,34 +548,39 @@ export function HelpPanel({ version, videos = [], onClose }: Props) {
 
         <h4>Verse times for your own recordings</h4>
         <p className="help-caution">
-          <strong>Caution — this takes a long time.</strong> The computer listens to every recording, one after another. A
-          whole Bible takes about 15 to 16 hours on a fast desktop computer, and much longer on a slower laptop. Plan to
-          leave it running overnight, or longer.
+          <strong>Caution — this takes a long time.</strong> Bible Display listens to every recording, one after another. A
+          whole Bible takes several hours: about 5 hours on a fast desktop computer, and overnight on most laptops.
         </p>
         <ol>
           <li>
-            This is done once, on a computer that has Bible Display&apos;s development tools (the source code and its Python
-            set-up). The installed app cannot do it. If you do not have them, ask the person who set up Bible Display for you;
-            the LibriVox reading needs no set-up.
+            Open the audio settings (the gear on the audio bar). Under <strong>My recordings</strong>, choose your folder of
+            recordings if you have not already.
           </li>
           <li>
-            Before starting: plug the computer in, and set Windows not to sleep (Settings → System → Power → Screen and sleep
-            → &quot;Never&quot; while plugged in). Close Bible Display.
+            Plug the computer in, and set Windows not to sleep while it is plugged in (Settings → System → Power → Screen and
+            sleep). Bible Display also keeps Windows awake while it works.
           </li>
           <li>
-            In the source folder, run <code>npm run own-verse-times -- &quot;your recordings folder&quot;</code>, for example{' '}
-            <code>npm run own-verse-times -- &quot;C:\Users\You\Documents\Audio Bible Scourby&quot;</code>. It shows each
-            recording as it goes (for example &quot;120/1163: John 03.mp3&quot;) and how many verses it heard.
+            Click <strong>Find verse times…</strong>, read the note, and click <strong>Start</strong>. The first time, it
+            downloads the speech tool (about 250 MB, once); this needs the internet.
           </li>
           <li>
-            You can stop it at any time (close the window or press Ctrl+C). Run the same command again and it carries on
-            where it left off: recordings already done are skipped. A recording it cannot read is listed at the end, and the
-            rest still get done.
+            It shows which chapter it is on and, after a few chapters, about how long is left. You can keep using Bible
+            Display; each chapter offers <strong>Play from verse</strong> as soon as it is done.
           </li>
           <li>
-            When it finishes, the folder has a new file, <code>Bible Display verse times.json</code>, beside the recordings.
-            Nothing else in the folder is changed. Open Bible Display: those chapters now offer{' '}
-            <strong>Play from verse</strong>.
+            Before you teach, click <strong>Pause</strong> (it makes the computer work hard), and <strong>Resume</strong>{' '}
+            afterwards. <strong>Stop</strong>, or closing Bible Display, ends the run without losing what is done; next time
+            the audio settings offer <strong>Carry on finding verse times</strong>.
+          </li>
+          <li>
+            When it finishes, it says how many chapters have verse times, and lists any recording it could not read (those
+            play from the start of the chapter).
+          </li>
+          <li>
+            The verse times are saved in <code>Bible Display verse times.json</code> in your recordings folder; nothing else
+            there is changed. If the folder can&apos;t be written to (a read-only drive, say), they are kept in Bible
+            Display&apos;s settings on this computer instead, and it says so.
           </li>
           <li>
             When you copy the recordings to another computer, such as the church laptop, copy the whole folder,{' '}
@@ -583,16 +588,18 @@ export function HelpPanel({ version, videos = [], onClose }: Props) {
           </li>
           <li>
             <strong>Sharing with other teachers:</strong> the verse times work with any copy of the same recordings, however
-            it was copied, downloaded or bought, because each recording is recognized by its contents, not its date. A
-            teacher with the same recordings needs no waiting and no development tools: give them{' '}
-            <code>Bible Display verse times.json</code> to put in their recordings folder (the folder chosen under{' '}
-            <strong>My recordings</strong> in the audio settings), then open the chapter in Bible Display. A different
-            reading of the Bible is not recognized; those chapters simply play from their start. Your corrections stay on
-            your own computer and are not in the file.
+            it was copied, downloaded or bought, because each recording is recognized by its contents, not its date. Give
+            them <code>Bible Display verse times.json</code> to put in their recordings folder. A different reading of the
+            Bible is not recognized; those chapters simply play from their start. Your corrections stay on your own computer
+            and are not in the file.
           </li>
           <li>
-            If you replace a recording with a different file, that chapter plays from its start again, and its corrections no
-            longer apply, until you run the command again (it redoes only the replaced recordings).
+            If you replace a recording with a different file, that chapter plays from its start again until you find verse
+            times again (only the replaced recordings are done).
+          </li>
+          <li>
+            For developers: <code>npm run own-verse-times -- &quot;your recordings folder&quot;</code> makes the same file
+            with a larger speech model. It is a little more accurate and about three times slower.
           </li>
         </ol>
 

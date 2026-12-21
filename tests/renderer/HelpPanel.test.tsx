@@ -224,13 +224,15 @@ describe('HelpPanel', () => {
       '<h3>Starting the audio on a verse</h3>',
       'When a verse starts in the wrong place',
       'Use the automatic time',
+      'Find verse times…',
       'Caution — this takes a long time.',
-      '15 to 16 hours',
-      'set Windows not to sleep',
-      'carries on',
+      'overnight on most laptops',
+      'about 250 MB',
+      'Carry on finding verse times',
       'Bible Display verse times.json',
       'Sharing with other teachers',
       'not its date',
+      'npm run own-verse-times',
     ]) {
       expect(out).toContain(text)
     }
