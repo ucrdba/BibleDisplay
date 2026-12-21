@@ -1,8 +1,9 @@
-import { mkdirSync, mkdtempSync, statSync, writeFileSync } from 'node:fs'
+import { mkdirSync, mkdtempSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { AudioLibrary, loadLibrivoxData, type LibrivoxData } from '../../src/main/audio/audioLibrary'
+import { fingerprintSync } from '../../src/main/audio/fingerprint'
 import { DEFAULT_AUDIO_PREFS } from '../../src/shared/audio'
 import { BOOKS } from '../../src/shared/books'
 import { OWN_VERSE_FILE } from '../../src/shared/verseStarts'
@@ -175,10 +176,10 @@ describe('AudioLibrary', () => {
   it('gives own verse starts only while the recording is the one they were made for', async () => {
     const own = dir()
     writeFileSync(join(own, 'Acts 09.mp3'), 'abc')
-    const modified = statSync(join(own, 'Acts 09.mp3')).mtime.toISOString()
+    const fingerprint = fingerprintSync(join(own, 'Acts 09.mp3'))
     writeFileSync(
       join(own, OWN_VERSE_FILE),
-      JSON.stringify({ version: 1, files: { 'Acts 09.mp3': { size: 3, modified, verses: [0.5, 4, 8] } } }),
+      JSON.stringify({ version: 2, files: { 'Acts 09.mp3': { size: 3, fingerprint, verses: [0.5, 4, 8] } } }),
     )
     const lib = new AudioLibrary(DATA, THREE_VERSES)
     const prefs = { ...DEFAULT_AUDIO_PREFS, preferred: 'own' as const }

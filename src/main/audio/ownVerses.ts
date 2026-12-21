@@ -1,5 +1,6 @@
 import { readFile, stat } from 'node:fs/promises'
 import { join } from 'node:path'
+import { fingerprint } from './fingerprint'
 import { entryFits, OWN_VERSE_FILE, parseOwnVerseTimes } from '../../shared/verseStarts'
 
 export interface OwnVerses {
@@ -10,9 +11,22 @@ export interface OwnVerses {
 
 /**
  * The verse starts in the folder's verse-times file, by chapter key, for the recordings they were made for (same size
- * and modified time). `files`: chapter key → file name, from the folder's scan. Nothing when the file is missing or
+ * and fingerprint, so a copy of the recording on another computer fits too). `files`: chapter key → file name, from the folder's scan. Nothing when the file is missing or
  * damaged: those chapters play as before, from their start.
  */
+const prints = new Map<string, string>()
+
+/** The recording's fingerprint, read once and remembered while the file keeps its size and modified time. */
+async function knownPrint(path: string, size: number, modified: number): Promise<string> {
+  const key = `${path}|${size}|${modified}`
+  let p = prints.get(key)
+  if (p === undefined) {
+    p = await fingerprint(path)
+    prints.set(key, p)
+  }
+  return p
+}
+
 export async function readOwnVerses(folder: string, files: Map<string, string>): Promise<Map<string, OwnVerses>> {
   const out = new Map<string, OwnVerses>()
   let text: string
@@ -27,8 +41,10 @@ export async function readOwnVerses(folder: string, files: Map<string, string>):
     const entry = data.files[name]
     if (!entry) continue
     try {
-      const s = await stat(join(folder, name))
-      if (entryFits(entry, s.size, s.mtime.toISOString())) out.set(key, { starts: entry.verses, size: s.size })
+      const path = join(folder, name)
+      const s = await stat(path)
+      if (entry.size !== s.size) continue
+      if (entryFits(entry, s.size, await knownPrint(path, s.size, s.mtimeMs))) out.set(key, { starts: entry.verses, size: s.size })
     } catch {
       // Gone since the folder was scanned.
     }

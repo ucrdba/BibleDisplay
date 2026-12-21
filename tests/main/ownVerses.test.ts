@@ -1,7 +1,8 @@
-import { mkdtempSync, statSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, utimesSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
+import { fingerprintSync } from '../../src/main/audio/fingerprint'
 import { readOwnVerses } from '../../src/main/audio/ownVerses'
 import { OWN_VERSE_FILE } from '../../src/shared/verseStarts'
 
@@ -12,19 +13,33 @@ describe('readOwnVerses', () => {
     const f = folder()
     writeFileSync(join(f, 'John 03.mp3'), 'abc')
     writeFileSync(join(f, 'Jude.mp3'), 'abcd')
-    const modified = (n: string) => statSync(join(f, n)).mtime.toISOString()
+    const print = (n: string) => fingerprintSync(join(f, n))
     writeFileSync(
       join(f, OWN_VERSE_FILE),
       JSON.stringify({
-        version: 1,
+        version: 2,
         files: {
-          'John 03.mp3': { size: 3, modified: modified('John 03.mp3'), verses: [0.5, 4] },
-          'Jude.mp3': { size: 99, modified: modified('Jude.mp3'), verses: [0.5, 4] },
+          'John 03.mp3': { size: 3, fingerprint: print('John 03.mp3'), verses: [0.5, 4] },
+          'Jude.mp3': { size: 99, fingerprint: print('Jude.mp3'), verses: [0.5, 4] },
         },
       }),
     )
     const files = new Map([['John 3', 'John 03.mp3'], ['Jude 1', 'Jude.mp3'], ['Gen 1', 'Genesis 01.mp3']])
     expect(await readOwnVerses(f, files)).toEqual(new Map([['John 3', { starts: [0.5, 4], size: 3 }]]))
+  })
+
+  it('fits a copy of the same recording with another date, but not a different recording of the same size', async () => {
+    const f = folder()
+    writeFileSync(join(f, 'John 03.mp3'), 'abc')
+    writeFileSync(
+      join(f, OWN_VERSE_FILE),
+      JSON.stringify({ version: 2, files: { 'John 03.mp3': { size: 3, fingerprint: fingerprintSync(join(f, 'John 03.mp3')), verses: [0.5, 4] } } }),
+    )
+    const files = new Map([['John 3', 'John 03.mp3']])
+    utimesSync(join(f, 'John 03.mp3'), new Date('2020-01-02T03:04:05Z'), new Date('2020-01-02T03:04:05Z'))
+    expect((await readOwnVerses(f, files)).get('John 3')).toEqual({ starts: [0.5, 4], size: 3 })
+    writeFileSync(join(f, 'John 03.mp3'), 'xyz')
+    expect((await readOwnVerses(f, files)).size).toBe(0)
   })
 
   it('gives nothing when there is no file, or it is damaged', async () => {

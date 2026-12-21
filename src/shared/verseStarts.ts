@@ -16,16 +16,17 @@ export interface LibrivoxVerses {
   chapters: Record<string, number[]>
 }
 
-/** One recording in the own verse-times file. A recording with another size or modified time is not the one measured. */
+/** One recording in the own verse-times file. A recording with another size or fingerprint is not the one measured. */
 export interface OwnVerseEntry {
   size: number
-  /** The file's modified time, as Date.toISOString() gives it. */
-  modified: string
+  /** A checksum of the recording's size and its first and last 64 KB (src/main/audio/fingerprint.ts): the same for
+   * every copy of the recording, so one verse-times file serves every teacher who has the same recordings. */
+  fingerprint: string
   verses: number[]
 }
 
 export interface OwnVerseTimes {
-  version: 1
+  version: 2
   /** By file name. */
   files: Record<string, OwnVerseEntry>
 }
@@ -111,7 +112,7 @@ const isEntry = (e: unknown): e is OwnVerseEntry => {
   return (
     typeof x === 'object' && x !== null &&
     Number.isInteger(x.size) && x.size >= 0 &&
-    typeof x.modified === 'string' &&
+    typeof x.fingerprint === 'string' && x.fingerprint !== '' &&
     Array.isArray(x.verses) && x.verses.length > 0 &&
     checkVerseList(x.verses, x.verses.length) === null
   )
@@ -126,15 +127,15 @@ export function parseOwnVerseTimes(text: string): OwnVerseTimes | null {
     return null
   }
   const r = raw as { version?: unknown; files?: unknown } | null
-  if (typeof r !== 'object' || r === null || r.version !== 1 || typeof r.files !== 'object' || r.files === null) return null
+  if (typeof r !== 'object' || r === null || r.version !== 2 || typeof r.files !== 'object' || r.files === null) return null
   const files: Record<string, OwnVerseEntry> = {}
   for (const [name, e] of Object.entries(r.files as Record<string, unknown>)) if (isEntry(e)) files[name] = e
-  return { version: 1, files }
+  return { version: 2, files }
 }
 
-/** The entry was made for this recording: same size and modified time. */
-export const entryFits = (e: OwnVerseEntry | undefined, size: number, modified: string): boolean =>
-  e !== undefined && e.size === size && e.modified === modified
+/** The entry was made for this recording, or a copy of it: same size and fingerprint. */
+export const entryFits = (e: OwnVerseEntry | undefined, size: number, fingerprint: string): boolean =>
+  e !== undefined && e.size === size && e.fingerprint === fingerprint
 
 /** Problems with the LibriVox verse starts; [] when every timed chapter has one rising start per verse inside its audio. */
 export function checkLibrivoxVerses(verses: LibrivoxVerses, timings: TimingTable, verseCount: (key: string) => number): string[] {

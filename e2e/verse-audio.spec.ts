@@ -2,6 +2,7 @@ import { _electron, expect, test, type ElectronApplication, type Page } from '@p
 import { copyFileSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { fingerprintSync } from '../src/main/audio/fingerprint'
 import { OWN_VERSE_FILE } from '../src/shared/verseStarts'
 import { stubDialogs } from './support/standIns'
 
@@ -43,7 +44,7 @@ test.beforeAll(async () => {
   const verses = Array.from({ length: 36 }, (_, i) => i + 0.5)
   writeFileSync(
     join(own, OWN_VERSE_FILE),
-    JSON.stringify({ version: 1, files: { 'John 03.mp3': { size: s.size, modified: s.mtime.toISOString(), verses } } }),
+    JSON.stringify({ version: 2, files: { 'John 03.mp3': { size: s.size, fingerprint: fingerprintSync(join(own, 'John 03.mp3')), verses } } }),
   )
   await launch()
   await stubDialogs(app, { open: own })

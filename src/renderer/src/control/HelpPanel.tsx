@@ -582,6 +582,15 @@ export function HelpPanel({ version, videos = [], onClose }: Props) {
             <code>Bible Display verse times.json</code> included; the verse times then work there too, with no waiting.
           </li>
           <li>
+            <strong>Sharing with other teachers:</strong> the verse times work with any copy of the same recordings, however
+            it was copied, downloaded or bought, because each recording is recognized by its contents, not its date. A
+            teacher with the same recordings needs no waiting and no development tools: give them{' '}
+            <code>Bible Display verse times.json</code> to put in their recordings folder (the folder chosen under{' '}
+            <strong>My recordings</strong> in the audio settings), then open the chapter in Bible Display. A different
+            reading of the Bible is not recognized; those chapters simply play from their start. Your corrections stay on
+            your own computer and are not in the file.
+          </li>
+          <li>
             If you replace a recording with a different file, that chapter plays from its start again, and its corrections no
             longer apply, until you run the command again (it redoes only the replaced recordings).
           </li>

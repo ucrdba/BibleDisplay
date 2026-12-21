@@ -25,7 +25,7 @@ On 22 Scourby chapters (705 verses) and 36 LibriVox chapters, compared with vers
 with faster-whisper (the existing `data/source/audio/.venv`), aligns them the same way, and writes
 `Bible Display verse times.json` into that folder, beside the recordings. It is never part of the installer (the recordings
 are copyrighted), and it moves with the folder if the folder is copied to another computer. The script can stop and carry on:
-a recording already done (same name, size and modified time) is skipped. About 15–16 hours for the whole Bible on this
+a recording already done (same name, size and fingerprint) is skipped. About 15–16 hours for the whole Bible on this
 computer.
 
 Other teachers' own recordings get no verse starts for now: they play from the start of the chapter as today.
@@ -55,10 +55,10 @@ One start per verse, in order. The first verse's start comes after the "Chapter 
 `Bible Display verse times.json` (in the own-recordings folder):
 
 ```json
-{ "version": 1, "files": { "John 03.mp3": { "size": 5012345, "modified": "2026-03-01T10:00:00Z", "verses": [3.2, 11.0] } } }
+{ "version": 2, "files": { "John 03.mp3": { "size": 5012345, "fingerprint": "3f9a…(40 hex digits)", "verses": [3.2, 11.0] } } }
 ```
 
-A file's entry is used only when its size and modified time still match the recording; otherwise that chapter has no verse
+A file's entry is used only when its size and fingerprint (a SHA-1 of the size and the first and last 64 KB) still match the recording — so any copy of the same recording matches, whatever its date, and one file can be shared with every teacher who has the same recordings (changed 2026-12-20; version 1 matched by modified time); otherwise that chapter has no verse
 starts until the script is run again.
 
 ## In the app

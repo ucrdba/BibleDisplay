@@ -84,25 +84,28 @@ describe('roundTime', () => {
 })
 
 describe('the own verse-times file', () => {
-  const entry = { size: 10, modified: '2026-03-01T10:00:00.000Z', verses: [0.5, 3] }
+  const entry = { size: 10, fingerprint: 'f00d', verses: [0.5, 3] }
   it('reads the file', () =>
-    expect(parseOwnVerseTimes(JSON.stringify({ version: 1, files: { 'John 03.mp3': entry } }))).toEqual({
-      version: 1,
+    expect(parseOwnVerseTimes(JSON.stringify({ version: 2, files: { 'John 03.mp3': entry } }))).toEqual({
+      version: 2,
       files: { 'John 03.mp3': entry },
     }))
   it('skips entries that are not right', () =>
     expect(
-      parseOwnVerseTimes(JSON.stringify({ version: 1, files: { a: entry, b: { size: 'x' }, c: { ...entry, verses: [3, 1] } } })),
-    ).toEqual({ version: 1, files: { a: entry } }))
+      parseOwnVerseTimes(
+        JSON.stringify({ version: 2, files: { a: entry, b: { size: 'x' }, c: { ...entry, verses: [3, 1] }, d: { size: 10, verses: [0.5] } } }),
+      ),
+    ).toEqual({ version: 2, files: { a: entry } }))
   it('is null for a damaged file or another version', () => {
     expect(parseOwnVerseTimes('{')).toBeNull()
-    expect(parseOwnVerseTimes(JSON.stringify({ version: 2, files: {} }))).toBeNull()
+    // Version 1 matched recordings by modified time, which differs on every copy.
+    expect(parseOwnVerseTimes(JSON.stringify({ version: 1, files: {} }))).toBeNull()
   })
-  it('an entry fits only the same size and modified time', () => {
-    expect(entryFits(entry, 10, '2026-03-01T10:00:00.000Z')).toBe(true)
-    expect(entryFits(entry, 11, '2026-03-01T10:00:00.000Z')).toBe(false)
-    expect(entryFits(entry, 10, '2026-03-02T10:00:00.000Z')).toBe(false)
-    expect(entryFits(undefined, 10, '2026-03-01T10:00:00.000Z')).toBe(false)
+  it('an entry fits only the same size and fingerprint', () => {
+    expect(entryFits(entry, 10, 'f00d')).toBe(true)
+    expect(entryFits(entry, 11, 'f00d')).toBe(false)
+    expect(entryFits(entry, 10, 'beef')).toBe(false)
+    expect(entryFits(undefined, 10, 'f00d')).toBe(false)
   })
 })
 

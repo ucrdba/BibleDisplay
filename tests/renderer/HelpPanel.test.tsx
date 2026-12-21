@@ -229,6 +229,8 @@ describe('HelpPanel', () => {
       'set Windows not to sleep',
       'carries on',
       'Bible Display verse times.json',
+      'Sharing with other teachers',
+      'not its date',
     ]) {
       expect(out).toContain(text)
     }

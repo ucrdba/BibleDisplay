@@ -2,13 +2,15 @@
 // "Bible Display verse times.json" in that folder, beside the recordings. The app reads that file.
 // Usage: npm run own-verse-times -- "C:\path\to\recordings"
 // Needs the Python environment in data/source/audio/.venv with faster-whisper. Stop it any time; run it again and it
-// carries on, skipping recordings already done (same name, size and modified time).
+// carries on, skipping recordings already done (same name, size and fingerprint). The file can be given to anyone with
+// the same recordings: the app matches each recording by its size and fingerprint, not its date.
 import Database from 'better-sqlite3'
 import { spawnSync } from 'node:child_process'
 import { existsSync, mkdtempSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { parseChapterKey, scanRecordings } from '../src/shared/audio'
+import { fingerprintSync } from '../src/main/audio/fingerprint'
 import { entryFits, OWN_VERSE_FILE, parseOwnVerseTimes, type OwnVerseTimes } from '../src/shared/verseStarts'
 import { alignVerses } from './lib/audio/alignVerses'
 import type { Transcript } from './lib/audio/findChapters'
@@ -31,7 +33,7 @@ if (!existsSync(PY)) {
 const db = new Database(join('resources', 'bible.db'), { readonly: true })
 const verseTexts = db.prepare('SELECT text FROM verses WHERE book_id = ? AND chapter = ? ORDER BY verse')
 const outPath = join(folder, OWN_VERSE_FILE)
-const data: OwnVerseTimes = (existsSync(outPath) && parseOwnVerseTimes(readFileSync(outPath, 'utf8'))) || { version: 1, files: {} }
+const data: OwnVerseTimes = (existsSync(outPath) && parseOwnVerseTimes(readFileSync(outPath, 'utf8'))) || { version: 2, files: {} }
 const wait = (ms: number) => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms)
 /** Writes the file; a brief lock (antivirus, indexer, cloud sync) is waited out, and a lasting one only warned about: the next save writes everything. */
 const save = () => {
@@ -60,8 +62,9 @@ const save = () => {
 const names = readdirSync(folder, { withFileTypes: true }).filter(d => d.isFile()).map(d => d.name)
 const scan = scanRecordings(names)
 const todo = [...scan.files].filter(([, name]) => {
-  const s = statSync(join(folder, name))
-  return !entryFits(data.files[name], s.size, s.mtime.toISOString())
+  const path = join(folder, name)
+  const s = statSync(path)
+  return data.files[name]?.size !== s.size || !entryFits(data.files[name], s.size, fingerprintSync(path))
 })
 console.log(`${scan.files.size} chapter recordings; ${scan.files.size - todo.length} already done; ${todo.length} to do.`)
 
@@ -86,7 +89,7 @@ try {
       const ref = parseChapterKey(key)!
       const verses = (verseTexts.all(ref.bookId, ref.chapter) as { text: string }[]).map(r => r.text)
       const r = alignVerses(t.words, verses, 0, t.duration)
-      data.files[name] = { size: s.size, modified: s.mtime.toISOString(), verses: r.starts }
+      data.files[name] = { size: s.size, fingerprint: fingerprintSync(path), verses: r.starts }
       save()
       console.log(`  ${r.heard} of ${verses.length} verses heard; ${Math.round((Date.now() - started) / 1000)} s`)
     } catch (e) {
