@@ -7,9 +7,11 @@ interface Props {
   clicks: ClickPrefs
   autoContinue: boolean
   lessonKeys: boolean
+  captions: boolean
   onClicks(clicks: ClickPrefs): void
   onAutoContinue(on: boolean): void
   onLessonKeys(on: boolean): void
+  onCaptions(on: boolean): void
   onClose(): void
   links: ResourceLink[]
   onLinks(links: ResourceLink[]): void
@@ -45,7 +47,7 @@ const GROUPS: { [K in keyof ClickPrefs]: { label: string; choices: Choice<K>[] }
 const KEYS = Object.keys(GROUPS) as (keyof ClickPrefs)[]
 
 /** Choices about how the study window behaves. Every change is saved at once. */
-export function SettingsDialog({ clicks, autoContinue, lessonKeys, onClicks, onAutoContinue, onLessonKeys, onClose, links, onLinks, onTryLink }: Props) {
+export function SettingsDialog({ clicks, autoContinue, lessonKeys, captions, onClicks, onAutoContinue, onLessonKeys, onCaptions, onClose, links, onLinks, onTryLink }: Props) {
   // Runs before the study window's own key handler, so Esc only closes this window.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -95,6 +97,11 @@ export function SettingsDialog({ clicks, autoContinue, lessonKeys, onClicks, onA
         <label className="settings__check">
           <input type="checkbox" checked={lessonKeys} onChange={e => onLessonKeys(e.target.checked)} /> Page Down / Page Up step
           through a lesson while presenting
+        </label>
+
+        <h3>Videos</h3>
+        <label className="settings__check">
+          <input type="checkbox" checked={captions} onChange={e => onCaptions(e.target.checked)} /> Show captions on the Help videos
         </label>
 
         <OnlineResources links={links} onLinks={onLinks} onTry={onTryLink} />

@@ -45,6 +45,8 @@ export interface StudyPrefs {
   clicks: ClickPrefs
   /** Page Down / Page Up step through a lesson while presenting. */
   lessonKeys: boolean
+  /** The Help videos start with their captions showing. */
+  captions: boolean
   /** The side columns' widths, as the user dragged them. */
   columns: ColumnWidths
   /** The commentary the Commentary section shows. */
@@ -65,6 +67,7 @@ export const DEFAULT_STUDY_PREFS: StudyPrefs = {
   follow: true,
   clicks: { crossRef: 'show', search: 'show', browse: 'only' },
   lessonKeys: true,
+  captions: true,
   columns: DEFAULT_COLUMN_WIDTHS,
   commentary: 'jfb',
 }
@@ -103,6 +106,7 @@ export function normalizeStudyPrefs(raw: unknown): StudyPrefs {
       browse: c.browse === 'add' ? 'add' : 'only',
     },
     lessonKeys: typeof r.lessonKeys === 'boolean' ? r.lessonKeys : D.lessonKeys,
+    captions: typeof r.captions === 'boolean' ? r.captions : D.captions,
     columns: normalizeColumnWidths(r.columns),
     commentary: isCommentaryWork(r.commentary) ? r.commentary : 'jfb',
   }

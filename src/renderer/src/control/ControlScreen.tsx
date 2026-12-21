@@ -1180,16 +1180,18 @@ export function ControlScreen() {
             clicks={prefs.clicks}
             autoContinue={audioPrefs.autoContinue}
             lessonKeys={savedPrefs?.lessonKeys ?? true}
+            captions={savedPrefs?.captions ?? true}
             onClicks={clicks => updatePrefs({ clicks })}
             onAutoContinue={on => void api().setAudioPrefs({ autoContinue: on }).then(setAudioState)}
             onLessonKeys={on => updatePrefs({ lessonKeys: on })}
+            onCaptions={on => updatePrefs({ captions: on })}
             onClose={closeSettings}
             links={links}
             onLinks={saveLinks}
             onTryLink={id => api().openLink(id, SAMPLE_CHAPTER)}
           />
         )}
-        {helpOpen && <HelpPanel version={__APP_VERSION__} videos={videos} onClose={() => setHelpOpen(false)} />}
+        {helpOpen && <HelpPanel version={__APP_VERSION__} videos={videos} captions={savedPrefs?.captions ?? true} onClose={() => setHelpOpen(false)} />}
         {POPOUT_PANELS.filter(p => popouts.out[p] && sectionBody[p] !== null).map(p => (
           <PopoutWindow key={p} panel={p} onClosed={() => popout(p).onBringBack()} onFailed={() => popouts.failedToOpen(p)}>
             <section className={`section section--open ${SECTION_CLASS[p] ?? ''}`} aria-label={POPOUT_TITLES[p]}>

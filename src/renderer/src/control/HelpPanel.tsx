@@ -21,6 +21,8 @@ interface Props {
   version: string
   /** The bundled instruction videos; none in a copy without them. */
   videos?: VideoEntry[]
+  /** Videos start with captions showing (Settings); on when not given. */
+  captions?: boolean
   onClose(): void
 }
 
@@ -39,7 +41,7 @@ function WatchHow({ topic, videos, onPlay }: { topic: HelpTopic; videos: VideoEn
   )
 }
 
-export function HelpPanel({ version, videos = [], onClose }: Props) {
+export function HelpPanel({ version, videos = [], captions = true, onClose }: Props) {
   const [playing, setPlaying] = useState<VideoEntry | null>(null)
   const watch = (topic: HelpTopic) => <WatchHow topic={topic} videos={videos} onPlay={setPlaying} />
   return (
@@ -657,6 +659,10 @@ export function HelpPanel({ version, videos = [], onClose }: Props) {
             keys for scrolling.
           </li>
           <li>
+            <strong>Show captions on the Help videos</strong> is ticked at first. Untick it and the videos start without captions;
+            you can still turn them on for one video from the player&apos;s ⋮ menu.
+          </li>
+          <li>
             <strong>Online resources</strong>: the links in the Commentary section. <strong>Add link</strong> asks for a name and
             a web address. Tick <strong>Follows the passage</strong> and put codes in the address for the chapter you are reading:{' '}
             <code>{'{book}'}</code> (john), <code>{'{Book}'}</code> (John), <code>{'{osis}'}</code> (John),{' '}
@@ -707,7 +713,7 @@ export function HelpPanel({ version, videos = [], onClose }: Props) {
           With Follow off, Clear and Esc leave the display alone. To go back to the logo, clear the selected verses and then send.
         </p>
       </div>
-      {playing && <VideoPlayer video={playing} onClose={() => setPlaying(null)} />}
+      {playing && <VideoPlayer video={playing} captions={captions} onClose={() => setPlaying(null)} />}
     </div>
   )
 }

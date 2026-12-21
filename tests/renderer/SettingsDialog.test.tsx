@@ -10,10 +10,11 @@ let host: HTMLDivElement
 const onClicks = vi.fn()
 const onAutoContinue = vi.fn()
 const onLessonKeys = vi.fn()
+const onCaptions = vi.fn()
 const onClose = vi.fn()
 const DEFAULTS: ClickPrefs = { crossRef: 'show', search: 'show', browse: 'only' }
 
-function render(clicks = DEFAULTS, autoContinue = false, lessonKeys = true) {
+function render(clicks = DEFAULTS, autoContinue = false, lessonKeys = true, captions = true) {
   act(() =>
     root.render(
       <SettingsDialog
@@ -23,6 +24,8 @@ function render(clicks = DEFAULTS, autoContinue = false, lessonKeys = true) {
         onClicks={onClicks}
         onAutoContinue={onAutoContinue}
         onLessonKeys={onLessonKeys}
+        captions={captions}
+        onCaptions={onCaptions}
         onClose={onClose}
         links={[]}
         onLinks={vi.fn()}
@@ -40,7 +43,7 @@ beforeEach(() => {
   ;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true
   host = document.body.appendChild(document.createElement('div'))
   root = createRoot(host)
-  for (const f of [onClicks, onAutoContinue, onLessonKeys, onClose]) f.mockClear()
+  for (const f of [onClicks, onAutoContinue, onLessonKeys, onCaptions, onClose]) f.mockClear()
 })
 
 afterEach(() => {
@@ -53,7 +56,7 @@ describe('SettingsDialog', () => {
     render()
     expect(host.querySelector('[role="dialog"]')!.getAttribute('aria-label')).toBe('Settings')
     expect(host.querySelector('h2')!.textContent).toBe('Settings')
-    expect([...host.querySelectorAll('h3')].map(h => h.textContent)).toEqual(['When I click…', 'Audio', 'Lessons', 'Online resources'])
+    expect([...host.querySelectorAll('h3')].map(h => h.textContent)).toEqual(['When I click…', 'Audio', 'Lessons', 'Videos', 'Online resources'])
   })
 
   it('shows the choices it is given', () => {
@@ -99,5 +102,13 @@ describe('SettingsDialog', () => {
     expect(onClose).toHaveBeenCalledTimes(1)
     act(() => void window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })))
     expect(onClose).toHaveBeenCalledTimes(2)
+  })
+
+  it('shows captions on the Help videos, and unticking it turns them off', () => {
+    render(DEFAULTS, false, true, true)
+    const box = [...host.querySelectorAll<HTMLLabelElement>('label.settings__check')].find(l => l.textContent?.includes('Show captions'))!.querySelector('input')!
+    expect(box.checked).toBe(true)
+    click(box)
+    expect(onCaptions).toHaveBeenCalledWith(false)
   })
 })

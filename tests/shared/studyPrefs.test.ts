@@ -12,7 +12,7 @@ describe('normalizeStudyPrefs', () => {
 
   it('keeps good values', () => {
     const prefs = {
-      theme: 'dark', view: 'selected', text: { font: 'Arial', size: 24, numbers: false, layout: 'paragraph' }, chapter: { bookId: 43, chapter: 3 }, map: null, front: 'text', follow: false, lessonKeys: false,
+      theme: 'dark', view: 'selected', text: { font: 'Arial', size: 24, numbers: false, layout: 'paragraph' }, chapter: { bookId: 43, chapter: 3 }, map: null, front: 'text', follow: false, lessonKeys: false, captions: false,
       clicks: { crossRef: 'add', search: 'add', browse: 'add' },
       columns: DEFAULT_COLUMN_WIDTHS,
       commentary: 'jfb',
@@ -31,6 +31,15 @@ describe('normalizeStudyPrefs: column widths', () => {
     expect(DEFAULT_STUDY_PREFS.columns).toEqual(DEFAULT_COLUMN_WIDTHS)
     expect(normalizeStudyPrefs({ columns: { find: 350, study: 400 } }).columns).toEqual({ find: 350, study: 400 })
     expect(normalizeStudyPrefs({ columns: 'wide' }).columns).toEqual(DEFAULT_COLUMN_WIDTHS)
+  })
+})
+
+describe('normalizeStudyPrefs: captions', () => {
+  it('shows captions on the Help videos by default, and keeps a saved choice', () => {
+    expect(DEFAULT_STUDY_PREFS.captions).toBe(true)
+    expect(normalizeStudyPrefs({}).captions).toBe(true)
+    expect(normalizeStudyPrefs({ captions: false }).captions).toBe(false)
+    expect(normalizeStudyPrefs({ captions: 'no' }).captions).toBe(true)
   })
 })
 
