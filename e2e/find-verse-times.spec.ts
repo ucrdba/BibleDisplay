@@ -84,6 +84,7 @@ test('stopping keeps what is done, and the settings offer to carry on, also afte
 
   await app.close()
   await launch()
+  await expect(audioBar()).toContainText('My recordings')
   await openSettings()
   await expect(recordings().getByRole('button', { name: 'Carry on finding verse times (1 chapter left)' })).toBeVisible()
   await page.getByRole('button', { name: 'Close audio settings' }).click()
