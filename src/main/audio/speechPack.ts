@@ -1,9 +1,9 @@
 // The speech pack: embedded Python, faster-whisper, the base.en model and find-words.py, downloaded once into user data.
 import { createHash } from 'node:crypto'
 import { createReadStream, readFileSync } from 'node:fs'
-import { mkdir, readFile, rename, rm, statfs } from 'node:fs/promises'
+import { mkdir, readFile, rm, statfs } from 'node:fs/promises'
 import { join, parse } from 'node:path'
-import type { DownloadOptions, DownloadResult } from './librivoxDownload'
+import { renameWhenFree, type DownloadOptions, type DownloadResult } from './librivoxDownload'
 import { unzip } from './unzip'
 
 export const SPEECH_PACK_VERSION = 1
@@ -107,11 +107,12 @@ export async function installPack(o: InstallOptions): Promise<InstallResult> {
     await rm(unpacking, { recursive: true, force: true })
     await unzip(join(downloads, name), unpacking)
     await rm(target, { recursive: true, force: true })
-    await rename(unpacking, target)
+    await renameWhenFree(unpacking, target)
     const pack = await installedPack(o.root)
     return pack ? { kind: 'done', pack } : { kind: 'error', message: 'The speech tool is damaged. Try again.' }
   } catch (e) {
-    return { kind: 'error', message: `The speech tool could not be set up: ${(e as Error).message}` }
+    console.error('The speech tool could not be set up:', e)
+    return { kind: 'error', message: 'The speech tool could not be set up. Try again.' }
   } finally {
     await rm(downloads, { recursive: true, force: true })
     await rm(unpacking, { recursive: true, force: true })

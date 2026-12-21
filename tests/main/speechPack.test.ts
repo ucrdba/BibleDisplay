@@ -57,6 +57,15 @@ describe('installPack', () => {
     expect(await installedPack(root)).toEqual({ dir: join(root, '1'), command: ['python.exe', '-I', 'find-words.py'] })
   })
 
+  it('says so in plain words when the pack cannot be unpacked', async () => {
+    const root = dir()
+    const bad = Buffer.from('not a zip file at all')
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const r = await installPack({ ...opts(root, serving(bad)), info: { ...INFO, size: bad.length, sha256: sha(bad) } })
+    spy.mockRestore()
+    expect(r).toEqual({ kind: 'error', message: 'The speech tool could not be set up. Try again.' })
+  })
+
   it('deletes a download whose checksum is wrong and runs nothing from it', async () => {
     const root = dir()
     const bad = Buffer.from(ZIP)

@@ -66,7 +66,7 @@ export async function removePartFiles(folder: string, names: string[]): Promise<
 const RENAME_RETRY_DELAYS_MS = [200, 200, 200, 200, 200]
 const LOCKED = new Set(['EPERM', 'EBUSY', 'EACCES'])
 
-async function renameWhenFree(from: string, to: string): Promise<void> {
+export async function renameWhenFree(from: string, to: string): Promise<void> {
   for (let attempt = 0; ; attempt++) {
     try {
       return await rename(from, to)

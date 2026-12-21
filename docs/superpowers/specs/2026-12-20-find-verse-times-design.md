@@ -97,7 +97,7 @@ was.
   into a temporary folder beside the target and rename that into place, then delete the zip.
 - A wrong checksum deletes the download and says "The speech tool did not download correctly. Try again." Nothing from
   a download that fails the check is ever run.
-- No room: "The speech tool needs 700 MB free on drive C:" (the zip plus the unpacked pack, with the usual margin).
+- No room: "The speech tool needs 884 MB free on drive C:" (4 times the pack's 221 MB: the zip, the unpacked pack, and room to spare).
 - Unzipping uses a small reader of the zip's stored and deflated entries built on Node's `zlib` (no zip library is in
   `package.json` today), so no new dependency and no native module. Entry names with `..` or a drive letter are refused.
 

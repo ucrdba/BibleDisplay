@@ -1,4 +1,4 @@
-import { mkdtempSync, readFileSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
@@ -118,6 +118,34 @@ describe('VerseFinder', () => {
     const d = deps(f, { now: () => t, run: vi.fn(async (c: string, a: string[], o: RunOptions) => { t += 10_000; return run(c, a, o) }) })
     await new VerseFinder(d).run()
     expect(d.progress.map(p => p.secondsLeft)).toEqual([null, null, null, 20, 10])
+  })
+
+  it('ends with a plain error when the first three chapters all fail', async () => {
+    const f = recordings('Genesis 01.mp3', 'Genesis 02.mp3', 'Genesis 03.mp3', 'Genesis 04.mp3')
+    const d = deps(f, { run: fakeRun(['.mp3']) })
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const out = await new VerseFinder(d).run()
+    spy.mockRestore()
+    expect(out).toEqual({ kind: 'error', message: 'The speech tool could not run on this computer.' })
+    expect(d.run).toHaveBeenCalledTimes(3)
+  })
+
+  it('ends with a plain error when the recordings folder is gone, and cleans up its work folder', async () => {
+    const f = recordings('Genesis 01.mp3')
+    const d = deps(f)
+    rmSync(f, { recursive: true })
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    const out = await new VerseFinder(d).run()
+    spy.mockRestore()
+    expect(out).toEqual({ kind: 'error', message: "Your recordings folder can't be found. Check that the drive is plugged in, then click Carry on." })
+    expect(existsSync(d.workDir)).toBe(false)
+  })
+
+  it('removes its work folder when the run ends', async () => {
+    const f = recordings('Genesis 01.mp3')
+    const d = deps(f)
+    await new VerseFinder(d).run()
+    expect(existsSync(d.workDir)).toBe(false)
   })
 
   it('saves to the fallback file when the folder cannot be written to', async () => {

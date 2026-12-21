@@ -79,6 +79,13 @@ describe('VerseTimesFinder', () => {
     expect(h.onPause).toHaveBeenCalledWith(false)
   })
 
+  it('says "1 chapter" for one chapter found, and shows a getting-ready line before the first chapter', () => {
+    render(state({}, { kind: 'finished', found: 1, failed: [], fallback: false }))
+    expect(text()).toContain('Verse times found for 1 chapter.')
+    render(state({}, { kind: 'running', done: 0, total: 0, chapter: '', secondsLeft: null, paused: false }))
+    expect(text()).toContain('Getting ready…')
+  })
+
   it('says how the run ended', () => {
     render(state({ own: { ...base.own, withTimes: 1160 } }, { kind: 'finished', found: 1160, failed: ['a.mp3', 'b.mp3', 'c.mp3'], fallback: true }))
     expect(text()).toContain('Verse times found for 1,160 chapters.')

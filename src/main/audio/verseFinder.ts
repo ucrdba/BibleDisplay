@@ -23,13 +23,24 @@ export interface FinderProgress {
   paused: boolean
 }
 
-export interface FinderOutcome {
-  kind: 'finished' | 'stopped'
-  found: number
-  failed: string[]
-  /** The verse times went to the settings folder, because the recordings folder could not be written to. */
-  fallback: boolean
-}
+export type FinderOutcome =
+  | {
+      kind: 'finished' | 'stopped'
+      found: number
+      failed: string[]
+      /** The verse times went to the settings folder, because the recordings folder could not be written to. */
+      fallback: boolean
+    }
+  | { kind: 'error'; message: string }
+
+const NO_FOLDER = "Your recordings folder can't be found. Check that the drive is plugged in, then click Carry on."
+const NO_SPEECH = 'The speech tool could not run on this computer.'
+const UNEXPECTED = 'Finding verse times stopped because of a problem. Click Carry on to try again.'
+/** This many chapters in a row from the start, all failing, means the tool itself does not run. */
+const GIVE_UP_AFTER = 3
+
+/** A run that ends with a plain sentence for the teacher. */
+class Ended extends Error {}
 
 export interface FinderDeps {
   folder: string
@@ -76,14 +87,39 @@ export class VerseFinder {
   }
 
   async run(): Promise<FinderOutcome> {
+    try {
+      return await this.work()
+    } catch (e) {
+      if (e instanceof Ended) return { kind: 'error', message: e.message }
+      console.error('Finding verse times failed:', e)
+      return { kind: 'error', message: UNEXPECTED }
+    } finally {
+      this.current = null
+      await rm(this.d.workDir, { recursive: true, force: true }).catch(() => undefined)
+    }
+  }
+
+  private async folderReadable(): Promise<boolean> {
+    return readdir(this.d.folder).then(
+      () => true,
+      () => false,
+    )
+  }
+
+  private async work(): Promise<FinderOutcome> {
     const now = this.d.now ?? Date.now
     const store = await VerseTimesStore.open(this.d.folder, this.d.fallbackFile)
-    const names = (await readdir(this.d.folder, { withFileTypes: true })).filter(e => e.isFile()).map(e => e.name)
     const todo: Todo[] = []
-    for (const [key, name] of scanRecordings(names).files) {
-      const path = join(this.d.folder, name)
-      const { size } = await stat(path)
-      if (!store.fits(name, size, await fingerprint(path))) todo.push({ key, name, size })
+    try {
+      const names = (await readdir(this.d.folder, { withFileTypes: true })).filter(e => e.isFile()).map(e => e.name)
+      for (const [key, name] of scanRecordings(names).files) {
+        const path = join(this.d.folder, name)
+        const { size } = await stat(path)
+        if (!store.fits(name, size, await fingerprint(path))) todo.push({ key, name, size })
+      }
+    } catch (e) {
+      console.error('The recordings folder could not be read:', e)
+      throw new Ended(NO_FOLDER)
     }
     const [cmd, ...rest] = this.d.pack.command
     const program = isAbsolute(cmd) ? cmd : join(this.d.pack.dir, cmd)
@@ -123,13 +159,14 @@ export class VerseFinder {
         await this.d.onChapter()
       } catch (e) {
         console.error(`Could not find the verse times of ${t.name}:`, (e as Error).message)
+        if (!(await this.folderReadable())) throw new Ended(NO_FOLDER)
         failed.push(t.name)
+        if (found === 0 && failed.length >= GIVE_UP_AFTER) throw new Ended(NO_SPEECH)
       }
       spentMs += now() - started
       bytesDone += t.size
       i++
     }
-    await rm(words, { force: true })
     return { kind: this.stopped ? 'stopped' : 'finished', found, failed, fallback: store.usedFallback }
   }
 }

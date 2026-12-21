@@ -39,6 +39,17 @@ export function VerseTimesFinder({ state, onStart, onPause, onStop }: Props) {
     )
   }
 
+  if (finder.kind === 'running' && finder.total === 0) {
+    return (
+      <div className="audio-settings__download">
+        <span>Getting ready…</span>
+        <button type="button" className="btn" onClick={onStop}>
+          Stop
+        </button>
+      </div>
+    )
+  }
+
   if (finder.kind === 'running') {
     const where = `chapter ${count(finder.done + 1)} of ${count(finder.total)} (${finder.chapter})`
     const left = finder.secondsLeft === null ? 'working out the time left…' : formatTimeLeft(finder.secondsLeft)
@@ -62,7 +73,7 @@ export function VerseTimesFinder({ state, onStart, onPause, onStop }: Props) {
   const ended = finder.kind === 'finished' || finder.kind === 'stopped' ? finder : null
   return (
     <div className="audio-settings__finder">
-      {finder.kind === 'finished' && <p>Verse times found for {count(finder.found)} chapters.</p>}
+      {finder.kind === 'finished' && <p>Verse times found for {count(finder.found)} {finder.found === 1 ? 'chapter' : 'chapters'}.</p>}
       {ended && ended.failed.length > 0 && (
         <>
           <p>

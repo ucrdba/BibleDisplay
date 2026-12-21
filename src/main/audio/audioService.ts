@@ -205,6 +205,7 @@ export class AudioService {
           this.finder = { kind: 'idle' }
           return
         }
+        this.finderMoved({ kind: 'running', done: 0, total: 0, chapter: '', secondsLeft: null, paused: false })
         speech.keepAwake(true)
         this.finderRun = speech.finder({
           folder,
@@ -217,7 +218,8 @@ export class AudioService {
         })
         this.finder = await this.finderRun.run()
       } catch (e) {
-        this.finder = { kind: 'error', message: (e as Error).message }
+        console.error('Finding verse times failed:', e)
+        this.finder = { kind: 'error', message: 'Finding verse times stopped because of a problem. Click Carry on to try again.' }
       } finally {
         speech.keepAwake(false)
         this.finderRun = null

@@ -193,6 +193,7 @@ describe('AudioService: finding verse times', () => {
     const t = withSpeech()
     t.service.startFinder()
     await vi.waitFor(() => expect(t.finders).toHaveLength(1))
+    expect(t.states[0]).toMatchObject({ kind: 'running', done: 0, total: 0 })
     expect(t.awake).toEqual([true])
     t.finders[0].report({ done: 1, total: 2, chapter: 'Genesis 02', secondsLeft: null, paused: false })
     expect(t.service.state().finder).toEqual({ kind: 'running', done: 1, total: 2, chapter: 'Genesis 02', secondsLeft: null, paused: false })
@@ -212,6 +213,17 @@ describe('AudioService: finding verse times', () => {
     await vi.waitFor(() => expect(t.service.state().finder).toEqual({ kind: 'error', message: 'The speech tool did not download correctly. Try again.' }))
     expect(t.states).toContainEqual({ kind: 'downloading', bytesDone: 5, bytesTotal: 10 })
     expect(t.speech.finder).not.toHaveBeenCalled()
+  })
+
+  it('says so in plain words when the finder fails unexpectedly', async () => {
+    const t = withSpeech()
+    vi.mocked(t.speech.finder).mockImplementation(() => {
+      throw new Error('EPERM: boom')
+    })
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
+    t.service.startFinder()
+    await vi.waitFor(() => expect(t.service.state().finder).toEqual({ kind: 'error', message: 'Finding verse times stopped because of a problem. Click Carry on to try again.' }))
+    spy.mockRestore()
   })
 
   it('pauses and resumes, letting Windows sleep while paused', async () => {
