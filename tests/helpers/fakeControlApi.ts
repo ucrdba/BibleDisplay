@@ -27,6 +27,8 @@ export const FAKE_AUDIO_STATE: AudioState = {
   own: { count: 0, withTimes: 0, summary: 'No chapters found.', unmatched: [], duplicates: [] },
   librivox: { count: 0, ready: false, totalBytes: 2904936924 },
   download: { kind: 'idle' },
+  finder: { kind: 'idle' },
+  speechAvailable: false,
 }
 
 export function fakeGroups(groups: RefGroup[]): DisplayGroup[] {
@@ -73,6 +75,9 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     cancelLibrivoxDownload: vi.fn(async () => {}),
     getChapterAudio: vi.fn(async (): Promise<ChapterAudio | null> => null),
     setVerseFix: vi.fn(async () => {}),
+    startVerseFinder: vi.fn(async () => {}),
+    pauseVerseFinder: vi.fn(async () => {}),
+    stopVerseFinder: vi.fn(async () => {}),
     loadGroups: vi.fn(async (groups: RefGroup[]) => fakeGroups(groups)),
     getStyles: vi.fn(async () => DEFAULT_STYLES),
     setStyles: vi.fn(async () => {}),
@@ -113,6 +118,7 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     onExportProgress: vi.fn(() => nothing),
     onAudioState: vi.fn(() => nothing),
     onDownloadProgress: vi.fn(() => nothing),
+    onFinderProgress: vi.fn(() => nothing),
   } satisfies ControlApi
   /** Test-only: as if the user closed this section's window. */
   const popoutClosed = (panel: PopoutPanel) => popoutClosedListeners.forEach(cb => cb(panel))

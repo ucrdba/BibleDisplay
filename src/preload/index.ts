@@ -34,6 +34,9 @@ const api: BibleApi = {
     cancelLibrivoxDownload: () => ipcRenderer.invoke(IPC.cancelLibrivoxDownload),
     getChapterAudio: chapter => ipcRenderer.invoke(IPC.getChapterAudio, chapter),
     setVerseFix: (fixKey, verse, seconds) => ipcRenderer.invoke(IPC.setVerseFix, fixKey, verse, seconds),
+    startVerseFinder: () => ipcRenderer.invoke(IPC.startVerseFinder),
+    pauseVerseFinder: paused => ipcRenderer.invoke(IPC.pauseVerseFinder, paused),
+    stopVerseFinder: () => ipcRenderer.invoke(IPC.stopVerseFinder),
     loadGroups: groups => ipcRenderer.invoke(IPC.loadGroups, groups),
     getStyles: () => ipcRenderer.invoke(IPC.getStyles),
     setStyles: styles => ipcRenderer.invoke(IPC.setStyles, styles),
@@ -71,6 +74,7 @@ const api: BibleApi = {
     onExportProgress: cb => subscribe(IPC.evtExportProgress, cb),
     onAudioState: cb => subscribe(IPC.evtAudioState, cb),
     onDownloadProgress: cb => subscribe(IPC.evtDownloadProgress, cb),
+    onFinderProgress: cb => subscribe(IPC.evtFinderProgress, cb),
   },
   display: {
     ready: () => ipcRenderer.invoke(IPC.displayReady),

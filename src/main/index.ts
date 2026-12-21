@@ -1,4 +1,6 @@
-import { app, dialog, Menu, net, protocol, screen, type BrowserWindow } from 'electron'
+import { app, dialog, Menu, net, powerSaveBlocker, protocol, screen, type BrowserWindow } from 'electron'
+import { existsSync, mkdtempSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { IPC } from '../shared/ipc'
@@ -7,6 +9,11 @@ import { AudioLibrary, loadLibrivoxData } from './audio/audioLibrary'
 import { audioFilePath, serveAudio } from './audio/audioProtocol'
 import { AudioService } from './audio/audioService'
 import { downloadFiles } from './audio/librivoxDownload'
+import { runChild } from './audio/runChild'
+import { installedPack, installPack, loadSpeechPackInfo, SPEECH_PACK_VERSION } from './audio/speechPack'
+import { VerseFinder } from './audio/verseFinder'
+import { fallbackVerseFile } from './audio/verseTimesStore'
+import { parseChapterKey } from '../shared/audio'
 import { BibleDb } from './bibleDb'
 import { describeMonitors, displayPlacement } from './displayPick'
 import { DisplayWindow } from './displayWindow'
@@ -179,15 +186,50 @@ if (!app.requestSingleInstanceLock()) {
     })
 
     const librivox = loadLibrivoxData(audioDir())
+    const userData = app.getPath('userData')
+    const speechRoot = join(userData, 'speech')
+    const speechInfo = loadSpeechPackInfo(audioDir())
+    let awakeId: number | null = null
+    const verseTexts = (key: string): string[] => {
+      const c = parseChapterKey(key)
+      if (!c) return []
+      return bible.getVerses({ bookId: c.bookId, startChapter: c.chapter, startVerse: 1, endChapter: c.chapter, endVerse: 999 }).map(v => v.text)
+    }
+    // The startup callback is not async, so this only looks for the pack's marker; installedPack() checks it properly later.
+    const speechInstalled = existsSync(join(speechRoot, String(SPEECH_PACK_VERSION), 'pack.json'))
     const audio = new AudioService({
       store: user,
-      library: new AudioLibrary(librivox, bible.verseCounts()),
+      library: new AudioLibrary(librivox, bible.verseCounts(), folder => fallbackVerseFile(userData, folder)),
       list: librivox.list,
       defaultLibrivoxFolder: join(app.getPath('documents'), 'Bible Display Audio'),
       // Chromium's network stack, so downloads go through the Windows proxy settings and certificate store.
       download: o => downloadFiles({ ...o, fetchImpl: (url, init) => net.fetch(url, init) }),
       onState: s => control?.webContents.send(IPC.evtAudioState, s),
       onProgress: d => control?.webContents.send(IPC.evtDownloadProgress, d),
+      onFinder: f => control?.webContents.send(IPC.evtFinderProgress, f),
+      speech: {
+        available: speechInfo !== null || speechInstalled,
+        installed: () => installedPack(speechRoot),
+        install: (onProgress, signal) =>
+          speechInfo
+            ? installPack({ root: speechRoot, info: speechInfo, onProgress, signal, download: o => downloadFiles({ ...o, fetchImpl: (url, init) => net.fetch(url, init) }) })
+            : Promise.resolve({ kind: 'error' as const, message: 'The speech tool is not available in this copy of Bible Display.' }),
+        finder: o =>
+          new VerseFinder({
+            ...o,
+            fallbackFile: fallbackVerseFile(userData, o.folder),
+            workDir: mkdtempSync(join(tmpdir(), 'bible-display-words-')),
+            verseTexts,
+            run: runChild,
+          }),
+        keepAwake: on => {
+          if (on && awakeId === null) awakeId = powerSaveBlocker.start('prevent-app-suspension')
+          if (!on && awakeId !== null) {
+            powerSaveBlocker.stop(awakeId)
+            awakeId = null
+          }
+        },
+      },
     })
     void audio
       .init()
@@ -213,11 +255,11 @@ if (!app.requestSingleInstanceLock()) {
     }
 
     const exports = new ExportJobs(bibleDbPath(), workerData => createExportWorker({ workerData }))
-    // Closing the app cancels an export (deleting its unfinished file) and a download before quitting.
+    // Closing the app cancels an export (deleting its unfinished file), a download and finding verse times before quitting.
     app.on('before-quit', e => {
       if (!exports.running && !audio.running) return
       e.preventDefault()
-      void Promise.all([exports.cancel(), audio.cancelDownload()])
+      void Promise.all([exports.cancel(), audio.cancelDownload(), audio.stopFinder()])
         .catch(err => console.error('Stopping work before quitting failed:', err))
         .finally(() => app.quit())
     })

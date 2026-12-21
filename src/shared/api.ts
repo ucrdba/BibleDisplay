@@ -1,4 +1,4 @@
-import type { AudioPrefs, AudioSource, AudioState, ChapterAudio, DownloadState } from './audio'
+import type { AudioPrefs, AudioSource, AudioState, ChapterAudio, DownloadState, FinderState } from './audio'
 import type { ChapterRef } from './chapters'
 import type { CommentaryNote, CommentaryWork } from './commentary'
 import type { CrossRef } from './crossRefs'
@@ -66,6 +66,10 @@ export interface ControlApi {
   getChapterAudio(chapter: ChapterRef): Promise<ChapterAudio | null>
   /** Saves the user's start for a verse of one recording of a chapter (ChapterAudio.fixKey); null removes it. */
   setVerseFix(fixKey: string, verse: number, seconds: number | null): Promise<void>
+  /** Finds verse times for the own recordings that have none (downloading the speech tool first if needed). */
+  startVerseFinder(): Promise<void>
+  pauseVerseFinder(paused: boolean): Promise<void>
+  stopVerseFinder(): Promise<void>
   loadGroups(groups: RefGroup[]): Promise<DisplayGroup[]>
   getStyles(): Promise<Styles>
   setStyles(styles: Styles): Promise<void>
@@ -111,6 +115,7 @@ export interface ControlApi {
   onExportProgress(cb: (progress: ExportProgress) => void): Unsubscribe
   onAudioState(cb: (state: AudioState) => void): Unsubscribe
   onDownloadProgress(cb: (download: DownloadState) => void): Unsubscribe
+  onFinderProgress(cb: (finder: FinderState) => void): Unsubscribe
 }
 
 export interface DisplayApi {

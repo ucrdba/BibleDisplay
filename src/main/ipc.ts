@@ -165,6 +165,9 @@ export function registerIpc(ctx: MainContext): void {
   )
   ipcMain.handle(IPC.startLibrivoxDownload, () => ctx.audio.startDownload())
   ipcMain.handle(IPC.cancelLibrivoxDownload, () => ctx.audio.cancelDownload())
+  ipcMain.handle(IPC.startVerseFinder, () => ctx.audio.startFinder())
+  ipcMain.handle(IPC.pauseVerseFinder, (_e, paused: unknown) => ctx.audio.pauseFinder(paused === true))
+  ipcMain.handle(IPC.stopVerseFinder, () => ctx.audio.stopFinder())
   ipcMain.handle(IPC.getChapterAudio, (_e, chapter: unknown) =>
     withVerseFixes(ctx.audio.chapterAudio(normalizeChapter(chapter)), key => ctx.user.getVerseFixes(key)),
   )

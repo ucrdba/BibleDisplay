@@ -23,6 +23,9 @@ export const IPC = {
   cancelLibrivoxDownload: 'audio:download-cancel',
   getChapterAudio: 'audio:chapter',
   setVerseFix: 'audio:set-verse-fix',
+  startVerseFinder: 'audio:finder-start',
+  pauseVerseFinder: 'audio:finder-pause',
+  stopVerseFinder: 'audio:finder-stop',
   loadGroups: 'bible:load-groups',
   getStyles: 'styles:get',
   setStyles: 'styles:set',
@@ -64,5 +67,6 @@ export const IPC = {
   evtPopoutClosed: 'event:popout-closed',
   evtExportProgress: 'event:export-progress',
   evtAudioState: 'event:audio-state',
+  evtFinderProgress: 'event:finder-progress',
   evtDownloadProgress: 'event:download-progress',
 } as const

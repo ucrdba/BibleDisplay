@@ -188,6 +188,14 @@ export type DownloadState =
   | { kind: 'canceled' }
   | { kind: 'error'; message: string }
 
+/** "Find verse times" for the teacher's own recordings. */
+export type FinderState =
+  | { kind: 'idle' }
+  | { kind: 'downloading'; bytesDone: number; bytesTotal: number }
+  | { kind: 'running'; done: number; total: number; chapter: string; secondsLeft: number | null; paused: boolean }
+  | { kind: 'finished' | 'stopped'; found: number; failed: string[]; fallback: boolean }
+  | { kind: 'error'; message: string }
+
 /** Everything the Audio settings window and the player bar need to know. */
 export interface AudioState {
   prefs: AudioPrefs
@@ -197,4 +205,7 @@ export interface AudioState {
   own: { count: number; withTimes: number; summary: string; unmatched: string[]; duplicates: string[] }
   librivox: { count: number; ready: boolean; totalBytes: number }
   download: DownloadState
+  finder: FinderState
+  /** This copy can find verse times (a speech pack is set up or already downloaded). */
+  speechAvailable: boolean
 }
