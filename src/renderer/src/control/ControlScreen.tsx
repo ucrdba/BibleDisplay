@@ -276,9 +276,10 @@ export function ControlScreen() {
     speed: audioPrefs.speed,
     autoContinue: audioPrefs.autoContinue,
     configured: audioState !== null && (audioState.prefs.ownFolder !== null || audioState.librivox.count > 0),
-    // Not speed or auto-continue: changing those must not restart the chapter.
+    // Not speed or auto-continue: changing those must not restart the chapter. Verse times found for the open chapter
+    // are taken up at once (Play from verse), without stopping it.
     libraryKey: audioState
-      ? [audioPrefs.preferred, audioPrefs.ownName, audioPrefs.ownFolder, audioPrefs.librivoxFolder, audioState.own.count, audioState.librivox.count].join('|')
+      ? [audioPrefs.preferred, audioPrefs.ownName, audioPrefs.ownFolder, audioPrefs.librivoxFolder, audioState.own.count, audioState.own.withTimes, audioState.librivox.count].join('|')
       : '',
     // Auto-continue moves the reading pane on like the Next button would, but leaves a map in front where it is.
     onAdvance: next => {

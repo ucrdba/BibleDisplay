@@ -285,6 +285,20 @@ describe('useChapterAudio', () => {
     expect(view.audio!.voice).toBe('LibriVox (no McNeely recording)')
   })
 
+  it('takes up verse starts found while the chapter is open, and keeps playing', async () => {
+    const getChapterAudio = vi.fn(async () => ACTS_10)
+    fakeControlApi({ getChapterAudio })
+    await render()
+    await settle(() => view.toggle())
+    el().currentTime = 70
+    tick()
+    getChapterAudio.mockResolvedValue({ ...ACTS_10, verseStarts: [0, 4, 9] })
+    await render({ libraryKey: 'verse times found' })
+    expect(view.status).toBe('playing')
+    expect(el().currentTime).toBe(70)
+    expect(view.audio!.verseStarts).toEqual([0, 4, 9])
+  })
+
   it('starts the chapter over when the library change brings other audio', async () => {
     const getChapterAudio = vi.fn(async () => ACTS_10)
     fakeControlApi({ getChapterAudio })
