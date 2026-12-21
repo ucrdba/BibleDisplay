@@ -185,9 +185,11 @@ describe('AudioLibrary', () => {
     const prefs = { ...DEFAULT_AUDIO_PREFS, preferred: 'own' as const }
     await lib.rescan(own, dir())
     expect(lib.chapterAudio(ref('Acts', 9), prefs)).toMatchObject({ verseStarts: [0.5, 4, 8], fixKey: 'own|Acts 09.mp3|3' })
+    expect(lib.summary().own.withTimes).toBe(1)
     writeFileSync(join(own, 'Acts 09.mp3'), 'abcd')
     await lib.rescan(own, dir())
     expect(lib.chapterAudio(ref('Acts', 9), prefs)).toMatchObject({ verseStarts: null, fixKey: null })
+    expect(lib.summary().own.withTimes).toBe(0)
   })
 })
 

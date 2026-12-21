@@ -24,7 +24,7 @@ const TEXT = 'God so loved'
 export const FAKE_AUDIO_STATE: AudioState = {
   prefs: DEFAULT_AUDIO_PREFS,
   defaultLibrivoxFolder: 'C:\\Docs\\Bible Display Audio',
-  own: { count: 0, summary: 'No chapters found.', unmatched: [], duplicates: [] },
+  own: { count: 0, withTimes: 0, summary: 'No chapters found.', unmatched: [], duplicates: [] },
   librivox: { count: 0, ready: false, totalBytes: 2904936924 },
   download: { kind: 'idle' },
 }

@@ -193,7 +193,8 @@ export interface AudioState {
   prefs: AudioPrefs
   /** Where LibriVox goes when no folder has been chosen. */
   defaultLibrivoxFolder: string
-  own: { count: number; summary: string; unmatched: string[]; duplicates: string[] }
+  /** withTimes: recordings with verse starts. */
+  own: { count: number; withTimes: number; summary: string; unmatched: string[]; duplicates: string[] }
   librivox: { count: number; ready: boolean; totalBytes: number }
   download: DownloadState
 }

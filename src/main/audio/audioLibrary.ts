@@ -70,12 +70,15 @@ export class AudioLibrary {
   private ownVerses = new Map<string, OwnVerses>()
   private librivox = new Set<string>()
 
-  /** counts: verses in each chapter (book id → per chapter), so starts that do not fit the chapter are not used. */
-  constructor(private readonly data: LibrivoxData, private readonly counts: VerseCounts = {}) {}
+  /**
+   * counts: verses in each chapter (book id → per chapter), so starts that do not fit the chapter are not used.
+   * fallbackFor: the settings-folder verse-times file for a recordings folder.
+   */
+  constructor(private readonly data: LibrivoxData, private readonly counts: VerseCounts = {}, private readonly fallbackFor?: (folder: string) => string) {}
 
   async rescan(ownFolder: string | null, librivoxFolder: string): Promise<void> {
     const own = ownFolder ? scanRecordings(await fileNames(ownFolder)) : EMPTY_SCAN
-    const ownVerses = ownFolder ? await readOwnVerses(ownFolder, own.files) : new Map<string, OwnVerses>()
+    const ownVerses = ownFolder ? await readOwnVerses(ownFolder, own.files, this.fallbackFor?.(ownFolder)) : new Map<string, OwnVerses>()
     const present = new Set<string>()
     for (const f of this.data.list.files) if ((await sizeOf(join(librivoxFolder, f.name))) === f.size) present.add(f.name)
     const chapters = this.data.timings?.chapters ?? {}
@@ -90,6 +93,7 @@ export class AudioLibrary {
     return {
       own: {
         count: ownKeys.size,
+        withTimes: this.ownVerses.size,
         summary: coverageSummary(ownKeys),
         unmatched: this.own.unmatched,
         duplicates: this.own.duplicates,

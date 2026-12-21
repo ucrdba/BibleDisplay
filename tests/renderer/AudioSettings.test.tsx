@@ -63,7 +63,7 @@ describe('AudioSettings', () => {
     const state: AudioState = {
       ...FAKE_AUDIO_STATE,
       prefs: { ...FAKE_AUDIO_STATE.prefs, ownFolder: 'C:\\Scourby', ownName: 'Scourby', preferred: 'own' },
-      own: { count: 1161, summary: '1,161 chapters found. Missing: Acts', unmatched: ['notes.mp3'], duplicates: ['Gen_1.mp3'] },
+      own: { count: 1161, withTimes: 0, summary: '1,161 chapters found. Missing: Acts', unmatched: ['notes.mp3'], duplicates: ['Gen_1.mp3'] },
     }
     const h = render(state)
     expect(text()).toContain('C:\\Scourby')

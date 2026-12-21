@@ -48,4 +48,18 @@ describe('readOwnVerses', () => {
     writeFileSync(join(f, OWN_VERSE_FILE), '{')
     expect((await readOwnVerses(f, new Map([['John 3', 'John 03.mp3']]))).size).toBe(0)
   })
+  it('also reads the fallback file; an entry in the folder file wins', async () => {
+    const f = folder()
+    writeFileSync(join(f, 'John 03.mp3'), 'abc')
+    writeFileSync(join(f, 'Jude.mp3'), 'abcd')
+    const print = (n: string) => fingerprintSync(join(f, n))
+    const fb = join(folder(), 'fb.json')
+    writeFileSync(join(f, OWN_VERSE_FILE), JSON.stringify({ version: 2, files: { 'John 03.mp3': { size: 3, fingerprint: print('John 03.mp3'), verses: [0.5, 4] } } }))
+    writeFileSync(fb, JSON.stringify({ version: 2, files: {
+      'John 03.mp3': { size: 3, fingerprint: print('John 03.mp3'), verses: [0.7, 5] },
+      'Jude.mp3': { size: 4, fingerprint: print('Jude.mp3'), verses: [0.2, 3] },
+    } }))
+    const files = new Map([['John 3', 'John 03.mp3'], ['Jude 1', 'Jude.mp3']])
+    expect(await readOwnVerses(f, files, fb)).toEqual(new Map([['John 3', { starts: [0.5, 4], size: 3 }], ['Jude 1', { starts: [0.2, 3], size: 4 }]]))
+  })
 })
