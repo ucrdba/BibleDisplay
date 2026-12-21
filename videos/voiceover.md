@@ -4,7 +4,7 @@ Record one file per scene and save it in `videos/audio/` with the name shown (WA
 Read the words as written; a short breath of silence at each end is fine (longer silences are trimmed to half a second).
 To redo a line, record that one scene again and run `npm run videos:build`.
 
-178 scenes, about 1833 s of narration.
+187 scenes, about 1911 s of narration.
 
 ## 00 · Overview (aim for 4–5 min)
 
@@ -1107,3 +1107,59 @@ Save as `videos/audio/16-05.wav` (or .mp3)
 Save as `videos/audio/16-06.wav` (or .mp3)
 
 > To put the section back, click Bring back, or just close its window.
+
+## 17 · Verse times for your own recordings (aim for 1½ min)
+
+### 17-01 · about 9 s
+
+Save as `videos/audio/17-01.wav` (or .mp3)
+
+> This video shows how Bible Display finds where each verse starts in your own recordings, so you can play from any verse.
+
+### 17-02 · about 7 s
+
+Save as `videos/audio/17-02.wav` (or .mp3)
+
+> Open Audio settings with the gear button. Under My recordings, below your folder, click Find verse times.
+
+### 17-03 · about 14 s
+
+Save as `videos/audio/17-03.wav` (or .mp3)
+
+> A note explains what happens. Bible Display listens to each recording. A whole Bible takes several hours, overnight on most laptops. The first time, it downloads the speech tool, about 250 megabytes, once. Click Start.
+
+### 17-04 · about 12 s
+
+Save as `videos/audio/17-04.wav` (or .mp3)
+
+> It works through your recordings one chapter at a time, and after a few chapters it shows about how long is left. You can keep using Bible Display while it works.
+
+### 17-05 · about 6 s
+
+Save as `videos/audio/17-05.wav` (or .mp3)
+
+> Pause stops it for now, for example while you teach. Resume carries on where it was.
+
+### 17-06 · about 11 s
+
+Save as `videos/audio/17-06.wav` (or .mp3)
+
+> Stop ends it. The chapters already done keep their verse times, and the button now says Carry on finding verse times, even after you close Bible Display.
+
+### 17-07 · about 7 s
+
+Save as `videos/audio/17-07.wav` (or .mp3)
+
+> Click it to finish the rest. When it is done, it says how many chapters have verse times.
+
+### 17-08 · about 6 s
+
+Save as `videos/audio/17-08.wav` (or .mp3)
+
+> Now right-click any verse, and choose Play from verse. The reading starts right there.
+
+### 17-09 · about 6 s
+
+Save as `videos/audio/17-09.wav` (or .mp3)
+
+> You will find all of this in Help, under Starting the audio on a verse.

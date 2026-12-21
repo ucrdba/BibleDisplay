@@ -16,6 +16,7 @@ import { lessonsTeach } from './13-lessons-teach'
 import { saving } from './14-saving'
 import { settingsVideo } from './15-settings'
 import { popouts } from './16-popouts'
+import { verseTimes } from './17-verse-times'
 
 /** Each video's script, by video id (videos/list.ts). Videos with no entry have no script yet. */
 export const SCRIPTS: Record<string, VideoScript> = {
@@ -36,4 +37,5 @@ export const SCRIPTS: Record<string, VideoScript> = {
   '14-saving': saving,
   '15-settings': settingsVideo,
   '16-popouts': popouts,
+  '17-verse-times': verseTimes,
 }

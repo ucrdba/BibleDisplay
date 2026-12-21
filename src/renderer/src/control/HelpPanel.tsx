@@ -603,6 +603,8 @@ export function HelpPanel({ version, videos = [], onClose }: Props) {
           </li>
         </ol>
 
+        {watch('verseaudio')}
+
         <h3>Saving and printing</h3>
         {watch('saving')}
         <p>
