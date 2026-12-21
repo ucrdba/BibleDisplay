@@ -222,7 +222,7 @@ describe('AudioService: finding verse times', () => {
     })
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
     t.service.startFinder()
-    await vi.waitFor(() => expect(t.service.state().finder).toEqual({ kind: 'error', message: 'Finding verse times stopped because of a problem. Click Carry on to try again.' }))
+    await vi.waitFor(() => expect(t.service.state().finder).toEqual({ kind: 'error', message: 'Finding verse times stopped because of a problem. Click Find verse times to try again.' }))
     spy.mockRestore()
   })
 

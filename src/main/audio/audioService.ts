@@ -219,7 +219,7 @@ export class AudioService {
         this.finder = await this.finderRun.run()
       } catch (e) {
         console.error('Finding verse times failed:', e)
-        this.finder = { kind: 'error', message: 'Finding verse times stopped because of a problem. Click Carry on to try again.' }
+        this.finder = { kind: 'error', message: 'Finding verse times stopped because of a problem. Click Find verse times to try again.' }
       } finally {
         speech.keepAwake(false)
         this.finderRun = null

@@ -33,9 +33,9 @@ export type FinderOutcome =
     }
   | { kind: 'error'; message: string }
 
-const NO_FOLDER = "Your recordings folder can't be found. Check that the drive is plugged in, then click Carry on."
+const NO_FOLDER = "Your recordings folder can't be found. Check that the drive is plugged in, then click Find verse times again."
 const NO_SPEECH = 'The speech tool could not run on this computer.'
-const UNEXPECTED = 'Finding verse times stopped because of a problem. Click Carry on to try again.'
+const UNEXPECTED = 'Finding verse times stopped because of a problem. Click Find verse times to try again.'
 /** This many chapters in a row from the start, all failing, means the tool itself does not run. */
 const GIVE_UP_AFTER = 3
 
@@ -159,6 +159,7 @@ export class VerseFinder {
         await this.d.onChapter()
       } catch (e) {
         console.error(`Could not find the verse times of ${t.name}:`, (e as Error).message)
+        if (this.stopped) break // Stop came while this chapter was failing: it is not a failure to count
         if (!(await this.folderReadable())) throw new Ended(NO_FOLDER)
         failed.push(t.name)
         if (found === 0 && failed.length >= GIVE_UP_AFTER) throw new Ended(NO_SPEECH)

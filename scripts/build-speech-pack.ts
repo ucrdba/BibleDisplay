@@ -82,6 +82,14 @@ async function main(): Promise<void> {
     ].join('\r\n'),
   )
 
+  // ctranslate2.dll and _ext.cp311-win_amd64.pyd import MSVCP140.dll by name, but the pack only has numpy's renamed
+  // copy, so on a PC without the Visual C++ runtime the engine would not load. Ship the real ones beside python.exe.
+  for (const dll of ['msvcp140.dll', 'msvcp140_1.dll']) {
+    const src = join(process.env.SystemRoot ?? 'C:\\Windows', 'System32', dll)
+    if (!existsSync(src)) throw new Error(`${src} is missing; install the Visual C++ Redistributable (x64) and try again`)
+    copyFileSync(src, join(PACK, dll))
+  }
+
   console.log('Checking it runs…')
   const work = mkdtempSync(join(tmpdir(), 'speech-check-'))
   try {

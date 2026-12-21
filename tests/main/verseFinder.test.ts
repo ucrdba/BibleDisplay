@@ -137,8 +137,21 @@ describe('VerseFinder', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => {})
     const out = await new VerseFinder(d).run()
     spy.mockRestore()
-    expect(out).toEqual({ kind: 'error', message: "Your recordings folder can't be found. Check that the drive is plugged in, then click Carry on." })
+    expect(out).toEqual({ kind: 'error', message: "Your recordings folder can't be found. Check that the drive is plugged in, then click Find verse times again." })
     expect(existsSync(d.workDir)).toBe(false)
+  })
+
+  it('does not count a chapter that fails as Stop is pressed toward giving up', async () => {
+    const f = recordings('Genesis 01.mp3', 'Genesis 02.mp3', 'Genesis 03.mp3', 'Genesis 04.mp3')
+    const d = deps(f, { run: fakeRun(['.mp3']) })
+    const finder = new VerseFinder(d)
+    let n = 0
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => {
+      if (++n === 3) finder.stop()
+    })
+    const out = await finder.run()
+    spy.mockRestore()
+    expect(out).toEqual({ kind: 'stopped', found: 0, failed: ['Genesis 01.mp3', 'Genesis 02.mp3'], fallback: false })
   })
 
   it('removes its work folder when the run ends', async () => {
