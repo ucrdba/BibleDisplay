@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { alignVerses, chapterWords, syllables } from '../../data/lib/audio/alignVerses'
+import { alignVerses, chapterWords, placeAtPauses, syllables } from '../../data/lib/audio/alignVerses'
 import type { Word } from '../../data/lib/audio/findChapters'
 
 const V1 = 'In the beginning God created the heaven and the earth.'
@@ -56,5 +56,28 @@ describe('chapterWords', () => {
       words: [{ word: 'in', start: 1, end: 1.5 }, { word: 'two', start: 41, end: 41.5 }],
       length: 67,
     })
+  })
+})
+
+describe('placeAtPauses', () => {
+  it('moves each start to just before the end of the nearest pause in reach', () => {
+    expect(placeAtPauses([0, 10, 20], [[9, 9.6], [19.5, 20.5]])).toEqual([0, 9.55, 20.45])
+  })
+  it('leaves a start with no pause ending from 1.2 s before to 1.0 s after it', () => {
+    expect(placeAtPauses([10], [[5, 8.7]])).toEqual([10])
+    expect(placeAtPauses([10], [[10.5, 11.1]])).toEqual([10])
+    expect(placeAtPauses([10], [[8, 8.8]])).toEqual([8.75])
+    expect(placeAtPauses([10], [[10.5, 11]])).toEqual([10.95])
+  })
+  it('picks the closer of two pause ends', () => {
+    expect(placeAtPauses([10], [[8, 9], [10, 10.3]])).toEqual([10.25])
+  })
+  it('never lets the starts stop rising, and never goes below 0', () => {
+    // Start 1 would move to 1.55, not before start 2 (1.5), so it stays; start 2 then moves to 1.55.
+    expect(placeAtPauses([1, 1.5], [[0.5, 1.6]])).toEqual([1, 1.55])
+    expect(placeAtPauses([0.02], [[0, 0.03]])).toEqual([0])
+  })
+  it('changes nothing without pauses', () => {
+    expect(placeAtPauses([0, 3.2, 7], [])).toEqual([0, 3.2, 7])
   })
 })

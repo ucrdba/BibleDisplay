@@ -11,6 +11,8 @@ export interface Word {
 export interface Transcript {
   duration: number
   words: Word[]
+  /** Quiet stretches, [start, end] in seconds; written by find-words.py, missing from older transcripts. */
+  pauses?: [number, number][]
 }
 
 /** Playback starts this long before the announcement, so its first sound is not clipped. */

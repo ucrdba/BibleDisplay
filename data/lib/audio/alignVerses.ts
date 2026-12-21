@@ -91,6 +91,36 @@ export function alignVerses(words: Word[], verses: string[], offset: number, end
   return { starts: out, heard }
 }
 
+/** A verse start moves to a pause that ends this long before it at most… */
+export const PAUSE_BEFORE = 1.2
+/** …or this long after it. */
+export const PAUSE_AFTER = 1.0
+/** It starts this long before the pause ends, so the first sound is not clipped. */
+export const PAUSE_LEAD = 0.05
+
+/**
+ * Readers pause between verses, so each start moves to just before the end of the nearest pause that ends from
+ * PAUSE_BEFORE before to PAUSE_AFTER after it. A start with no pause in reach, or one whose move would stop the starts
+ * rising, stays where it is. Starts and pauses are seconds in the same file.
+ */
+export function placeAtPauses(starts: number[], pauses: [number, number][]): number[] {
+  const out = [...starts]
+  for (let i = 0; i < out.length; i++) {
+    const s = starts[i]
+    let best: number | null = null
+    for (const [, end] of pauses) {
+      if (end < s - PAUSE_BEFORE || end > s + PAUSE_AFTER) continue
+      if (best === null || Math.abs(end - s) < Math.abs(best - s)) best = end
+    }
+    if (best === null) continue
+    const t = round(Math.max(0, best - PAUSE_LEAD))
+    const before = i > 0 ? out[i - 1] : -Infinity
+    const after = i + 1 < starts.length ? starts[i + 1] : Infinity
+    if (t > before && t < after) out[i] = t
+  }
+  return out
+}
+
 /** The words of a chapter's parts (times in their own files) as times from the chapter's start, and its length. */
 export function chapterWords(parts: { start: number; end: number }[], words: Word[][]): { words: Word[]; length: number } {
   const out: Word[] = []
