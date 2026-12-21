@@ -499,24 +499,93 @@ export function HelpPanel({ version, videos = [], onClose }: Props) {
             The speed button steps through 0.75×, 1×, 1.25× and 1.5×.
           </li>
           <li>
-            <strong>Play from a verse</strong>: right-click a verse of the chapter playing in the audio bar and choose{' '}
-            <strong>Play from verse 16</strong>. It starts at the beginning of that verse, never in the middle. This works for
-            the LibriVox reading, and for your own recordings once their verse times are made (see below). If a verse starts in
-            the wrong place, right-click it while the chapter plays: <strong>Verse 16 starts here</strong> saves the spot you
-            are listening to, <strong>Start ½ second earlier</strong> and <strong>later</strong> nudge it, and{' '}
-            <strong>Use the automatic time</strong> takes your correction away. Corrections are kept on this computer.
-          </li>
-          <li>
-            Verse times for your own recordings are made once, on a computer with the development tools, by running{' '}
-            <code>npm run own-verse-times -- &quot;your recordings folder&quot;</code>. It listens to every recording (hours for
-            a whole Bible) and saves <code>Bible Display verse times.json</code> in the folder, which goes with the folder if
-            you copy it. A recording that is later replaced plays from the start of the chapter until it is run again.
+            <strong>Play from a verse</strong>: right-click a verse and choose <strong>Play from verse 16</strong>. See{' '}
+            <strong>Starting the audio on a verse</strong> below.
           </li>
           <li>
             Opening another chapter stops the reading. With <strong>Auto-continue</strong> ticked, it goes on into the next
             chapter and the text moves with it.
           </li>
         </ul>
+
+        <h3>Starting the audio on a verse</h3>
+        <p>
+          The audio can start at the beginning of any verse, never in the middle of one. It works at once for the LibriVox
+          reading. Your own recordings, such as Scourby, need their verse times made first (see below).
+        </p>
+        <ol>
+          <li>Open the chapter so it shows in the audio bar under the reading pane.</li>
+          <li>
+            Right-click a verse of that chapter and choose <strong>Play from verse 16</strong> (the menu names the verse you
+            clicked). The reading starts just before that verse&apos;s first word.
+          </li>
+          <li>
+            If the menu has no <strong>Play from verse</strong>, that chapter has no verse times yet: it plays from the start of
+            the chapter as before.
+          </li>
+        </ol>
+
+        <h4>When a verse starts in the wrong place</h4>
+        <p>The verse times are found by the computer listening to the reading, and a few may be off. To correct one:</p>
+        <ol>
+          <li>Play the chapter.</li>
+          <li>
+            When you hear the verse begin, right-click it and choose <strong>Verse 16 starts here</strong>. The spot you were
+            listening to is saved, less a moment for the time it takes to click.
+          </li>
+          <li>
+            If it is close but clips the first word, or starts a little early, use <strong>Start ½ second earlier</strong> or{' '}
+            <strong>Start ½ second later</strong>, then <strong>Play from verse 16</strong> to check.
+          </li>
+          <li>
+            <strong>Use the automatic time</strong> takes your correction away. It is offered only for a verse you corrected.
+          </li>
+        </ol>
+        <p>
+          A verse must start after the verse before it and before the verse after it; a start that would not is not saved,
+          and a note says why. Corrections are kept in this computer&apos;s settings and survive restarts and new versions.
+        </p>
+
+        <h4>Verse times for your own recordings</h4>
+        <p className="help-caution">
+          <strong>Caution — this takes a long time.</strong> The computer listens to every recording, one after another. A
+          whole Bible takes about 15 to 16 hours on a fast desktop computer, and much longer on a slower laptop. Plan to
+          leave it running overnight, or longer.
+        </p>
+        <ol>
+          <li>
+            This is done once, on a computer that has Bible Display&apos;s development tools (the source code and its Python
+            set-up). The installed app cannot do it. If you do not have them, ask the person who set up Bible Display for you;
+            the LibriVox reading needs no set-up.
+          </li>
+          <li>
+            Before starting: plug the computer in, and set Windows not to sleep (Settings → System → Power → Screen and sleep
+            → &quot;Never&quot; while plugged in). Close Bible Display.
+          </li>
+          <li>
+            In the source folder, run <code>npm run own-verse-times -- &quot;your recordings folder&quot;</code>, for example{' '}
+            <code>npm run own-verse-times -- &quot;C:\Users\You\Documents\Audio Bible Scourby&quot;</code>. It shows each
+            recording as it goes (for example &quot;120/1163: John 03.mp3&quot;) and how many verses it heard.
+          </li>
+          <li>
+            You can stop it at any time (close the window or press Ctrl+C). Run the same command again and it carries on
+            where it left off: recordings already done are skipped. A recording it cannot read is listed at the end, and the
+            rest still get done.
+          </li>
+          <li>
+            When it finishes, the folder has a new file, <code>Bible Display verse times.json</code>, beside the recordings.
+            Nothing else in the folder is changed. Open Bible Display: those chapters now offer{' '}
+            <strong>Play from verse</strong>.
+          </li>
+          <li>
+            When you copy the recordings to another computer, such as the church laptop, copy the whole folder,{' '}
+            <code>Bible Display verse times.json</code> included; the verse times then work there too, with no waiting.
+          </li>
+          <li>
+            If you replace a recording with a different file, that chapter plays from its start again, and its corrections no
+            longer apply, until you run the command again (it redoes only the replaced recordings).
+          </li>
+        </ol>
 
         <h3>Saving and printing</h3>
         {watch('saving')}

@@ -217,4 +217,21 @@ describe('HelpPanel', () => {
     expect(out).toContain('Verse 16 starts here')
     expect(out).toContain('npm run own-verse-times')
   })
+
+  it('has its own topic for starting the audio on a verse, with a warning about how long the verse times take', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
+    for (const text of [
+      '<h3>Starting the audio on a verse</h3>',
+      'When a verse starts in the wrong place',
+      'Use the automatic time',
+      'Caution — this takes a long time.',
+      '15 to 16 hours',
+      'set Windows not to sleep',
+      'carries on',
+      'Bible Display verse times.json',
+    ]) {
+      expect(out).toContain(text)
+    }
+    expect(out.indexOf('<h3>Listening to the Bible</h3>')).toBeLessThan(out.indexOf('<h3>Starting the audio on a verse</h3>'))
+  })
 })
