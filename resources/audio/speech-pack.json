@@ -1,1 +1,6 @@
-{ "version": 1, "url": "", "size": 0, "sha256": "" }
+{
+  "version": 1,
+  "url": "https://github.com/ucrdba/BibleDisplay/releases/download/speech-pack-1/bible-display-speech-1.zip",
+  "size": 221430243,
+  "sha256": "4c6a334d4218559020d80a92aba73320a4d807a3468d3741a0fac0f27d578e19"
+}
