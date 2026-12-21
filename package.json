@@ -120,6 +120,10 @@
         "to": "audio/librivox-verses.json"
       },
       {
+        "from": "resources/audio/speech-pack.json",
+        "to": "audio/speech-pack.json"
+      },
+      {
         "from": "AUDIO-LICENSE.txt",
         "to": "AUDIO-LICENSE.txt"
       },
