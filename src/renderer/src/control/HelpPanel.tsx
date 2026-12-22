@@ -186,7 +186,8 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
             <kbd>Enter</kbd> = Show
           </li>
           <li>
-            <kbd>Esc</kbd> = Clear (empty the box and the selected verses; the chapter stays open)
+            <kbd>Esc</kbd> = Clear (empty the box and the selected verses; the chapter stays open). While presenting, Esc leaves you
+            out of the verse box so N, P and B keep working; press Esc again to go into the box.
           </li>
           <li>
             <kbd>Ctrl</kbd>+<kbd>Enter</kbd> = send the selected verses to the display

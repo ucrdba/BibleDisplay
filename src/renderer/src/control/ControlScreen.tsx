@@ -380,10 +380,13 @@ export function ControlScreen() {
     else void selection.whenLoaded().then(ok => ok && reading.scrollTo(verse))
   }
 
+  const focusVerseBox = () => verseInputRef.current?.focus()
+
   const clear = () => {
     picked('')
-    // While presenting the keys stay with the window (N, P, B...), so the verse box does not take the focus.
-    if (!presenting.presenting) verseInputRef.current?.focus()
+    // While presenting the keys stay with the window (N, P, B...), so the verse box does not take the focus;
+    // Esc a second time goes into it.
+    if (!presenting.presenting) focusVerseBox()
     setWords([])
     selection.clear()
   }
@@ -679,6 +682,7 @@ export function ControlScreen() {
   const latest = useRef({
     presenting,
     clear,
+    focusVerseBox,
     helpOpen,
     dialogOpen,
     openSearch,
@@ -695,6 +699,7 @@ export function ControlScreen() {
   latest.current = {
     presenting,
     clear,
+    focusVerseBox,
     helpOpen,
     dialogOpen,
     openSearch,
@@ -710,8 +715,12 @@ export function ControlScreen() {
   }
 
   const keyHandler = useRef<(e: KeyboardEvent) => void>(() => {})
+  /** The key pressed before this one, so that Esc twice can be told from Esc once. */
+  const lastKey = useRef('')
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      const escAgain = e.key === 'Escape' && lastKey.current === 'Escape'
+      lastKey.current = e.key
       // The book menu handles its own keys (e.g. Esc closes it) and marks them handled.
       if (e.defaultPrevented) return
       // A key pressed in a section's own window: its focused element decides whether the user is typing.
@@ -745,6 +754,8 @@ export function ControlScreen() {
         if (cur.mapFront) cur.toText()
         else if (cur.words.length > 0) cur.dropWords()
         else cur.clear()
+        // While presenting, Esc once keeps N, P and B working; Esc again goes into the verse box.
+        if (escAgain && cur.presenting.presenting) cur.focusVerseBox()
       }
       else if (action.type === 'help') setHelpOpen(true)
       else if (action.type === 'search') cur.openSearch()

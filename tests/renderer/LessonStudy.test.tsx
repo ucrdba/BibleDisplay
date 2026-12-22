@@ -154,6 +154,16 @@ describe('teaching from a lesson', () => {
     expect(lastSent(api)?.groups.map(g => g.label)).toEqual(['Psalms 23'])
   })
 
+  it('while presenting, Esc twice goes into the verse box; another key in between does not', async () => {
+    await presentLesson(false)
+    await press('Escape')
+    await press('ArrowDown')
+    await press('Escape')
+    expect(document.activeElement?.classList.contains('ref-input__input')).toBe(false)
+    await press('Escape')
+    expect(document.activeElement?.classList.contains('ref-input__input')).toBe(true)
+  })
+
   it('a step with a problem sends nothing and shows the problem', async () => {
     const api = await presentLesson(false)
     await press('n')
