@@ -17,6 +17,7 @@
     "videos:record": "electron-vite build && esbuild videos/tool/cli-record.ts --bundle --platform=node --format=cjs --external:@playwright/test --outfile=out/videos-record.cjs && node out/videos-record.cjs",
     "videos:build": "esbuild videos/tool/cli-build.ts --bundle --platform=node --format=cjs --external:@playwright/test --external:@resvg/resvg-js --outfile=out/videos-build.cjs && node out/videos-build.cjs",
     "videos": "npm run videos:record && npm run videos:build",
+    "videos:page": "esbuild videos/tool/cli-page.ts --bundle --platform=node --format=cjs --outfile=out/videos-page.cjs && node out/videos-page.cjs",
     "videos:voiceover": "esbuild videos/tool/write-voiceover.ts --bundle --platform=node --format=cjs --external:@playwright/test --outfile=out/videos-voiceover.cjs && node out/videos-voiceover.cjs",
     "test": "cross-env ELECTRON_RUN_AS_NODE=1 electron node_modules/vitest/vitest.mjs run",
     "test:watch": "cross-env ELECTRON_RUN_AS_NODE=1 electron node_modules/vitest/vitest.mjs",

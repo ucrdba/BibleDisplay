@@ -27,3 +27,9 @@ ffmpeg must be installed: `winget install Gyan.FFmpeg`. Don't touch the mouse or
 
 `npm run dist` bundles `videos/out` into the installer. The build prints the size of all finished videos together and
 warns past 400 MB.
+
+## A web page of the videos
+
+`npm run videos:page` makes `release/Bible Display Videos.zip`: the finished videos and **Start here.html**, a page that
+plays them in any browser without the internet or Bible Display. Use it to show the features to people on a Mac. Run it
+again after a video changes. On an iPhone or iPad the page may not play them; open the files in `Videos` instead.
