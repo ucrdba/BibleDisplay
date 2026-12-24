@@ -1,0 +1,175 @@
+export interface ReleaseNote {
+  version: string
+  /** The day it was built, YYYY-MM-DD. */
+  date: string
+  changes: string[]
+}
+
+/** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
+export const RELEASE_NOTES: ReleaseNote[] = [
+  {
+    version: '0.1.25',
+    date: '2026-12-23',
+    changes: ['Release notes: Help now lists what changed in each version.'],
+  },
+  {
+    version: '0.1.24',
+    date: '2026-12-23',
+    changes: [
+      'Copy and paste with Ctrl+C, Ctrl+X and Ctrl+V, or the right-click menu.',
+      'Copy selected verses, or the whole chapter, with the reference and verse numbers.',
+      "Copy words, or a whole section, from Strong's, Cross-references and Commentary.",
+      'Cut, Copy and Paste on the right-click menu of the boxes you type in.',
+    ],
+  },
+  {
+    version: '0.1.23',
+    date: '2026-12-21',
+    changes: ['While presenting, press Esc twice to go into the verse box. Pressing it once keeps N, P and B working.'],
+  },
+  {
+    version: '0.1.22',
+    date: '2026-12-21',
+    changes: ['Settings can turn off the captions on the Help videos.'],
+  },
+  {
+    version: '0.1.21',
+    date: '2026-12-21',
+    changes: [
+      'Start the audio at any verse: right-click the verse and choose Play from verse.',
+      'Correct a verse that starts in the wrong place, from the same menu.',
+      'Find verse times for your own recordings, such as Scourby, in the audio settings.',
+      'A new Help video about verse times for your own recordings.',
+    ],
+  },
+  {
+    version: '0.1.19',
+    date: '2026-12-20',
+    changes: ['The church name now reads Landmark Missionary Baptist Church of Banning CA.'],
+  },
+  {
+    version: '0.1.18',
+    date: '2026-12-19',
+    changes: [
+      'Lessons: build a list of passages and maps with private notes, and step through it while you teach.',
+      'Export a lesson as a Word document or a PDF.',
+      "Commentary on the verse you click, from Jamieson-Fausset-Brown and Matthew Henry's Concise.",
+      'Buttons for online resources, which you can change in Settings.',
+      'Open any section in its own window.',
+      'Drag the edges of the Find and Study columns to resize them.',
+      'Instruction videos in Help.',
+    ],
+  },
+  {
+    version: '0.1.17',
+    date: '2026-12-16',
+    changes: [
+      'Listen to the chapter you are reading, with the LibriVox reading or your own recordings.',
+      'Cross-references for the verse you click.',
+      'A Settings window, where you choose whether a click shows a verse or adds it to the selection.',
+      'Shift+click in Browse can add a range of verses.',
+    ],
+  },
+  {
+    version: '0.1.16',
+    date: '2026-12-15',
+    changes: [
+      'Bible maps, with suggestions for the chapter you are reading. Zoom in, drag, and show them on the display.',
+      'Follow starts ticked, and your choice is remembered.',
+    ],
+  },
+  {
+    version: '0.1.15',
+    date: '2026-12-14',
+    changes: ['Blank shows the logo instead of an empty display.'],
+  },
+  {
+    version: '0.1.14',
+    date: '2026-12-14',
+    changes: ['Help teaches regex searches step by step, with examples to copy.'],
+  },
+  {
+    version: '0.1.13',
+    date: '2026-12-14',
+    changes: [
+      'A new study window, with a reading pane in the middle and columns that fold away on each side.',
+      'Read chapter by chapter without changing the verses you selected.',
+      'Present: the display opens only when you ask, on the monitor you choose.',
+      'Light and Dark looks, and separate text styles for reading and for the display.',
+      'Export the whole Bible, books or passages as a PDF or plain text.',
+      'The logo shows on the display while it has no verses.',
+      'Corrected typing errors in Matthew 5:30, Isaiah 47:11, Ezra 8:15 and 1 Chronicles 1:11.',
+    ],
+  },
+  {
+    version: '0.1.12',
+    date: '2026-10-22',
+    changes: ['A scrollbar beside the live preview scrolls the display.'],
+  },
+  {
+    version: '0.1.11',
+    date: '2026-10-22',
+    changes: [
+      'Search the Bible for words, phrases or patterns.',
+      'Browse: pick books, chapters and verses from lists.',
+      "Click a word to see its Strong's entry, and show the entry on the display.",
+      'List verses with periods, such as ps 23.1.3.4.',
+      'Clear and Add to Recent on the right-click menu, and a button to clear the Recent list.',
+      'Fold away the settings panel to make the preview wider.',
+      'Esc puts the cursor back in the verse box.',
+    ],
+  },
+  {
+    version: '0.1.8',
+    date: '2026-09-27',
+    changes: ['Help explains how to show the rest of a chapter with two periods (..).'],
+  },
+  {
+    version: '0.1.7',
+    date: '2026-09-27',
+    changes: [
+      'Type two periods (..) after a verse to show the rest of its chapter.',
+      'Each reference heading stays at the top while you scroll.',
+    ],
+  },
+  {
+    version: '0.1.6',
+    date: '2026-09-27',
+    changes: ['Added the copyright notice and license: free to use and share, but not to sell.'],
+  },
+  { version: '0.1.5', date: '2026-09-27', changes: ['Print the verses on the screen.'] },
+  { version: '0.1.4', date: '2026-09-27', changes: ['Save the verses on the screen as a list or as text.'] },
+  { version: '0.1.3', date: '2026-09-27', changes: ['Black as a highlight color.'] },
+  { version: '0.1.2', date: '2026-09-27', changes: ['White as a highlight color.'] },
+  {
+    version: '0.1.1',
+    date: '2026-09-27',
+    changes: ['Highlight colors pop up beside the words you select.', 'Help shows the version number.'],
+  },
+  {
+    version: '0.1.0',
+    date: '2026-09-26',
+    changes: [
+      'The first version: type references and show King James verses on a second screen, with the words of Jesus in red.',
+      'Choose the fonts, sizes, colors and monitor for the display.',
+      'Highlight words, open a list of verses from a file, and go back to recent ones.',
+    ],
+  },
+]
+
+/** The version `npm version patch` makes from this one. */
+export function nextPatch(version: string): string {
+  const [major, minor, patch] = version.split('.').map(Number)
+  return `${major}.${minor}.${patch + 1}`
+}
+
+/** What is wrong with the notes for building `version`; empty when they are ready. */
+export function checkReleaseNotes(version: string, notes: ReleaseNote[] = RELEASE_NOTES): string[] {
+  const note = notes[0]
+  if (note?.version !== version) return [`No release notes for ${version}: add them at the top of src/shared/releaseNotes.ts.`]
+  return note.changes.some(c => c.trim() !== '') ? [] : [`The release notes for ${version} are empty.`]
+}
+
+/** "December 23, 2026". The date is a plain day, so no time zone may move it. */
+export const releaseDate = (date: string): string =>
+  new Date(`${date}T00:00:00Z`).toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric', timeZone: 'UTC' })

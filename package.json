@@ -33,11 +33,12 @@
     "build-speech-pack": "esbuild scripts/build-speech-pack.ts --bundle --platform=node --format=cjs --outfile=out/build-speech-pack.cjs && node out/build-speech-pack.cjs",
     "check-audio": "esbuild scripts/check-audio.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --outfile=out/check-audio.cjs && cross-env ELECTRON_RUN_AS_NODE=1 electron out/check-audio.cjs",
     "check-videos": "esbuild scripts/check-videos.ts --bundle --platform=node --format=cjs --outfile=out/check-videos.cjs && node out/check-videos.cjs",
+    "check-release-notes": "esbuild scripts/check-release-notes.ts --bundle --platform=node --format=cjs --outfile=out/check-release-notes.cjs && node out/check-release-notes.cjs",
     "check-crossrefs": "esbuild scripts/check-crossrefs.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --outfile=out/check-crossrefs.cjs && cross-env ELECTRON_RUN_AS_NODE=1 electron out/check-crossrefs.cjs",
     "check-commentary": "esbuild scripts/check-commentary.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --outfile=out/check-commentary.cjs && cross-env ELECTRON_RUN_AS_NODE=1 electron out/check-commentary.cjs",
     "icons": "node scripts/make-icons.mjs",
     "postinstall": "electron-rebuild -f -w better-sqlite3",
-    "dist": "node scripts/check-maps.mjs && npm run check-audio && npm run check-crossrefs && npm run check-commentary && npm run check-videos && npm version patch --no-git-tag-version && npm run build && electron-builder --win"
+    "dist": "npm run check-release-notes && node scripts/check-maps.mjs && npm run check-audio && npm run check-crossrefs && npm run check-commentary && npm run check-videos && npm version patch --no-git-tag-version && npm run build && electron-builder --win"
   },
   "dependencies": {
     "better-sqlite3": "^13.0.3",

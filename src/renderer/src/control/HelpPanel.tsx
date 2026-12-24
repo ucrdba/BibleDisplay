@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
 import { REGEX_EXAMPLES } from '../../../shared/regexExamples'
 import { formatLength, videosForTopic, type HelpTopic, type VideoEntry } from '../../../shared/videos'
+import { ReleaseNotes } from './ReleaseNotes'
 import { VideoPlayer } from './VideoPlayer'
 
 /** The parts a pattern is built from. */
@@ -43,6 +44,8 @@ function WatchHow({ topic, videos, onPlay }: { topic: HelpTopic; videos: VideoEn
 
 export function HelpPanel({ version, videos = [], captions = true, onClose }: Props) {
   const [playing, setPlaying] = useState<VideoEntry | null>(null)
+  const [notes, setNotes] = useState(false)
+  const closeNotes = useCallback(() => setNotes(false), [])
   const watch = (topic: HelpTopic) => <WatchHow topic={topic} videos={videos} onPlay={setPlaying} />
   return (
     <div
@@ -54,13 +57,22 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         if (e.target === e.currentTarget) onClose()
       }}
     >
-      <div className="help-panel">
+      {/* The notes take the Help text's place; it stays mounted, so Back returns to the same spot. */}
+      {notes && (
+        <div className="help-panel">
+          <ReleaseNotes version={version} onBack={closeNotes} />
+        </div>
+      )}
+      <div className="help-panel" hidden={notes}>
         <h2>Help</h2>
         <p className="muted">
           Bible Display — version {version}
           <br />© 2026 Landmark Missionary Baptist Church of Banning CA. Free to install, use, and share; may not be sold.
           See LICENSE.txt. The King James Version text is in the public domain. The maps have their own terms: see MAPS-LICENSE.txt.
         </p>
+        <button type="button" className="btn" onClick={() => setNotes(true)}>
+          Release notes
+        </button>
         <button type="button" className="icon-btn help-close" aria-label="Close help" autoFocus onClick={onClose}>
           ✕
         </button>

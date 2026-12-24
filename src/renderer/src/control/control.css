@@ -660,6 +660,26 @@ input[type='color'] {
   line-height: 1.5;
 }
 
+.help-panel[hidden] {
+  display: none;
+}
+
+.release-notes {
+  margin-top: 12px;
+}
+
+.release-notes h3 .muted {
+  font-weight: 400;
+}
+
+.release-notes ul {
+  margin: 4px 0;
+}
+
+.release-notes__yours {
+  color: var(--accent);
+}
+
 .help-panel h2 {
   margin: 0 0 8px;
 }

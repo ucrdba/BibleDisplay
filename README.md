@@ -13,7 +13,7 @@ Read, search and study the KJV Bible in one window, and show verses on a second 
 - **Dark** / **Light** changes the look of this window. **Text style** sets the reading text, and separately the fonts, colors and monitor of the display.
 - **Ctrl − / Ctrl +**: reading text size. **PgUp/PgDn**, **↑/↓**, **Home/End**: scroll the reading pane. **Esc**: clear the verse box and the selection; the chapter stays open (when the book suggestions are open, Esc just closes them). While presenting, Esc leaves the focus out of the verse box so N, P and B keep working; Esc twice goes into the box.
 - **Copy and paste**: drag over words in the reading pane, Strong's, Cross-references or Commentary, then **Ctrl+C** or right-click → **Copy**. With verses selected and no words dragged over, **Ctrl+C** (or right-click → **Copy verses**) copies them with their reference and numbers. Right-click → **Copy all** copies a whole Strong's, Cross-references or Commentary section. Boxes you type in have Cut, Copy and Paste on the right-click menu.
-- **F1** or **? Help**: shows how to use everything. Help has instruction videos (Help → Videos, and ▶ Watch how links under each topic). Developers: see `videos/README.md` for making them.
+- **F1** or **? Help**: shows how to use everything. **Release notes** at its top lists what changed in each version. Help has instruction videos (Help → Videos, and ▶ Watch how links under each topic). Developers: see `videos/README.md` for making them.
 
 ### Finding verses
 
@@ -67,6 +67,10 @@ npm test             # run tests (inside Electron's Node)
 npm run typecheck
 npm run dist         # bump the patch version, then build the Windows installer into release/
 ```
+
+### Release notes
+
+Help → **Release notes** shows `src/shared/releaseNotes.ts`. Before `npm run dist`, add the next version's notes at the top of that file; the build stops if they are missing (`npm run check-release-notes`).
 
 ### Publishing the speech pack
 
