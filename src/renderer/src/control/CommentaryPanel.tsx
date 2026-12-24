@@ -55,7 +55,7 @@ export function CommentaryPanel({ verse, work, onWork, view, children }: Props) 
   }
 
   return (
-    <div className="commentary">
+    <div className="commentary" data-copy-all>
       <div className="commentary__works" role="group" aria-label="Commentary to show">
         {COMMENTARIES.map(c => (
           <button

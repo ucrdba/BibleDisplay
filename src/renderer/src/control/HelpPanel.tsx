@@ -219,11 +219,32 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           <li>
             <kbd>Ctrl</kbd>+<kbd>Space</kbd> = play or pause the chapter&apos;s audio
           </li>
+          <li>
+            <kbd>Ctrl</kbd>+<kbd>C</kbd> = copy, <kbd>Ctrl</kbd>+<kbd>X</kbd> = cut, <kbd>Ctrl</kbd>+<kbd>V</kbd> = paste
+          </li>
         </ul>
         <p>
           Note: B, N, P, arrows, Home/End and Ctrl+Space work when the cursor is not in a text box. Ctrl+Enter and B work only while
           presenting.
         </p>
+
+        <h3>Copy and paste</h3>
+        <ul>
+          <li>
+            Drag over words in the reading pane, Strong&apos;s, Cross-references or Commentary, then press <kbd>Ctrl</kbd>+<kbd>C</kbd> or
+            right-click and choose <strong>Copy</strong>. Paste into Word, an email or a lesson note with <kbd>Ctrl</kbd>+<kbd>V</kbd>.
+          </li>
+          <li>
+            Whole verses: select them, then press <kbd>Ctrl</kbd>+<kbd>C</kbd> with no words dragged over and the cursor out of the text
+            boxes, or right-click the text and choose <strong>Copy verses</strong>. The reference and verse numbers come too. With no verses
+            selected the menu has <strong>Copy chapter</strong>.
+          </li>
+          <li>
+            A whole section: right-click in Strong&apos;s, Cross-references or Commentary and choose <strong>Copy all</strong>. Cross-references
+            copies the ones listed, so choose <strong>Show all</strong> first to get every one.
+          </li>
+          <li>In a box you type in, right-click for Cut, Copy and Paste.</li>
+        </ul>
 
         <h3>Lessons and the Recent list</h3>
         {watch('lessons')}

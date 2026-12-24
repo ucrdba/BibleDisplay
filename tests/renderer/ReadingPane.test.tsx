@@ -29,7 +29,7 @@ const defaults = (): PaneProps => ({
   onView: vi.fn(), onChapter: vi.fn(), onPassage: vi.fn(), onRemove: vi.fn(), onVerseNumber: vi.fn(),
   words: [], onWords: vi.fn(), onHighlight: vi.fn(), onRemoveHighlight: vi.fn(),
   strongsEnabled: true, strongsMark: null, onLookup: vi.fn(),
-  onSaveList: vi.fn(), onSaveText: vi.fn(), onPrint: vi.fn(), onAddRecent: vi.fn(), onClear: vi.fn(),
+  onCopyVerses: vi.fn(), onSaveList: vi.fn(), onSaveText: vi.fn(), onPrint: vi.fn(), onAddRecent: vi.fn(), onClear: vi.fn(),
   canAddToLesson: false, onAddToLesson: vi.fn(),
   mapTitle: null, front: 'text', onFront: vi.fn(), onCloseMap: vi.fn(), map: null,
 })
@@ -118,6 +118,38 @@ describe('ReadingPane', () => {
     click('Print…')
     expect(props.onPrint).toHaveBeenCalled()
   })
+
+  describe('copying from the right-click menu', () => {
+    const open = () =>
+      act(() => void host.querySelector('.reading-pane__scroll')!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })))
+
+    it('copies the chapter with its reference and numbers when nothing is selected', () => {
+      const props = render()
+      open()
+      expect(button('Copy').disabled).toBe(true)
+      click('Copy chapter')
+      expect(vi.mocked(props.onCopyVerses).mock.calls[0][0]).toMatch(/^John 3\r\n1 /)
+    })
+
+    it('copies only the selected verses when there are some', () => {
+      const props = render(picked('jn 3:16'))
+      open()
+      click('Copy verses')
+      expect(vi.mocked(props.onCopyVerses).mock.calls[0][0]).toMatch(/^John 3:16\r\n16 [^\r]*\r\n$/)
+    })
+
+    it('copies the words dragged over, as Ctrl+C does', () => {
+      const exec = vi.fn(() => true)
+      Object.assign(document, { execCommand: exec })
+      render()
+      window.getSelection()!.selectAllChildren(host.querySelector('[data-verse-key="43.3.16"]')!)
+      open()
+      click('Copy')
+      expect(exec).toHaveBeenCalledWith('copy')
+      window.getSelection()!.removeAllRanges()
+    })
+  })
+
   it('offers Add to lesson, greyed with nothing to add, also over the map, and shows the lesson strip', () => {
     render()
     expect(button('Add to lesson').disabled).toBe(true)

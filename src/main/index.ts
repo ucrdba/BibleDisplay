@@ -27,6 +27,7 @@ import { serveFile } from './serveFile'
 import { UserDb } from './userDb'
 import { loadVideoCatalog, videoFilePath } from './videoFiles'
 import { Popouts } from './popouts'
+import { attachTextMenu } from './textMenu'
 import { createControlWindow, createDisplayWindow, iconPath, lockNavigation } from './windows'
 
 let control: BrowserWindow | null = null
@@ -172,7 +173,10 @@ if (!app.requestSingleInstanceLock()) {
       displays: () => screen.getAllDisplays(),
       avoidMonitorId: () => (display.current ? activeMonitorId : null),
       icon: iconPath(),
-      lock: lockNavigation,
+      lock: win => {
+        lockNavigation(win)
+        attachTextMenu(win)
+      },
     })
 
     preferredMonitorId = user.getDisplayMonitorId()
@@ -287,6 +291,7 @@ if (!app.requestSingleInstanceLock()) {
     })
 
     control = createControlWindow()
+    attachTextMenu(control)
     popouts.attach(control)
     home.seen()
     control.on('move', () => home.moved())

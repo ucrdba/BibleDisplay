@@ -1,6 +1,16 @@
 import { useEffect, type RefObject } from 'react'
 import type { VerseAudioActions } from './verseAudioMenu'
 
+/** Copying from the reading pane. */
+export interface CopyActions {
+  /** Words are dragged over, so Copy has something to copy. */
+  hasText: boolean
+  onCopy(): void
+  /** "Copy verses" or "Copy chapter": the text with its reference and verse numbers. */
+  versesLabel: string
+  onCopyVerses(): void
+}
+
 interface Props {
   x: number
   y: number
@@ -16,6 +26,7 @@ interface Props {
   onClear(): void
   /** Play from and correct the right-clicked verse; null or missing when its chapter's audio has no verse starts. */
   verseAudio?: VerseAudioActions | null
+  copy?: CopyActions | null
 }
 
 /** The reading pane's right-click menu. */
@@ -32,6 +43,7 @@ export function PreviewMenu({
   onAddToLesson,
   onClear,
   verseAudio,
+  copy,
 }: Props) {
   // Runs before the study window's own key handler, so Esc only closes the menu, wherever focus is.
   useEffect(() => {
@@ -51,6 +63,8 @@ export function PreviewMenu({
       role="menuitem"
       autoFocus={o.autoFocus ?? false}
       disabled={!(o.enabled ?? canSave)}
+      // The dragged words stay selected, so Copy can copy them.
+      onMouseDown={e => e.preventDefault()}
       onClick={() => {
         onClose()
         action()
@@ -63,9 +77,16 @@ export function PreviewMenu({
 
   return (
     <div className="context-menu" ref={menuRef} style={{ left: x, top: y }} role="menu">
+      {copy && (
+        <>
+          {item('Copy', copy.onCopy, { autoFocus: copy.hasText, enabled: copy.hasText })}
+          {item(copy.versesLabel, copy.onCopyVerses, { autoFocus: !copy.hasText, enabled: true })}
+          <div className="context-menu__sep" role="separator" />
+        </>
+      )}
       {v && (
         <>
-          {item(`Play from verse ${v.verse}`, v.onPlay, { autoFocus: true, enabled: true })}
+          {item(`Play from verse ${v.verse}`, v.onPlay, { autoFocus: !copy, enabled: true })}
           {v.canMark && item(`Verse ${v.verse} starts here`, v.onMark, { enabled: true })}
           {item('Start ½ second earlier', v.onEarlier, { enabled: true })}
           {item('Start ½ second later', v.onLater, { enabled: true })}
@@ -73,7 +94,7 @@ export function PreviewMenu({
           <div className="context-menu__sep" role="separator" />
         </>
       )}
-      {item('Save verse list…', onSaveList, { autoFocus: !v })}
+      {item('Save verse list…', onSaveList, { autoFocus: !v && !copy })}
       {item('Save verse text…', onSaveText)}
       {item('Print…', onPrint)}
       <div className="context-menu__sep" role="separator" />

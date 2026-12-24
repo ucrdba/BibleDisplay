@@ -1234,10 +1234,12 @@ input[type='color'] {
 }
 
 .crossrefs__open {
-  display: flex;
   flex: 1;
   min-width: 0;
-  gap: 6px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  user-select: text;
   padding: 3px 4px;
   border: none;
   background: none;
@@ -1253,15 +1255,22 @@ input[type='color'] {
 }
 
 .crossrefs__ref {
-  flex-shrink: 0;
+  margin-right: 3px;
   font-weight: 600;
 }
 
 .crossrefs__text {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
   color: var(--muted);
+}
+
+/* Controls inside a section are left out when its text is copied. */
+.crossrefs__add,
+.crossrefs__more,
+.commentary__works,
+.commentary__links,
+.strongs-panel__display,
+.strongs-panel__back {
+  user-select: none;
 }
 
 .crossrefs__more {

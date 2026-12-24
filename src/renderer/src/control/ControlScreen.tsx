@@ -519,6 +519,27 @@ export function ControlScreen() {
     notify(result.kind === 'saved' ? `Saved: ${result.fileName}` : `Could not save: ${result.message}`)
   }
 
+  const copyVerses = (text: string) =>
+    void navigator.clipboard.writeText(text).then(
+      () => notify('Copied'),
+      () => notify('Could not copy.'),
+    )
+
+  // Ctrl+C with no words dragged over copies the selected verses.
+  const onCopyKey = useRef<(e: ClipboardEvent) => void>(() => {})
+  onCopyKey.current = e => {
+    if (e.defaultPrevented || !e.clipboardData || dialogOpen || helpOpen || mapFront || selection.groups.length === 0) return
+    if (isTextEntry(document.activeElement) || (window.getSelection()?.toString() ?? '') !== '') return
+    e.preventDefault()
+    e.clipboardData.setData('text/plain', toVerseText(selection.groups))
+    notify('Copied')
+  }
+  useEffect(() => {
+    const onCopy = (e: ClipboardEvent) => onCopyKey.current(e)
+    document.addEventListener('copy', onCopy)
+    return () => document.removeEventListener('copy', onCopy)
+  }, [])
+
   const saveList = () => void save('Verse list.txt', toVerseList(selection.groups))
   const saveText = () => void save('Verse text.txt', toVerseText(selection.groups))
 
@@ -1058,6 +1079,7 @@ export function ControlScreen() {
             strongsEnabled={strongsAvailable}
             strongsMark={strongsMark}
             onLookup={p => void lookupWord(p)}
+            onCopyVerses={copyVerses}
             onSaveList={saveList}
             onSaveText={saveText}
             onPrint={() => void print()}

@@ -30,7 +30,7 @@ function body(state: StrongsState, onLink: (id: string) => void) {
 export function StrongsPanel({ state, onLink, onBack, onDisplay, onToggleDisplay }: Props) {
   const v = state.view
   return (
-    <div className="strongs-panel">
+    <div className="strongs-panel" data-copy-all>
       <div className="strongs-panel__bar">
         {v.kind === 'entry' && (
           <span className="strongs-panel__title">

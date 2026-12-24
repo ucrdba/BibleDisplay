@@ -19,6 +19,12 @@ interface Props {
 
 const verseLabel = (v: VerseRef) => spanLabel({ bookId: v.bookId, startChapter: v.chapter, startVerse: v.verse, endChapter: v.chapter, endVerse: v.verse })
 
+/** The click ended a drag over this text, so it was to select it, not to open it. */
+const isDraggedOver = (el: Element) => {
+  const s = el.ownerDocument.defaultView?.getSelection()
+  return !!s && !s.isCollapsed && s.getRangeAt(0).intersectsNode(el)
+}
+
 export function CrossRefsPanel({ verse, view, showAdd, onOpen, onAdd }: Props) {
   const [all, setAll] = useState(false)
   const key = verse ? verseLabel(verse) : ''
@@ -46,10 +52,23 @@ export function CrossRefsPanel({ verse, view, showAdd, onOpen, onAdd }: Props) {
             const label = spanLabel(r.target)
             return (
               <li key={label} className="crossrefs__item">
-                <button type="button" className="crossrefs__open" title={r.text} onClick={() => onOpen(r.target)}>
-                  <span className="crossrefs__ref">{label}</span>
-                  <span className="crossrefs__text">{r.text}</span>
-                </button>
+                {/* Not a <button>: its text could not be dragged over to copy it. */}
+                <div
+                  role="button"
+                  tabIndex={0}
+                  className="crossrefs__open"
+                  title={r.text}
+                  onClick={e => {
+                    if (!isDraggedOver(e.currentTarget)) onOpen(r.target)
+                  }}
+                  onKeyDown={e => {
+                    if (e.ctrlKey || (e.key !== 'Enter' && e.key !== ' ')) return
+                    e.preventDefault()
+                    onOpen(r.target)
+                  }}
+                >
+                  <span className="crossrefs__ref">{label}</span> <span className="crossrefs__text">{r.text}</span>
+                </div>
                 {showAdd && (
                   <button type="button" className="icon-btn crossrefs__add" aria-label={`Add ${label} to the selection`} title="Add to the selection" onClick={() => onAdd(r.target)}>
                     +
@@ -69,7 +88,7 @@ export function CrossRefsPanel({ verse, view, showAdd, onOpen, onAdd }: Props) {
   }
 
   return (
-    <div className="crossrefs">
+    <div className="crossrefs" data-copy-all>
       {verse && <h4 className="crossrefs__title">Cross-references: {key}</h4>}
       {body}
       <p className="crossrefs__credit muted" title={CROSSREFS_SOURCE}>

@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactM
 import { chapterLabel, nextChapter, prevChapter, type ChapterRef } from '../../../shared/chapters'
 import type { ClickMods, VerseRef } from '../../../shared/pickerSelection'
 import { lookupTarget, pointInRects, type VersePoint } from '../../../shared/strongs'
+import { toVerseText } from '../../../shared/exportVerses'
 import type { ReadingFront, ReadingText, ReadingViewMode, Theme } from '../../../shared/studyPrefs'
 import type { DisplayGroup, RefGroup, VerseRange } from '../../../shared/types'
 import { setHighlight } from '../verse/highlights'
@@ -20,7 +21,7 @@ interface Anchor {
 const TOOLBAR_WIDTH = 480
 const TOOLBAR_HEIGHT = 40
 const MENU_WIDTH = 190
-const MENU_HEIGHT = 200
+const MENU_HEIGHT = 270
 /** The verse-audio items, at most five and a separator. */
 const AUDIO_MENU_HEIGHT = 170
 
@@ -53,6 +54,8 @@ interface Props {
   strongsEnabled: boolean
   strongsMark: VerseRange | null
   onLookup(p: VersePoint): void
+  /** Put verses (with their reference and numbers) on the clipboard. */
+  onCopyVerses(text: string): void
   onSaveList(): void
   onSaveText(): void
   onPrint(): void
@@ -90,7 +93,7 @@ export function ReadingPane(props: Props) {
   const { chapter, group, view, passages, selected, text, theme, target, scrollerRef, strongsMark } = props
   const menuRef = useRef<HTMLDivElement>(null)
   const [anchor, setAnchor] = useState<Anchor | null>(null)
-  const [menu, setMenu] = useState<(Anchor & { verse: VerseRef | null }) | null>(null)
+  const [menu, setMenu] = useState<(Anchor & { verse: VerseRef | null; hasText: boolean }) | null>(null)
 
   const groups = view === 'selected' ? selected : group ? [group] : []
   const verses = groups.flatMap(g => g.verses)
@@ -187,8 +190,12 @@ export function ReadingPane(props: Props) {
       x: Math.min(e.clientX, Math.max(0, window.innerWidth - MENU_WIDTH)),
       y: Math.min(e.clientY, Math.max(0, window.innerHeight - height)),
       verse: at,
+      hasText: (window.getSelection()?.toString().trim() ?? '') !== '',
     })
   }
+
+  // The selected verses, or the open chapter when none are.
+  const toCopy = selected.length > 0 ? selected : group ? [group] : []
 
   const viewButton = (value: ReadingViewMode, label: string) => (
     <button
@@ -303,7 +310,8 @@ export function ReadingPane(props: Props) {
       </div>
       {props.audio}
 
-      {props.words.length > 0 && anchor && (
+      {/* Not while the right-click menu is open: it would cover the menu. */}
+      {props.words.length > 0 && anchor && !menu && (
         <HighlightToolbar
           x={anchor.x}
           y={anchor.y}
@@ -321,6 +329,17 @@ export function ReadingPane(props: Props) {
           y={menu.y}
           menuRef={menuRef}
           canSave={passages.length > 0}
+          copy={
+            toCopy.length > 0
+              ? {
+                  hasText: menu.hasText,
+                  // The browser's own copy, the same as Ctrl+C.
+                  onCopy: () => void document.execCommand('copy'),
+                  versesLabel: selected.length > 0 ? 'Copy verses' : 'Copy chapter',
+                  onCopyVerses: () => props.onCopyVerses(toVerseText(toCopy)),
+                }
+              : null
+          }
           onClose={() => setMenu(null)}
           onSaveList={props.onSaveList}
           onSaveText={props.onSaveText}

@@ -72,6 +72,17 @@ describe('CrossRefsPanel', () => {
     expect(onOpen).toHaveBeenCalledTimes(1)
   })
 
+  it('opens with Enter, but not at the end of a drag to select its text', () => {
+    render(J316, { refs: [ref(5, 8)] })
+    const row = rows()[0].querySelector('.crossrefs__open')!
+    window.getSelection()!.selectAllChildren(row)
+    click(row)
+    expect(onOpen).not.toHaveBeenCalled()
+    window.getSelection()!.removeAllRanges()
+    act(() => void row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })))
+    expect(onOpen).toHaveBeenCalledTimes(1)
+  })
+
   it('hides + when a click already adds', () => {
     render(J316, { refs: [ref(5, 8)] }, false)
     expect(host.querySelector('.crossrefs__add')).toBeNull()

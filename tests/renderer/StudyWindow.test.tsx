@@ -185,6 +185,29 @@ describe('columns and sections', () => {
   })
 })
 
+describe('Ctrl+C', () => {
+  const copy = async () => {
+    const setData = vi.fn()
+    const e = Object.assign(new Event('copy', { bubbles: true, cancelable: true }), { clipboardData: { setData } })
+    await settle(() => (document.activeElement ?? document.body).dispatchEvent(e))
+    return setData
+  }
+
+  it('copies the selected verses, but leaves a text box alone', async () => {
+    await openStudyWindow()
+    await show('jn 3:16')
+    find<HTMLInputElement>(VERSE_BOX)!.focus()
+    expect(await copy()).not.toHaveBeenCalled()
+    find<HTMLInputElement>(VERSE_BOX)!.blur()
+    expect(await copy()).toHaveBeenCalledWith('text/plain', expect.stringMatching(/^John 3:16\r\n16 /))
+  })
+
+  it('does nothing with no verses selected', async () => {
+    await openStudyWindow()
+    expect(await copy()).not.toHaveBeenCalled()
+  })
+})
+
 describe('the right-click menu', () => {
   it('closes on Esc with nothing selected, and nothing else changes', async () => {
     await openStudyWindow()
