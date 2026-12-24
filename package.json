@@ -1,7 +1,7 @@
 {
   "name": "bible-display",
   "productName": "BibleDisplay",
-  "version": "0.1.23",
+  "version": "0.1.24",
   "private": true,
   "description": "Show Bible verses on a second monitor",
   "author": "Landmark Missionary Baptist Church of Banning CA",
