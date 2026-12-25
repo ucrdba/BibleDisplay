@@ -20,6 +20,7 @@ const JOHN: DisplayState = {
 let root: Root
 let host: HTMLDivElement
 let sendState: (s: DisplayState) => void
+let sendStyles: (s: typeof DEFAULT_STYLES) => void
 let answer: (r: { state: DisplayState; styles: typeof DEFAULT_STYLES }) => void
 
 const logo = () => host.querySelector('.display-logo')
@@ -33,7 +34,10 @@ beforeEach(async () => {
       sendState = cb
       return () => {}
     },
-    onStyles: () => () => {},
+    onStyles: (cb: typeof sendStyles) => {
+      sendStyles = cb
+      return () => {}
+    },
     onScroll: () => () => {},
     ready: () => new Promise(resolve => (answer = resolve)),
     reportScroll: vi.fn(),
@@ -76,6 +80,23 @@ describe('DisplayScreen logo', () => {
     act(() => sendState(JOHN))
     expect(logo()).toBeNull()
     expect(host.textContent).toContain('Jesus wept.')
+  })
+
+  it('gives way to a blank screen, and comes back, when the choice changes', async () => {
+    await act(async () => answer({ state: EMPTY, styles: DEFAULT_STYLES }))
+    act(() => sendStyles({ ...DEFAULT_STYLES, empty: 'blank' }))
+    expect(logo()).toBeNull()
+    expect(host.textContent).toBe('')
+    act(() => sendStyles(DEFAULT_STYLES))
+    expect(logo()).not.toBeNull()
+  })
+
+  it('does not flash before the choice of a blank screen is known', async () => {
+    act(() => sendState(EMPTY))
+    expect((host.querySelector('.display__content') as HTMLElement).style.visibility).toBe('hidden')
+    await act(async () => answer({ state: EMPTY, styles: { ...DEFAULT_STYLES, empty: 'blank' } }))
+    expect((host.querySelector('.display__content') as HTMLElement).style.visibility).not.toBe('hidden')
+    expect(logo()).toBeNull()
   })
 
   it('shows a map sent to it', async () => {

@@ -23,6 +23,12 @@ describe('normalizeStyles', () => {
     expect(s.background).toBe(DEFAULT_STYLES.background)
   })
 
+  it('shows the logo with no verses unless a blank screen was chosen', () => {
+    expect(normalizeStyles({}).empty).toBe('logo')
+    expect(normalizeStyles({ empty: 'other' }).empty).toBe('logo')
+    expect(normalizeStyles({ empty: 'blank' }).empty).toBe('blank')
+  })
+
   it('clamps the scale', () => {
     expect(normalizeStyles({ scale: 10 }).scale).toBe(3)
   })

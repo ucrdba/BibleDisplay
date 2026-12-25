@@ -31,12 +31,13 @@ describe('UserDb styles', () => {
   it('saves styles and keeps them after reopening', () => {
     const path = newPath()
     const db = open(path)
-    db.setStyles({ ...DEFAULT_STYLES, jesusColor: '#cc0000', scale: 1.5 })
+    db.setStyles({ ...DEFAULT_STYLES, jesusColor: '#cc0000', scale: 1.5, empty: 'blank' })
     db.close()
     opened.pop()
     const again = open(path).getStyles()
     expect(again.jesusColor).toBe('#cc0000')
     expect(again.scale).toBe(1.5)
+    expect(again.empty).toBe('blank')
   })
 
   it('replaces a corrupt file with a fresh one and keeps the old one as .bad', () => {

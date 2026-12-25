@@ -4,6 +4,9 @@ export interface TextStyle {
   color: string
 }
 
+/** What the display shows when there are no verses to show, or while it is blanked. */
+export type EmptyScreen = 'logo' | 'blank'
+
 export interface Styles {
   heading: TextStyle & { bold: boolean }
   verse: TextStyle
@@ -12,6 +15,7 @@ export interface Styles {
   background: string
   scale: number
   layout: 'paragraph' | 'lines'
+  empty: EmptyScreen
 }
 
 export const SCALE_MIN = 0.5
@@ -26,6 +30,7 @@ export const DEFAULT_STYLES: Styles = {
   background: '#111111',
   scale: 1,
   layout: 'paragraph',
+  empty: 'logo',
 }
 
 type Obj = Record<string, unknown>
@@ -65,6 +70,7 @@ export function normalizeStyles(raw: unknown): Styles {
     background: str(r.background, D.background),
     scale: clampScale(num(r.scale, D.scale)),
     layout: r.layout === 'lines' ? 'lines' : 'paragraph',
+    empty: r.empty === 'blank' ? 'blank' : 'logo',
   }
 }
 

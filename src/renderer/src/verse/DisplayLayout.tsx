@@ -52,15 +52,19 @@ function Band({ strongs, styles }: { strongs: DisplayStrongs; styles: Styles }) 
   )
 }
 
-/** What the projector shows (and the preview mirrors): the verses, and optionally a Strong's band under them; the logo when there are none, or while blank; a map instead of the verses when one is sent. */
+/** What the projector shows (and the preview mirrors): the verses, and optionally a Strong's band under them; the logo (or only the background, if the user chose that) when there are none, or while blank; a map instead of the verses when one is sent. */
 export function DisplayLayout({ groups, styles, blank, strongs, map, versesRef }: Props) {
   const showBand = strongs !== null && !blank && !map && groups.length > 0
-  const showLogo = blank || (!map && groups.length === 0)
+  const empty = blank || (!map && groups.length === 0)
   return (
     <div className="display-layout">
       <div className="display-layout__verses" ref={versesRef}>
-        {showLogo ? (
-          <DisplayLogo styles={styles} />
+        {empty ? (
+          styles.empty === 'blank' ? (
+            <div className="display-empty" style={{ background: styles.background }} />
+          ) : (
+            <DisplayLogo styles={styles} />
+          )
         ) : map ? (
           <MapDisplay key={map.id} map={map} styles={styles} />
         ) : (

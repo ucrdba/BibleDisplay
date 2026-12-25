@@ -9,7 +9,7 @@ import { lineHeightPx, scrollTarget } from './scroll'
 
 export function DisplayScreen() {
   const [state, setState] = useState<DisplayState>({ groups: [], blank: false, strongs: null, map: null })
-  // Hidden until the first state arrives, so the logo does not flash before the verses.
+  // Hidden until ready() answers with the verses and the styles, so the logo does not flash before the verses or a blank screen.
   const [loaded, setLoaded] = useState(false)
   const [styles, setStyles] = useState<Styles>(DEFAULT_STYLES)
   const scroller = useRef<HTMLDivElement>(null)
@@ -24,7 +24,6 @@ export function DisplayScreen() {
       api.onState(s => {
         gotState = true
         setState(s)
-        setLoaded(true)
       }),
       api.onStyles(st => {
         gotStyles = true

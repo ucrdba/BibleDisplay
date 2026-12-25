@@ -999,6 +999,7 @@ export function ControlScreen() {
         {presenting.presenting && (
           <PresentBar
             presenting={presenting}
+            empty={styles?.empty ?? 'logo'}
             onScroll={cmd => api().scroll(cmd)}
             onScale={dir => styles && updateStyles({ ...styles, scale: stepScale(styles.scale, dir) })}
           />
@@ -1218,6 +1219,8 @@ export function ControlScreen() {
             onAutoContinue={on => void api().setAudioPrefs({ autoContinue: on }).then(setAudioState)}
             onLessonKeys={on => updatePrefs({ lessonKeys: on })}
             onCaptions={on => updatePrefs({ captions: on })}
+            empty={styles?.empty ?? 'logo'}
+            onEmpty={empty => styles && updateStyles({ ...styles, empty })}
             onClose={closeSettings}
             links={links}
             onLinks={saveLinks}

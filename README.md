@@ -33,7 +33,7 @@ Read, search and study the KJV Bible in one window, and show verses on a second 
 - **Cross-references**: the verses related to the verse you last clicked or showed, ranked by OpenBible.info's votes. Click one to show it (with Follow on it goes to the display); **+** adds it to the selection (or, if Settings makes a click add it, the click does and **+** is hidden). See `CROSSREFS-LICENSE.txt`.
 - **Commentary**: Jamieson, Fausset and Brown or Matthew Henry's Concise Commentary on the verse you last clicked or showed, both public domain (see `COMMENTARY-SOURCES.txt`). Buttons above the notes open your online resources (Guzik and Chuck Smith to start with) at that verse's chapter in your web browser; add your own in Settings, with codes such as `{book}` and `{chapter}` for links that follow the passage.
 - Drag the edge beside **Find** or **Study** to widen or narrow it (← → when the edge has focus; double-click for the standard width).
-- **Settings** (top row): choose whether clicking a cross-reference, a search result or a verse in Browse replaces the selection or adds to it (in Browse, Shift+click then adds the range too), whether the audio goes on to the next chapter, and which online resources appear in the Commentary section.
+- **Settings** (top row): choose whether clicking a cross-reference, a search result or a verse in Browse replaces the selection or adds to it (in Browse, Shift+click then adds the range too), whether the display shows the logo or a blank screen when it has no verses, whether the audio goes on to the next chapter, and which online resources appear in the Commentary section.
 - **Maps**: 81 Bible maps (Biblica Open Bible Maps and G. A. Smith's 1915 atlas). The maps for the chapter you are reading are listed first; open one in a tab, zoom and drag, and send it to the display. See `MAPS-LICENSE.txt` for their terms. To rebuild the map pictures: `npm run import-maps`.
 - Highlight: drag across words, then pick a color in the toolbar that pops up. **Remove highlight** clears the selected part.
 - Right-click the text to **Save verse list…** (re-importable), **Save verse text…** (full text), **Print…**, **Add to Recent**, or **Clear** the selected verses.
@@ -41,9 +41,9 @@ Read, search and study the KJV Bible in one window, and show verses on a second 
 
 ### Presenting
 
-- **Present** opens the display on your second monitor (or in a window, with only one) and shows the selected verses. With more than one monitor connected, choose which one in the list beside **Present** (or under **Text style → Display**), also while presenting. It fills the monitor, except on the one the study window is on, where it opens in a window you can move and resize. While there are no verses on it, the display shows the Bible Display logo.
+- **Present** opens the display on your second monitor (or in a window, with only one) and shows the selected verses. With more than one monitor connected, choose which one in the list beside **Present** (or under **Text style → Display**), also while presenting. It fills the monitor, except on the one the study window is on, where it opens in a window you can move and resize. While there are no verses on it, the display shows the Bible Display logo, or a blank screen if you choose that in **Settings**.
 - Reading and searching then stay private. **Send to display** or **Ctrl+Enter** replaces what is on the display; **Follow** starts ticked and sends every change at once; untick it to keep your reading private until you send. The choice is remembered.
-- **Blank** or **B** hides the verses for a moment and shows the logo. **▲ ▼** scroll the display, as does the mouse wheel over its small picture. **A− A+** change its text size.
+- **Blank** or **B** hides the verses for a moment and shows the logo (or the blank screen). **▲ ▼** scroll the display, as does the mouse wheel over its small picture. **A− A+** change its text size.
 - Tick **Show on display** in Strong's to send the open entry too, in a band under the verses, with the word tinted.
 - **Stop** closes the display, so that monitor shows the Windows desktop. For a short pause use **Blank**.
 

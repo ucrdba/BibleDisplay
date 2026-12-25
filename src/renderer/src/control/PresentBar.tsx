@@ -1,15 +1,18 @@
 import { shownLabel } from '../../../shared/presenting'
+import type { EmptyScreen } from '../../../shared/styles'
 import type { ScrollCommand } from '../../../shared/types'
 import type { Presenting } from './usePresenting'
 
 interface Props {
   presenting: Presenting
+  /** What Blank shows in place of the verses. */
+  empty: EmptyScreen
   onScroll(cmd: ScrollCommand): void
   onScale(dir: 1 | -1): void
 }
 
 /** Controls for the display, shown only while presenting. */
-export function PresentBar({ presenting: p, onScroll, onScale }: Props) {
+export function PresentBar({ presenting: p, empty, onScroll, onScale }: Props) {
   const label = shownLabel(p.shown, p.blank)
   // Scrolling and text size apply only to verses.
   const onMap = p.shown.map !== null
@@ -38,7 +41,12 @@ export function PresentBar({ presenting: p, onScroll, onScale }: Props) {
         />{' '}
         Follow
       </label>
-      <button type="button" className={p.blank ? 'btn btn--active' : 'btn'} title="Hide the verses and show the logo, or bring them back (B)" onClick={p.toggleBlank}>
+      <button
+        type="button"
+        className={p.blank ? 'btn btn--active' : 'btn'}
+        title={`Hide the verses and show ${empty === 'blank' ? 'a blank screen' : 'the logo'}, or bring them back (B)`}
+        onClick={p.toggleBlank}
+      >
         {p.blank ? 'Unblank' : 'Blank'}
       </button>
       <button type="button" className="btn" title="Scroll the display up" disabled={onMap} onClick={() => onScroll({ kind: 'pageUp' })}>

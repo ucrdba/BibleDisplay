@@ -1,7 +1,7 @@
 import { renderToStaticMarkup } from 'react-dom/server'
 import { describe, expect, it } from 'vitest'
 import { bandStyle, DisplayLayout } from '../../src/renderer/src/verse/DisplayLayout'
-import { DEFAULT_STYLES } from '../../src/shared/styles'
+import { DEFAULT_STYLES, type Styles } from '../../src/shared/styles'
 import { toDisplayMap, type DisplayMap } from '../../src/shared/maps'
 import { WHOLE_VIEW } from '../../src/shared/mapView'
 import type { DisplayGroup, DisplayStrongs } from '../../src/shared/types'
@@ -17,9 +17,9 @@ const STRONGS: DisplayStrongs = {
   entry: { id: 'H430', lemma: 'x', xlit: 'elohiym', pron: "el-o-heem'", derivation: 'plural of H433;', definition: 'gods', kjvDef: 'God' },
   mark: { bookId: 1, chapter: 1, verse: 1, start: 17, end: 20 },
 }
-const render = (opts: { groups?: DisplayGroup[]; blank?: boolean; strongs?: DisplayStrongs | null; map?: DisplayMap | null } = {}) =>
+const render = (opts: { groups?: DisplayGroup[]; blank?: boolean; strongs?: DisplayStrongs | null; map?: DisplayMap | null; styles?: Styles } = {}) =>
   renderToStaticMarkup(
-    <DisplayLayout groups={opts.groups ?? GROUPS} styles={DEFAULT_STYLES} blank={opts.blank ?? false} strongs={opts.strongs ?? null} map={opts.map ?? null} />,
+    <DisplayLayout groups={opts.groups ?? GROUPS} styles={opts.styles ?? DEFAULT_STYLES} blank={opts.blank ?? false} strongs={opts.strongs ?? null} map={opts.map ?? null} />,
   )
 
 describe('DisplayLayout', () => {
@@ -77,6 +77,25 @@ describe('the logo', () => {
       expect(out).toContain('display-logo')
       expect(out).not.toContain('In the beginning')
     }
+  })
+})
+
+describe('a blank screen instead of the logo', () => {
+  const styles: Styles = { ...DEFAULT_STYLES, background: '#123456', empty: 'blank' }
+
+  it('is only the background color, with no verses and while blank', () => {
+    for (const out of [render({ styles, groups: [] }), render({ styles, blank: true, strongs: STRONGS })]) {
+      expect(out).toContain('background:#123456')
+      expect(out).not.toContain('display-logo')
+      expect(out).not.toContain('<img')
+      expect(out.replace(/<[^>]*>/g, '')).toBe('')
+    }
+  })
+
+  it('leaves verses and maps as they are', () => {
+    Object.assign(globalThis, { ResizeObserver: sizedResizeObserver(1920, 1080) })
+    expect(render({ styles })).toContain('In the beginning')
+    expect(render({ styles, groups: [], map: toDisplayMap(ACTS_13, WHOLE_VIEW) })).toContain('map-display')
   })
 })
 

@@ -670,7 +670,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         <h3>Settings</h3>
         {watch('settings')}
         <p>
-          <strong>Settings</strong> (top row) chooses what a click does. Every change is saved at once.
+          <strong>Settings</strong> (top row) chooses what a click does, what an empty display shows, and more. Every change is saved at once.
         </p>
         <ul>
           <li>
@@ -684,6 +684,10 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           <li>
             In Add mode, a plain click on something already selected never removes it; use ✕ beside a passage in the list above the
             text, or Ctrl+click a verse.
+          </li>
+          <li>
+            <strong>When there are no verses to show</strong>: the display shows <strong>the logo and “Bible Display”</strong>, or{' '}
+            <strong>a blank screen</strong> in the display&apos;s background color. <strong>Blank</strong> (B) shows the same.
           </li>
           <li>
             <strong>Go on to the next chapter when one ends</strong> is the same choice as in Audio settings.
@@ -725,14 +729,17 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           while presenting, and it is remembered. The display fills the monitor, except on the one this window is on (marked
           “this screen”), where it opens in a window you can move and resize. Its size and place are remembered.
         </p>
-        <p>While there are no verses on the display, or it is blanked, it shows the Bible Display logo.</p>
+        <p>
+          While there are no verses on the display, or it is blanked, it shows the Bible Display logo. To have a blank screen
+          instead, open <strong>Settings</strong> and choose <strong>Show a blank screen</strong>.
+        </p>
         <ul>
           <li>
             <strong>Follow</strong> starts ticked: every change to the selected verses goes to the display at once. Untick it to
             keep your reading private until you Send. Your choice is remembered.
           </li>
           <li>
-            <strong>Blank</strong> hides the verses for a moment and shows the logo; click it or press B again to bring them back.
+            <strong>Blank</strong> hides the verses for a moment and shows the logo (or a blank screen); click it or press B again to bring them back.
           </li>
           <li>
             ▲ and ▼ scroll the display, and A− and A+ change its text size. The small picture under Display in the Study column
@@ -744,7 +751,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           </li>
         </ul>
         <p>
-          With Follow off, Clear and Esc leave the display alone. To go back to the logo, clear the selected verses and then send.
+          With Follow off, Clear and Esc leave the display alone. To go back to the logo or blank screen, clear the selected verses and then send.
         </p>
       </div>
       {playing && <VideoPlayer video={playing} captions={captions} onClose={() => setPlaying(null)} />}

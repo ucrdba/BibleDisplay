@@ -11,10 +11,11 @@ const onClicks = vi.fn()
 const onAutoContinue = vi.fn()
 const onLessonKeys = vi.fn()
 const onCaptions = vi.fn()
+const onEmpty = vi.fn()
 const onClose = vi.fn()
 const DEFAULTS: ClickPrefs = { crossRef: 'show', search: 'show', browse: 'only' }
 
-function render(clicks = DEFAULTS, autoContinue = false, lessonKeys = true, captions = true) {
+function render(clicks = DEFAULTS, autoContinue = false, lessonKeys = true, captions = true, empty: 'logo' | 'blank' = 'logo') {
   act(() =>
     root.render(
       <SettingsDialog
@@ -26,6 +27,8 @@ function render(clicks = DEFAULTS, autoContinue = false, lessonKeys = true, capt
         onLessonKeys={onLessonKeys}
         captions={captions}
         onCaptions={onCaptions}
+        empty={empty}
+        onEmpty={onEmpty}
         onClose={onClose}
         links={[]}
         onLinks={vi.fn()}
@@ -43,7 +46,7 @@ beforeEach(() => {
   ;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true
   host = document.body.appendChild(document.createElement('div'))
   root = createRoot(host)
-  for (const f of [onClicks, onAutoContinue, onLessonKeys, onCaptions, onClose]) f.mockClear()
+  for (const f of [onClicks, onAutoContinue, onLessonKeys, onCaptions, onEmpty, onClose]) f.mockClear()
 })
 
 afterEach(() => {
@@ -56,7 +59,7 @@ describe('SettingsDialog', () => {
     render()
     expect(host.querySelector('[role="dialog"]')!.getAttribute('aria-label')).toBe('Settings')
     expect(host.querySelector('h2')!.textContent).toBe('Settings')
-    expect([...host.querySelectorAll('h3')].map(h => h.textContent)).toEqual(['When I click…', 'Audio', 'Lessons', 'Videos', 'Online resources'])
+    expect([...host.querySelectorAll('h3')].map(h => h.textContent)).toEqual(['When I click…', 'Display', 'Audio', 'Lessons', 'Videos', 'Online resources'])
   })
 
   it('shows the choices it is given', () => {
@@ -80,6 +83,18 @@ describe('SettingsDialog', () => {
     expect(onClicks).toHaveBeenLastCalledWith(DEFAULTS)
     click(host.querySelector('input[type="checkbox"]')!)
     expect(onAutoContinue).toHaveBeenCalledWith(true)
+  })
+
+  it('chooses the logo or a blank screen for a display with no verses', () => {
+    const group = 'When there are no verses to show'
+    render()
+    expect(radio(group, 'Show the logo and “Bible Display”').checked).toBe(true)
+    click(radio(group, 'Show a blank screen'))
+    expect(onEmpty).toHaveBeenLastCalledWith('blank')
+    render(DEFAULTS, false, true, true, 'blank')
+    expect(radio(group, 'Show a blank screen').checked).toBe(true)
+    click(radio(group, 'Show the logo and “Bible Display”'))
+    expect(onEmpty).toHaveBeenLastCalledWith('logo')
   })
 
   it('has the lesson keys choice', () => {

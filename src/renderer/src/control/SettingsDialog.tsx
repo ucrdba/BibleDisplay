@@ -1,6 +1,7 @@
 import { useEffect } from 'react'
 import type { OpenLinkResult, ResourceLink } from '../../../shared/resourceLinks'
 import type { ClickPrefs } from '../../../shared/studyPrefs'
+import type { EmptyScreen } from '../../../shared/styles'
 import { OnlineResources } from './OnlineResources'
 
 interface Props {
@@ -8,10 +9,13 @@ interface Props {
   autoContinue: boolean
   lessonKeys: boolean
   captions: boolean
+  /** What the display shows with no verses on it. */
+  empty: EmptyScreen
   onClicks(clicks: ClickPrefs): void
   onAutoContinue(on: boolean): void
   onLessonKeys(on: boolean): void
   onCaptions(on: boolean): void
+  onEmpty(empty: EmptyScreen): void
   onClose(): void
   links: ResourceLink[]
   onLinks(links: ResourceLink[]): void
@@ -44,10 +48,16 @@ const GROUPS: { [K in keyof ClickPrefs]: { label: string; choices: Choice<K>[] }
   },
 }
 
+const EMPTY_LABEL = 'When there are no verses to show'
+const EMPTY_CHOICES: { value: EmptyScreen; label: string }[] = [
+  { value: 'logo', label: 'Show the logo and “Bible Display”' },
+  { value: 'blank', label: 'Show a blank screen' },
+]
+
 const KEYS = Object.keys(GROUPS) as (keyof ClickPrefs)[]
 
 /** Choices about how the study window behaves. Every change is saved at once. */
-export function SettingsDialog({ clicks, autoContinue, lessonKeys, captions, onClicks, onAutoContinue, onLessonKeys, onCaptions, onClose, links, onLinks, onTryLink }: Props) {
+export function SettingsDialog({ clicks, autoContinue, lessonKeys, captions, empty, onClicks, onAutoContinue, onLessonKeys, onCaptions, onEmpty, onClose, links, onLinks, onTryLink }: Props) {
   // Runs before the study window's own key handler, so Esc only closes this window.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -86,6 +96,17 @@ export function SettingsDialog({ clicks, autoContinue, lessonKeys, captions, onC
             ))}
           </fieldset>
         ))}
+
+        <h3>Display</h3>
+        <fieldset className="settings__group" aria-label={EMPTY_LABEL}>
+          <legend>{EMPTY_LABEL}:</legend>
+          {EMPTY_CHOICES.map(c => (
+            <label key={c.value}>
+              <input type="radio" name="settings-empty" value={c.value} checked={empty === c.value} onChange={() => onEmpty(c.value)} />{' '}
+              {c.label}
+            </label>
+          ))}
+        </fieldset>
 
         <h3>Audio</h3>
         <label className="settings__check">
