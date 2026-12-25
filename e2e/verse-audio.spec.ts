@@ -71,6 +71,11 @@ test('plays from the verse right-clicked', async () => {
 test('keeps a corrected start after a restart, until the automatic time is chosen again', async () => {
   await rightClickVerse(5)
   await page.getByRole('menuitem', { name: 'Start ½ second later' }).click()
+  // It plays from the new start at once: 5 s (it was paused near verse 10).
+  await expect(audioBar().getByRole('button', { name: 'Pause' })).toBeVisible()
+  await expect(audioBar()).toContainText(/0:0[4-8] \//)
+  await expect(page.getByText('Verse 5 now starts ½ second later.')).toBeVisible()
+  await audioBar().getByRole('button', { name: 'Pause' }).click()
   await rightClickVerse(5)
   await expect(page.getByRole('menuitem', { name: 'Use the automatic time' })).toBeVisible()
   await page.keyboard.press('Escape')

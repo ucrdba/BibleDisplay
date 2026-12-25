@@ -571,7 +571,8 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           </li>
           <li>
             If it is close but clips the first word, or starts a little early, use <strong>Start ½ second earlier</strong> or{' '}
-            <strong>Start ½ second later</strong>, then <strong>Play from verse 16</strong> to check.
+            <strong>Start ½ second later</strong>. The new start is saved and the audio plays from it, so you hear whether it is
+            right. Repeat until it is.
           </li>
           <li>
             <strong>Use the automatic time</strong> takes your correction away. It is offered only for a verse you corrected.

@@ -497,18 +497,29 @@ export function ControlScreen() {
     const starts = player.audio?.verseStarts
     if (!info || !starts) return null
     const failed = () => notify('Could not save the verse start.')
-    const save = (t: number) => {
+    const save = async (t: number, then?: (now: number[] | null) => void) => {
       const at = roundTime(t)
       const why = checkVerseFix(starts, info.verse, at)
-      if (why) notify(why)
-      else player.fixVerse(info.verse, at).catch(failed)
+      if (why) return notify(why)
+      try {
+        const now = await player.fixVerse(info.verse, at)
+        then?.(now)
+      } catch {
+        failed()
+      }
     }
+    // Plays from the new start at once, so the user hears whether it is right (unless another chapter was opened meanwhile).
+    const nudge = (by: number, way: string) =>
+      save(starts[info.verse - 1] + by, now => {
+        notify(`Verse ${info.verse} now starts ½ second ${way}.`)
+        if (now) player.playFrom(playFromTime(now, info.verse))
+      })
     return {
       ...info,
       onPlay: () => player.playFrom(playFromTime(starts, info.verse)),
-      onMark: () => save(player.position - REACTION),
-      onEarlier: () => save(starts[info.verse - 1] - NUDGE),
-      onLater: () => save(starts[info.verse - 1] + NUDGE),
+      onMark: () => void save(player.position - REACTION),
+      onEarlier: () => void nudge(-NUDGE, 'earlier'),
+      onLater: () => void nudge(NUDGE, 'later'),
       onAutomatic: () => player.fixVerse(info.verse, null).catch(failed),
     }
   }

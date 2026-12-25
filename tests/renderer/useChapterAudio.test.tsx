@@ -386,6 +386,19 @@ describe('useChapterAudio', () => {
     expect(view.status).toBe('playing')
   })
 
+  it('gives back the corrected starts, or null once another chapter is open', async () => {
+    const timed: ChapterAudio = { ...ACTS_10, verseStarts: [0.5, 9, 20], fixKey: 'librivox|Acts 10', fixedVerses: [] }
+    const corrected: ChapterAudio = { ...timed, verseStarts: [0.5, 9.5, 20], fixedVerses: [2] }
+    const elsewhere: ChapterAudio = { ...corrected, parts: [{ url: 'bible-audio://librivox/other.mp3', start: 0, end: 5 }] }
+    fakeControlApi({ getChapterAudio: vi.fn().mockResolvedValueOnce(timed).mockResolvedValueOnce(corrected).mockResolvedValue(elsewhere) })
+    await render()
+    let got: number[] | null = null
+    await settle(async () => void (got = await view.fixVerse(2, 9.5)))
+    expect(got).toEqual([0.5, 9.5, 20])
+    await settle(async () => void (got = await view.fixVerse(2, 9.5)))
+    expect(got).toBeNull()
+  })
+
   it('saves nothing for audio with no verse starts', async () => {
     const api = fakeControlApi({ getChapterAudio: vi.fn(async () => ACTS_10) })
     await render()

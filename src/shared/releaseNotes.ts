@@ -10,7 +10,10 @@ export const RELEASE_NOTES: ReleaseNote[] = [
   {
     version: '0.1.26',
     date: '2026-12-25',
-    changes: ['Settings can show a blank screen instead of the logo when there are no verses on the display. The Blank button shows the same.'],
+    changes: [
+      'Settings can show a blank screen instead of the logo when there are no verses on the display. The Blank button shows the same.',
+      'Start ½ second earlier and Start ½ second later now play from the new start, so you can hear whether it is right.',
+    ],
   },
   {
     version: '0.1.25',

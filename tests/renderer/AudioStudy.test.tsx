@@ -42,6 +42,64 @@ async function selectJohnOnly() {
   await click(find('.passages .icon-btn'))
 }
 
+describe('moving a verse start by half a second', () => {
+  const pick = async (verse: number, label: string) => {
+    await settle(() => find(`.reading [data-verse-key="1.1.${verse}"]`)!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })))
+    await click([...document.querySelectorAll<HTMLElement>('[role="menuitem"]')].find(m => m.textContent === label)!)
+  }
+  /** Genesis 1 with verse starts, which corrections change. */
+  const open = async (starts: number[], over: object = {}) => {
+    const setVerseFix = vi.fn(async (_key: string, verse: number, seconds: number | null) => {
+      starts = starts.map((t, i) => (i === verse - 1 ? seconds! : t))
+    })
+    await openStudyWindow({
+      getAudioState: async () => READY,
+      getChapterAudio: vi.fn(async (c: ChapterRef) => ({ ...(await audioFor(c)), verseStarts: starts, fixKey: 'librivox|x' })),
+      setVerseFix,
+      ...over,
+    })
+    await settle(() => el().fire('loadedmetadata'))
+    return setVerseFix
+  }
+
+  it.each([
+    ['earlier', 9.5],
+    ['later', 10.5],
+  ])('%s: saves it, plays from the new start and says so, with the audio stopped', async (way, at) => {
+    const saved = await open([0.5, 10, 20])
+    expect(el().paused).toBe(true)
+    await pick(2, `Start ½ second ${way}`)
+    expect(saved).toHaveBeenCalledWith('librivox|x', 2, at)
+    expect(el().paused).toBe(false)
+    expect(el().currentTime).toBeCloseTo(at - 0.15)
+    expect(find('.save-notice')!.textContent).toBe(`Verse 2 now starts ½ second ${way}.`)
+  })
+
+  it('goes back to the verse when the audio is already playing further on', async () => {
+    await open([0.5, 10, 20])
+    await click(find('.audio-bar button[aria-label="Play"]'))
+    el().currentTime = 40
+    await pick(2, 'Start ½ second earlier')
+    expect(el().currentTime).toBeCloseTo(9.35)
+    expect(el().paused).toBe(false)
+  })
+
+  it('leaves the audio alone and says why when it cannot be saved', async () => {
+    const saved = await open([0.5, 0.9, 20])
+    await pick(2, 'Start ½ second earlier')
+    expect(saved).not.toHaveBeenCalled()
+    expect(el().paused).toBe(true)
+    expect(find('.save-notice')!.textContent).toBe('Verse 2 must start after verse 1.')
+  })
+
+  it('leaves the audio alone when saving fails', async () => {
+    await open([0.5, 10, 20], { setVerseFix: vi.fn(async () => Promise.reject(new Error('disk'))) })
+    await pick(2, 'Start ½ second earlier')
+    expect(el().paused).toBe(true)
+    expect(find('.save-notice')!.textContent).toBe('Could not save the verse start.')
+  })
+})
+
 describe('audio in the study window', () => {
   it('offers to set up audio when there is none', async () => {
     await openStudyWindow()
