@@ -30,6 +30,10 @@ export interface Presenting {
   markReading(verse: string | null): void
   setFollow(on: boolean): void
   toggleBlank(): void
+  /** Practicing by heart with the class: shows a passage with blanks. Nothing else reaches the display until finishPractice. */
+  practice(shown: Shown): void
+  /** Puts back what practice took the place of. */
+  finishPractice(): void
   /** Reloads the verses already on the display, e.g. after a highlight. Never sends anything new. */
   refresh(): Promise<void>
 }
@@ -48,6 +52,8 @@ export function usePresenting(next: Shown, followState: FollowState): Presenting
   const readingRef = useRef<string | null>(null)
   /** While the audio's chapter is on the display: the selection it was put over. */
   const under = useRef<string | null>(null)
+  /** While practicing with the class: what the display had before, and the selection then. */
+  const held = useRef<{ shown: Shown; blank: boolean; next: Shown } | null>(null)
   // Counts the times presenting was started, to tell a late failure of an old start from the current one.
   const starts = useRef(0)
 
@@ -55,12 +61,13 @@ export function usePresenting(next: Shown, followState: FollowState): Presenting
     live.current = { ...live.current, shown: now, blank: isBlank }
     setShown(now)
     setBlank(isBlank)
-    window.bible.control.present(toDisplayState(now, isBlank, readingRef.current))
+    window.bible.control.present(toDisplayState(now, isBlank, held.current ? null : readingRef.current))
   }, [])
 
   const ended = useCallback(() => {
     live.current = { presenting: false, blank: false, shown: NOTHING_SHOWN }
     under.current = null
+    held.current = null
     setPresenting(false)
     setBlank(false)
     setShown(NOTHING_SHOWN)
@@ -83,7 +90,7 @@ export function usePresenting(next: Shown, followState: FollowState): Presenting
     if (!follow || followTimer.current) return
     const go = () => {
       followTimer.current = null
-      if (!followRef.current || !live.current.presenting) return
+      if (!followRef.current || !live.current.presenting || held.current) return
       lastFollow.current = Date.now()
       // Only a Strong's entry is new: it joins the chapter being read.
       if (under.current !== null && under.current === textKey(nextRef.current)) {
@@ -109,7 +116,7 @@ export function usePresenting(next: Shown, followState: FollowState): Presenting
     follow,
     blank,
     shown,
-    reading,
+    reading: held.current ? null : reading,
     changed: wouldChange(shown, next),
     start: () => {
       if (live.current.presenting) return
@@ -129,15 +136,17 @@ export function usePresenting(next: Shown, followState: FollowState): Presenting
       void window.bible.control.stopPresenting()
     },
     send: () => {
+      if (held.current) return
       under.current = null
       if (live.current.presenting) put(next, live.current.blank)
     },
     showNow: shown => {
+      if (held.current) return
       under.current = null
       if (live.current.presenting) put(shown, live.current.blank)
     },
     showReading: shown => {
-      if (!live.current.presenting) return
+      if (!live.current.presenting || held.current) return
       under.current = textKey(nextRef.current)
       put(shown, live.current.blank)
     },
@@ -145,7 +154,21 @@ export function usePresenting(next: Shown, followState: FollowState): Presenting
       if (verse === readingRef.current) return
       readingRef.current = verse
       setReading(verse)
-      if (live.current.presenting) put(live.current.shown, live.current.blank)
+      if (live.current.presenting && !held.current) put(live.current.shown, live.current.blank)
+    },
+    practice: shown => {
+      if (!live.current.presenting) return
+      const begins = !held.current
+      held.current ??= { shown: live.current.shown, blank: live.current.blank, next: nextRef.current }
+      put(shown, begins ? false : live.current.blank)
+    },
+    finishPractice: () => {
+      const before = held.current
+      if (!before) return
+      held.current = null
+      // Follow missed what was chosen meanwhile (in a section's own window).
+      const missed = followRef.current && wouldChange(before.next, nextRef.current)
+      put(missed ? nextRef.current : before.shown, before.blank)
     },
     setFollow,
     toggleBlank: () => {

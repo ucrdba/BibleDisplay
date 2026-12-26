@@ -27,6 +27,21 @@ describe('VerseView', () => {
     expect(out).toContain('data-offset="14"')
   })
 
+  it('draws hidden words as blanks that give no color away, over the edge of a highlight too', () => {
+    const blanked = [{ ...groups[0], verses: [{ ...groups[0].verses[0], highlights: [{ id: 1, start: 4, end: 9, color: '#00ff00' }] }] }]
+    const draw = (hidden?: string[]) => renderToStaticMarkup(<VerseView groups={blanked} styles={DEFAULT_STYLES} blank={false} hidden={hidden} />)
+    const out = draw(['41.3.3/3', '41.3.3/4'])
+    // "saith" is half highlighted: a blank in two pieces, both in the ordinary color.
+    expect([...out.matchAll(/<span class="verse-blank" style="text-decoration-color:([^"]+)">([^<]*)</g)].map(m => [m[2], m[1]])).toEqual([
+      ['sa', DEFAULT_STYLES.verse.color], ['ith', DEFAULT_STYLES.verse.color], ['Stand', DEFAULT_STYLES.verse.color],
+    ])
+    // The words are cut the same at every step, so no line can move; the text itself is whole.
+    const cuts = (html: string) => html.replace(/ class="verse-blank" style="[^"]*"/g, '')
+    expect(cuts(out)).toBe(cuts(draw([])))
+    expect(out.replace(/<[^>]+>/g, '')).toContain(TEXT)
+    expect(draw()).not.toContain('verse-blank')
+  })
+
   it('applies sizes multiplied by scale and the font stack', () => {
     const out = html(groups, { ...DEFAULT_STYLES, scale: 2 })
     expect(out).toContain(`font-size:${DEFAULT_STYLES.verse.size * 2}px`)

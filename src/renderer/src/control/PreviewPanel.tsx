@@ -30,6 +30,8 @@ interface Props {
   map: DisplayMap | null
   /** The verse the audio is reading, marked on the display. */
   reading: string | null
+  /** Practicing by heart with the class: the words drawn as blanks there. */
+  hidden?: string[]
 }
 
 export function previewScale(panel: Size, display: Size): number {
@@ -48,6 +50,7 @@ export function PreviewPanel({
   strongs,
   map,
   reading,
+  hidden,
 }: Props) {
   const outer = useRef<HTMLDivElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
@@ -139,7 +142,7 @@ export function PreviewPanel({
             ref={viewport}
             style={{ width: info.width, height: info.height, transform: `scale(${k})` }}
           >
-            <DisplayLayout groups={groups} styles={styles} blank={blank} strongs={strongs} map={map} reading={reading} versesRef={versesEl} />
+            <DisplayLayout groups={groups} styles={styles} blank={blank} strongs={strongs} map={map} reading={reading} hidden={hidden} versesRef={versesEl} />
           </div>
         </div>
         <div

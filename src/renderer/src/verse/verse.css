@@ -36,6 +36,15 @@
   opacity: 0.4;
 }
 
+/* Practicing by heart: the word is there but not seen, so its blank is exactly as wide. */
+.verse-blank {
+  color: transparent;
+  text-decoration-line: underline;
+  text-decoration-thickness: 0.06em;
+  text-decoration-skip-ink: none;
+  text-underline-offset: 0.12em;
+}
+
 .verse-num {
   font-size: 0.55em;
   font-weight: 400;

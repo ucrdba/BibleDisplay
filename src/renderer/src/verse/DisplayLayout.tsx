@@ -17,6 +17,8 @@ interface Props {
   map: DisplayMap | null
   /** The verse the audio is reading, or null. */
   reading?: string | null
+  /** Practicing by heart: the words drawn as blanks. */
+  hidden?: string[]
   /** The scrolling verses element (scroll commands, scroll reports, the tint). */
   versesRef?: Ref<HTMLDivElement>
 }
@@ -55,7 +57,7 @@ function Band({ strongs, styles }: { strongs: DisplayStrongs; styles: Styles }) 
 }
 
 /** What the projector shows (and the preview mirrors): the verses, and optionally a Strong's band under them; the logo (or only the background, if the user chose that) when there are none, or while blank; a map instead of the verses when one is sent. */
-export function DisplayLayout({ groups, styles, blank, strongs, map, reading = null, versesRef }: Props) {
+export function DisplayLayout({ groups, styles, blank, strongs, map, reading = null, hidden, versesRef }: Props) {
   const showBand = strongs !== null && !blank && !map && groups.length > 0
   const empty = blank || (!map && groups.length === 0)
   return (
@@ -70,7 +72,7 @@ export function DisplayLayout({ groups, styles, blank, strongs, map, reading = n
         ) : map ? (
           <MapDisplay key={map.id} map={map} styles={styles} />
         ) : (
-          <VerseView groups={groups} styles={styles} blank={false} reading={reading} />
+          <VerseView groups={groups} styles={styles} blank={false} reading={reading} hidden={hidden} />
         )}
       </div>
       {showBand && strongs && <Band strongs={strongs} styles={styles} />}

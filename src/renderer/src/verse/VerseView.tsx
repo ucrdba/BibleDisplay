@@ -1,4 +1,6 @@
-import type { CSSProperties } from 'react'
+import type { CSSProperties, ReactNode } from 'react'
+import { verseWords } from '../../../shared/handout'
+import { wordId } from '../../../shared/memory'
 import { buildSegments, type Segment } from '../../../shared/segments'
 import { fontStack, type Styles } from '../../../shared/styles'
 import type { DisplayGroup, VerseData } from '../../../shared/types'
@@ -10,6 +12,8 @@ interface Props {
   blank: boolean
   /** The verse the audio is reading ("43.3.16"): the others are dimmed, if it is among them. */
   reading?: string | null
+  /** Practicing by heart: the words drawn as blanks ("43.3.16/5"). */
+  hidden?: string[]
 }
 
 function segmentStyle(seg: Segment, styles: Styles): CSSProperties | undefined {
@@ -20,7 +24,36 @@ function segmentStyle(seg: Segment, styles: Styles): CSSProperties | undefined {
 
 const keyOf = (v: VerseData) => `${v.bookId}.${v.chapter}.${v.verse}`
 
-function Verse({ v, styles, showChapter, read }: { v: VerseData; styles: Styles; showChapter: boolean; read: boolean }) {
+/** The segment's text with every word on its own, so the line is as wide whether a word is hidden or not. */
+function PracticeWords({ v, seg, hidden, color }: { v: VerseData; seg: Segment; hidden: ReadonlySet<string>; color: string }) {
+  const parts: ReactNode[] = []
+  let at = seg.start
+  for (const w of verseWords(v.text)) {
+    const start = Math.max(w.start, seg.start)
+    const end = Math.min(w.end, seg.end)
+    if (start >= end) continue
+    const blank = hidden.has(wordId(keyOf(v), w.at))
+    parts.push(v.text.slice(at, start))
+    parts.push(
+      <span key={w.at} className={blank ? 'verse-blank' : undefined} style={blank ? { textDecorationColor: color } : undefined}>
+        {v.text.slice(start, end)}
+      </span>,
+    )
+    at = end
+  }
+  parts.push(v.text.slice(at, seg.end))
+  return parts
+}
+
+interface VerseProps {
+  v: VerseData
+  styles: Styles
+  showChapter: boolean
+  read: boolean
+  hidden: ReadonlySet<string> | null
+}
+
+function Verse({ v, styles, showChapter, read, hidden }: VerseProps) {
   return (
     <span className={read ? 'verse is-reading' : 'verse'}>
       {styles.verseNumbers.show && (
@@ -31,7 +64,7 @@ function Verse({ v, styles, showChapter, read }: { v: VerseData; styles: Styles;
       <span className="verse-text" data-verse-key={keyOf(v)}>
         {buildSegments(v.text, v.redLetter, v.highlights).map(seg => (
           <span key={seg.start} data-offset={seg.start} style={segmentStyle(seg, styles)}>
-            {seg.text}
+            {hidden ? <PracticeWords v={v} seg={seg} hidden={hidden} color={styles.verse.color} /> : seg.text}
           </span>
         ))}
       </span>{' '}
@@ -39,7 +72,8 @@ function Verse({ v, styles, showChapter, read }: { v: VerseData; styles: Styles;
   )
 }
 
-export function VerseView({ groups, styles, blank, reading = null }: Props) {
+export function VerseView({ groups, styles, blank, reading = null, hidden }: Props) {
+  const blanks = hidden ? new Set(hidden) : null
   const marking = reading !== null && groups.some(g => g.verses.some(v => keyOf(v) === reading))
   const scale = styles.scale
   const headingStyle: CSSProperties = {
@@ -69,6 +103,7 @@ export function VerseView({ groups, styles, blank, reading = null }: Props) {
                   v={v}
                   styles={styles}
                   read={keyOf(v) === reading}
+                  hidden={blanks}
                   showChapter={i > 0 && v.chapter !== g.verses[i - 1].chapter}
                 />
               ))}

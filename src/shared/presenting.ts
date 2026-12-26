@@ -8,6 +8,8 @@ export interface Shown {
   strongs: DisplayStrongs | null
   /** A map instead of verses, or null. */
   map: DisplayMap | null
+  /** While practicing by heart: the words to draw as blanks. */
+  hidden?: string[]
 }
 
 export const NOTHING_SHOWN: Shown = { passages: [], groups: [], strongs: null, map: null }
@@ -30,12 +32,13 @@ export const wouldChange = (shown: Shown, next: Shown) => keyOf(shown) !== keyOf
 /** What tells one passage or map on the display from another, whatever Strong's entry is with it. */
 export const textKey = (shown: Shown) => keyOf({ ...shown, strongs: null })
 
-export const toDisplayState = ({ groups, strongs, map }: Shown, blank: boolean, reading: string | null = null): DisplayState => ({
+export const toDisplayState = ({ groups, strongs, map, hidden }: Shown, blank: boolean, reading: string | null = null): DisplayState => ({
   groups,
   strongs,
   blank,
   map,
   ...(reading !== null && { reading }),
+  ...(hidden && { hidden }),
 })
 
 export function shownLabel({ passages, map }: Shown, blank: boolean): string {
