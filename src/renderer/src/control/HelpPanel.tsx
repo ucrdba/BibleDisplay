@@ -547,7 +547,8 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           <li>
             <strong>The verse being read</strong> has an orange background as the audio plays, and the text scrolls to keep it in
             view. If you scroll away, the text stays where you put it; click the reference on the audio bar, such as{' '}
-            <strong>John 3:16</strong>, to go back. Only you see the mark, not the display. Your own recordings need their verse
+            <strong>John 3:16</strong>, to go back. Only you see this mark; to show the class where the audio is, tick <strong>Follow audio</strong>{' '}
+            while presenting. Your own recordings need their verse
             times made first (see below). <strong>Track verse</strong> on the audio bar turns it
             off and on (orange means on), as does <strong>Track the verse being read</strong> in Settings.
           </li>
@@ -755,6 +756,13 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           <li>
             <strong>Follow</strong> starts ticked: every change to the selected verses goes to the display at once. Untick it to
             keep your reading private until you Send. Your choice is remembered.
+          </li>
+          <li>
+            <strong>Follow audio</strong>: tick it and, while the audio plays, the display shows the chapter being read, dims all
+            but the verse being read, and scrolls along. A passage already on the display stays until the reading goes past it.
+            If you send something else, or scroll the display away, it stays where you put it; press ▶ again, or scroll back, to
+            go on following. Your own recordings need their verse times made first; without them the chapter shows with no
+            verse marked.
           </li>
           <li>
             <strong>Blank</strong> hides the verses for a moment and shows the logo (or a blank screen); click it or press B again to bring them back.

@@ -40,6 +40,22 @@ describe('goToVerse', () => {
     goToVerse(pane({ a: [-300, -200] }), 'a')
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 1000 - 400 - 80, behavior: 'smooth' })
   })
+  it('can keep room below for what comes next', () => {
+    goToVerse(pane({ a: [300, 420] }), 'a', 0.25)
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 1000 + 200 - 80, behavior: 'smooth' })
+    scrollTo.mockClear()
+    goToVerse(pane({ a: [300, 390] }), 'a', 0.25)
+    expect(scrollTo).not.toHaveBeenCalled()
+  })
+  it('keeps clear of a heading that stays at the top', () => {
+    const el = pane({})
+    el.innerHTML = '<section class="verse-group"><h2 class="verse-heading"></h2><span class="verse"><span data-verse-key="a"></span></span></section>'
+    el.querySelector('h2')!.getBoundingClientRect = () => ({ height: 100 }) as DOMRect
+    el.querySelector('.verse')!.getBoundingClientRect = () => ({ top: 120, bottom: 180, height: 60 }) as DOMRect
+    expect(verseInView(el, 'a')).toBe(false)
+    goToVerse(el, 'a')
+    expect(scrollTo).toHaveBeenLastCalledWith({ top: 1000 + 20 - 100, behavior: 'smooth' })
+  })
   it('puts one taller than the pane at the top', () => {
     goToVerse(pane({ a: [480, 1200] }), 'a')
     expect(scrollTo).toHaveBeenLastCalledWith({ top: 1380, behavior: 'smooth' })

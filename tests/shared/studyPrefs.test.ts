@@ -12,7 +12,7 @@ describe('normalizeStudyPrefs', () => {
 
   it('keeps good values', () => {
     const prefs = {
-      theme: 'dark', view: 'selected', text: { font: 'Arial', size: 24, numbers: false, layout: 'paragraph' }, chapter: { bookId: 43, chapter: 3 }, map: null, front: 'text', follow: false, lessonKeys: false, captions: false, markReading: false,
+      theme: 'dark', view: 'selected', text: { font: 'Arial', size: 24, numbers: false, layout: 'paragraph' }, chapter: { bookId: 43, chapter: 3 }, map: null, front: 'text', follow: false, lessonKeys: false, captions: false, markReading: false, followAudio: true,
       clicks: { crossRef: 'add', search: 'add', browse: 'add' },
       columns: DEFAULT_COLUMN_WIDTHS,
       commentary: 'jfb',

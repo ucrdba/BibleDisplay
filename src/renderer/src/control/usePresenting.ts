@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { NOTHING_SHOWN, toDisplayState, wouldChange, type Shown } from '../../../shared/presenting'
+import { NOTHING_SHOWN, textKey, toDisplayState, wouldChange, type Shown } from '../../../shared/presenting'
 
 /** Follow sends map moves at most this often. */
 export const FOLLOW_MAP_MS = 100
@@ -16,6 +16,8 @@ export interface Presenting {
   blank: boolean
   /** What the display shows now. */
   shown: Shown
+  /** The verse the audio is reading, marked on the display, or null. */
+  reading: string | null
   /** Sending would change the display. */
   changed: boolean
   start(): void
@@ -23,6 +25,9 @@ export interface Presenting {
   send(): void
   /** Shows something other than what is in front, at once (Show on display). */
   showNow(shown: Shown): void
+  /** Shows the chapter the audio is reading. Follow leaves it there until the user chooses other verses or a map. */
+  showReading(shown: Shown): void
+  markReading(verse: string | null): void
   setFollow(on: boolean): void
   toggleBlank(): void
   /** Reloads the verses already on the display, e.g. after a highlight. Never sends anything new. */
@@ -39,6 +44,10 @@ export function usePresenting(next: Shown, followState: FollowState): Presenting
   const [blank, setBlank] = useState(false)
   const [shown, setShown] = useState<Shown>(NOTHING_SHOWN)
   const live = useRef({ presenting: false, blank: false, shown: NOTHING_SHOWN })
+  const [reading, setReading] = useState<string | null>(null)
+  const readingRef = useRef<string | null>(null)
+  /** While the audio's chapter is on the display: the selection it was put over. */
+  const under = useRef<string | null>(null)
   // Counts the times presenting was started, to tell a late failure of an old start from the current one.
   const starts = useRef(0)
 
@@ -46,11 +55,12 @@ export function usePresenting(next: Shown, followState: FollowState): Presenting
     live.current = { ...live.current, shown: now, blank: isBlank }
     setShown(now)
     setBlank(isBlank)
-    window.bible.control.present(toDisplayState(now, isBlank))
+    window.bible.control.present(toDisplayState(now, isBlank, readingRef.current))
   }, [])
 
   const ended = useCallback(() => {
     live.current = { presenting: false, blank: false, shown: NOTHING_SHOWN }
+    under.current = null
     setPresenting(false)
     setBlank(false)
     setShown(NOTHING_SHOWN)
@@ -65,12 +75,22 @@ export function usePresenting(next: Shown, followState: FollowState): Presenting
   followRef.current = follow
   const followTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const lastFollow = useRef(0)
+  const wasFollowing = useRef(follow)
   useEffect(() => {
+    // Ticking Follow sends what is in front, whatever the audio has put on the display.
+    if (follow && !wasFollowing.current) under.current = null
+    wasFollowing.current = follow
     if (!follow || followTimer.current) return
     const go = () => {
       followTimer.current = null
       if (!followRef.current || !live.current.presenting) return
       lastFollow.current = Date.now()
+      // Only a Strong's entry is new: it joins the chapter being read.
+      if (under.current !== null && under.current === textKey(nextRef.current)) {
+        put({ ...live.current.shown, strongs: nextRef.current.strongs }, live.current.blank)
+        return
+      }
+      under.current = null
       put(nextRef.current, live.current.blank)
     }
     const wait = nextRef.current.map ? lastFollow.current + FOLLOW_MAP_MS - Date.now() : 0
@@ -89,12 +109,14 @@ export function usePresenting(next: Shown, followState: FollowState): Presenting
     follow,
     blank,
     shown,
+    reading,
     changed: wouldChange(shown, next),
     start: () => {
       if (live.current.presenting) return
       live.current.presenting = true
       setPresenting(true)
       const mine = ++starts.current
+      under.current = null
       // Sent first: the display window asks for it as soon as it opens.
       put(next, false)
       // If the window cannot be opened there is nothing to control, unless the user has stopped and started again since.
@@ -107,10 +129,23 @@ export function usePresenting(next: Shown, followState: FollowState): Presenting
       void window.bible.control.stopPresenting()
     },
     send: () => {
+      under.current = null
       if (live.current.presenting) put(next, live.current.blank)
     },
     showNow: shown => {
+      under.current = null
       if (live.current.presenting) put(shown, live.current.blank)
+    },
+    showReading: shown => {
+      if (!live.current.presenting) return
+      under.current = textKey(nextRef.current)
+      put(shown, live.current.blank)
+    },
+    markReading: verse => {
+      if (verse === readingRef.current) return
+      readingRef.current = verse
+      setReading(verse)
+      if (live.current.presenting) put(live.current.shown, live.current.blank)
     },
     setFollow,
     toggleBlank: () => {

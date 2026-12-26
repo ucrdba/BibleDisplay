@@ -1,11 +1,15 @@
 import { useEffect, useRef, useState } from 'react'
 import { DEFAULT_STYLES, type Styles } from '../../../shared/styles'
 import type { DisplayState } from '../../../shared/types'
+import { goToVerse, verseInView } from '../control/followVerse'
 import { verseTextRange } from '../control/selection'
 import { DisplayLayout } from '../verse/DisplayLayout'
 import { setHighlight } from '../verse/highlights'
 import './display.css'
 import { lineHeightPx, scrollTarget } from './scroll'
+
+/** How much of the screen to keep for the verses after the one being read. */
+const AHEAD = 0.25
 
 export function DisplayScreen() {
   const [state, setState] = useState<DisplayState>({ groups: [], blank: false, strongs: null, map: null })
@@ -70,6 +74,22 @@ export function DisplayScreen() {
     scroller.current?.scrollTo({ top: 0 })
   }, [contentKey])
 
+  // Keeps the verse being read in view, unless it was scrolled away from by hand. New verses, a new text size and the end
+  // of a blank all go back to it.
+  const lastRead = useRef<{ key: string; content: string; styles: Styles } | null>(null)
+  useEffect(() => {
+    const el = scroller.current
+    const key = state.reading
+    const last = lastRead.current
+    if (!el || !key || !loaded || state.blank || state.map) {
+      lastRead.current = null
+      return
+    }
+    lastRead.current = { key, content: contentKey, styles }
+    const fresh = !last || last.content !== contentKey || last.styles !== styles
+    if (fresh || verseInView(el, last.key) || verseInView(el, key)) goToVerse(el, key, AHEAD)
+  }, [state.reading, state.blank, state.map, contentKey, styles, loaded])
+
   // Tint the looked-up word while its Strong's entry is shown.
   useEffect(() => {
     const el = scroller.current
@@ -83,7 +103,7 @@ export function DisplayScreen() {
   return (
     <div className="display" style={{ background: styles.background }}>
       <div className="display__content" style={loaded ? undefined : { visibility: 'hidden' }}>
-        <DisplayLayout groups={state.groups} styles={styles} blank={state.blank} strongs={state.strongs} map={state.map} versesRef={scroller} />
+        <DisplayLayout groups={state.groups} styles={styles} blank={state.blank} strongs={state.strongs} map={state.map} reading={state.reading} versesRef={scroller} />
       </div>
     </div>
   )

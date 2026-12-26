@@ -28,6 +28,8 @@ interface Props {
   strongs: DisplayStrongs | null
   /** The map on the display, mirrored here. */
   map: DisplayMap | null
+  /** The verse the audio is reading, marked on the display. */
+  reading: string | null
 }
 
 export function previewScale(panel: Size, display: Size): number {
@@ -45,6 +47,7 @@ export function PreviewPanel({
   onScroll,
   strongs,
   map,
+  reading,
 }: Props) {
   const outer = useRef<HTMLDivElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
@@ -136,7 +139,7 @@ export function PreviewPanel({
             ref={viewport}
             style={{ width: info.width, height: info.height, transform: `scale(${k})` }}
           >
-            <DisplayLayout groups={groups} styles={styles} blank={blank} strongs={strongs} map={map} versesRef={versesEl} />
+            <DisplayLayout groups={groups} styles={styles} blank={blank} strongs={strongs} map={map} reading={reading} versesRef={versesEl} />
           </div>
         </div>
         <div

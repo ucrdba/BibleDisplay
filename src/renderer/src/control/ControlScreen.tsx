@@ -68,6 +68,7 @@ import {
 import { TextStyleDialog } from './TextStyleDialog'
 import { useBibleIndex } from './useBibleIndex'
 import { goToVerse } from './followVerse'
+import { useAudioDisplay } from './useAudioDisplay'
 import { useVolume } from './useVolume'
 import { useChapterAudio } from './useChapterAudio'
 import { useCommentary } from './useCommentary'
@@ -293,10 +294,27 @@ export function ControlScreen() {
     },
   })
   // The verse being read, while playing or paused: marked in the reading pane and named on the audio bar.
-  const readVerse =
-    prefs.markReading && audioChapter && player.audio?.verseStarts && (player.status === 'playing' || player.status === 'paused')
+  const verseNow =
+    audioChapter && player.audio?.verseStarts && (player.status === 'playing' || player.status === 'paused')
       ? verseAt(player.audio.verseStarts, player.position)
       : null
+  const readVerse = prefs.markReading ? verseNow : null
+  const [audioRun, setAudioRun] = useState(0)
+  useAudioDisplay({
+    on: prefs.followAudio,
+    playing: player.status === 'playing',
+    chapter: audioChapter,
+    verse: verseNow,
+    timed: !!player.audio?.verseStarts,
+    run: audioRun,
+    index,
+    presenting,
+  })
+  /** Plays from a verse the user picked. */
+  const playVerse = (starts: number[], verse: number) => {
+    player.playFrom(playFromTime(starts, verse))
+    setAudioRun(n => n + 1)
+  }
   const readKey = audioChapter && readVerse !== null ? `${audioChapter.bookId}.${audioChapter.chapter}.${readVerse}` : null
   const readShown =
     readKey !== null &&
@@ -530,11 +548,11 @@ export function ControlScreen() {
     const nudge = (by: number, way: string) =>
       save(starts[info.verse - 1] + by, now => {
         notify(`Verse ${info.verse} now starts ½ second ${way}.`)
-        if (now) player.playFrom(playFromTime(now, info.verse))
+        if (now) playVerse(now, info.verse)
       })
     return {
       ...info,
-      onPlay: () => player.playFrom(playFromTime(starts, info.verse)),
+      onPlay: () => playVerse(starts, info.verse),
       onMark: () => void save(player.position - REACTION),
       onEarlier: () => void nudge(-NUDGE, 'earlier'),
       onLater: () => void nudge(NUDGE, 'later'),
@@ -896,6 +914,7 @@ export function ControlScreen() {
           groups={presenting.shown.groups}
           strongs={presenting.shown.strongs}
           map={presenting.shown.map}
+          reading={presenting.reading}
           styles={styles}
           blank={presenting.blank}
           info={info}
@@ -1029,6 +1048,8 @@ export function ControlScreen() {
           <PresentBar
             presenting={presenting}
             empty={styles?.empty ?? 'logo'}
+            followAudio={prefs.followAudio}
+            onFollowAudio={audioState && player.status !== 'unset' ? on => updatePrefs({ followAudio: on }) : undefined}
             onScroll={cmd => api().scroll(cmd)}
             onScale={dir => styles && updateStyles({ ...styles, scale: stepScale(styles.scale, dir) })}
           />

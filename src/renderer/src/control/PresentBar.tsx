@@ -7,12 +7,15 @@ interface Props {
   presenting: Presenting
   /** What Blank shows in place of the verses. */
   empty: EmptyScreen
+  followAudio: boolean
+  /** Left out when no audio is set up: there is nothing to follow. */
+  onFollowAudio?(on: boolean): void
   onScroll(cmd: ScrollCommand): void
   onScale(dir: 1 | -1): void
 }
 
 /** Controls for the display, shown only while presenting. */
-export function PresentBar({ presenting: p, empty, onScroll, onScale }: Props) {
+export function PresentBar({ presenting: p, empty, followAudio, onFollowAudio, onScroll, onScale }: Props) {
   const label = shownLabel(p.shown, p.blank)
   // Scrolling and text size apply only to verses.
   const onMap = p.shown.map !== null
@@ -41,6 +44,19 @@ export function PresentBar({ presenting: p, empty, onScroll, onScale }: Props) {
         />{' '}
         Follow
       </label>
+      {onFollowAudio && (
+        <label className="present-bar__follow" title="While the audio plays, show the class the chapter and the verse being read">
+          <input
+            type="checkbox"
+            checked={followAudio}
+            onChange={e => {
+              onFollowAudio(e.target.checked)
+              e.currentTarget.blur()
+            }}
+          />{' '}
+          Follow audio
+        </label>
+      )}
       <button
         type="button"
         className={p.blank ? 'btn btn--active' : 'btn'}

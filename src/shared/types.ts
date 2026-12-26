@@ -117,6 +117,8 @@ export interface DisplayState {
   strongs: DisplayStrongs | null
   /** A map to show instead of the verses, or null. */
   map: DisplayMap | null
+  /** The verse the audio is reading ("43.3.16"), to stand out from the others; left out when there is none. */
+  reading?: string
 }
 
 export interface MonitorInfo {

@@ -27,7 +27,16 @@ const keyOf = ({ passages, strongs, map }: Shown) =>
 /** Whether sending `next` would change what the display shows. */
 export const wouldChange = (shown: Shown, next: Shown) => keyOf(shown) !== keyOf(next)
 
-export const toDisplayState = ({ groups, strongs, map }: Shown, blank: boolean): DisplayState => ({ groups, strongs, blank, map })
+/** What tells one passage or map on the display from another, whatever Strong's entry is with it. */
+export const textKey = (shown: Shown) => keyOf({ ...shown, strongs: null })
+
+export const toDisplayState = ({ groups, strongs, map }: Shown, blank: boolean, reading: string | null = null): DisplayState => ({
+  groups,
+  strongs,
+  blank,
+  map,
+  ...(reading !== null && { reading }),
+})
 
 export function shownLabel({ passages, map }: Shown, blank: boolean): string {
   const what = map ? `Map: ${map.title}` : passages.length > 0 ? passages.map(p => p.label).join(', ') : 'nothing'

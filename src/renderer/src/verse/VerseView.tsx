@@ -8,6 +8,8 @@ interface Props {
   groups: DisplayGroup[]
   styles: Styles
   blank: boolean
+  /** The verse the audio is reading ("43.3.16"): the others are dimmed, if it is among them. */
+  reading?: string | null
 }
 
 function segmentStyle(seg: Segment, styles: Styles): CSSProperties | undefined {
@@ -16,15 +18,17 @@ function segmentStyle(seg: Segment, styles: Styles): CSSProperties | undefined {
   return undefined
 }
 
-function Verse({ v, styles, showChapter }: { v: VerseData; styles: Styles; showChapter: boolean }) {
+const keyOf = (v: VerseData) => `${v.bookId}.${v.chapter}.${v.verse}`
+
+function Verse({ v, styles, showChapter, read }: { v: VerseData; styles: Styles; showChapter: boolean; read: boolean }) {
   return (
-    <span className="verse">
+    <span className={read ? 'verse is-reading' : 'verse'}>
       {styles.verseNumbers.show && (
         <sup className="verse-num" style={{ color: styles.verseNumbers.color }}>
           {showChapter ? `${v.chapter}:${v.verse}` : v.verse}
         </sup>
       )}
-      <span className="verse-text" data-verse-key={`${v.bookId}.${v.chapter}.${v.verse}`}>
+      <span className="verse-text" data-verse-key={keyOf(v)}>
         {buildSegments(v.text, v.redLetter, v.highlights).map(seg => (
           <span key={seg.start} data-offset={seg.start} style={segmentStyle(seg, styles)}>
             {seg.text}
@@ -35,7 +39,8 @@ function Verse({ v, styles, showChapter }: { v: VerseData; styles: Styles; showC
   )
 }
 
-export function VerseView({ groups, styles, blank }: Props) {
+export function VerseView({ groups, styles, blank, reading = null }: Props) {
+  const marking = reading !== null && groups.some(g => g.verses.some(v => keyOf(v) === reading))
   const scale = styles.scale
   const headingStyle: CSSProperties = {
     fontFamily: fontStack(styles.heading.font),
@@ -50,7 +55,7 @@ export function VerseView({ groups, styles, blank }: Props) {
     color: styles.verse.color,
   }
   return (
-    <div className="verse-view" style={{ background: styles.background }}>
+    <div className={marking ? 'verse-view verse-view--reading' : 'verse-view'} style={{ background: styles.background }}>
       {!blank &&
         groups.map((g, gi) => (
           <section className="verse-group" key={`${gi}-${g.label}`}>
@@ -63,6 +68,7 @@ export function VerseView({ groups, styles, blank }: Props) {
                   key={`${v.chapter}:${v.verse}`}
                   v={v}
                   styles={styles}
+                  read={keyOf(v) === reading}
                   showChapter={i > 0 && v.chapter !== g.verses[i - 1].chapter}
                 />
               ))}

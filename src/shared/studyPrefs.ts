@@ -49,6 +49,8 @@ export interface StudyPrefs {
   captions: boolean
   /** Mark the verse the audio is reading, and keep it in view. */
   markReading: boolean
+  /** While presenting, the display shows the chapter the audio is reading, and its verse. */
+  followAudio: boolean
   /** The side columns' widths, as the user dragged them. */
   columns: ColumnWidths
   /** The commentary the Commentary section shows. */
@@ -71,6 +73,7 @@ export const DEFAULT_STUDY_PREFS: StudyPrefs = {
   lessonKeys: true,
   captions: true,
   markReading: true,
+  followAudio: false,
   columns: DEFAULT_COLUMN_WIDTHS,
   commentary: 'jfb',
 }
@@ -111,6 +114,7 @@ export function normalizeStudyPrefs(raw: unknown): StudyPrefs {
     lessonKeys: typeof r.lessonKeys === 'boolean' ? r.lessonKeys : D.lessonKeys,
     captions: typeof r.captions === 'boolean' ? r.captions : D.captions,
     markReading: typeof r.markReading === 'boolean' ? r.markReading : D.markReading,
+    followAudio: typeof r.followAudio === 'boolean' ? r.followAudio : D.followAudio,
     columns: normalizeColumnWidths(r.columns),
     commentary: isCommentaryWork(r.commentary) ? r.commentary : 'jfb',
   }

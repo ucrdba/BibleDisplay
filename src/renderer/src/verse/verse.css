@@ -27,6 +27,15 @@
   margin-bottom: 0.2em;
 }
 
+/* The verse the audio is reading stands out in any colors: the others are dimmed. */
+.verse {
+  transition: opacity 0.3s;
+}
+
+.verse-view--reading .verse:not(.is-reading) {
+  opacity: 0.4;
+}
+
 .verse-num {
   font-size: 0.55em;
   font-weight: 400;

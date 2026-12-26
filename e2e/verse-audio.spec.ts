@@ -25,7 +25,7 @@ async function launch(): Promise<void> {
 }
 
 const audioBar = () => page.getByRole('group', { name: 'Audio' })
-const rightClickVerse = (verse: number) => page.locator(`[data-verse-key="43.3.${verse}"]`).click({ button: 'right' })
+const rightClickVerse = (verse: number) => page.locator(`.reading [data-verse-key="43.3.${verse}"]`).click({ button: 'right' })
 const openJohn3 = async () => {
   await page.getByPlaceholder('e.g. jn 3:16, mk 3:1-3, ps 23').fill('jn 3')
   await page.keyboard.press('Enter')
@@ -116,6 +116,54 @@ test('marks the verse being read, keeps it in view, and leaves you alone when yo
   await expect(markedVerse).toHaveCount(1)
   await openJohn3() // the whole chapter selected, as it was
   await page.screenshot({ path: test.info().outputPath('marked-selected.png') })
+})
+
+test('Follow audio: the display shows the chapter being read, marks the verse and scrolls along', async () => {
+  const typeRef = async (ref: string) => {
+    await page.getByPlaceholder('e.g. jn 3:16, mk 3:1-3, ps 23').fill(ref)
+    await page.keyboard.press('Enter')
+  }
+  await typeRef('jn 3:16-18')
+  const opened = app.waitForEvent('window')
+  await page.getByRole('button', { name: 'Present ▶' }).click()
+  const display = await opened
+  const heading = display.locator('.verse-heading')
+  const read = display.locator('.verse.is-reading')
+  const readNumber = async () => Number((await read.locator('[data-verse-key]').getAttribute('data-verse-key'))!.split('.')[2])
+  await expect(heading).toHaveText('John 3:16-18')
+  const bar = page.getByRole('toolbar', { name: 'Display' })
+  await expect(bar.getByRole('checkbox', { name: 'Follow audio' })).not.toBeChecked()
+  await bar.getByRole('checkbox', { name: 'Follow audio' }).check()
+
+  await rightClickVerse(16)
+  await page.getByRole('menuitem', { name: 'Play from verse 16' }).click()
+  await expect(read).toHaveCount(1)
+  await expect(heading).toHaveText('John 3:16-18')
+  // Past verse 18 the whole chapter comes up, at the verse being read.
+  await expect(heading).toHaveText('John 3')
+  await expect.poll(readNumber).toBeGreaterThanOrEqual(21)
+  await expect(read).toBeInViewport({ ratio: 0.9 })
+  await page.waitForTimeout(400)
+  await display.screenshot({ path: test.info().outputPath('follow-display.png') })
+  await page.screenshot({ path: test.info().outputPath('follow-study.png') })
+
+  // Scrolled away by hand, it stays there.
+  await display.locator('.display-layout__verses').evaluate(el => el.scrollTo({ top: 0, behavior: 'instant' }))
+  const left = await readNumber()
+  await expect.poll(readNumber).toBeGreaterThanOrEqual(left + 2)
+  expect(await display.locator('.display-layout__verses').evaluate(el => el.scrollTop)).toBe(0)
+
+  // Another passage sent meanwhile stays.
+  await page.locator('.reading [data-number="43.3.2"]').click()
+  await expect(heading).toHaveText('John 3:2')
+  await page.waitForTimeout(2200)
+  await expect(heading).toHaveText('John 3:2')
+  await expect(read).toHaveCount(0)
+
+  await audioBar().getByRole('button', { name: 'Pause' }).click()
+  await bar.getByRole('checkbox', { name: 'Follow audio' }).uncheck()
+  await bar.getByRole('button', { name: 'Stop' }).click()
+  await openJohn3()
 })
 
 test('changes the volume while playing, mutes, and remembers the volume but not the mute after a restart', async () => {

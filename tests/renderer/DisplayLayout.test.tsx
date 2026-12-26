@@ -17,9 +17,9 @@ const STRONGS: DisplayStrongs = {
   entry: { id: 'H430', lemma: 'x', xlit: 'elohiym', pron: "el-o-heem'", derivation: 'plural of H433;', definition: 'gods', kjvDef: 'God' },
   mark: { bookId: 1, chapter: 1, verse: 1, start: 17, end: 20 },
 }
-const render = (opts: { groups?: DisplayGroup[]; blank?: boolean; strongs?: DisplayStrongs | null; map?: DisplayMap | null; styles?: Styles } = {}) =>
+const render = (opts: { groups?: DisplayGroup[]; blank?: boolean; strongs?: DisplayStrongs | null; map?: DisplayMap | null; styles?: Styles; reading?: string } = {}) =>
   renderToStaticMarkup(
-    <DisplayLayout groups={opts.groups ?? GROUPS} styles={opts.styles ?? DEFAULT_STYLES} blank={opts.blank ?? false} strongs={opts.strongs ?? null} map={opts.map ?? null} />,
+    <DisplayLayout groups={opts.groups ?? GROUPS} styles={opts.styles ?? DEFAULT_STYLES} blank={opts.blank ?? false} strongs={opts.strongs ?? null} map={opts.map ?? null} reading={opts.reading} />,
   )
 
 describe('DisplayLayout', () => {
@@ -76,6 +76,18 @@ describe('the logo', () => {
     for (const out of [render({ blank: true }), render({ groups: [], blank: true })]) {
       expect(out).toContain('display-logo')
       expect(out).not.toContain('In the beginning')
+    }
+  })
+})
+
+describe('the verse being read', () => {
+  it('stands out, the others dimmed, only when it is on the display', () => {
+    const out = render({ reading: '1.1.1' })
+    expect(out).toContain('verse-view--reading')
+    expect(out).toContain('class="verse is-reading"')
+    for (const other of [render({ reading: '1.1.2' }), render()]) {
+      expect(other).not.toContain('verse-view--reading')
+      expect(other).not.toContain('is-reading')
     }
   })
 })
