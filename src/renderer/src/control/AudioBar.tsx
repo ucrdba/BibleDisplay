@@ -1,4 +1,4 @@
-import { chapterKey, NOT_RECORDED, type AudioSpeed } from '../../../shared/audio'
+import { chapterKey, NOT_RECORDED, VOLUME_STEP, type AudioSpeed } from '../../../shared/audio'
 import { chapterLabel, type ChapterRef } from '../../../shared/chapters'
 import type { ChapterAudioView } from './useChapterAudio'
 
@@ -6,6 +6,11 @@ interface Props {
   /** The chapter the bar plays; null when there is none. */
   chapter: ChapterRef | null
   player: ChapterAudioView
+  /** Percent. */
+  volume: number
+  muted: boolean
+  onVolume(volume: number): void
+  onMute(): void
   speed: AudioSpeed
   onSpeed(): void
   onSettings(): void
@@ -21,7 +26,7 @@ export function formatTime(t: number): string {
 }
 
 /** The slim player under the reading pane. */
-export function AudioBar({ chapter, player, speed, onSpeed, onSettings }: Props) {
+export function AudioBar({ chapter, player, volume, muted, onVolume, onMute, speed, onSpeed, onSettings }: Props) {
   if (player.status === 'unset') {
     return (
       <div className="audio-bar" role="group" aria-label="Audio">
@@ -76,6 +81,28 @@ export function AudioBar({ chapter, player, speed, onSpeed, onSettings }: Props)
           </span>
         </>
       )}
+      <span className="audio-bar__sound">
+        <button
+          type="button"
+          className="icon-btn"
+          aria-label={muted ? 'Unmute' : 'Mute'}
+          title={muted ? 'Turn the sound back on' : 'Mute'}
+          onClick={onMute}
+        >
+          {muted ? '🔇' : '🔊'}
+        </button>
+        <input
+          type="range"
+          className="audio-bar__volume"
+          aria-label="Volume"
+          title={muted ? 'Volume: muted' : `Volume: ${volume}%`}
+          min={0}
+          max={100}
+          step={VOLUME_STEP}
+          value={muted ? 0 : volume}
+          onChange={e => onVolume(Number(e.target.value))}
+        />
+      </span>
       <button type="button" className="btn" aria-label={`Speed ${speed}×`} title="Reading speed" onClick={onSpeed}>
         {speed}×
       </button>

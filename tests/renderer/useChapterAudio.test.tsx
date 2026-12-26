@@ -61,7 +61,7 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval'] })
   fakeAudios.length = 0
   advance.mockReset()
-  opts = { chapter: ref('Acts', 10), speed: 1, autoContinue: false, configured: true, libraryKey: '', onAdvance: advance }
+  opts = { chapter: ref('Acts', 10), speed: 1, volume: 100, autoContinue: false, configured: true, libraryKey: '', onAdvance: advance }
   root = createRoot(document.createElement('div'))
 })
 
@@ -203,6 +203,23 @@ describe('useChapterAudio', () => {
     await render()
     await settle(() => el().fire('error'))
     expect(view.status).toBe('error')
+  })
+
+  it('changes the volume while playing, without starting over, and keeps it into the next file', async () => {
+    fakeControlApi({ getChapterAudio: vi.fn(async () => ACTS_10) })
+    await render({ volume: 80 })
+    expect(el().volume).toBeCloseTo(0.8)
+    await settle(() => view.toggle())
+    el().currentTime = 70
+    await render({ volume: 30 })
+    expect(el().volume).toBeCloseTo(0.3)
+    expect(el().currentTime).toBe(70)
+    expect(el().plays).toBe(1)
+    await settle(() => view.seek(45))
+    expect(el().src).toBe('bible-audio://librivox/b.mp3')
+    expect(el().volume).toBeCloseTo(0.3)
+    await render({ volume: 0 })
+    expect(el().volume).toBe(0)
   })
 
   it('plays at the chosen speed with the pitch kept', async () => {

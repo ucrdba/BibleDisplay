@@ -283,7 +283,7 @@ describe('audio settings', () => {
   it('starts with the defaults and keeps what is saved', () => {
     const db = open(newPath())
     expect(db.getAudioPrefs()).toEqual(DEFAULT_AUDIO_PREFS)
-    const prefs = { ...DEFAULT_AUDIO_PREFS, preferred: 'own' as const, ownFolder: 'C:\\Audio', ownName: 'Scourby', speed: 1.25 as const }
+    const prefs = { ...DEFAULT_AUDIO_PREFS, preferred: 'own' as const, ownFolder: 'C:\\Audio', ownName: 'Scourby', speed: 1.25 as const, volume: 35 }
     db.setAudioPrefs(prefs)
     expect(db.getAudioPrefs()).toEqual(prefs)
   })

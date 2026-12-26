@@ -111,14 +111,20 @@ describe('audio settings', () => {
   it('keeps good values and replaces bad ones', () => {
     expect(normalizeAudioPrefs(null)).toEqual(DEFAULT_AUDIO_PREFS)
     expect(DEFAULT_AUDIO_PREFS).toEqual({
-      preferred: 'librivox', ownFolder: null, ownName: 'My recordings', librivoxFolder: null, speed: 1, autoContinue: false,
+      preferred: 'librivox', ownFolder: null, ownName: 'My recordings', librivoxFolder: null, speed: 1, volume: 100, autoContinue: false,
     })
-    const good = { preferred: 'own', ownFolder: 'C:\\A', ownName: 'Scourby', librivoxFolder: 'D:\\B', speed: 1.25, autoContinue: true }
+    const good = { preferred: 'own', ownFolder: 'C:\\A', ownName: 'Scourby', librivoxFolder: 'D:\\B', speed: 1.25, volume: 40, autoContinue: true }
     expect(normalizeAudioPrefs(good)).toEqual(good)
     expect(
       normalizeAudioPrefs({ preferred: 'x', ownFolder: '  ', ownName: '   ', librivoxFolder: 7, speed: 2, autoContinue: 'yes' }),
     ).toEqual(DEFAULT_AUDIO_PREFS)
     expect(normalizeAudioPrefs({ ownName: 'x'.repeat(60) }).ownName).toHaveLength(40)
+  })
+
+  it('keeps the volume between 5 and 100 percent, so the app never opens silent', () => {
+    const volume = (v: unknown) => normalizeAudioPrefs({ volume: v }).volume
+    expect([0, -3, 5, 42.4, 100, 250].map(volume)).toEqual([5, 5, 5, 42, 100, 100])
+    expect(['50', null, NaN, undefined].map(volume)).toEqual([100, 100, 100, 100])
   })
 
   it('keeps a folder only when it is a full path', () => {

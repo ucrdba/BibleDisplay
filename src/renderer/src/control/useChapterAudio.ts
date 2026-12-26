@@ -10,11 +10,13 @@ export interface ChapterAudioOptions {
   /** The chapter to play; null when there is none (no verses selected in Selected verses view). */
   chapter: ChapterRef | null
   speed: AudioSpeed
+  /** Percent; 0 while muted. */
+  volume: number
   autoContinue: boolean
   /** Some audio is set up: an own-recordings folder or downloaded LibriVox chapters. */
   configured: boolean
   /** Changes when the folders, the downloaded chapters or the voice choice change, so the chapter's audio is asked for
-   * again. Speed and auto-continue are not part of it: changing them must not restart the chapter. */
+   * again. Speed, volume and auto-continue are not part of it: changing them must not restart the chapter. */
   libraryKey: string
   /** Auto-continue reached the end of the chapter: open this one. */
   onAdvance(next: ChapterRef): void
@@ -258,6 +260,10 @@ export function useChapterAudio(o: ChapterAudioOptions): ChapterAudioView {
     applySpeed()
     el.preservesPitch = true
   }, [o.speed])
+
+  useEffect(() => {
+    el.volume = o.volume / 100
+  }, [o.volume])
 
   // Stop when the study window goes away.
   useEffect(() => () => stop(), [el])

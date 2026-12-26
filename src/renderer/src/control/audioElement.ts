@@ -2,6 +2,8 @@
 export interface AudioLike {
   src: string
   currentTime: number
+  /** 0 to 1. */
+  volume: number
   playbackRate: number
   /** What playbackRate goes back to when a file loads. */
   defaultPlaybackRate: number

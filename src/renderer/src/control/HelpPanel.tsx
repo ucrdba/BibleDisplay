@@ -535,6 +535,11 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
             The speed button steps through 0.75×, 1×, 1.25× and 1.5×.
           </li>
           <li>
+            <strong>Volume</strong>: drag the slider beside <strong>🔊</strong>. Click <strong>🔊</strong> to mute, and again to
+            bring the sound back. The volume is remembered; the mute is not, so the app always opens with sound. It changes only
+            the Bible reading. If 100% is too quiet, turn up Windows or the speakers.
+          </li>
+          <li>
             <strong>Play from a verse</strong>: right-click a verse and choose <strong>Play from verse 16</strong>. See{' '}
             <strong>Starting the audio on a verse</strong> below.
           </li>

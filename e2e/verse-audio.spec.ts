@@ -68,6 +68,36 @@ test('plays from the verse right-clicked', async () => {
   await audioBar().getByRole('button', { name: 'Pause' }).click()
 })
 
+test('changes the volume while playing, mutes, and remembers the volume but not the mute after a restart', async () => {
+  const volume = () => audioBar().getByRole('slider', { name: 'Volume' })
+  await expect(volume()).toHaveValue('100')
+  await audioBar().getByRole('button', { name: 'Play' }).click()
+  await volume().fill('40')
+  await expect(audioBar().getByRole('button', { name: 'Pause' })).toBeVisible()
+  await volume().press('ArrowLeft')
+  await expect(volume()).toHaveValue('35')
+  await page.waitForTimeout(600) // it is saved once the slider rests
+  await audioBar().getByRole('button', { name: 'Mute' }).click()
+  await expect(volume()).toHaveValue('0')
+  await page.screenshot({ path: test.info().outputPath('wide.png') })
+
+  // As narrow as the columns get: every control of the bar stays inside the pane.
+  await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1000, 760))
+  await page.waitForTimeout(500)
+  const inside = await audioBar().evaluate(bar => {
+    const right = bar.getBoundingClientRect().right
+    return [...bar.querySelectorAll('button, input')].every(e => e.getBoundingClientRect().right <= right + 1)
+  })
+  await page.screenshot({ path: test.info().outputPath('narrow.png') })
+  expect(inside).toBe(true)
+
+  await app.close()
+  await launch()
+  await openJohn3()
+  await expect(volume()).toHaveValue('35')
+  await expect(audioBar().getByRole('button', { name: 'Mute' })).toBeVisible()
+})
+
 test('keeps a corrected start after a restart, until the automatic time is chosen again', async () => {
   await rightClickVerse(5)
   await page.getByRole('menuitem', { name: 'Start ½ second later' }).click()

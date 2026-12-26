@@ -24,12 +24,22 @@ function view(patch: Partial<ChapterAudioView> = {}): ChapterAudioView {
   }
 }
 
-function render(player: ChapterAudioView, extra: { onSpeed?: () => void; onSettings?: () => void; chapter?: typeof ACTS_13 } = {}) {
+function render(player: ChapterAudioView, extra: { volume?: number; muted?: boolean; onVolume?: (v: number) => void; onMute?: () => void; onSpeed?: () => void; onSettings?: () => void; chapter?: typeof ACTS_13 } = {}) {
   host = document.createElement('div')
   root = createRoot(host)
   act(() =>
     root!.render(
-      <AudioBar chapter={extra.chapter ?? ACTS_13} player={player} speed={1.25} onSpeed={extra.onSpeed ?? vi.fn()} onSettings={extra.onSettings ?? vi.fn()} />,
+      <AudioBar
+        chapter={extra.chapter ?? ACTS_13}
+        player={player}
+        volume={extra.volume ?? 60}
+        muted={extra.muted ?? false}
+        onVolume={extra.onVolume ?? vi.fn()}
+        onMute={extra.onMute ?? vi.fn()}
+        speed={1.25}
+        onSpeed={extra.onSpeed ?? vi.fn()}
+        onSettings={extra.onSettings ?? vi.fn()}
+      />,
     ),
   )
 }
@@ -76,6 +86,25 @@ describe('AudioBar', () => {
     expect(onSpeed).toHaveBeenCalled()
     act(() => btn('Audio settings')!.click())
     expect(onSettings).toHaveBeenCalled()
+  })
+
+  it('has a volume slider and a mute button', () => {
+    const onVolume = vi.fn()
+    const onMute = vi.fn()
+    render(view(), { onVolume, onMute })
+    const slider = () => host.querySelector<HTMLInputElement>('input[aria-label="Volume"]')!
+    expect(slider().value).toBe('60')
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(slider(), '25')
+      slider().dispatchEvent(new Event('input', { bubbles: true }))
+    })
+    expect(onVolume).toHaveBeenCalledWith(25)
+    act(() => btn('Mute')!.click())
+    expect(onMute).toHaveBeenCalled()
+    act(() => root!.unmount())
+    render(view(), { muted: true })
+    expect(slider().value).toBe('0')
+    expect(btn('Unmute')!.textContent).toBe('🔇')
   })
 
   it('shows Pause while playing', () => {

@@ -165,6 +165,8 @@
 
 .audio-bar {
   display: flex;
+  /* In a narrow pane the last controls go onto a second line rather than off the edge. */
+  flex-wrap: wrap;
   align-items: center;
   gap: 8px;
   margin-top: 6px;
@@ -179,6 +181,16 @@
 .audio-bar__progress {
   flex: 1;
   min-width: 80px;
+}
+
+.audio-bar__sound {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.audio-bar__volume {
+  width: 80px;
 }
 
 .audio-bar__chapter,

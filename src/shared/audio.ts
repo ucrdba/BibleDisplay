@@ -18,6 +18,9 @@ export const NOT_RECORDED = ['Exod 22', '2Chr 4', '2Chr 8', 'Job 14']
 /** How many chapters the LibriVox reading has. */
 export const LIBRIVOX_CHAPTERS = TOTAL_CHAPTERS - NOT_RECORDED.length
 const NAME_MAX = 40
+/** Percent. The least that is kept: silence is a mute, which is not saved. */
+export const VOLUME_MIN = 5
+export const VOLUME_STEP = 5
 
 /** Audio choices kept between sessions. */
 export interface AudioPrefs {
@@ -28,6 +31,8 @@ export interface AudioPrefs {
   /** null: the default folder, Documents\Bible Display Audio. */
   librivoxFolder: string | null
   speed: AudioSpeed
+  /** Percent of the recording's own loudness, VOLUME_MIN to 100. */
+  volume: number
   autoContinue: boolean
 }
 
@@ -37,6 +42,7 @@ export const DEFAULT_AUDIO_PREFS: AudioPrefs = {
   ownName: DEFAULT_OWN_NAME,
   librivoxFolder: null,
   speed: 1,
+  volume: 100,
   autoContinue: false,
 }
 
@@ -55,6 +61,7 @@ export function normalizeAudioPrefs(raw: unknown): AudioPrefs {
     ownName: name || D.ownName,
     librivoxFolder: folder(r.librivoxFolder),
     speed: (AUDIO_SPEEDS as readonly unknown[]).includes(r.speed) ? (r.speed as AudioSpeed) : D.speed,
+    volume: typeof r.volume === 'number' && Number.isFinite(r.volume) ? Math.min(100, Math.max(VOLUME_MIN, Math.round(r.volume))) : D.volume,
     autoContinue: typeof r.autoContinue === 'boolean' ? r.autoContinue : D.autoContinue,
   }
 }

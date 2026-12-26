@@ -9,6 +9,7 @@ export const fakeAudios: FakeAudio[] = []
 export class FakeAudio implements AudioLike {
   src = ''
   currentTime = 0
+  volume = 1
   playbackRate = 1
   defaultPlaybackRate = 1
   preservesPitch = false

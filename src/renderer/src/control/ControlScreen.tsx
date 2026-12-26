@@ -67,6 +67,7 @@ import {
 } from './strongsState'
 import { TextStyleDialog } from './TextStyleDialog'
 import { useBibleIndex } from './useBibleIndex'
+import { useVolume } from './useVolume'
 import { useChapterAudio } from './useChapterAudio'
 import { useCommentary } from './useCommentary'
 import { useCrossRefs } from './useCrossRefs'
@@ -271,12 +272,14 @@ export function ControlScreen() {
   const audioChapter: ChapterRef | null =
     advanceTo ??
     (prefs.view === 'selected' ? (first ? { bookId: first.bookId, chapter: first.startChapter } : null) : reading.chapter)
+  const sound = useVolume(audioPrefs.volume, volume => void api().setAudioPrefs({ volume }).then(setAudioState))
   const player = useChapterAudio({
     chapter: ready ? audioChapter : null,
     speed: audioPrefs.speed,
+    volume: sound.muted ? 0 : sound.volume,
     autoContinue: audioPrefs.autoContinue,
     configured: audioState !== null && (audioState.prefs.ownFolder !== null || audioState.librivox.count > 0),
-    // Not speed or auto-continue: changing those must not restart the chapter. Verse times found for the open chapter
+    // Not speed, volume or auto-continue: changing those must not restart the chapter. Verse times found for the open chapter
     // are taken up at once (Play from verse), without stopping it.
     libraryKey: audioState
       ? [audioPrefs.preferred, audioPrefs.ownName, audioPrefs.ownFolder, audioPrefs.librivoxFolder, audioState.own.count, audioState.own.withTimes, audioState.librivox.count].join('|')
@@ -1109,7 +1112,17 @@ export function ControlScreen() {
             }
             audio={
               audioState && (
-                <AudioBar chapter={audioChapter} player={player} speed={audioPrefs.speed} onSpeed={stepSpeed} onSettings={openAudioSettings} />
+                <AudioBar
+                  chapter={audioChapter}
+                  player={player}
+                  volume={sound.volume}
+                  muted={sound.muted}
+                  onVolume={sound.setVolume}
+                  onMute={sound.toggleMute}
+                  speed={audioPrefs.speed}
+                  onSpeed={stepSpeed}
+                  onSettings={openAudioSettings}
+                />
               )
             }
           />

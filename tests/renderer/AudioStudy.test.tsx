@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LIBRIVOX_CHAPTERS, type AudioState, type ChapterAudio } from '../../src/shared/audio'
 import type { ChapterRef } from '../../src/shared/chapters'
@@ -205,6 +206,65 @@ describe('audio in the study window', () => {
     const api = await openStudyWindow({ getAudioState: async () => READY, getChapterAudio: vi.fn(audioFor) })
     await click(find('.audio-bar button[aria-label="Speed 1×"]'))
     expect(api.setAudioPrefs).toHaveBeenCalledWith({ speed: 1.25 })
+  })
+
+  describe('volume', () => {
+    const slider = () => find('.audio-bar input[aria-label="Volume"]') as HTMLInputElement
+    const slide = (v: number) =>
+      settle(() => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(slider(), String(v))
+        slider().dispatchEvent(new Event('input', { bubbles: true }))
+      })
+    const saved = () => act(async () => void (await new Promise(r => setTimeout(r, 400))))
+    const open = () => {
+      const state: AudioState = { ...READY, prefs: { ...READY.prefs, volume: 70 } }
+      return openStudyWindow({ getAudioState: async () => state, setAudioPrefs: vi.fn(async () => state), getChapterAudio: vi.fn(audioFor) })
+    }
+
+    it('starts at the saved volume, changes at once, and saves once the slider rests', async () => {
+      const api = await open()
+      expect(el().volume).toBeCloseTo(0.7)
+      await slide(50)
+      await slide(45)
+      expect(el().volume).toBeCloseTo(0.45)
+      expect(api.setAudioPrefs).not.toHaveBeenCalled()
+      await saved()
+      expect(api.setAudioPrefs).toHaveBeenCalledTimes(1)
+      expect(api.setAudioPrefs).toHaveBeenCalledWith({ volume: 45 })
+      // The answer from main (here still the old prefs) does not move the slider back.
+      expect(slider().value).toBe('45')
+    })
+
+    it('mutes and brings the volume back, and never saves the mute', async () => {
+      const api = await open()
+      await click(find('.audio-bar button[aria-label="Mute"]'))
+      expect(el().volume).toBe(0)
+      expect(slider().value).toBe('0')
+      await click(find('.audio-bar button[aria-label="Unmute"]'))
+      expect(el().volume).toBeCloseTo(0.7)
+      await saved()
+      expect(api.setAudioPrefs).not.toHaveBeenCalled()
+    })
+
+    it('dragged down to 0 is a mute: the speaker brings back the volume from before the drag', async () => {
+      const api = await open()
+      await slide(35)
+      await slide(5)
+      await slide(0)
+      expect(el().volume).toBe(0)
+      await saved()
+      expect(api.setAudioPrefs).not.toHaveBeenCalled()
+      await click(find('.audio-bar button[aria-label="Unmute"]'))
+      expect(el().volume).toBeCloseTo(0.7)
+    })
+
+    it('moving the slider while muted turns the sound on', async () => {
+      await open()
+      await click(find('.audio-bar button[aria-label="Mute"]'))
+      await slide(20)
+      expect(el().volume).toBeCloseTo(0.2)
+      expect(find('.audio-bar button[aria-label="Mute"]')).not.toBeNull()
+    })
   })
 
   it('opens Audio settings from the bar, looking at the folders again', async () => {
