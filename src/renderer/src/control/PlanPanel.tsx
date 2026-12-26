@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import {
   behind, byMonth, dateText, passageText, passagesText, readCount, suggestedStart, weekday, WEEKDAYS, isPlanDate,
   type MadePlan, type PlanChoices, type PlanDay, type PlanPassage, type ReadingPlan,
@@ -38,34 +38,35 @@ export function PlanPanel({ control, onOpen, onPrint }: Props) {
         />
       ) : (
         <>
-          {asking ? (
-            <div className="button-row confirm-row">
-              <span>{`Start a new plan? Your ${readCount(plan)} ${readCount(plan) === 1 ? 'tick' : 'ticks'} will be cleared.`}</span>
-              <button
-                type="button"
-                className="btn btn--danger"
-                onClick={() => {
-                  setAsking(false)
-                  setChoosing(true)
-                }}
-              >
-                New plan
-              </button>
-              <button type="button" className="btn" onClick={() => setAsking(false)}>
-                Cancel
-              </button>
-            </div>
-          ) : (
-            <div className="button-row">
-              <button type="button" className="btn" onClick={() => onPrint(plan)}>
-                Print plan…
-              </button>
-              <button type="button" className="btn" onClick={() => setAsking(true)}>
-                New plan…
-              </button>
-            </div>
-          )}
-          <Following plan={plan} control={control} onOpen={onOpen} />
+          <Following plan={plan} control={control} onOpen={onOpen}>
+            {asking ? (
+              <div className="button-row confirm-row">
+                <span>{`Start a new plan? Your ${readCount(plan)} ${readCount(plan) === 1 ? 'tick' : 'ticks'} will be cleared.`}</span>
+                <button
+                  type="button"
+                  className="btn btn--danger"
+                  onClick={() => {
+                    setAsking(false)
+                    setChoosing(true)
+                  }}
+                >
+                  New plan
+                </button>
+                <button type="button" className="btn" onClick={() => setAsking(false)}>
+                  Cancel
+                </button>
+              </div>
+            ) : (
+              <div className="button-row">
+                <button type="button" className="btn" onClick={() => onPrint(plan)}>
+                  Print plan…
+                </button>
+                <button type="button" className="btn" onClick={() => setAsking(true)}>
+                  New plan…
+                </button>
+              </div>
+            )}
+          </Following>
         </>
       )}
     </section>
@@ -107,8 +108,8 @@ function PlanChooser({ today, onStart, onPrint, onCancel }: ChooserProps) {
       <label>
         Order
         <select value={choices.order} onChange={e => change({ order: e.target.value as PlanChoices['order'] })}>
-          <option value="together">Old and New Testament together</option>
-          <option value="straight">Straight through, Genesis to Revelation</option>
+          <option value="together">Old and New together</option>
+          <option value="straight">Genesis to Revelation</option>
         </select>
       </label>
       <label>
@@ -126,6 +127,19 @@ function PlanChooser({ today, onStart, onPrint, onCancel }: ChooserProps) {
           ))}
         </select>
       </label>
+      <div className="button-row">
+        <button type="button" className="btn btn--primary" disabled={!made} onClick={() => onStart(made!.plan)}>
+          Start plan
+        </button>
+        <button type="button" className="btn" disabled={!made} onClick={() => onPrint(made!.plan)}>
+          Print plan…
+        </button>
+        {onCancel && (
+          <button type="button" className="btn" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+      </div>
       {error ? (
         <p className="error-text" role="alert">
           Couldn&apos;t make the plan.{' '}
@@ -142,19 +156,6 @@ function PlanChooser({ today, onStart, onPrint, onCancel }: ChooserProps) {
               : 'Choose a date to start on.'}
         </p>
       )}
-      <div className="button-row">
-        <button type="button" className="btn btn--primary" disabled={!made} onClick={() => onStart(made!.plan)}>
-          Start plan
-        </button>
-        <button type="button" className="btn" disabled={!made} onClick={() => onPrint(made!.plan)}>
-          Print plan…
-        </button>
-        {onCancel && (
-          <button type="button" className="btn" onClick={onCancel}>
-            Cancel
-          </button>
-        )}
-      </div>
     </div>
   )
 }
@@ -162,23 +163,29 @@ function PlanChooser({ today, onStart, onPrint, onCancel }: ChooserProps) {
 const longDate = (date: string) => `${WEEKDAYS[weekday(date)]}, ${dateText(date)}`
 const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
 
-function Following({ plan, control, onOpen }: { plan: ReadingPlan; control: PlanControl; onOpen(p: PlanPassage): void }) {
+interface FollowingProps {
+  plan: ReadingPlan
+  control: PlanControl
+  onOpen(p: PlanPassage): void
+  /** The plan's buttons, between today's reading and the year. */
+  children: ReactNode
+}
+
+function Following({ plan, control, onOpen, children }: FollowingProps) {
   const { today } = control
   const months = byMonth(plan.days)
   const monthOf = (date: string) => months.find(m => m.days.some(d => d.date.slice(0, 7) === date.slice(0, 7)))?.month
   const [open, setOpen] = useState(() => new Set([monthOf(today) ?? months[0].month]))
   const yearRef = useRef<HTMLDivElement>(null)
-  const [goTo, setGoTo] = useState(today)
-
-  // Scrolls only the year's own box, so today's reading above it stays in view.
+  // The day to bring into view once its month is open. Not today's: its reading is at the top.
+  const goTo = useRef<string | null>(null)
   useEffect(() => {
-    const box = yearRef.current
-    const row = box?.querySelector<HTMLElement>(`[data-date="${goTo}"]`)
-    if (box && row) box.scrollTop += row.getBoundingClientRect().top - box.getBoundingClientRect().top - 40
-  }, [goTo, open])
+    if (goTo.current) yearRef.current?.querySelector(`[data-date="${goTo.current}"]`)?.scrollIntoView?.({ block: 'center' })
+    goTo.current = null
+  }, [open])
   const show = (date: string) => {
+    goTo.current = date
     setOpen(o => new Set([...o, monthOf(date)!]))
-    setGoTo(date)
   }
 
   const late = behind(plan, today)
@@ -235,6 +242,7 @@ function Following({ plan, control, onOpen }: { plan: ReadingPlan; control: Plan
           </button>
         </p>
       )}
+      {children}
       <div className="plan-year" ref={yearRef}>
         {months.map(m => {
           const isOpen = open.has(m.month)

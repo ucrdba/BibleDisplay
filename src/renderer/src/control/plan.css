@@ -1,20 +1,21 @@
 .plan-choices label {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  margin-bottom: 8px;
+  display: grid;
+  grid-template-columns: 62px 1fr;
+  align-items: center;
+  margin-bottom: 5px;
   font-size: 13px;
 }
 .plan-choices select,
 .plan-choices input {
   width: 100%;
+  min-width: 0;
   box-sizing: border-box;
-  padding: 3px 4px;
+  padding: 2px 4px;
   font: inherit;
 }
 .plan-today {
-  margin: 8px 0;
-  padding: 8px 10px;
+  margin: 4px 0 6px;
+  padding: 6px 10px;
   border: 1px solid var(--border);
   border-radius: 6px;
 }
@@ -37,8 +38,6 @@
   margin-bottom: 6px;
 }
 .plan-year {
-  max-height: 340px;
-  overflow-y: auto;
   border: 1px solid var(--border);
   border-radius: 6px;
 }
