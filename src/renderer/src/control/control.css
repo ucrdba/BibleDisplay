@@ -1283,7 +1283,82 @@ input[type='color'] {
   color: var(--muted);
 }
 
+.word-study {
+  margin-top: 10px;
+}
+
+.word-study__forms {
+  margin: 6px 0;
+}
+
+.word-study__form {
+  border-radius: 3px;
+  padding: 0 3px;
+  color: var(--link);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.word-study__form:hover,
+.word-study__form:focus-visible {
+  background: var(--hover);
+}
+
+.word-study__form.is-on {
+  background: var(--match);
+  color: inherit;
+  font-weight: 600;
+}
+
+.word-study__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.word-study__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.word-study__item {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+
+.word-study__open {
+  flex: 1;
+  min-width: 0;
+  padding: 3px 4px;
+  border-radius: 4px;
+  user-select: text;
+  cursor: pointer;
+}
+
+.word-study__open:hover,
+.word-study__open:focus-visible {
+  background: var(--hover);
+}
+
+.word-study__open b {
+  background: var(--match);
+}
+
+.word-study__ref {
+  margin-right: 3px;
+  color: var(--link);
+  font-weight: 600;
+}
+
 /* Controls inside a section are left out when its text is copied. */
+.word-study__bar,
+.word-study__bar select,
+.word-study__add,
+.word-study__more,
 .crossrefs__add,
 .crossrefs__more,
 .commentary__works,

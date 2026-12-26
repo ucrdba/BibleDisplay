@@ -75,9 +75,16 @@ describe('CrossRefsPanel', () => {
   it('opens with Enter, but not at the end of a drag to select its text', () => {
     render(J316, { refs: [ref(5, 8)] })
     const row = rows()[0].querySelector('.crossrefs__open')!
+    const mouse = (type: string, clientX: number) => act(() => void row.dispatchEvent(new MouseEvent(type, { bubbles: true, clientX })))
     window.getSelection()!.selectAllChildren(row)
-    click(row)
+    mouse('mousedown', 10)
+    mouse('click', 60)
     expect(onOpen).not.toHaveBeenCalled()
+    // Still selected, as after Copy all: a plain click opens it.
+    mouse('mousedown', 10)
+    mouse('click', 10)
+    expect(onOpen).toHaveBeenCalledTimes(1)
+    onOpen.mockClear()
     window.getSelection()!.removeAllRanges()
     act(() => void row.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })))
     expect(onOpen).toHaveBeenCalledTimes(1)

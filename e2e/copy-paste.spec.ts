@@ -109,6 +109,33 @@ test("Strong's: Copy all takes the whole entry, with its linked numbers", async 
   expect(await clip()).not.toContain('Show on display')
 })
 
+test('Word study: lists the verses with the word, by translation, opens one and copies the list', async () => {
+  await page.getByPlaceholder('e.g. jn 3:16, mk 3:1-3, ps 23').fill('1 cor 13:4')
+  await page.keyboard.press('Enter')
+  const verse = page.locator('.reading [data-verse-key="46.13.4"]')
+  // On "Charity", the first word.
+  await verse.click({ position: { x: 40, y: 10 } })
+  const strongs = section(page, "Strong's")
+  await expect(strongs).toContainText('G26')
+  await strongs.getByRole('button', { name: 'Used in 106 verses' }).click()
+  await expect(strongs.locator('.word-study__item')).toHaveCount(106)
+  // The section is short in the column: opening the list brings it into view.
+  await expect(strongs.locator('.word-study__item').first()).toBeInViewport()
+  await page.screenshot({ path: test.info().outputPath('word-study.png') })
+  await strongs.getByRole('button', { name: 'charity 28' }).click()
+  await expect(strongs.locator('.word-study__item b').first()).toHaveText(/charity/i)
+  await emptyClip()
+  await pick(page, strongs.locator('.strongs-entry__field').first(), 'Copy all')
+  await expect.poll(clip).toMatch(/charity 28[\s\S]*1 Corinthians 13:4\s+Charity suffereth long/)
+  expect(await clip()).not.toMatch(/Whole Bible|\+/)
+  await strongs.locator('.word-study__open', { hasText: 'Jude 1:12' }).click()
+  await expect(page.locator('.reading-pane__title')).toHaveText('Jude 1')
+  // The study is still there for the next verse.
+  await expect(strongs.locator('.word-study__open', { hasText: 'Jude 1:12' })).toBeVisible()
+  await page.getByPlaceholder('e.g. jn 3:16, mk 3:1-3, ps 23').fill('jn 3:16')
+  await page.keyboard.press('Enter')
+})
+
 test('Commentary in its own window copies too, keeping bold', async () => {
   const opened = app.waitForEvent('window')
   await page.getByRole('button', { name: 'Pop out Commentary' }).click()

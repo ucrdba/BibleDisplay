@@ -30,6 +30,7 @@ Read, search and study the KJV Bible in one window, and show verses on a second 
 ### Studying
 
 - Strong's: click a word in the text to see its Strong's Hebrew or Greek entry; click H/G numbers in an entry to follow them, and **Back** to return.
+- **Word study**: under a Strong's entry, **Used in N verses** lists every verse with that Hebrew or Greek word and how the KJV translates it. Click a translation to list only its verses, or narrow the list to a testament, the Gospels or a book. A click opens a verse; **+** adds it.
 - **Cross-references**: the verses related to the verse you last clicked or showed, ranked by OpenBible.info's votes. Click one to show it (with Follow on it goes to the display); **+** adds it to the selection (or, if Settings makes a click add it, the click does and **+** is hidden). See `CROSSREFS-LICENSE.txt`.
 - **Commentary**: Jamieson, Fausset and Brown or Matthew Henry's Concise Commentary on the verse you last clicked or showed, both public domain (see `COMMENTARY-SOURCES.txt`). Buttons above the notes open your online resources (Guzik and Chuck Smith to start with) at that verse's chapter in your web browser; add your own in Settings, with codes such as `{book}` and `{chapter}` for links that follow the passage.
 - Drag the edge beside **Find** or **Study** to widen or narrow it (← → when the edge has focus; double-click for the standard width).

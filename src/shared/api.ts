@@ -11,7 +11,7 @@ import type { VideoEntry } from './videos'
 import type { PanelName } from './panels'
 import type { PopoutOpen, PopoutPanel } from './popouts'
 import type { VerseRef } from './pickerSelection'
-import type { SearchPrefs, VerseRow } from './search'
+import type { SearchPrefs, SearchHit, VerseRow } from './search'
 import type { StudyPrefs } from './studyPrefs'
 import type { Styles } from './styles'
 import type {
@@ -34,6 +34,10 @@ export interface ControlApi {
   allVerses(): Promise<VerseRow[]>
   hasStrongs(): Promise<boolean>
   getStrongsEntry(id: string): Promise<StrongsEntry | null>
+  /** In how many verses the KJV text has the word with this Strong's number. */
+  getWordCount(id: string): Promise<number>
+  /** Those verses in Bible order, with the words that translate it marked. */
+  getWordStudy(id: string): Promise<SearchHit[]>
   /** The verse's cross-references, most votes first; null when the Bible database has none. */
   getCrossRefs(verse: VerseRef): Promise<CrossRef[] | null>
   /** The notes of one commentary on a verse; null when this copy has no commentary. */

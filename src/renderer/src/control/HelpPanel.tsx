@@ -438,6 +438,27 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           Back returns. To put the entry on the display too, tick <strong>Show on display</strong>: it is sent with the verses
           and appears in a band under them, with the word tinted.
         </p>
+        <p>
+          <strong>Word study:</strong> under the entry, click <strong>Used in 106 verses</strong> to list every verse that has that
+          Hebrew or Greek word.
+        </p>
+        <ul>
+          <li>
+            <strong>Translated</strong> shows how the KJV translates it and how many times, such as <strong>charity 28</strong>.
+            Click one to list only those verses; click it again for all of them. <strong>other</strong> is small words, such as
+            “the”, that are part of a phrase.
+          </li>
+          <li>The box below it narrows the list to a testament, the Gospels or one book.</li>
+          <li>
+            Click a verse to open it, or <strong>+</strong> to add it to the selection. The choice in Settings for a
+            cross-reference applies here too.
+          </li>
+          <li>
+            Long lists start with 200 verses; <strong>Show more</strong> adds the next 200. <strong>{'\u29c9'}</strong> beside
+            Strong&apos;s gives the list its own window.
+          </li>
+          <li>The class sees only the verses you send, not the list. Counts can differ a little from other Bible programs.</li>
+        </ul>
 
         <h3>Cross-references</h3>
         {watch('crossrefs')}
@@ -696,7 +717,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         </p>
         <ul>
           <li>
-            <strong>A cross-reference</strong> and <strong>a search result</strong>: <strong>Show it instead</strong> (the
+            <strong>A cross-reference</strong> (and a verse in a word study) and <strong>a search result</strong>: <strong>Show it instead</strong> (the
             selection becomes what you clicked) or <strong>Add it to the selection</strong>.
           </li>
           <li>

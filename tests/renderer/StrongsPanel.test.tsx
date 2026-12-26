@@ -17,7 +17,7 @@ const view = (id: string, context: string | null = null): StrongsView => ({ kind
 const noop = () => {}
 const render = (state: StrongsState, onDisplay = false) =>
   renderToStaticMarkup(
-    <StrongsPanel state={state} onLink={noop} onBack={noop} onDisplay={onDisplay} onToggleDisplay={noop} />,
+    <StrongsPanel state={state} onLink={noop} onBack={noop} onDisplay={onDisplay} onToggleDisplay={noop} showAdd onOpen={noop} onAdd={noop} />,
   )
 
 describe('strongsState', () => {

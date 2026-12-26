@@ -4,6 +4,7 @@ import { DEFAULT_AUDIO_PREFS, type AudioState, type ChapterAudio } from '../../s
 import { BOOKS } from '../../src/shared/books'
 import type { CommentaryNote } from '../../src/shared/commentary'
 import type { CrossRef } from '../../src/shared/crossRefs'
+import type { SearchHit } from '../../src/shared/search'
 import type { KeptLesson, LessonFileResult, SaveLessonResult } from '../../src/shared/lesson'
 import type { MapEntry } from '../../src/shared/maps'
 import type { VideoEntry } from '../../src/shared/videos'
@@ -57,6 +58,8 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     getStrongsEntry: vi.fn(async (id: string) => ({ id, lemma: 'x', xlit: 'theos', pron: '', derivation: '', definition: `about ${id}`, kjvDef: '' })),
     getCrossRefs: vi.fn(async (): Promise<CrossRef[] | null> => []),
     getCommentary: vi.fn(async (): Promise<CommentaryNote[] | null> => []),
+    getWordCount: vi.fn(async () => 0),
+    getWordStudy: vi.fn(async (): Promise<SearchHit[]> => []),
     getStrongsOnDisplay: vi.fn(async () => false),
     setStrongsOnDisplay: vi.fn(async () => {}),
     getSearchPrefs: vi.fn(async () => DEFAULT_SEARCH_PREFS),

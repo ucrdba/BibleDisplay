@@ -121,9 +121,10 @@ export function registerIpc(ctx: MainContext): void {
   ipcMain.handle(IPC.verseCounts, () => ctx.bible.verseCounts())
   ipcMain.handle(IPC.allVerses, () => ctx.bible.allVerses())
   ipcMain.handle(IPC.hasStrongs, () => ctx.bible.hasStrongs)
-  ipcMain.handle(IPC.getStrongsEntry, (_e, id: unknown) =>
-    typeof id === 'string' && /^[HG]\d+$/.test(id) ? ctx.bible.strongsEntry(id) : null,
-  )
+  const isStrongsId = (id: unknown): id is string => typeof id === 'string' && /^[HG]\d+$/.test(id)
+  ipcMain.handle(IPC.getStrongsEntry, (_e, id: unknown) => (isStrongsId(id) ? ctx.bible.strongsEntry(id) : null))
+  ipcMain.handle(IPC.getWordCount, (_e, id: unknown) => (isStrongsId(id) ? ctx.bible.wordCount(id) : 0))
+  ipcMain.handle(IPC.getWordStudy, (_e, id: unknown) => (isStrongsId(id) ? ctx.bible.wordStudy(id) : []))
   ipcMain.handle(IPC.getCrossRefs, (_e, raw: unknown) => {
     const verse = toVerseRef(raw)
     if (verse) return ctx.bible.crossRefs(verse)

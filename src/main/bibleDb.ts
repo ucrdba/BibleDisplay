@@ -3,7 +3,7 @@ import { existsSync } from 'node:fs'
 import type { CommentaryNote, CommentaryWork } from '../shared/commentary'
 import type { CrossRef } from '../shared/crossRefs'
 import type { VerseRef } from '../shared/pickerSelection'
-import type { VerseRow } from '../shared/search'
+import type { SearchHit, VerseRow } from '../shared/search'
 import type { BibleVerse, Span, StrongsEntry, StrongsSpan, VerseCounts, VerseSpan } from '../shared/types'
 
 export class BibleDbError extends Error {
@@ -106,6 +106,33 @@ export class BibleDb {
       .prepare('SELECT id, lemma, xlit, pron, derivation, definition, kjv_def AS kjvDef FROM strongs_entries WHERE id = ?')
       .get(id) as StrongsEntry | undefined
     return row ?? null
+  }
+
+  /** In how many verses the word with this Strong's number is used. */
+  wordCount(id: string): number {
+    if (!this.hasStrongs) return 0
+    return (this.db.prepare('SELECT count(DISTINCT book_id * 1000000 + chapter * 1000 + verse) AS n FROM word_strongs WHERE strongs = ?').get(id) as { n: number }).n
+  }
+
+  /** Those verses in Bible order, with the words that translate it marked. */
+  wordStudy(id: string): SearchHit[] {
+    if (!this.hasStrongs) return []
+    const rows = this.db
+      .prepare(
+        `SELECT w.book_id AS b, w.chapter AS c, w.verse AS v, w.start_pos AS start, w.end_pos AS end, t.text
+         FROM word_strongs w JOIN verses t ON t.book_id = w.book_id AND t.chapter = w.chapter AND t.verse = w.verse
+         WHERE w.strongs = ?
+         ORDER BY w.book_id, w.chapter, w.verse, w.start_pos`,
+      )
+      .all(id) as { b: number; c: number; v: number; start: number; end: number; text: string }[]
+    const hits: SearchHit[] = []
+    for (const r of rows) {
+      const last = hits.at(-1)
+      const mark = { start: r.start, end: r.end }
+      if (last && last.bookId === r.b && last.chapter === r.c && last.verse === r.v) last.marks.push(mark)
+      else hits.push({ bookId: r.b, chapter: r.c, verse: r.v, text: r.text, marks: [mark] })
+    }
+    return hits
   }
 
   /** A verse's cross-references, most votes first; null when this database has none. */

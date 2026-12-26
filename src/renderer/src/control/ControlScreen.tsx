@@ -978,6 +978,9 @@ export function ControlScreen() {
         onBack={() => setStrongs(goBack)}
         onDisplay={strongsOnDisplay}
         onToggleDisplay={toggleStrongsOnDisplay}
+        showAdd={prefs.clicks.crossRef === 'show'}
+        onOpen={clickCrossRef}
+        onAdd={addCrossRef}
       />
     ),
     crossrefs: (

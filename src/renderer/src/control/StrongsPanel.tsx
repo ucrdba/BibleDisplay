@@ -1,5 +1,7 @@
+import type { VerseSpan } from '../../../shared/types'
 import type { StrongsState } from './strongsState'
 import { StrongsEntryView } from './StrongsEntryView'
+import { WordStudy } from './WordStudy'
 
 interface Props {
   state: StrongsState
@@ -7,6 +9,10 @@ interface Props {
   onBack(): void
   onDisplay: boolean
   onToggleDisplay(on: boolean): void
+  /** The word study's verses: false when a click already adds one, so + is not needed. */
+  showAdd: boolean
+  onOpen(target: VerseSpan): void
+  onAdd(target: VerseSpan): void
 }
 
 const DOT = '\u00b7'
@@ -27,7 +33,7 @@ function body(state: StrongsState, onLink: (id: string) => void) {
   }
 }
 
-export function StrongsPanel({ state, onLink, onBack, onDisplay, onToggleDisplay }: Props) {
+export function StrongsPanel({ state, onLink, onBack, onDisplay, onToggleDisplay, showAdd, onOpen, onAdd }: Props) {
   const v = state.view
   return (
     <div className="strongs-panel" data-copy-all>
@@ -47,7 +53,10 @@ export function StrongsPanel({ state, onLink, onBack, onDisplay, onToggleDisplay
           </button>
         )}
       </div>
-      <div className="strongs-panel__body">{body(state, onLink)}</div>
+      <div className="strongs-panel__body">
+        {body(state, onLink)}
+        {v.kind === 'entry' && <WordStudy id={v.entry.id} showAdd={showAdd} onOpen={onOpen} onAdd={onAdd} />}
+      </div>
     </div>
   )
 }

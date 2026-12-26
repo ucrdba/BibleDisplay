@@ -90,6 +90,28 @@ describe("BibleDb Strong's data", () => {
     expect(v17.strongs).toEqual([])
   })
 
+  it('finds every verse with a word, each word marked once per verse', () => {
+    const path = makeFixtureBible()
+    buildStrongs(path, [{ book: 43, verses: new Map([
+      ['3:17', [t('God', 'G2316')]],
+      ['3:16', [t('For'), t('God', 'G2316'), t('so'), t('loved', 'G25')]],
+    ]) }], [])
+    db = BibleDb.open(path)
+    expect(db.wordCount('G2316')).toBe(2)
+    expect(db.wordCount('G9999')).toBe(0)
+    const hits = db.wordStudy('G2316')
+    expect(hits.map(h => [h.bookId, h.chapter, h.verse])).toEqual([[43, 3, 16], [43, 3, 17]])
+    expect(hits[0].text).toBe(JOHN_3_16)
+    expect(hits[0].marks.map(m => JOHN_3_16.slice(m.start, m.end))).toEqual(['God'])
+    expect(db.wordStudy('G9999')).toEqual([])
+  })
+
+  it('finds no words without the tables', () => {
+    db = BibleDb.open(makeFixtureBible())
+    expect(db.wordCount('G25')).toBe(0)
+    expect(db.wordStudy('G25')).toEqual([])
+  })
+
   it('looks up an entry', () => {
     db = BibleDb.open(withStrongs())
     expect(db.strongsEntry('G25')).toEqual({
