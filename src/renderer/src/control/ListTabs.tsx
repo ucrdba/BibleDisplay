@@ -1,9 +1,10 @@
-export type ListTab = 'lesson' | 'recent' | 'plan'
+export type ListTab = 'lesson' | 'recent' | 'plan' | 'memory'
 
 const TABS: { id: ListTab; label: string }[] = [
   { id: 'lesson', label: 'Lesson' },
   { id: 'recent', label: 'Recent' },
   { id: 'plan', label: 'Plan' },
+  { id: 'memory', label: 'Memory' },
 ]
 
 interface Props {

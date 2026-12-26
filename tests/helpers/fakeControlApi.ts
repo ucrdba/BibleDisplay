@@ -6,6 +6,7 @@ import type { CommentaryNote } from '../../src/shared/commentary'
 import type { CrossRef } from '../../src/shared/crossRefs'
 import type { ArticleText, DictionaryRow } from '../../src/shared/dictionary'
 import { readingDates, type MadePlan, type PlanChoices, type PlanPrintRequest, type ReadingPlan } from '../../src/shared/readingPlan'
+import type { CardsRequest, MemoryVerse } from '../../src/shared/memory'
 import type { SearchHit } from '../../src/shared/search'
 import type { KeptLesson, LessonFileResult, SaveLessonResult } from '../../src/shared/lesson'
 import type { HandoutRequest, LessonExportResult } from '../../src/shared/lessonExport'
@@ -123,6 +124,9 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     getPlan: vi.fn(async (): Promise<ReadingPlan | null> => null),
     setPlan: vi.fn(async (_: ReadingPlan) => {}),
     exportPlan: vi.fn(async (_: PlanPrintRequest): Promise<LessonExportResult> => ({ kind: 'canceled' })),
+    getMemory: vi.fn(async (): Promise<MemoryVerse[]> => []),
+    setMemory: vi.fn(async (_: MemoryVerse[]) => {}),
+    exportCards: vi.fn(async (_: CardsRequest): Promise<LessonExportResult> => ({ kind: 'canceled' })),
     getLesson: vi.fn(async (): Promise<KeptLesson | null> => null),
     setLesson: vi.fn(async () => {}),
     openLessonFile: vi.fn(async (): Promise<LessonFileResult> => ({ kind: 'canceled' })),

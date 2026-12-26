@@ -1,0 +1,84 @@
+.memory .button-row {
+  margin: 4px 0;
+}
+.memory h4 {
+  margin: 8px 0 2px;
+  font-size: 13px;
+}
+.memory-verse {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 1px 0;
+}
+.memory-verse .link-btn {
+  flex: 1;
+  min-width: 0;
+}
+.memory-verse .muted {
+  margin: 0;
+  font-size: 12px;
+}
+.memory .btn--small,
+.cards-print .btn--small {
+  padding: 1px 8px;
+  font-size: 12px;
+}
+.memory .icon-btn {
+  border: none;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  cursor: pointer;
+}
+.memory .icon-btn:hover {
+  color: var(--error);
+}
+.practice:focus {
+  outline: none;
+}
+.practice__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 14px;
+}
+.practice__class {
+  color: var(--link);
+}
+.practice__text {
+  max-height: 52vh;
+  margin: 10px 0;
+  overflow-y: auto;
+  font: 22px/1.6 Georgia, serif;
+}
+.practice__text p {
+  margin: 0 0 6px;
+}
+.practice__text sup {
+  color: var(--number);
+  font-size: 0.6em;
+}
+/* The word keeps its place, so nothing moves when it goes. */
+.practice__text .is-hidden {
+  color: transparent;
+  text-decoration: underline 2px var(--text);
+  text-decoration-skip-ink: none;
+  text-underline-offset: 3px;
+  user-select: none;
+}
+.practice__text .is-marked {
+  border-radius: 3px;
+  background: var(--match);
+}
+.practice__foot {
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+}
+.practice__close {
+  margin-left: auto;
+}
+.cards-print__verses {
+  max-height: 34vh;
+  overflow-y: auto;
+}

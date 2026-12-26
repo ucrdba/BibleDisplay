@@ -3,6 +3,7 @@ import { act } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { LIBRIVOX_CHAPTERS, type AudioState, type ChapterAudio } from '../../src/shared/audio'
 import type { ChapterRef } from '../../src/shared/chapters'
+import type { MemoryVerse } from '../../src/shared/memory'
 import { DEFAULT_STUDY_PREFS } from '../../src/shared/studyPrefs'
 import type { DisplayState } from '../../src/shared/types'
 import { fakeAudios } from '../helpers/fakeAudio'
@@ -32,10 +33,11 @@ const play = () => click(find('.audio-bar button[aria-label="Play"]'))
 const pause = () => click(find('.audio-bar button[aria-label="Pause"]'))
 
 /** Genesis 1 open and presenting, Follow audio ticked, with a verse every ten seconds. */
-async function open(o: { followAudio?: boolean; starts?: number[] | null; autoContinue?: boolean } = {}) {
+async function open(o: { followAudio?: boolean; memory?: MemoryVerse[]; starts?: number[] | null; autoContinue?: boolean } = {}) {
   const starts = o.starts === undefined ? Array.from({ length: 31 }, (_, i) => 0.5 + i * 10) : o.starts
   const state = { ...READY, prefs: { ...READY.prefs, autoContinue: o.autoContinue ?? false } }
   const api = await openStudyWindow({
+    getMemory: async () => o.memory ?? [],
     getStudyPrefs: async () => ({ ...DEFAULT_STUDY_PREFS, followAudio: o.followAudio ?? true }),
     getAudioState: async () => state,
     getChapterAudio: vi.fn(
@@ -60,6 +62,24 @@ describe('Follow audio', () => {
     await play()
     await at(12)
     expect(api.present).not.toHaveBeenCalled()
+  })
+
+  it('is quiet while the class practices by heart, and the chapter comes back after', async () => {
+    const { last, labels } = await open({ memory: [{ bookId: 1, startChapter: 1, startVerse: 2, endChapter: 1, endVerse: 2, stage: 0, due: '2026-01-01' }] })
+    await click(button('Present ▶'))
+    await play()
+    await settle()
+    await at(12)
+    if (!button('Memory')) await click(find('section[aria-label="Lists"] .section__head button'))
+    await click(button('Memory'))
+    await click(find('[aria-label="Practice Genesis 1:2"]'))
+    await click(button('Practice with the class'))
+    expect(find('.audio-bar button[aria-label="Play"]')).not.toBeNull()
+    expect(labels()).toEqual(['Genesis 1:2'])
+    expect(last().reading).toBeUndefined()
+    await click(button('Finish'))
+    expect(labels()).toEqual(['Genesis 1'])
+    expect(last().reading).toBe('1.1.2')
   })
 
   it('shows the chapter being read with its verse marked; the mark stays on pause and goes at the end', async () => {

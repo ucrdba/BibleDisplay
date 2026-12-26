@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
 import type { LessonExportResult } from '../../../shared/lessonExport'
 import { PLAN_TITLE_MAX, type PlanPrintRequest } from '../../../shared/readingPlan'
+import { useFileSave } from './useFileSave'
 
 export type PlanPrintPrefs = Omit<PlanPrintRequest, 'plan' | 'title'>
 
@@ -15,36 +15,7 @@ interface Props {
 
 /** Print plan: saves it as Word or PDF, to print from there. */
 export function PlanPrintDialog({ title, onTitle, prefs, onPrefs, onSave, onClose }: Props) {
-  const [busy, setBusy] = useState(false)
-  const [status, setStatus] = useState<string | null>(null)
-
-  // Runs before the study window's own key handler, so Esc can never clear the display from here.
-  const latest = useRef({ busy, onClose })
-  latest.current = { busy, onClose }
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.preventDefault()
-      e.stopPropagation()
-      if (!latest.current.busy) latest.current.onClose()
-    }
-    window.addEventListener('keydown', onKey, true)
-    return () => window.removeEventListener('keydown', onKey, true)
-  }, [])
-
-  const save = async () => {
-    setBusy(true)
-    setStatus(null)
-    try {
-      const r = await onSave()
-      if (r.kind === 'saved') setStatus(r.openError ? `Saved: ${r.fileName}. Windows could not open it: ${r.openError}` : `Saved: ${r.fileName}`)
-      else if (r.kind === 'error') setStatus(`Could not save: ${r.message}`)
-    } catch (e) {
-      setStatus(`Could not save: ${(e as Error).message}`)
-    } finally {
-      setBusy(false)
-    }
-  }
+  const { busy, status, save } = useFileSave(onSave, onClose)
   const radio = <K extends 'numbers' | 'format'>(key: K, value: PlanPrintPrefs[K], label: string) => (
     <label className="export-choice">
       <input type="radio" name={`plan-${key}`} checked={prefs[key] === value} onChange={() => onPrefs({ ...prefs, [key]: value })} />

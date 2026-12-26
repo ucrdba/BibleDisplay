@@ -824,6 +824,7 @@ input[type='color'] {
 
 .list-tabs {
   display: flex;
+  flex-wrap: wrap;
   gap: 2px;
   margin-bottom: 8px;
   border-bottom: 1px solid var(--border);
@@ -834,7 +835,7 @@ input[type='color'] {
   border-bottom: none;
   background: none;
   border-radius: 4px 4px 0 0;
-  padding: 4px 10px;
+  padding: 4px 9px;
   cursor: pointer;
   font: inherit;
   font-size: 11px;

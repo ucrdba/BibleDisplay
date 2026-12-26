@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { localDate, moveUnread, tick, type ReadingPlan } from '../../../shared/readingPlan'
+import { moveUnread, tick, type ReadingPlan } from '../../../shared/readingPlan'
+import { useToday } from './useToday'
 
 export interface PlanControl {
   /** undefined while it is being fetched. */
@@ -12,16 +13,6 @@ export interface PlanControl {
   moveUnread(): void
   /** Takes the move back; null once something else has changed. */
   undoMove: (() => void) | null
-}
-
-/** Today's date, also after midnight without a restart. */
-function useToday(): string {
-  const [today, setToday] = useState(() => localDate(new Date()))
-  useEffect(() => {
-    const timer = setInterval(() => setToday(localDate(new Date())), 30_000)
-    return () => clearInterval(timer)
-  }, [])
-  return today
 }
 
 /** The reading plan being followed. Every change is kept at once. */

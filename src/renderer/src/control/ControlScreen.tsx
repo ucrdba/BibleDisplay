@@ -49,6 +49,11 @@ import { HandoutWindow } from './HandoutWindow'
 import { PlanPanel } from './PlanPanel'
 import { PlanPrintDialog, type PlanPrintPrefs } from './PlanPrintDialog'
 import { usePlan } from './usePlan'
+import type { MemoryVerse } from '../../../shared/memory'
+import { CardsPrintDialog, type CardsFilePrefs } from './CardsPrintDialog'
+import { MemoryPanel } from './MemoryPanel'
+import { PracticeWindow } from './PracticeWindow'
+import { useMemory } from './useMemory'
 import { LessonExportDialog } from './LessonExportDialog'
 import { LessonList } from './LessonList'
 import { LinkButtons } from './LinkButtons'
@@ -183,6 +188,11 @@ export function ControlScreen() {
   const plan = usePlan()
   const [printPlan, setPrintPlan] = useState<ReadingPlan | null>(null)
   const [planPrint, setPlanPrint] = useState<PlanPrintPrefs>({ numbers: false, format: 'pdf', open: true })
+  const memory = useMemory()
+  /** The verses being practiced, while that window is open. */
+  const [practicing, setPracticing] = useState<MemoryVerse[] | null>(null)
+  const [cardsOpen, setCardsOpen] = useState(false)
+  const [cardFiles, setCardFiles] = useState<CardsFilePrefs>({ format: 'pdf', open: true })
   const [handoutFiles, setHandoutFiles] = useState({ format: DEFAULT_LESSON_EXPORT_PREFS.format, open: DEFAULT_LESSON_EXPORT_PREFS.open })
   const [styleOpen, setStyleOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -453,14 +463,15 @@ export function ControlScreen() {
     openAt(t)
   }
 
-  /** Opens a plan's passage for the user alone: nothing goes to the display or into Recent. */
-  const openReading = (p: PlanPassage) => {
+  /** Opens a verse for the user alone: nothing goes to the display or into Recent. */
+  const openForUser = ({ verse, ...chapter }: VerseRef) => {
     byHand()
     toText()
     updatePrefs({ view: 'chapter' })
-    const chapter = { bookId: p.bookId, chapter: p.from }
-    reading.open(chapter, { ...chapter, verse: p.verses?.[0] ?? 1 })
+    reading.open(chapter, { ...chapter, verse })
   }
+  const openReading = (p: PlanPassage) => openForUser({ bookId: p.bookId, chapter: p.from, verse: p.verses?.[0] ?? 1 })
+  const addToMemory = (spans: VerseSpan[]) => index && notify(memory.add(spans, index))
   const goToPassage = (p: RefGroup) => {
     if (prefs.view === 'chapter') openAt(p)
     else reading.scrollTo({ bookId: p.bookId, chapter: p.startChapter, verse: p.startVerse })
@@ -885,7 +896,7 @@ export function ControlScreen() {
 
   const chooseMonitor = (id: number | null) => void api().setDisplayMonitor(id)
   const otherTheme = prefs.theme === 'dark' ? 'light' : 'dark'
-  const dialogOpen = exportOpen || (lessonExportOpen && !!lesson.kept) || (handoutOpen && !!lesson.kept) || !!printPlan || styleOpen || audioOpen || settingsOpen
+  const dialogOpen = exportOpen || (lessonExportOpen && !!lesson.kept) || (handoutOpen && !!lesson.kept) || !!printPlan || !!practicing || cardsOpen || styleOpen || audioOpen || settingsOpen
   // Esc first drops dragged words (and their toolbar); only the next Esc clears.
   const dropWords = () => {
     window.getSelection()?.removeAllRanges()
@@ -1047,6 +1058,14 @@ export function ControlScreen() {
           />
         ) : listTab === 'plan' ? (
           <PlanPanel control={plan} onOpen={openReading} onPrint={setPrintPlan} />
+        ) : listTab === 'memory' ? (
+          <MemoryPanel
+            control={memory}
+            onAdd={selection.passages.length > 0 ? () => addToMemory(selection.passages) : null}
+            onOpen={s => openForUser({ bookId: s.bookId, chapter: s.startChapter, verse: s.startVerse })}
+            onPractice={setPracticing}
+            onPrint={() => setCardsOpen(true)}
+          />
         ) : (
           <RecentList
             items={recent}
@@ -1066,6 +1085,7 @@ export function ControlScreen() {
           strongs={presenting.shown.strongs}
           map={presenting.shown.map}
           reading={presenting.reading}
+          hidden={presenting.shown.hidden}
           styles={styles}
           blank={presenting.blank}
           info={info}
@@ -1295,6 +1315,7 @@ export function ControlScreen() {
             notes={noteMarks}
             onNote={showNotes}
             onAddNote={addNote}
+            onAddMemory={v => addToMemory([passageFor(selection.passages, v)])}
             dictionaryWord={p => dictionary.find(keysOf(p))}
             onDictionary={p => {
               dictionary.lookUp(keysOf(p))
@@ -1450,6 +1471,24 @@ export function ControlScreen() {
             onPrefs={setPlanPrint}
             onSave={() => api().exportPlan({ plan: printPlan, title: prefs.planTitle, ...planPrint })}
             onClose={() => setPrintPlan(null)}
+          />
+        )}
+        {practicing && (
+          <PracticeWindow
+            verses={practicing}
+            presenting={presenting}
+            onAnswer={memory.answer}
+            onClass={() => player.status === 'playing' && togglePlay()}
+            onClose={() => setPracticing(null)}
+          />
+        )}
+        {cardsOpen && memory.list && (
+          <CardsPrintDialog
+            list={memory.list}
+            prefs={cardFiles}
+            onPrefs={setCardFiles}
+            onSave={verses => api().exportCards({ verses, ...cardFiles })}
+            onClose={() => setCardsOpen(false)}
           />
         )}
         {settingsOpen && (

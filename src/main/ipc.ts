@@ -39,6 +39,8 @@ import { openLink } from './openLink'
 import { LessonPaths, readLessonFile, safeFileName, writeLessonFile } from './lessonFiles'
 import { chapterWords, makePlan, normalizeChoices, normalizePlanPrint, type ChapterWords } from '../shared/readingPlan'
 import { exportPlan } from './planExport/exportPlan'
+import { normalizeCards } from '../shared/memory'
+import { exportCards } from './memoryExport/exportCards'
 import type { UserDb } from './userDb'
 
 export interface MainContext {
@@ -139,6 +141,12 @@ export function registerIpc(ctx: MainContext): void {
   ipcMain.handle(IPC.exportPlan, async (_e, raw: unknown): Promise<LessonExportResult> => {
     const request = normalizePlanPrint(raw)
     return request ? exportPlan(request, documentDeps('Save reading plan')) : { kind: 'error', message: 'There is no plan to print.' }
+  })
+  ipcMain.handle(IPC.getMemory, () => ctx.user.getMemory())
+  ipcMain.handle(IPC.setMemory, (_e, raw: unknown) => ctx.user.setMemory(raw))
+  ipcMain.handle(IPC.exportCards, async (_e, raw: unknown): Promise<LessonExportResult> => {
+    const request = normalizeCards(raw)
+    return request ? exportCards(request, ctx.bible, documentDeps('Save memory verse cards')) : { kind: 'error', message: 'There are no verses to print.' }
   })
 
   ipcMain.handle(IPC.verseCounts, () => ctx.bible.verseCounts())

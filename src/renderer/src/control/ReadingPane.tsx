@@ -22,7 +22,7 @@ interface Anchor {
 const TOOLBAR_WIDTH = 480
 const TOOLBAR_HEIGHT = 40
 const MENU_WIDTH = 190
-const MENU_HEIGHT = 340
+const MENU_HEIGHT = 370
 /** The verse-audio items, at most five and a separator. */
 const AUDIO_MENU_HEIGHT = 170
 
@@ -50,6 +50,8 @@ interface Props {
   onNote?(verse: VerseRef): void
   /** "Add note…" on a right-clicked verse. */
   onAddNote?(verse: VerseRef): void
+  /** "Add to memory verses" on a right-clicked verse. */
+  onAddMemory?(verse: VerseRef): void
   /** The heading of the dictionary's article on a word, or null. */
   dictionaryWord?(p: VersePoint): string | null
   /** Look the word up in the dictionary. */
@@ -385,6 +387,7 @@ export function ReadingPane(props: Props) {
           onAddToLesson={props.onAddToLesson}
           onClear={props.onClear}
           onAddNote={menu.verse && props.onAddNote ? () => props.onAddNote!(menu.verse!) : null}
+          onAddMemory={menu.verse && props.onAddMemory ? () => props.onAddMemory!(menu.verse!) : null}
           lookUp={heading && menu.point ? { heading, onLookUp: () => props.onDictionary?.(menu.point!) } : null}
           verseAudio={menu.verse ? (props.verseAudioMenu?.(menu.verse) ?? null) : null}
         />

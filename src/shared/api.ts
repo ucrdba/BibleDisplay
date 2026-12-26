@@ -8,6 +8,7 @@ import type { KeptLesson, LessonFileResult, SaveLessonResult } from './lesson'
 import type { MadePlan, PlanChoices, PlanPrintRequest, ReadingPlan } from './readingPlan'
 import type { HandoutRequest, LessonExportRequest, LessonExportResult } from './lessonExport'
 import type { MapEntry } from './maps'
+import type { CardsRequest, MemoryVerse } from './memory'
 import type { BringInResult, VerseNote } from './notes'
 import type { OpenLinkResult, ResourceLink } from './resourceLinks'
 import type { VideoEntry } from './videos'
@@ -126,6 +127,11 @@ export interface ControlApi {
   setPlan(plan: ReadingPlan): Promise<void>
   /** Saves a plan as a file to print. */
   exportPlan(request: PlanPrintRequest): Promise<LessonExportResult>
+  /** The verses being learned by heart. */
+  getMemory(): Promise<MemoryVerse[]>
+  setMemory(list: MemoryVerse[]): Promise<void>
+  /** Saves memory verses as cards to print and cut out. */
+  exportCards(request: CardsRequest): Promise<LessonExportResult>
   listFonts(): Promise<string[]>
   getDisplayInfo(): Promise<DisplayInfo>
   setDisplayMonitor(id: number | null): Promise<void>
