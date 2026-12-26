@@ -14,7 +14,8 @@ import { POPOUT_PANELS, POPOUT_TITLES, type PopoutPanel } from '../../../shared/
 import { NOTHING_SHOWN, type Shown } from '../../../shared/presenting'
 import { parseReferences } from '../../../shared/parser'
 import { checkVerseFix, NUDGE, playFromTime, REACTION, roundTime, verseAt } from '../../../shared/verseStarts'
-import { toReferenceText, type ClickMods, type VerseRef } from '../../../shared/pickerSelection'
+import { covers, noteCounts, passageFor } from '../../../shared/notes'
+import { toReferenceText, type ClickMods, type Passage, type VerseRef } from '../../../shared/pickerSelection'
 import { playlist } from '../../../shared/playlist'
 import { buildPrintHtml } from '../../../shared/printHtml'
 import { SAMPLE_CHAPTER } from '../../../shared/resourceLinks'
@@ -31,6 +32,8 @@ import { AudioSettings } from './AudioSettings'
 import { BrowsePanel } from './BrowsePanel'
 import { ColumnHandle } from './ColumnHandle'
 import { CommentaryPanel } from './CommentaryPanel'
+import { NotesPanel, type NotesView } from './NotesPanel'
+import { useNotes } from './useNotes'
 import { CrossRefsPanel } from './CrossRefsPanel'
 import './control.css'
 import { ExportPanel } from './ExportPanel'
@@ -181,6 +184,13 @@ export function ControlScreen() {
   const [crossRefVerse, setCrossRefVerse] = useState<VerseRef | null>(null)
   const crossRefs = useCrossRefs(crossRefVerse)
   const commentary = useCommentary(prefs.commentary, crossRefVerse)
+  const notes = useNotes()
+  const [notesView, setNotesView] = useState<NotesView>('verse')
+  const noteMarks = useMemo(() => noteCounts(notes.list), [notes.list])
+  // Moving to a verse outside the note being written finishes it.
+  useEffect(() => {
+    if (notes.draft && crossRefVerse && !covers(notes.draft.span, crossRefVerse)) notes.finish()
+  }, [crossRefVerse])
   const shownStrongs = useMemo(
     () => displayStrongs(strongs, strongsOnDisplay, strongsMark),
     [strongs, strongsOnDisplay, strongsMark],
@@ -426,6 +436,36 @@ export function ControlScreen() {
   const goToPassage = (p: RefGroup) => {
     if (prefs.view === 'chapter') openAt(p)
     else reading.scrollTo({ bookId: p.bookId, chapter: p.startChapter, verse: p.startVerse })
+  }
+
+  /** Follows a verse in the Notes section, opening the section wherever it is. */
+  const showNotes = (verse: VerseRef) => {
+    setCrossRefVerse(verse)
+    setNotesView('verse')
+    if (popouts.out.notes) popouts.show('notes')
+    else {
+      fold('study', false)
+      fold('notes', false)
+    }
+  }
+  const addNote = (verse: VerseRef) => {
+    showNotes(verse)
+    notes.start(passageFor(selection.passages, verse))
+  }
+  // References in a note open as cross-references do; the notes stay on their verse.
+  const openFromNote = (refs: Passage[]) => {
+    if (prefs.clicks.crossRef === 'show') {
+      const text = toReferenceText(refs)
+      resetListSel()
+      setInput(text)
+      void show(text, false, false)
+      return
+    }
+    setWords([])
+    let text = ''
+    for (const r of refs) text = selection.add(r)
+    picked(text)
+    openAt(refs[0])
   }
 
   // Verses were picked by clicking: show them as a reference in the verse box.
@@ -1021,6 +1061,17 @@ export function ControlScreen() {
         onAdd={addCrossRef}
       />
     ),
+    notes: (
+      <NotesPanel
+        verse={crossRefVerse}
+        view={notesView}
+        onView={setNotesView}
+        notes={notes}
+        index={index}
+        onAdd={() => crossRefVerse && addNote(crossRefVerse)}
+        onOpen={openFromNote}
+      />
+    ),
     commentary: (
       <CommentaryPanel
         verse={crossRefVerse}
@@ -1194,6 +1245,9 @@ export function ControlScreen() {
               setCrossRefVerse(verse)
               picked(selection.pick(verse, mods))
             }}
+            notes={noteMarks}
+            onNote={showNotes}
+            onAddNote={addNote}
             words={words}
             onWords={setWords}
             onHighlight={c => void highlight(c)}
@@ -1289,6 +1343,9 @@ export function ControlScreen() {
               popout={popout('crossrefs')}
             >
               {sectionBody.crossrefs}
+            </Section>
+            <Section title="Notes" folded={folded.notes} onFold={f => fold('notes', f)} popout={popout('notes')}>
+              {sectionBody.notes}
             </Section>
             <Section
               title="Commentary"

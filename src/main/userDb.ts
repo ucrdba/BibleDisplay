@@ -90,6 +90,7 @@ const PANEL_KEYS: Record<PanelName, string> = {
   lists: 'listsSectionCollapsed',
   strongs: 'strongsSectionCollapsed',
   crossrefs: 'crossrefsSectionCollapsed',
+  notes: 'notesSectionCollapsed',
   commentary: 'commentarySectionCollapsed',
   display: 'displaySectionCollapsed',
   maps: 'mapsSectionCollapsed',

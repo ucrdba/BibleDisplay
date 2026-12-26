@@ -9,6 +9,7 @@ export const POPOUT_PANELS = [
   'maps',
   'strongs',
   'crossrefs',
+  'notes',
   'commentary',
 ] as const satisfies readonly PanelName[]
 export type PopoutPanel = (typeof POPOUT_PANELS)[number]
@@ -24,6 +25,7 @@ export const POPOUT_TITLES: Record<PopoutPanel, string> = {
   maps: 'Maps',
   strongs: "Strong's",
   crossrefs: 'Cross-references',
+  notes: 'Notes',
   commentary: 'Commentary',
 }
 
@@ -36,6 +38,7 @@ export const POPOUT_SIZES: Record<PopoutPanel, { width: number; height: number }
   maps: { width: 560, height: 620 },
   strongs: { width: 420, height: 600 },
   crossrefs: { width: 420, height: 600 },
+  notes: { width: 440, height: 600 },
   commentary: { width: 460, height: 640 },
 }
 

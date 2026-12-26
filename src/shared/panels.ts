@@ -1,8 +1,8 @@
 /** Everything that folds: "find" and "study" are columns, the rest are sections. */
-export const PANEL_NAMES = ['find', 'study', 'browse', 'search', 'lists', 'strongs', 'crossrefs', 'commentary', 'display', 'maps'] as const
+export const PANEL_NAMES = ['find', 'study', 'browse', 'search', 'lists', 'strongs', 'crossrefs', 'notes', 'commentary', 'display', 'maps'] as const
 export type PanelName = (typeof PANEL_NAMES)[number]
 
 export const isPanelName = (x: unknown): x is PanelName => (PANEL_NAMES as readonly unknown[]).includes(x)
 
-/** Folded the first time the app runs. */
-export const FOLDED_AT_FIRST: readonly PanelName[] = ['lists']
+/** Folded the first time the app runs (Notes: the Study column is full already, and adding or clicking a note opens it). */
+export const FOLDED_AT_FIRST: readonly PanelName[] = ['lists', 'notes']
