@@ -5,6 +5,7 @@ import { BOOKS } from '../../src/shared/books'
 import type { CommentaryNote } from '../../src/shared/commentary'
 import type { CrossRef } from '../../src/shared/crossRefs'
 import type { ArticleText, DictionaryRow } from '../../src/shared/dictionary'
+import { readingDates, type MadePlan, type PlanChoices, type PlanPrintRequest, type ReadingPlan } from '../../src/shared/readingPlan'
 import type { SearchHit } from '../../src/shared/search'
 import type { KeptLesson, LessonFileResult, SaveLessonResult } from '../../src/shared/lesson'
 import type { HandoutRequest, LessonExportResult } from '../../src/shared/lessonExport'
@@ -118,6 +119,10 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     printHtml: vi.fn(async () => ({ kind: 'canceled' as const })),
     exportBible: vi.fn(async () => ({ kind: 'canceled' as const })),
     cancelExport: vi.fn(async () => {}),
+    makePlan: vi.fn(async (choices: PlanChoices): Promise<MadePlan> => fakePlan(choices)),
+    getPlan: vi.fn(async (): Promise<ReadingPlan | null> => null),
+    setPlan: vi.fn(async (_: ReadingPlan) => {}),
+    exportPlan: vi.fn(async (_: PlanPrintRequest): Promise<LessonExportResult> => ({ kind: 'canceled' })),
     getLesson: vi.fn(async (): Promise<KeptLesson | null> => null),
     setLesson: vi.fn(async () => {}),
     openLessonFile: vi.fn(async (): Promise<LessonFileResult> => ({ kind: 'canceled' })),
@@ -154,3 +159,12 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
   ;(window as unknown as { bible: { control: ControlApi } }).bible = { control: api }
   return api
 }
+
+/** Sixty readings, one Psalm a day. */
+export const fakePlan = (choices: PlanChoices): MadePlan => ({
+  plan: {
+    ...choices,
+    days: readingDates(choices.start, choices.freeDay, 60).map((date, i) => ({ date, passages: [{ bookId: 19, from: i + 1, to: i + 1 }], read: false })),
+  },
+  minutes: 11,
+})

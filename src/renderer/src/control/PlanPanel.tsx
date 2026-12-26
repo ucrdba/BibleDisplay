@@ -1,0 +1,270 @@
+import { useEffect, useRef, useState } from 'react'
+import {
+  behind, byMonth, dateText, passageText, passagesText, readCount, suggestedStart, weekday, WEEKDAYS, isPlanDate,
+  type MadePlan, type PlanChoices, type PlanDay, type PlanPassage, type ReadingPlan,
+} from '../../../shared/readingPlan'
+import type { PlanControl } from './usePlan'
+import './plan.css'
+
+interface Props {
+  control: PlanControl
+  onOpen(passage: PlanPassage): void
+  onPrint(plan: ReadingPlan): void
+}
+
+/** The Plan tab: choosing a yearly plan, or following it. */
+export function PlanPanel({ control, onOpen, onPrint }: Props) {
+  const [asking, setAsking] = useState(false)
+  const [choosing, setChoosing] = useState(false)
+  const { plan } = control
+  if (plan === undefined) return <p className="muted">Loading…</p>
+  return (
+    <section className="list plan">
+      <h3 className="panel__title">Yearly reading plan</h3>
+      {control.failed && (
+        <p className="error-text" role="alert">
+          Couldn&apos;t save your plan.
+        </p>
+      )}
+      {!plan || choosing ? (
+        <PlanChooser
+          today={control.today}
+          onStart={p => {
+            control.start(p)
+            setChoosing(false)
+          }}
+          onPrint={onPrint}
+          onCancel={plan ? () => setChoosing(false) : null}
+        />
+      ) : (
+        <>
+          {asking ? (
+            <div className="button-row confirm-row">
+              <span>{`Start a new plan? Your ${readCount(plan)} ${readCount(plan) === 1 ? 'tick' : 'ticks'} will be cleared.`}</span>
+              <button
+                type="button"
+                className="btn btn--danger"
+                onClick={() => {
+                  setAsking(false)
+                  setChoosing(true)
+                }}
+              >
+                New plan
+              </button>
+              <button type="button" className="btn" onClick={() => setAsking(false)}>
+                Cancel
+              </button>
+            </div>
+          ) : (
+            <div className="button-row">
+              <button type="button" className="btn" onClick={() => onPrint(plan)}>
+                Print plan…
+              </button>
+              <button type="button" className="btn" onClick={() => setAsking(true)}>
+                New plan…
+              </button>
+            </div>
+          )}
+          <Following plan={plan} control={control} onOpen={onOpen} />
+        </>
+      )}
+    </section>
+  )
+}
+
+interface ChooserProps {
+  today: string
+  onStart(plan: ReadingPlan): void
+  onPrint(plan: ReadingPlan): void
+  onCancel: (() => void) | null
+}
+
+function PlanChooser({ today, onStart, onPrint, onCancel }: ChooserProps) {
+  const [choices, setChoices] = useState<PlanChoices>({ order: 'together', start: suggestedStart(today), freeDay: null })
+  const [made, setMade] = useState<MadePlan | null>(null)
+  const [error, setError] = useState(false)
+  const [attempt, setAttempt] = useState(0)
+  const change = (patch: Partial<PlanChoices>) => setChoices(c => ({ ...c, ...patch }))
+  const valid = isPlanDate(choices.start)
+
+  useEffect(() => {
+    setMade(null)
+    setError(false)
+    if (!valid) return
+    let live = true
+    window.bible.control.makePlan(choices).then(
+      m => live && setMade(m),
+      () => live && setError(true),
+    )
+    return () => {
+      live = false
+    }
+  }, [choices, valid, attempt])
+
+  const days = made?.plan.days
+  return (
+    <div className="plan-choices">
+      <label>
+        Order
+        <select value={choices.order} onChange={e => change({ order: e.target.value as PlanChoices['order'] })}>
+          <option value="together">Old and New Testament together</option>
+          <option value="straight">Straight through, Genesis to Revelation</option>
+        </select>
+      </label>
+      <label>
+        Start on
+        <input type="date" value={choices.start} onChange={e => change({ start: e.target.value })} />
+      </label>
+      <label>
+        Free day
+        <select value={choices.freeDay ?? ''} onChange={e => change({ freeDay: e.target.value === '' ? null : Number(e.target.value) })}>
+          <option value="">None</option>
+          {WEEKDAYS.map((d, i) => (
+            <option key={d} value={i}>
+              {d}
+            </option>
+          ))}
+        </select>
+      </label>
+      {error ? (
+        <p className="error-text" role="alert">
+          Couldn&apos;t make the plan.{' '}
+          <button type="button" className="link-btn" onClick={() => setAttempt(n => n + 1)}>
+            Retry
+          </button>
+        </p>
+      ) : (
+        <p className="muted" role="status">
+          {days
+            ? `${days.length} readings, ${dateText(days[0].date, true)} to ${dateText(days.at(-1)!.date, true)}. About ${made.minutes} minutes a day.`
+            : valid
+              ? 'Making the plan…'
+              : 'Choose a date to start on.'}
+        </p>
+      )}
+      <div className="button-row">
+        <button type="button" className="btn btn--primary" disabled={!made} onClick={() => onStart(made!.plan)}>
+          Start plan
+        </button>
+        <button type="button" className="btn" disabled={!made} onClick={() => onPrint(made!.plan)}>
+          Print plan…
+        </button>
+        {onCancel && (
+          <button type="button" className="btn" onClick={onCancel}>
+            Cancel
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}
+
+const longDate = (date: string) => `${WEEKDAYS[weekday(date)]}, ${dateText(date)}`
+const days = (n: number) => `${n} ${n === 1 ? 'day' : 'days'}`
+
+function Following({ plan, control, onOpen }: { plan: ReadingPlan; control: PlanControl; onOpen(p: PlanPassage): void }) {
+  const { today } = control
+  const months = byMonth(plan.days)
+  const monthOf = (date: string) => months.find(m => m.days.some(d => d.date.slice(0, 7) === date.slice(0, 7)))?.month
+  const [open, setOpen] = useState(() => new Set([monthOf(today) ?? months[0].month]))
+  const yearRef = useRef<HTMLDivElement>(null)
+  const [goTo, setGoTo] = useState(today)
+
+  // Scrolls only the year's own box, so today's reading above it stays in view.
+  useEffect(() => {
+    const box = yearRef.current
+    const row = box?.querySelector<HTMLElement>(`[data-date="${goTo}"]`)
+    if (box && row) box.scrollTop += row.getBoundingClientRect().top - box.getBoundingClientRect().top - 40
+  }, [goTo, open])
+  const show = (date: string) => {
+    setOpen(o => new Set([...o, monthOf(date)!]))
+    setGoTo(date)
+  }
+
+  const late = behind(plan, today)
+  const read = readCount(plan)
+  const current = plan.days.find(d => d.date === today)
+  const next = plan.days.find(d => d.date > today)
+  const links = (d: PlanDay) =>
+    d.passages.map((p, i) => (
+      <button key={i} type="button" className="link-btn" onClick={() => onOpen(p)}>
+        {passageText(p)}
+      </button>
+    ))
+
+  return (
+    <>
+      <div className="plan-today">
+        <strong>Today, {longDate(today)}</strong>
+        {read === plan.days.length ? (
+          <p>You have read the whole Bible.</p>
+        ) : current ? (
+          <>
+            <p className="plan-links">{links(current)}</p>
+            <label>
+              <input type="checkbox" checked={current.read} onChange={e => control.tick(today, e.target.checked)} /> Read
+            </label>
+          </>
+        ) : today < plan.days[0].date ? (
+          <p>The plan begins on {longDate(plan.days[0].date)}.</p>
+        ) : next ? (
+          <p>
+            Free day. Next, on {longDate(next.date)}: {passagesText(next)}
+          </p>
+        ) : (
+          <p>The plan&apos;s last day was {longDate(plan.days.at(-1)!.date)}.</p>
+        )}
+      </div>
+      <p className="muted">{`${read} of ${plan.days.length} read`}</p>
+      {late.length > 0 && (
+        <div className="plan-behind">
+          <span>{days(late.length)} behind</span>
+          <button type="button" className="link-btn" onClick={() => show(late[0].date)}>
+            Go to the first one
+          </button>
+          <button type="button" className="link-btn" onClick={control.moveUnread}>
+            Move the unread days to start today
+          </button>
+        </div>
+      )}
+      {control.undoMove && (
+        <p role="status">
+          Moved. The plan now ends on {dateText(plan.days.at(-1)!.date, true)}.{' '}
+          <button type="button" className="link-btn" onClick={control.undoMove}>
+            Undo
+          </button>
+        </p>
+      )}
+      <div className="plan-year" ref={yearRef}>
+        {months.map(m => {
+          const isOpen = open.has(m.month)
+          return (
+            <div key={m.month}>
+              <button
+                type="button"
+                className="plan-month"
+                aria-expanded={isOpen}
+                onClick={() => setOpen(o => new Set(isOpen ? [...o].filter(x => x !== m.month) : [...o, m.month]))}
+              >
+                {isOpen ? '▾' : '▸'} {m.month} <span className="muted">{`${m.days.filter(d => d.read).length}/${m.days.length}`}</span>
+              </button>
+              {isOpen &&
+                m.days.map(d => (
+                  <div key={d.date} data-date={d.date} className={d.date === today ? 'plan-day is-today' : 'plan-day'}>
+                    <input
+                      type="checkbox"
+                      aria-label={`${dateText(d.date)}: ${passagesText(d)}`}
+                      checked={d.read}
+                      onChange={e => control.tick(d.date, e.target.checked)}
+                    />
+                    <span className="plan-day__date">{`${WEEKDAYS[weekday(d.date)].slice(0, 3)} ${Number(d.date.slice(8))}`}</span>
+                    <span className="plan-links">{links(d)}</span>
+                  </div>
+                ))}
+            </div>
+          )
+        })}
+      </div>
+    </>
+  )
+}

@@ -1,0 +1,78 @@
+.plan-choices label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-bottom: 8px;
+  font-size: 13px;
+}
+.plan-choices select,
+.plan-choices input {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 3px 4px;
+  font: inherit;
+}
+.plan-today {
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.plan-today p {
+  margin: 4px 0;
+}
+.plan-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+.plan-links .link-btn {
+  padding: 0;
+  text-align: left;
+}
+.plan-behind {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 12px;
+  margin-bottom: 6px;
+}
+.plan-year {
+  max-height: 340px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+.plan-month {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  padding: 5px 8px;
+  border: none;
+  background: var(--panel);
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+.plan-day {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  padding: 2px 8px;
+  font-size: 13px;
+}
+.plan-day.is-today {
+  background: var(--current);
+}
+.plan-day__date {
+  flex: none;
+  width: 46px;
+  color: var(--muted);
+}
+.plan-print input[type='text'] {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px 6px;
+  font: inherit;
+}

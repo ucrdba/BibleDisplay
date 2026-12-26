@@ -37,6 +37,8 @@ import { exportLesson, type LessonExportDeps } from './lessonExport/exportLesson
 import { loadMapPicture } from './lessonExport/mapPicture'
 import { openLink } from './openLink'
 import { LessonPaths, readLessonFile, safeFileName, writeLessonFile } from './lessonFiles'
+import { chapterWords, makePlan, normalizeChoices, normalizePlanPrint, type ChapterWords } from '../shared/readingPlan'
+import { exportPlan } from './planExport/exportPlan'
 import type { UserDb } from './userDb'
 
 export interface MainContext {
@@ -123,6 +125,20 @@ export function registerIpc(ctx: MainContext): void {
   ipcMain.handle(IPC.exportHandout, async (_e, raw: unknown): Promise<LessonExportResult> => {
     const request = normalizeHandoutRequest(raw)
     return request ? exportHandout(request, documentDeps(request.sheet === 'answers' ? 'Save answer sheet' : 'Save handout')) : noSteps
+  })
+
+  // Counted once, when a plan is first asked for.
+  let words: ChapterWords[] | null = null
+  ipcMain.handle(IPC.makePlan, (_e, raw: unknown) => {
+    const choices = normalizeChoices(raw)
+    if (!choices) throw new Error('Not a plan')
+    return makePlan(choices, (words ??= chapterWords(ctx.bible.allVerses())))
+  })
+  ipcMain.handle(IPC.getPlan, () => ctx.user.getPlan())
+  ipcMain.handle(IPC.setPlan, (_e, raw: unknown) => ctx.user.setPlan(raw))
+  ipcMain.handle(IPC.exportPlan, async (_e, raw: unknown): Promise<LessonExportResult> => {
+    const request = normalizePlanPrint(raw)
+    return request ? exportPlan(request, documentDeps('Save reading plan')) : { kind: 'error', message: 'There is no plan to print.' }
   })
 
   ipcMain.handle(IPC.verseCounts, () => ctx.bible.verseCounts())

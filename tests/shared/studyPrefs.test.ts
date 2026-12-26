@@ -18,6 +18,7 @@ describe('normalizeStudyPrefs', () => {
       commentary: 'jfb',
       dictionary: 'smith',
       studyOrder: ['notes', 'maps', 'display', 'strongs', 'crossrefs', 'commentary', 'dictionary'],
+      planTitle: 'Our church',
     }
     expect(normalizeStudyPrefs(prefs)).toEqual(prefs)
   })

@@ -44,7 +44,11 @@ import { HelpPanel } from './HelpPanel'
 import { SettingsDialog } from './SettingsDialog'
 import { useLinks } from './useLinks'
 import { keyToAction } from './keys'
+import type { PlanPassage, ReadingPlan } from '../../../shared/readingPlan'
 import { HandoutWindow } from './HandoutWindow'
+import { PlanPanel } from './PlanPanel'
+import { PlanPrintDialog, type PlanPrintPrefs } from './PlanPrintDialog'
+import { usePlan } from './usePlan'
 import { LessonExportDialog } from './LessonExportDialog'
 import { LessonList } from './LessonList'
 import { LinkButtons } from './LinkButtons'
@@ -176,6 +180,9 @@ export function ControlScreen() {
   const [lessonExportOpen, setLessonExportOpen] = useState(false)
   const [lessonExportPrefs, setLessonExportPrefs] = useState(DEFAULT_LESSON_EXPORT_PREFS)
   const [handoutOpen, setHandoutOpen] = useState(false)
+  const plan = usePlan()
+  const [printPlan, setPrintPlan] = useState<ReadingPlan | null>(null)
+  const [planPrint, setPlanPrint] = useState<PlanPrintPrefs>({ numbers: false, format: 'pdf', open: true })
   const [handoutFiles, setHandoutFiles] = useState({ format: DEFAULT_LESSON_EXPORT_PREFS.format, open: DEFAULT_LESSON_EXPORT_PREFS.open })
   const [styleOpen, setStyleOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -446,6 +453,14 @@ export function ControlScreen() {
     openAt(t)
   }
 
+  /** Opens a plan's passage for the user alone: nothing goes to the display or into Recent. */
+  const openReading = (p: PlanPassage) => {
+    byHand()
+    toText()
+    updatePrefs({ view: 'chapter' })
+    const chapter = { bookId: p.bookId, chapter: p.from }
+    reading.open(chapter, { ...chapter, verse: p.verses?.[0] ?? 1 })
+  }
   const goToPassage = (p: RefGroup) => {
     if (prefs.view === 'chapter') openAt(p)
     else reading.scrollTo({ bookId: p.bookId, chapter: p.startChapter, verse: p.startVerse })
@@ -870,7 +885,7 @@ export function ControlScreen() {
 
   const chooseMonitor = (id: number | null) => void api().setDisplayMonitor(id)
   const otherTheme = prefs.theme === 'dark' ? 'light' : 'dark'
-  const dialogOpen = exportOpen || (lessonExportOpen && !!lesson.kept) || (handoutOpen && !!lesson.kept) || styleOpen || audioOpen || settingsOpen
+  const dialogOpen = exportOpen || (lessonExportOpen && !!lesson.kept) || (handoutOpen && !!lesson.kept) || !!printPlan || styleOpen || audioOpen || settingsOpen
   // Esc first drops dragged words (and their toolbar); only the next Esc clears.
   const dropWords = () => {
     window.getSelection()?.removeAllRanges()
@@ -1030,6 +1045,8 @@ export function ControlScreen() {
             onHandout={() => setHandoutOpen(true)}
             onAnswer={lessonFiles.answer}
           />
+        ) : listTab === 'plan' ? (
+          <PlanPanel control={plan} onOpen={openReading} onPrint={setPrintPlan} />
         ) : (
           <RecentList
             items={recent}
@@ -1423,6 +1440,16 @@ export function ControlScreen() {
             onFiles={setHandoutFiles}
             onSave={sheet => api().exportHandout({ lesson: withCatalogTitles(lesson.kept!.lesson, maps ?? []), sheet, ...handoutFiles })}
             onClose={() => setHandoutOpen(false)}
+          />
+        )}
+        {printPlan && (
+          <PlanPrintDialog
+            title={prefs.planTitle}
+            onTitle={planTitle => updatePrefs({ planTitle })}
+            prefs={planPrint}
+            onPrefs={setPlanPrint}
+            onSave={() => api().exportPlan({ plan: printPlan, title: prefs.planTitle, ...planPrint })}
+            onClose={() => setPrintPlan(null)}
           />
         )}
         {settingsOpen && (

@@ -5,6 +5,7 @@ import type { ArticleText, DictionaryRow, DictionaryWork } from './dictionary'
 import type { CrossRef } from './crossRefs'
 import type { ExportProgress, ExportRequest } from './exportSelection'
 import type { KeptLesson, LessonFileResult, SaveLessonResult } from './lesson'
+import type { MadePlan, PlanChoices, PlanPrintRequest, ReadingPlan } from './readingPlan'
 import type { HandoutRequest, LessonExportRequest, LessonExportResult } from './lessonExport'
 import type { MapEntry } from './maps'
 import type { BringInResult, VerseNote } from './notes'
@@ -118,6 +119,13 @@ export interface ControlApi {
   exportLesson(request: LessonExportRequest): Promise<LessonExportResult>
   /** Saves a lesson's student handout, or its answer sheet. */
   exportHandout(request: HandoutRequest): Promise<LessonExportResult>
+  /** A yearly reading plan for these choices. It is not kept. */
+  makePlan(choices: PlanChoices): Promise<MadePlan>
+  /** The plan being followed. */
+  getPlan(): Promise<ReadingPlan | null>
+  setPlan(plan: ReadingPlan): Promise<void>
+  /** Saves a plan as a file to print. */
+  exportPlan(request: PlanPrintRequest): Promise<LessonExportResult>
   listFonts(): Promise<string[]>
   getDisplayInfo(): Promise<DisplayInfo>
   setDisplayMonitor(id: number | null): Promise<void>

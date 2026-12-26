@@ -4,6 +4,7 @@ import { DEFAULT_COLUMN_WIDTHS, normalizeColumnWidths, type ColumnWidths } from 
 import { FIRST_CHAPTER, normalizeChapter, type ChapterRef } from './chapters'
 import { normalizeStudyOrder, type StudySection } from './studyOrder'
 import type { MapView } from './maps'
+import { DEFAULT_PLAN_TITLE, PLAN_TITLE_MAX } from './readingPlan'
 import { normalizeMapView } from './mapView'
 
 export type Theme = 'light' | 'dark'
@@ -61,6 +62,8 @@ export interface StudyPrefs {
   dictionary: DictionaryWork
   /** The Study column's sections, top to bottom. */
   studyOrder: StudySection[]
+  /** The title of a printed reading plan. */
+  planTitle: string
 }
 
 export const READING_SIZE_MIN = 10
@@ -84,6 +87,7 @@ export const DEFAULT_STUDY_PREFS: StudyPrefs = {
   commentary: 'jfb',
   dictionary: 'easton',
   studyOrder: normalizeStudyOrder(null),
+  planTitle: DEFAULT_PLAN_TITLE,
 }
 
 const clampSize = (n: number) => Math.min(READING_SIZE_MAX, Math.max(READING_SIZE_MIN, Math.round(n)))
@@ -127,5 +131,6 @@ export function normalizeStudyPrefs(raw: unknown): StudyPrefs {
     commentary: isCommentaryWork(r.commentary) ? r.commentary : 'jfb',
     dictionary: isDictionaryWork(r.dictionary) ? r.dictionary : 'easton',
     studyOrder: normalizeStudyOrder(r.studyOrder),
+    planTitle: typeof r.planTitle === 'string' ? r.planTitle.slice(0, PLAN_TITLE_MAX) : D.planTitle,
   }
 }

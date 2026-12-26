@@ -30,7 +30,7 @@ describe('the Lesson tab', () => {
   it('replaces Imported and shows the kept lesson with problems marked', async () => {
     await openStudyWindow({ ...OPEN, getLesson: vi.fn(async () => KEPT) })
     const tabs = all('.list-tab').map(t => t.textContent)
-    expect(tabs).toEqual(['Lesson', 'Recent'])
+    expect(tabs).toEqual(['Lesson', 'Recent', 'Plan'])
     expect(find('.lesson')!.textContent).toContain('Psalms')
     expect(find('.lesson')!.textContent).toContain('Psalms 23')
     expect(all('.lesson .warn')).toHaveLength(1)
