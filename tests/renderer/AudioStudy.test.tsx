@@ -43,6 +43,61 @@ async function selectJohnOnly() {
   await click(find('.passages .icon-btn'))
 }
 
+describe('marking the verse being read', () => {
+  const marked = () => [...document.querySelectorAll('.reading__verse.is-playing [data-verse-key]')].map(e => e.getAttribute('data-verse-key'))
+  const at = async (t: number) => {
+    el().currentTime = t
+    await act(async () => void (await new Promise(r => setTimeout(r, 80)))) // the player's clock
+  }
+  const open = async (over: object = {}, starts: number[] | null = [0.5, 10, 20]) => {
+    await openStudyWindow({
+      getAudioState: async () => READY,
+      getChapterAudio: vi.fn(async (c: ChapterRef) => ({ ...(await audioFor(c)), verseStarts: starts, fixKey: 'librivox|x' })),
+      ...over,
+    })
+    await settle(() => el().fire('loadedmetadata'))
+  }
+  const play = () => click(find('.audio-bar button[aria-label="Play"]'))
+
+  it('follows the audio, stays while paused, and goes when another chapter opens', async () => {
+    await open()
+    expect(marked()).toEqual([])
+    await play()
+    await at(3)
+    expect(marked()).toEqual(['1.1.1'])
+    await at(12)
+    expect(marked()).toEqual(['1.1.2'])
+    expect(bar().textContent).toContain('Genesis 1:2')
+    await click(find('.audio-bar button[aria-label="Pause"]'))
+    expect(marked()).toEqual(['1.1.2'])
+    await click(find('.reading-pane button[title="Next chapter"]'))
+    expect(marked()).toEqual([])
+    expect(bar().textContent).not.toContain(':2')
+  })
+
+  it('goes when the chapter ends', async () => {
+    await open()
+    await play()
+    await at(25)
+    expect(marked()).toEqual(['1.1.3'])
+    await at(100)
+    expect(marked()).toEqual([])
+  })
+
+  it('marks nothing without verse times, or when turned off in Settings', async () => {
+    await open({}, null)
+    await play()
+    await at(12)
+    expect(marked()).toEqual([])
+    await closeStudyWindow()
+    await open({ getStudyPrefs: async () => ({ ...DEFAULT_STUDY_PREFS, markReading: false }) })
+    await play()
+    await at(12)
+    expect(marked()).toEqual([])
+    expect(bar().textContent).not.toContain('Genesis 1:2')
+  })
+})
+
 describe('moving a verse start by half a second', () => {
   const pick = async (verse: number, label: string) => {
     await settle(() => find(`.reading [data-verse-key="1.1.${verse}"]`)!.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true })))

@@ -7,6 +7,10 @@ interface Props {
   /** The chapter the bar plays; null when there is none. */
   chapter: ChapterRef | null
   player: ChapterAudioView
+  /** The verse being read, or null. */
+  verse?: number | null
+  /** Goes to the verse being read; left out when it is not in the text shown. */
+  onVerse?(): void
   /** Percent. */
   volume: number
   muted: boolean
@@ -27,7 +31,7 @@ export function formatTime(t: number): string {
 }
 
 /** The slim player under the reading pane. */
-export function AudioBar({ chapter, player, volume, muted, onVolume, onMute, speed, onSpeed, onSettings }: Props) {
+export function AudioBar({ chapter, player, verse = null, onVerse, volume, muted, onVolume, onMute, speed, onSpeed, onSettings }: Props) {
   if (player.status === 'unset') {
     return (
       <div className="audio-bar" role="group" aria-label="Audio">
@@ -61,7 +65,17 @@ export function AudioBar({ chapter, player, volume, muted, onVolume, onMute, spe
       >
         {playing ? '⏸' : '▶'}
       </button>
-      {chapter && <span className="audio-bar__chapter">{chapterLabel(chapter)}</span>}
+      {chapter &&
+        (verse !== null && onVerse ? (
+          <button type="button" className="link-btn audio-bar__chapter" title="Go to the verse being read" onClick={onVerse}>
+            {chapterLabel(chapter)}:{verse}
+          </button>
+        ) : (
+          <span className="audio-bar__chapter">
+            {chapterLabel(chapter)}
+            {verse !== null && `:${verse}`}
+          </span>
+        ))}
       {message ? (
         <span className="audio-bar__message">{message}</span>
       ) : (

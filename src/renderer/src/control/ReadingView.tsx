@@ -14,6 +14,8 @@ interface Props {
   /** Verses to mark; empty in the Selected verses view, where everything shown is selected. */
   marked: Passage[]
   headings: boolean
+  /** The verse the audio is reading ("43.3.16"), or null. */
+  playing?: string | null
   onVerseNumber(verse: VerseRef, mods: ClickMods): void
 }
 
@@ -26,7 +28,7 @@ function segmentStyle(seg: MarkedSegment, theme: Theme): CSSProperties | undefin
 const refOf = (v: VerseData): VerseRef => ({ bookId: v.bookId, chapter: v.chapter, verse: v.verse })
 
 /** Bible text in the study window. Uses the same data attributes as VerseView, so word lookup works on it. */
-export function ReadingView({ groups, text, theme, marked, headings, onVerseNumber }: Props) {
+export function ReadingView({ groups, text, theme, marked, headings, playing = null, onVerseNumber }: Props) {
   const clickNumber = (v: VerseData, e: MouseEvent) =>
     onVerseNumber(refOf(v), { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey })
 
@@ -38,17 +40,18 @@ export function ReadingView({ groups, text, theme, marked, headings, onVerseNumb
           <div className={`reading__body reading__body--${text.layout}`}>
             {g.verses.map((v, i) => {
               const showChapter = i > 0 && v.chapter !== g.verses[i - 1].chapter
+              const verseKey = `${v.bookId}.${v.chapter}.${v.verse}`
               return (
                 <span
                   key={`${v.chapter}:${v.verse}`}
-                  className={isSelected(marked, refOf(v)) ? 'reading__verse is-selected' : 'reading__verse'}
+                  className={`reading__verse${isSelected(marked, refOf(v)) ? ' is-selected' : ''}${verseKey === playing ? ' is-playing' : ''}`}
                 >
                   {text.numbers && (
                     <button
                       type="button"
                       className="reading__number"
                       title="Select this verse"
-                      data-number={`${v.bookId}.${v.chapter}.${v.verse}`}
+                      data-number={verseKey}
                       // Shift+click must not stretch the browser's own text selection.
                       onMouseDown={e => e.shiftKey && e.preventDefault()}
                       onClick={e => clickNumber(v, e)}
@@ -56,7 +59,7 @@ export function ReadingView({ groups, text, theme, marked, headings, onVerseNumb
                       {showChapter ? `${v.chapter}:${v.verse}` : v.verse}
                     </button>
                   )}
-                  <span className="reading__text" data-verse-key={`${v.bookId}.${v.chapter}.${v.verse}`}>
+                  <span className="reading__text" data-verse-key={verseKey}>
                     {buildMarkedSegments(v.text, v.redLetter, v.highlights).map(seg => (
                       <span
                         key={seg.start}

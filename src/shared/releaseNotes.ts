@@ -8,6 +8,14 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.28',
+    date: '2026-12-26',
+    changes: [
+      'The verse being read is marked in the reading pane as the audio plays, and the text scrolls to keep it in view. Settings can turn this off.',
+      'The audio bar names the verse being read. Click it to go back to that verse.',
+    ],
+  },
+  {
     version: '0.1.27',
     date: '2026-12-26',
     changes: ['Volume: click the speaker on the audio bar for a volume slider and a mute button. The volume is remembered.'],

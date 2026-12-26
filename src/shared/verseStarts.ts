@@ -49,6 +49,15 @@ export const roundTime = (t: number): number => Math.round(t * 100) / 100
 /** Where "Play from verse N" goes: just before the verse's start, never before 0. */
 export const playFromTime = (starts: number[], verse: number): number => Math.max(0, starts[verse - 1] - VERSE_LEAD)
 
+/** The verse being read `t` seconds into the chapter (from the moment Play from verse starts it), or null before the first. */
+export function verseAt(starts: number[], t: number): number | null {
+  // A player may land a hair before the time it was sent to.
+  const at = t + VERSE_LEAD + 0.01
+  let verse = 0
+  while (verse < starts.length && starts[verse] <= at) verse++
+  return verse > 0 ? verse : null
+}
+
 /** Why `t` cannot be saved as the start of `verse`, or null when it can: it must stay between its neighbours. */
 export function checkVerseFix(starts: number[], verse: number, t: number): string | null {
   if (!Number.isInteger(verse) || verse < 1 || verse > starts.length || !Number.isFinite(t)) return 'There is no such verse.'

@@ -13,7 +13,7 @@ import { WHOLE_VIEW } from '../../../shared/mapView'
 import { POPOUT_PANELS, POPOUT_TITLES, type PopoutPanel } from '../../../shared/popouts'
 import { NOTHING_SHOWN, type Shown } from '../../../shared/presenting'
 import { parseReferences } from '../../../shared/parser'
-import { checkVerseFix, NUDGE, playFromTime, REACTION, roundTime } from '../../../shared/verseStarts'
+import { checkVerseFix, NUDGE, playFromTime, REACTION, roundTime, verseAt } from '../../../shared/verseStarts'
 import { toReferenceText, type ClickMods, type VerseRef } from '../../../shared/pickerSelection'
 import { buildPrintHtml } from '../../../shared/printHtml'
 import { SAMPLE_CHAPTER } from '../../../shared/resourceLinks'
@@ -67,6 +67,7 @@ import {
 } from './strongsState'
 import { TextStyleDialog } from './TextStyleDialog'
 import { useBibleIndex } from './useBibleIndex'
+import { goToVerse } from './followVerse'
 import { useVolume } from './useVolume'
 import { useChapterAudio } from './useChapterAudio'
 import { useCommentary } from './useCommentary'
@@ -291,6 +292,20 @@ export function ControlScreen() {
       reading.open(next)
     },
   })
+  // The verse being read, while playing or paused: marked in the reading pane and named on the audio bar.
+  const readVerse =
+    prefs.markReading && audioChapter && player.audio?.verseStarts && (player.status === 'playing' || player.status === 'paused')
+      ? verseAt(player.audio.verseStarts, player.position)
+      : null
+  const readKey = audioChapter && readVerse !== null ? `${audioChapter.bookId}.${audioChapter.chapter}.${readVerse}` : null
+  const readShown =
+    readKey !== null &&
+    (prefs.view === 'chapter' || selection.groups.some(g => g.verses.some(v => `${v.bookId}.${v.chapter}.${v.verse}` === readKey)))
+  const goToRead = () => {
+    toText()
+    // After the text has come forward from behind a map.
+    setTimeout(() => paneRef.current && readKey && goToVerse(paneRef.current, readKey))
+  }
   const openAudioSettings = () => {
     setAudioOpen(true)
     void api().getAudioState(true).then(setAudioState)
@@ -1062,6 +1077,7 @@ export function ControlScreen() {
 
           <ReadingPane
             verseAudioMenu={verseAudioMenu}
+            playing={readKey}
             chapter={reading.chapter}
             group={reading.group}
             view={prefs.view}
@@ -1115,6 +1131,8 @@ export function ControlScreen() {
                 <AudioBar
                   chapter={audioChapter}
                   player={player}
+                  verse={readVerse}
+                  onVerse={readShown ? goToRead : undefined}
                   volume={sound.volume}
                   muted={sound.muted}
                   onVolume={sound.setVolume}
@@ -1245,6 +1263,8 @@ export function ControlScreen() {
             onCaptions={on => updatePrefs({ captions: on })}
             empty={styles?.empty ?? 'logo'}
             onEmpty={empty => styles && updateStyles({ ...styles, empty })}
+            markReading={savedPrefs?.markReading ?? true}
+            onMarkReading={on => updatePrefs({ markReading: on })}
             onClose={closeSettings}
             links={links}
             onLinks={saveLinks}

@@ -6,6 +6,7 @@ import { toVerseText } from '../../../shared/exportVerses'
 import type { ReadingFront, ReadingText, ReadingViewMode, Theme } from '../../../shared/studyPrefs'
 import type { DisplayGroup, RefGroup, VerseRange } from '../../../shared/types'
 import { setHighlight } from '../verse/highlights'
+import { goToVerse, verseInView } from './followVerse'
 import { HighlightToolbar } from './HighlightToolbar'
 import { PreviewMenu } from './PreviewMenu'
 import { ReadingView } from './ReadingView'
@@ -46,6 +47,8 @@ interface Props {
   onVerseNumber(verse: VerseRef, mods: ClickMods): void
   /** The verse-audio items for a right-clicked verse, or null when it has none. */
   verseAudioMenu?(verse: VerseRef): VerseAudioActions | null
+  /** The verse the audio is reading ("43.3.16"), marked and kept in view; null when there is none. */
+  playing?: string | null
   /** Words dragged over, for highlighting; [] when nothing is. */
   words: VerseRange[]
   onWords(ranges: VerseRange[]): void
@@ -90,7 +93,7 @@ function caretAt(x: number, y: number): { node: Node; offset: number } | null {
 }
 
 export function ReadingPane(props: Props) {
-  const { chapter, group, view, passages, selected, text, theme, target, scrollerRef, strongsMark } = props
+  const { chapter, group, view, passages, selected, text, theme, target, scrollerRef, strongsMark, playing = null } = props
   const menuRef = useRef<HTMLDivElement>(null)
   const [anchor, setAnchor] = useState<Anchor | null>(null)
   const [menu, setMenu] = useState<(Anchor & { verse: VerseRef | null; hasText: boolean }) | null>(null)
@@ -108,6 +111,25 @@ export function ReadingPane(props: Props) {
     if (!v) el.scrollTop = 0
     else el.querySelector(`[data-verse-key="${v.bookId}.${v.chapter}.${v.verse}"]`)?.scrollIntoView?.({ block: 'center' })
   }, [target.n, view])
+
+  // Keeps the verse being read in view, unless the user has scrolled away from it. Waits while the text is hidden or in use.
+  const lastPlaying = useRef<string | null>(null)
+  const scrollDue = useRef(false)
+  const busy = showMap || menu !== null || props.words.length > 0
+  useEffect(() => {
+    const el = scrollerRef.current
+    const last = lastPlaying.current
+    lastPlaying.current = playing
+    if (!el || !playing) {
+      scrollDue.current = false
+      return
+    }
+    if (playing !== last && (last === null || verseInView(el, last) || verseInView(el, playing))) scrollDue.current = true
+    if (scrollDue.current && !busy) {
+      scrollDue.current = false
+      goToVerse(el, playing)
+    }
+  }, [playing, busy])
 
   useEffect(() => {
     if (!menu) return
@@ -303,6 +325,7 @@ export function ReadingPane(props: Props) {
               theme={theme}
               marked={view === 'selected' ? [] : passages}
               headings={view === 'selected'}
+              playing={playing}
               onVerseNumber={props.onVerseNumber}
             />
           )}

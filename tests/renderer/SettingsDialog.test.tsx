@@ -12,6 +12,7 @@ const onAutoContinue = vi.fn()
 const onLessonKeys = vi.fn()
 const onCaptions = vi.fn()
 const onEmpty = vi.fn()
+const onMarkReading = vi.fn()
 const onClose = vi.fn()
 const DEFAULTS: ClickPrefs = { crossRef: 'show', search: 'show', browse: 'only' }
 
@@ -29,6 +30,8 @@ function render(clicks = DEFAULTS, autoContinue = false, lessonKeys = true, capt
         onCaptions={onCaptions}
         empty={empty}
         onEmpty={onEmpty}
+        markReading
+        onMarkReading={onMarkReading}
         onClose={onClose}
         links={[]}
         onLinks={vi.fn()}
@@ -46,7 +49,7 @@ beforeEach(() => {
   ;(globalThis as Record<string, unknown>).IS_REACT_ACT_ENVIRONMENT = true
   host = document.body.appendChild(document.createElement('div'))
   root = createRoot(host)
-  for (const f of [onClicks, onAutoContinue, onLessonKeys, onCaptions, onEmpty, onClose]) f.mockClear()
+  for (const f of [onClicks, onAutoContinue, onLessonKeys, onCaptions, onEmpty, onMarkReading, onClose]) f.mockClear()
 })
 
 afterEach(() => {
@@ -97,9 +100,17 @@ describe('SettingsDialog', () => {
     expect(onEmpty).toHaveBeenLastCalledWith('logo')
   })
 
+  it('can stop marking the verse being read', () => {
+    render()
+    const box = [...host.querySelectorAll<HTMLLabelElement>('label.settings__check')].find(l => l.textContent?.includes('Mark the verse being read'))!.querySelector('input')!
+    expect(box.checked).toBe(true)
+    click(box)
+    expect(onMarkReading).toHaveBeenCalledWith(false)
+  })
+
   it('has the lesson keys choice', () => {
     render(DEFAULTS, false, false)
-    const box = host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')[1]
+    const box = host.querySelectorAll<HTMLInputElement>('input[type="checkbox"]')[2]
     expect(host.textContent).toContain('Page Down / Page Up step through a lesson while presenting')
     expect(box.checked).toBe(false)
     click(box)

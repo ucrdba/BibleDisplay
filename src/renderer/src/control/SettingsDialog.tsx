@@ -16,6 +16,8 @@ interface Props {
   onLessonKeys(on: boolean): void
   onCaptions(on: boolean): void
   onEmpty(empty: EmptyScreen): void
+  markReading: boolean
+  onMarkReading(on: boolean): void
   onClose(): void
   links: ResourceLink[]
   onLinks(links: ResourceLink[]): void
@@ -57,7 +59,7 @@ const EMPTY_CHOICES: { value: EmptyScreen; label: string }[] = [
 const KEYS = Object.keys(GROUPS) as (keyof ClickPrefs)[]
 
 /** Choices about how the study window behaves. Every change is saved at once. */
-export function SettingsDialog({ clicks, autoContinue, lessonKeys, captions, empty, onClicks, onAutoContinue, onLessonKeys, onCaptions, onEmpty, onClose, links, onLinks, onTryLink }: Props) {
+export function SettingsDialog({ clicks, autoContinue, lessonKeys, captions, empty, onClicks, onAutoContinue, onLessonKeys, onCaptions, onEmpty, markReading, onMarkReading, onClose, links, onLinks, onTryLink }: Props) {
   // Runs before the study window's own key handler, so Esc only closes this window.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -112,6 +114,10 @@ export function SettingsDialog({ clicks, autoContinue, lessonKeys, captions, emp
         <label className="settings__check">
           <input type="checkbox" checked={autoContinue} onChange={e => onAutoContinue(e.target.checked)} /> Go on to the next chapter
           when one ends
+        </label>
+
+        <label className="settings__check">
+          <input type="checkbox" checked={markReading} onChange={e => onMarkReading(e.target.checked)} /> Mark the verse being read
         </label>
 
         <h3>Lessons</h3>

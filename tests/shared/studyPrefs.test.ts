@@ -12,7 +12,7 @@ describe('normalizeStudyPrefs', () => {
 
   it('keeps good values', () => {
     const prefs = {
-      theme: 'dark', view: 'selected', text: { font: 'Arial', size: 24, numbers: false, layout: 'paragraph' }, chapter: { bookId: 43, chapter: 3 }, map: null, front: 'text', follow: false, lessonKeys: false, captions: false,
+      theme: 'dark', view: 'selected', text: { font: 'Arial', size: 24, numbers: false, layout: 'paragraph' }, chapter: { bookId: 43, chapter: 3 }, map: null, front: 'text', follow: false, lessonKeys: false, captions: false, markReading: false,
       clicks: { crossRef: 'add', search: 'add', browse: 'add' },
       columns: DEFAULT_COLUMN_WIDTHS,
       commentary: 'jfb',
@@ -31,6 +31,12 @@ describe('normalizeStudyPrefs: column widths', () => {
     expect(DEFAULT_STUDY_PREFS.columns).toEqual(DEFAULT_COLUMN_WIDTHS)
     expect(normalizeStudyPrefs({ columns: { find: 350, study: 400 } }).columns).toEqual({ find: 350, study: 400 })
     expect(normalizeStudyPrefs({ columns: 'wide' }).columns).toEqual(DEFAULT_COLUMN_WIDTHS)
+  })
+})
+
+describe('normalizeStudyPrefs: markReading', () => {
+  it('is on unless it was turned off', () => {
+    expect([{}, { markReading: false }, { markReading: 'no' }].map(p => normalizeStudyPrefs(p).markReading)).toEqual([true, false, true])
   })
 })
 

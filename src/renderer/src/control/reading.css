@@ -30,6 +30,34 @@
   border-left-color: var(--accent);
 }
 
+/* The verse the audio is reading: also over a selected one. */
+.reading__verse.is-playing {
+  background: var(--playing);
+  border-left-color: var(--playing-mark);
+}
+
+/* In the margin, so the text does not move as the mark goes from verse to verse. */
+.reading__body--lines {
+  padding-left: 0.9em;
+}
+
+.reading__body--lines .reading__verse {
+  position: relative;
+}
+
+.reading__body--lines .reading__verse.is-playing::before {
+  position: absolute;
+  top: 0.55em;
+  right: calc(100% + 5px);
+  color: var(--playing-mark);
+  font-size: 0.7em;
+  content: '▶';
+}
+
+.is-playing .reading__number {
+  color: var(--playing-mark);
+}
+
 .reading__number {
   margin-right: 0.3em;
   padding: 0 0.15em;

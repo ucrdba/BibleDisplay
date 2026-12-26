@@ -8,7 +8,7 @@ import {
   librivoxFixKey,
   ownFixKey,
   parseOwnVerseTimes,
-  playFromTime,
+  playFromTime, verseAt,
   roundTime,
   withVerseFixes,
 } from '../../src/shared/verseStarts'
@@ -106,6 +106,20 @@ describe('the own verse-times file', () => {
     expect(entryFits(entry, 11, 'f00d')).toBe(false)
     expect(entryFits(entry, 10, 'beef')).toBe(false)
     expect(entryFits(undefined, 10, 'f00d')).toBe(false)
+  })
+})
+
+describe('verseAt', () => {
+  const starts = [0.5, 10, 20]
+  it('is the verse being read, counting the moment before its first word', () => {
+    expect([0.35, 0.5, 9.8, 9.85, 10, 19, 20, 500].map(t => verseAt(starts, t))).toEqual([1, 1, 1, 2, 2, 2, 3, 3])
+  })
+  it('agrees with where Play from verse starts', () => {
+    for (const v of [1, 2, 3]) expect(verseAt(starts, playFromTime(starts, v))).toBe(v)
+  })
+  it('is none before the first verse or without starts', () => {
+    expect(verseAt(starts, 0.2)).toBeNull()
+    expect(verseAt([], 5)).toBeNull()
   })
 })
 

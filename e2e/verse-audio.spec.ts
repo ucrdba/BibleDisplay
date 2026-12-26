@@ -68,6 +68,42 @@ test('plays from the verse right-clicked', async () => {
   await audioBar().getByRole('button', { name: 'Pause' }).click()
 })
 
+test('marks the verse being read, keeps it in view, and leaves you alone when you scroll away', async () => {
+  const pane = page.locator('.reading-pane__scroll')
+  const markedVerse = page.locator('.reading__verse.is-playing')
+  const markedNumber = async () => Number((await markedVerse.locator('[data-verse-key]').getAttribute('data-verse-key'))!.split('.')[2])
+  await page.keyboard.press('Escape') // so no verses are selected
+  await rightClickVerse(6)
+  await page.getByRole('menuitem', { name: 'Play from verse 6' }).click()
+  await expect(audioBar()).toContainText(/John 3:[678]/)
+  await expect(markedVerse).toHaveCount(1)
+  await page.screenshot({ path: test.info().outputPath('marked.png') })
+  // Seven more verses, a second each, go past the bottom of the pane: the text has moved along with them.
+  await expect.poll(markedNumber, { timeout: 15_000 }).toBeGreaterThanOrEqual(16)
+  await expect(markedVerse).toBeInViewport({ ratio: 0.5 })
+  expect(await pane.evaluate(el => el.scrollTop)).toBeGreaterThan(0)
+
+  await pane.evaluate(el => el.scrollTo({ top: 0, behavior: 'instant' }))
+  const left = await markedNumber()
+  await expect.poll(markedNumber).toBeGreaterThanOrEqual(left + 2)
+  expect(await pane.evaluate(el => el.scrollTop)).toBe(0)
+  await audioBar().getByRole('button', { name: /^John 3:/ }).click()
+  await expect(markedVerse).toBeInViewport({ ratio: 0.5 })
+  await audioBar().getByRole('button', { name: 'Pause' }).click()
+  const paused = await markedNumber()
+  await page.waitForTimeout(1200)
+  expect(await markedNumber()).toBe(paused)
+
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByRole('checkbox', { name: 'Mark the verse being read' }).uncheck()
+  await expect(markedVerse).toHaveCount(0)
+  await page.getByRole('checkbox', { name: 'Mark the verse being read' }).check()
+  await page.getByRole('button', { name: 'Close settings' }).click()
+  await expect(markedVerse).toHaveCount(1)
+  await openJohn3() // the whole chapter selected, as it was
+  await page.screenshot({ path: test.info().outputPath('marked-selected.png') })
+})
+
 test('changes the volume while playing, mutes, and remembers the volume but not the mute after a restart', async () => {
   const volume = () => audioBar().getByRole('slider', { name: 'Volume' })
   const speaker = () => audioBar().getByRole('button', { name: /^Volume/ })
