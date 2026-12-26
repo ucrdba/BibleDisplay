@@ -207,6 +207,32 @@
   color: var(--error);
 }
 
+/* Where a dragged section will land. */
+.is-drop-before,
+.is-drop-after {
+  position: relative;
+}
+
+.is-drop-before::before,
+.is-drop-after::after {
+  position: absolute;
+  z-index: 3;
+  right: 0;
+  left: 0;
+  height: 3px;
+  background: var(--accent);
+  content: '';
+  pointer-events: none;
+}
+
+.is-drop-before::before {
+  top: -2px;
+}
+
+.is-drop-after::after {
+  bottom: -2px;
+}
+
 /* A section in its own window fills it. */
 .popout {
   padding: 0 10px;

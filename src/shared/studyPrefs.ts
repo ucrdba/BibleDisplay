@@ -2,6 +2,7 @@ import { isCommentaryWork, type CommentaryWork } from './commentary'
 import { isDictionaryWork, type DictionaryWork } from './dictionary'
 import { DEFAULT_COLUMN_WIDTHS, normalizeColumnWidths, type ColumnWidths } from './columns'
 import { FIRST_CHAPTER, normalizeChapter, type ChapterRef } from './chapters'
+import { normalizeStudyOrder, type StudySection } from './studyOrder'
 import type { MapView } from './maps'
 import { normalizeMapView } from './mapView'
 
@@ -58,6 +59,8 @@ export interface StudyPrefs {
   commentary: CommentaryWork
   /** The dictionary the Dictionary section shows first. */
   dictionary: DictionaryWork
+  /** The Study column's sections, top to bottom. */
+  studyOrder: StudySection[]
 }
 
 export const READING_SIZE_MIN = 10
@@ -80,6 +83,7 @@ export const DEFAULT_STUDY_PREFS: StudyPrefs = {
   columns: DEFAULT_COLUMN_WIDTHS,
   commentary: 'jfb',
   dictionary: 'easton',
+  studyOrder: normalizeStudyOrder(null),
 }
 
 const clampSize = (n: number) => Math.min(READING_SIZE_MAX, Math.max(READING_SIZE_MIN, Math.round(n)))
@@ -122,5 +126,6 @@ export function normalizeStudyPrefs(raw: unknown): StudyPrefs {
     columns: normalizeColumnWidths(r.columns),
     commentary: isCommentaryWork(r.commentary) ? r.commentary : 'jfb',
     dictionary: isDictionaryWork(r.dictionary) ? r.dictionary : 'easton',
+    studyOrder: normalizeStudyOrder(r.studyOrder),
   }
 }

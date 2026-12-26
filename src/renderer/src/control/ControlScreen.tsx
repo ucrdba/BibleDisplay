@@ -34,6 +34,7 @@ import { BrowsePanel } from './BrowsePanel'
 import { ColumnHandle } from './ColumnHandle'
 import { CommentaryPanel } from './CommentaryPanel'
 import { DictionaryPanel } from './DictionaryPanel'
+import { StudySections } from './StudySections'
 import { NotesPanel, type NotesView } from './NotesPanel'
 import { useNotes } from './useNotes'
 import { CrossRefsPanel } from './CrossRefsPanel'
@@ -1347,54 +1348,18 @@ export function ControlScreen() {
             collapsed={folded.study}
             onToggle={() => fold('study', !folded.study)}
           >
-            {sectionBody.display && (
-              <Section
-                title="Display"
-                className="section--display"
-                folded={folded.display}
-                onFold={f => fold('display', f)}
-                popout={popout('display')}
-              >
-                {sectionBody.display}
-              </Section>
-            )}
-            {sectionBody.maps && (
-              <Section title="Maps" folded={folded.maps} onFold={f => fold('maps', f)} popout={popout('maps')}>
-                {sectionBody.maps}
-              </Section>
-            )}
-            <Section title="Strong's" folded={folded.strongs} onFold={f => fold('strongs', f)} popout={popout('strongs')}>
-              {sectionBody.strongs}
-            </Section>
-            <Section
-              title="Cross-references"
-              folded={folded.crossrefs}
-              onFold={f => fold('crossrefs', f)}
-              popout={popout('crossrefs')}
-            >
-              {sectionBody.crossrefs}
-            </Section>
-            <Section title="Notes" folded={folded.notes} onFold={f => fold('notes', f)} popout={popout('notes')}>
-              {sectionBody.notes}
-            </Section>
-            <Section
-              title="Commentary"
-              className="section--commentary"
-              folded={folded.commentary}
-              onFold={f => fold('commentary', f)}
-              popout={popout('commentary')}
-            >
-              {sectionBody.commentary}
-            </Section>
-            <Section
-              title="Dictionary"
-              className="section--commentary section--dictionary"
-              folded={folded.dictionary}
-              onFold={f => fold('dictionary', f)}
-              popout={popout('dictionary')}
-            >
-              {sectionBody.dictionary}
-            </Section>
+            <StudySections
+              order={prefs.studyOrder}
+              onOrder={(studyOrder, panel) => {
+                updatePrefs({ studyOrder })
+                setAsked({ panel })
+              }}
+              body={sectionBody}
+              className={SECTION_CLASS}
+              folded={folded}
+              onFold={fold}
+              popout={popout}
+            />
           </SidePanel>
         </div>
 

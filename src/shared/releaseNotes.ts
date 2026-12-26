@@ -13,6 +13,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     changes: [
       "Bible dictionary: click a word, or right-click it and choose Look up, to read about it in Easton's or Smith's Bible Dictionary, with what a name means.",
       'You can also type a name in the Dictionary section. It works without the internet.',
+      'Put the sections of the Study column in your own order: drag one by its name, or right-click the name. The order is remembered.',
     ],
   },
   {

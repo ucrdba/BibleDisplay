@@ -83,8 +83,9 @@
 .section--dictionary.section--open {
   min-height: 340px;
 }
-/* With the Dictionary open below it the column is full: keep the commentary readable. */
-.section--commentary.section--open:has(+ .section--dictionary.section--open) {
+/* With the Dictionary open too the column is full: keep the commentary readable. */
+.section--commentary.section--open:has(~ .section--dictionary.section--open),
+.section--dictionary.section--open ~ .section--commentary.section--open {
   min-height: 300px;
 }
 /* Its own window may be smaller than that. */

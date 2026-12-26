@@ -17,6 +17,7 @@ describe('normalizeStudyPrefs', () => {
       columns: DEFAULT_COLUMN_WIDTHS,
       commentary: 'jfb',
       dictionary: 'smith',
+      studyOrder: ['notes', 'maps', 'display', 'strongs', 'crossrefs', 'commentary', 'dictionary'],
     }
     expect(normalizeStudyPrefs(prefs)).toEqual(prefs)
   })

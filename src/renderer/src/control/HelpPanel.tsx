@@ -103,6 +103,11 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           double-click it for the standard width. The widths are remembered.
         </p>
         <p>
+          Put the sections of the Study column in the order you like: drag a section by its name, and a line shows where it will
+          land. Or right-click its name and choose <strong>Move up</strong> or <strong>Move down</strong>;{' '}
+          <strong>Put sections back in the usual order</strong> undoes it all. The order is remembered.
+        </p>
+        <p>
           Any section can also open in its own window: see <strong>Pop-out windows</strong>.
         </p>
 
