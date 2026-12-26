@@ -12,6 +12,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     date: '2026-12-26',
     changes: [
       "Word study: with each Strong's entry, see every verse that uses the Hebrew or Greek word, and how the KJV translates it.",
+      'Verses you select in Browse are added to the Recent list, which now keeps 50 entries instead of 20.',
     ],
   },
   {

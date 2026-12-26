@@ -428,7 +428,7 @@ export function ControlScreen() {
     else reading.scrollTo({ bookId: p.bookId, chapter: p.startChapter, verse: p.startVerse })
   }
 
-  // Verses were picked by clicking: show them as a reference in the verse box (not added to Recent).
+  // Verses were picked by clicking: show them as a reference in the verse box.
   const picked = (text: string) => {
     byHand()
     toText()
@@ -438,9 +438,33 @@ export function ControlScreen() {
     setErrors([])
   }
 
+  // The line Browse last put in Recent; `own` when it was not there already, so a longer selection may replace it.
+  const browseLine = useRef<{ text: string; own: boolean } | null>(null)
+  const recentQueue = useRef(Promise.resolve())
+  /** Puts a selection made in Browse in Recent. One that builds on the last (`before`) takes its line's place. */
+  const recordBrowse = (text: string, before: string | null) => {
+    // One at a time, so quick clicks see each other's lines.
+    recentQueue.current = recentQueue.current
+      .then(async () => {
+        const last = browseLine.current
+        browseLine.current = null
+        if (!text) return
+        const replaces = last !== null && last.own && last.text === before
+        if (replaces) await api().removeRecent([last.text])
+        browseLine.current = { text, own: !(await api().listRecent()).includes(text) }
+        await api().addRecent(text)
+        setRecent(await api().listRecent())
+      })
+      .catch(() => {})
+  }
+
   const pickInBrowse = (verse: VerseRef, mods: ClickMods) => {
     setCrossRefVerse(verse)
-    picked(selection.pick(verse, mods, prefs.clicks.browse === 'add'))
+    const adds = prefs.clicks.browse === 'add'
+    const before = adds || mods.ctrl || mods.shift ? selection.text() : null
+    const text = selection.pick(verse, mods, adds)
+    picked(text)
+    recordBrowse(text, before)
     if (prefs.view === 'chapter') reading.scrollTo(verse)
     // Selected verses view: the verse is not in the pane until the new selection has loaded.
     else void selection.whenLoaded().then(ok => ok && reading.scrollTo(verse))
@@ -889,7 +913,11 @@ export function ControlScreen() {
         focus={reading.target.verse}
         onOpen={readChapter}
         onVerse={pickInBrowse}
-        onWholeChapter={c => picked(selection.pickChapter(c))}
+        onWholeChapter={c => {
+          const text = selection.pickChapter(c)
+          picked(text)
+          recordBrowse(text, null)
+        }}
       />
     ),
     search: (

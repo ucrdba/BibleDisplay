@@ -25,6 +25,8 @@ export interface Selection extends Loaded {
   clear(): void
   /** Loads the same verses again, e.g. after a highlight. */
   reload(): void
+  /** The newest selection as verse box text, before its verses have loaded too. */
+  text(): string
   /** Resolves true when the newest load has finished, false if it failed or a newer one replaced it. */
   whenLoaded(): Promise<boolean>
 }
@@ -102,6 +104,7 @@ export function useSelection(index: BibleIndex | null): Selection {
     remove: i => void set(wanted.current.filter((_, j) => j !== i)),
     clear: () => void set([]),
     reload: () => void load(wanted.current),
+    text: () => toReferenceText(wanted.current),
     whenLoaded: () => latest.current,
   }
 }

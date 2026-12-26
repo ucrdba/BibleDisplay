@@ -96,15 +96,15 @@ describe('UserDb recent inputs', () => {
     expect(db.listRecent()).toEqual(['rom 5:8'])
   })
 
-  it('lists newest first, removes duplicates, and keeps 20', () => {
+  it('lists newest first, removes duplicates, and keeps 50', () => {
     const db = open(newPath())
-    for (let i = 1; i <= 22; i++) db.addRecent(`jn 3:${i}`)
+    for (let i = 1; i <= 52; i++) db.addRecent(`jn 3:${i}`)
     db.addRecent('  jn 3:5  ')
     db.addRecent('   ')
     const list = db.listRecent()
-    expect(list).toHaveLength(20)
+    expect(list).toHaveLength(50)
     expect(list[0]).toBe('jn 3:5')
-    expect(list[1]).toBe('jn 3:22')
+    expect(list[1]).toBe('jn 3:52')
     expect(list.filter(x => x === 'jn 3:5')).toHaveLength(1)
     expect(list).not.toContain('jn 3:1')
   })

@@ -14,7 +14,7 @@ import type { Rect } from './placeDisplay'
 
 export type StoredHighlight = Highlight & { chapter: number; verse: number }
 
-const RECENT_LIMIT = 20
+const RECENT_LIMIT = 50
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);

@@ -295,7 +295,8 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           </li>
         </ul>
         <p>
-          <strong>Recent</strong> keeps what you typed and showed. Click a line to open it; <kbd>Ctrl+click</kbd> and{' '}
+          <strong>Recent</strong> keeps the last 50 things you typed and showed, or selected in Browse (verses you add to a
+          selection stay on one line). Click a line to open it; <kbd>Ctrl+click</kbd> and{' '}
           <kbd>Shift+click</kbd> select several; right-click (or Delete) deletes the selected lines. <strong>Clear list</strong> empties
           all of Recent (it asks first, since it can&apos;t be undone).
         </p>
