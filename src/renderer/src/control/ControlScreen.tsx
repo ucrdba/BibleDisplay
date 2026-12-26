@@ -96,7 +96,7 @@ const api = () => window.bible.control
 /** Matches line-height in reading.css. */
 const READING_LINE_HEIGHT = 1.6
 const subscribeExportProgress: ControlApi['onExportProgress'] = cb => api().onExportProgress(cb)
-const SECTION_CLASS: Partial<Record<PopoutPanel, string>> = { display: 'section--display', commentary: 'section--commentary', dictionary: 'section--commentary' }
+const SECTION_CLASS: Partial<Record<PopoutPanel, string>> = { display: 'section--display', commentary: 'section--commentary', dictionary: 'section--commentary section--dictionary' }
 /** The side column each section sits in. */
 const FIND_SECTIONS: readonly PopoutPanel[] = ['browse', 'search', 'lists']
 const TEXT_INPUTS = ['', 'text', 'search', 'number', 'email', 'url', 'tel', 'password']
@@ -1388,7 +1388,7 @@ export function ControlScreen() {
             </Section>
             <Section
               title="Dictionary"
-              className="section--commentary"
+              className="section--commentary section--dictionary"
               folded={folded.dictionary}
               onFold={f => fold('dictionary', f)}
               popout={popout('dictionary')}

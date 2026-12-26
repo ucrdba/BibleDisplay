@@ -11,6 +11,8 @@
 .dictionary__find input {
   box-sizing: border-box;
   width: 100%;
+  padding: 4px 6px;
+  font: inherit;
 }
 .dictionary__find p {
   margin: 4px 0 0;
@@ -76,4 +78,16 @@
 .dictionary__find,
 .dictionary__bar {
   user-select: none;
+}
+/* Room for the article below its controls; the column scrolls. */
+.section--dictionary.section--open {
+  min-height: 340px;
+}
+/* With the Dictionary open below it the column is full: keep the commentary readable. */
+.section--commentary.section--open:has(+ .section--dictionary.section--open) {
+  min-height: 300px;
+}
+/* Its own window may be smaller than that. */
+.popout > .section--dictionary.section--open {
+  min-height: 0;
 }
