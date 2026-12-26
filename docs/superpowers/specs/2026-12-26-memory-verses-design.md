@@ -63,7 +63,8 @@ column width the tabs wrap onto a second line rather than being cut off.
   Jesus and highlights keep their colors; a blank's line has the ordinary text color, so it gives nothing away.
 - The user's window always shows the full text, with the words hidden from the class marked, and the step ("2 of 5").
 - **Hide more**, **Go back**, **Show all** and the same keys change the display at once. Page Down and Page Up do this
-  whatever the lesson setting says, and never step the lesson or scroll. **B** still blanks the display.
+  whatever the lesson setting says, and never step the lesson or scroll. Up and Down arrow scroll the display, for a passage
+  that is longer than the screen. **B** still blanks the display.
 - **Finish** (or Esc) puts back what was on the display before, blanked or not. If presenting stops meanwhile, practice with
   the class ends too.
 - While it runs, Follow and the audio cannot change the display. Starting it pauses audio that is playing.
