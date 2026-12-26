@@ -5,6 +5,7 @@ import type { VerseFixes } from '../shared/verseStarts'
 import { normalizeKeptLesson, type KeptLesson } from '../shared/lesson'
 import { FOLDED_AT_FIRST, type PanelName } from '../shared/panels'
 import { emptyPopouts, normalizePopouts, type PopoutBounds, type PopoutPanel, type PopoutState } from '../shared/popouts'
+import { normalizePlan, type ReadingPlan } from '../shared/readingPlan'
 import { DEFAULT_SEARCH_PREFS, normalizeSearchPrefs, type SearchPrefs } from '../shared/search'
 import { DEFAULT_LINKS, normalizeLinks, type ResourceLink } from '../shared/resourceLinks'
 import { normalizeStudyPrefs, type StudyPrefs } from '../shared/studyPrefs'
@@ -403,6 +404,25 @@ export class UserDb {
     this.db
       .prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
       .run('lesson', JSON.stringify(value))
+  }
+
+  /** The reading plan being followed; null when there is none or it cannot be read (what is kept is left alone then). */
+  getPlan(): ReadingPlan | null {
+    const row = this.db.prepare('SELECT value FROM settings WHERE key = ?').get('readingPlan') as { value: string } | undefined
+    if (!row) return null
+    try {
+      return normalizePlan(JSON.parse(row.value))
+    } catch {
+      return null
+    }
+  }
+
+  setPlan(raw: unknown): void {
+    const plan = normalizePlan(raw)
+    if (!plan) throw new Error('Not a reading plan')
+    this.db
+      .prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+      .run('readingPlan', JSON.stringify(plan))
   }
 
   close(): void {

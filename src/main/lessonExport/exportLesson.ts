@@ -6,31 +6,40 @@ import { buildLessonDoc, type LessonDoc, type LessonDocSources } from './lessonD
 import { lessonDocx } from './lessonDocx'
 import { lessonPdf } from './lessonPdf'
 
-export interface LessonExportDeps {
-  sources: LessonDocSources
+export interface SaveFileDeps {
   /** The save dialog: the chosen path, or null when cancelled. */
   askPath(suggestedName: string, format: LessonExportFormat): Promise<string | null>
   /** Opens a file in its usual program: '' when it opened, otherwise why not (as shell.openPath answers). */
   openPath(path: string): Promise<string>
 }
 
+export interface LessonExportDeps extends SaveFileDeps {
+  sources: LessonDocSources
+}
+
 /** Asks where to save, writes the lesson there (whole or not at all), then opens it if asked. */
 export const exportLesson = (request: LessonExportRequest, deps: LessonExportDeps): Promise<LessonExportResult> =>
   saveDocument(safeFileName(request.lesson.title), request, () => buildLessonDoc(request.lesson, request.includeNotes, deps.sources), deps)
 
-export async function saveDocument(
+export const saveDocument = (name: string, request: SaveFileRequest, build: () => LessonDoc, deps: SaveFileDeps): Promise<LessonExportResult> =>
+  saveFile(name, request, async () => (request.format === 'pdf' ? lessonPdf(build()) : lessonDocx(build())), deps)
+
+interface SaveFileRequest {
+  format: LessonExportFormat
+  open: boolean
+}
+
+export async function saveFile(
   name: string,
-  request: { format: LessonExportFormat; open: boolean },
-  build: () => LessonDoc,
-  deps: LessonExportDeps,
+  request: SaveFileRequest,
+  write: () => Promise<Buffer>,
+  deps: SaveFileDeps,
 ): Promise<LessonExportResult> {
   const outPath = await deps.askPath(`${name}.${request.format}`, request.format)
   if (!outPath) return { kind: 'canceled' }
   const part = `${outPath}.part`
   try {
-    const doc = build()
-    const bytes = request.format === 'pdf' ? await lessonPdf(doc) : await lessonDocx(doc)
-    await writeFile(part, bytes)
+    await writeFile(part, await write())
     await rename(part, outPath)
   } catch (e) {
     await rm(part, { force: true })
