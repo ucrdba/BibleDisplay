@@ -553,6 +553,13 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
             off and on (orange means on), as does <strong>Track the verse being read</strong> in Settings.
           </li>
           <li>
+            <strong>Playing only the selected verses</strong>: choose <strong>Selected verses</strong> above the text, then press
+            ▶. Each passage is read in turn, with a short pause between them, and the bar shows which one it is, such as{' '}
+            <strong>1 of 2</strong>. Right-click a verse to start there. This needs verse times, unless the passage is a whole
+            chapter; a passage that cannot be played is skipped, and a message names it. <strong>Auto-continue</strong> does not
+            apply. Choose <strong>Chapter</strong> to play whole chapters again.
+          </li>
+          <li>
             Opening another chapter stops the reading. With <strong>Auto-continue</strong> ticked, it goes on into the next
             chapter and the text moves with it.
           </li>
@@ -758,8 +765,8 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
             keep your reading private until you Send. Your choice is remembered.
           </li>
           <li>
-            <strong>Follow audio</strong>: tick it and, while the audio plays, the display shows the chapter being read, dims all
-            but the verse being read, and scrolls along. A passage already on the display stays until the reading goes past it.
+            <strong>Follow audio</strong>: tick it and, while the audio plays, the display shows the chapter being read (or your
+            selected verses, when only those are played), dims all but the verse being read, and scrolls along. A passage already on the display stays until the reading goes past it.
             If you send something else, or scroll the display away, it stays where you put it; press ▶ again, or scroll back, to
             go on following. Your own recordings need their verse times made first; without them the chapter shows with no
             verse marked.

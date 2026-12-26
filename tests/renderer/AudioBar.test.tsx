@@ -15,10 +15,12 @@ function view(patch: Partial<ChapterAudioView> = {}): ChapterAudioView {
     status: 'ready',
     audio: { source: 'librivox', filling: true, voice: 'LibriVox (no Scourby for Acts)', parts: [], verseStarts: null, fixKey: null, fixedVerses: [] },
     position: 192,
+    from: 0,
     length: 465,
     toggle: vi.fn(),
     seek: vi.fn(),
     playFrom: vi.fn(),
+    startWhenOpen: vi.fn(),
     fixVerse: vi.fn(async () => null),
     ...patch,
   }

@@ -133,7 +133,7 @@ function slowDown(p: Page): void {
 }
 
 async function launch(): Promise<void> {
-  app = await _electron.launch({ args: ['.', `--user-data-dir=${userData}`], cwd: ROOT })
+  app = await _electron.launch({ args: ['-r', './e2e/support/ownDocuments.cjs', '.', `--user-data-dir=${userData}`], cwd: ROOT })
   await app.context().tracing.start({ screenshots: true, snapshots: true })
   page = await app.firstWindow()
   slowDown(page)

@@ -15,6 +15,7 @@ import { NOTHING_SHOWN, type Shown } from '../../../shared/presenting'
 import { parseReferences } from '../../../shared/parser'
 import { checkVerseFix, NUDGE, playFromTime, REACTION, roundTime, verseAt } from '../../../shared/verseStarts'
 import { toReferenceText, type ClickMods, type VerseRef } from '../../../shared/pickerSelection'
+import { playlist } from '../../../shared/playlist'
 import { buildPrintHtml } from '../../../shared/printHtml'
 import { SAMPLE_CHAPTER } from '../../../shared/resourceLinks'
 import { DEFAULT_SEARCH_PREFS, hitReference, parseSearchPrefix, type SearchPrefs, type SearchQuery } from '../../../shared/search'
@@ -71,6 +72,7 @@ import { goToVerse } from './followVerse'
 import { useAudioDisplay } from './useAudioDisplay'
 import { useVolume } from './useVolume'
 import { useChapterAudio } from './useChapterAudio'
+import { usePlaylist } from './usePlaylist'
 import { useCommentary } from './useCommentary'
 import { useCrossRefs } from './useCrossRefs'
 import { useLesson } from './useLesson'
@@ -269,23 +271,32 @@ export function ControlScreen() {
   useEffect(() => {
     if (reading.error) setAdvanceTo(null)
   }, [reading.error])
-  // The chapter being read; in Selected verses view, the chapter of the first selected passage.
-  const first = selection.passages[0]
-  const audioChapter: ChapterRef | null =
-    advanceTo ??
-    (prefs.view === 'selected' ? (first ? { bookId: first.bookId, chapter: first.startChapter } : null) : reading.chapter)
+  // Changes when the folders, the downloaded chapters or the voice choice change. Not with speed, volume or auto-continue:
+  // changing those must not restart the chapter. Verse times found for the open chapter are taken up at once (Play from
+  // verse), without stopping it.
+  const libraryKey = audioState
+    ? [audioPrefs.preferred, audioPrefs.ownName, audioPrefs.ownFolder, audioPrefs.librivoxFolder, audioState.own.count, audioState.own.withTimes, audioState.librivox.count].join('|')
+    : ''
+  // In Selected verses view only the selected verses are played.
+  const pieces = useMemo(
+    () => (prefs.view === 'selected' && !advanceTo && index ? playlist(selection.passages, index) : null),
+    [prefs.view, advanceTo, index, selection.passages],
+  )
+  const readingNow = useRef<VerseRef | null>(null)
+  const queue = usePlaylist({ pieces, libraryKey, reading: readingNow, notify: message => notify(message) })
+  const piece = queue.current
+  // The chapter being read, or that of the selected passage being played.
+  const audioChapter: ChapterRef | null = advanceTo ?? (prefs.view === 'selected' ? (piece?.chapter ?? null) : reading.chapter)
   const sound = useVolume(audioPrefs.volume, volume => void api().setAudioPrefs({ volume }).then(setAudioState))
   const player = useChapterAudio({
     chapter: ready ? audioChapter : null,
+    clip: piece,
+    onClipDone: queue.onDone,
     speed: audioPrefs.speed,
     volume: sound.muted ? 0 : sound.volume,
     autoContinue: audioPrefs.autoContinue,
     configured: audioState !== null && (audioState.prefs.ownFolder !== null || audioState.librivox.count > 0),
-    // Not speed, volume or auto-continue: changing those must not restart the chapter. Verse times found for the open chapter
-    // are taken up at once (Play from verse), without stopping it.
-    libraryKey: audioState
-      ? [audioPrefs.preferred, audioPrefs.ownName, audioPrefs.ownFolder, audioPrefs.librivoxFolder, audioState.own.count, audioState.own.withTimes, audioState.librivox.count].join('|')
-      : '',
+    libraryKey,
     // Auto-continue moves the reading pane on like the Next button would, but leaves a map in front where it is.
     onAdvance: next => {
       setAdvanceTo(next)
@@ -298,12 +309,25 @@ export function ControlScreen() {
     audioChapter && player.audio?.verseStarts && (player.status === 'playing' || player.status === 'paused')
       ? verseAt(player.audio.verseStarts, player.position)
       : null
+  readingNow.current = audioChapter && verseNow !== null ? { ...audioChapter, verse: verseNow } : null
+  useEffect(
+    () => queue.hold(player.status === 'playing' || player.status === 'paused'),
+    [player.status, piece?.key, pieces],
+  )
+  const togglePlay = () => {
+    if (player.status === 'ready') queue.starting()
+    player.toggle()
+  }
   const readVerse = prefs.markReading ? verseNow : null
   const [audioRun, setAudioRun] = useState(0)
   useAudioDisplay({
     on: prefs.followAudio,
     playing: player.status === 'playing',
     chapter: audioChapter,
+    selected: piece && {
+      shown: { ...NOTHING_SHOWN, passages: selection.passages, groups: selection.groups },
+      key: piece.key,
+    },
     verse: verseNow,
     timed: !!player.audio?.verseStarts,
     run: audioRun,
@@ -311,8 +335,14 @@ export function ControlScreen() {
     presenting,
   })
   /** Plays from a verse the user picked. */
-  const playVerse = (starts: number[], verse: number) => {
-    player.playFrom(playFromTime(starts, verse))
+  const playVerse = (starts: number[], v: VerseRef) => {
+    const to = pieces ? queue.pieceFor(v) : null
+    if (to && to !== piece) {
+      queue.goTo(to)
+      player.startWhenOpen({ key: to.key, verse: v.verse })
+    } else {
+      player.playFrom(playFromTime(starts, v.verse))
+    }
     setAudioRun(n => n + 1)
   }
   const readKey = audioChapter && readVerse !== null ? `${audioChapter.bookId}.${audioChapter.chapter}.${readVerse}` : null
@@ -531,7 +561,16 @@ export function ControlScreen() {
   const verseAudioMenu = (v: VerseRef): VerseAudioActions | null => {
     const info = verseAudioItems({ verse: v, chapter: audioChapter, audio: player.audio, status: player.status })
     const starts = player.audio?.verseStarts
-    if (!info || !starts) return null
+    if (!info || !starts) {
+      // A verse of another selected passage: its recording opens when it is played.
+      const to = pieces && player.status !== 'unset' ? queue.pieceFor(v) : null
+      if (!to || to === piece) return null
+      const none = () => {}
+      return {
+        verse: v.verse, fixed: false, canMark: false, playOnly: true,
+        onPlay: () => playVerse([], v), onMark: none, onEarlier: none, onLater: none, onAutomatic: none,
+      }
+    }
     const failed = () => notify('Could not save the verse start.')
     const save = async (t: number, then?: (now: number[] | null) => void) => {
       const at = roundTime(t)
@@ -548,11 +587,11 @@ export function ControlScreen() {
     const nudge = (by: number, way: string) =>
       save(starts[info.verse - 1] + by, now => {
         notify(`Verse ${info.verse} now starts ½ second ${way}.`)
-        if (now) playVerse(now, info.verse)
+        if (now) playVerse(now, v)
       })
     return {
       ...info,
-      onPlay: () => playVerse(starts, info.verse),
+      onPlay: () => playVerse(starts, v),
       onMark: () => void save(player.position - REACTION),
       onEarlier: () => void nudge(-NUDGE, 'earlier'),
       onLater: () => void nudge(NUDGE, 'later'),
@@ -760,7 +799,7 @@ export function ControlScreen() {
     dropWords,
     mapFront,
     toText,
-    toggleAudio: player.toggle,
+    toggleAudio: togglePlay,
     lessonKeys,
     stepLesson,
   })
@@ -777,7 +816,7 @@ export function ControlScreen() {
     dropWords,
     mapFront,
     toText,
-    toggleAudio: player.toggle,
+    toggleAudio: togglePlay,
     lessonKeys,
     stepLesson,
   }
@@ -1151,7 +1190,10 @@ export function ControlScreen() {
               audioState && (
                 <AudioBar
                   chapter={audioChapter}
-                  player={player}
+                  player={{ ...player, toggle: togglePlay }}
+                  passage={
+                    piece && pieces ? { label: piece.label, nth: piece.passage + 1, count: selection.passages.length } : null
+                  }
                   verse={readVerse}
                   onVerse={readShown ? goToRead : undefined}
                   marking={prefs.markReading}

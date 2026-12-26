@@ -9,6 +9,8 @@ export interface AudioDisplayOptions {
   on: boolean
   playing: boolean
   chapter: ChapterRef | null
+  /** In Selected verses view: what to show instead of the chapter, and which passage is being read. */
+  selected: { shown: Shown; key: string } | null
   /** The verse being read; null before the first, or without verse times. */
   verse: number | null
   /** The recording has verse times. */
@@ -21,12 +23,14 @@ export interface AudioDisplayOptions {
 
 /**
  * Keeps the chapter being read on the display while the audio plays, with the verse being read marked.
- * Something else sent by the user stays on the display until Play is pressed again or the next chapter starts.
+ * In Selected verses view it shows the selected passages instead.
+ * Something else sent by the user stays on the display until Play is pressed again or the next chapter or passage starts.
  */
 export function useAudioDisplay(o: AudioDisplayOptions): void {
   const { chapter, verse, presenting } = o
   const active = o.on && o.playing && presenting.presenting && chapter !== null && o.index !== null
   const chapterId = chapter ? `${chapter.bookId}.${chapter.chapter}` : ''
+  const part = o.selected?.key ?? chapterId
   const latest = useRef(o)
   latest.current = o
 
@@ -38,8 +42,15 @@ export function useAudioDisplay(o: AudioDisplayOptions): void {
 
   /** Shows the chapter, unless what is on the display has the verse being read. */
   const ensure = () => {
-    const { chapter: c, verse: v, timed, index, presenting: p } = latest.current
+    const { chapter: c, verse: v, timed, index, presenting: p, selected } = latest.current
     if (!c || !index) return
+    if (selected) {
+      const wanted = textKey(selected.shown)
+      if (textKey(p.shown) === wanted) return
+      ours.current = wanted
+      p.showReading(selected.shown)
+      return
+    }
     const passage = chapterGroup(c, index)
     const has = (n: number) =>
       p.shown.map === null &&
@@ -64,7 +75,7 @@ export function useAudioDisplay(o: AudioDisplayOptions): void {
     if (!active) return
     ours.current = textKey(latest.current.presenting.shown)
     ensure()
-  }, [active, chapterId, o.run])
+  }, [active, part, o.run])
 
   useEffect(() => {
     if (following.current && textKey(presenting.shown) !== ours.current) following.current = false

@@ -18,7 +18,7 @@ let page: Page
 let work: string
 
 async function launch(): Promise<void> {
-  app = await _electron.launch({ args: ['.', `--user-data-dir=${join(work, 'user-data')}`], cwd: ROOT })
+  app = await _electron.launch({ args: ['-r', './e2e/support/ownDocuments.cjs', '.', `--user-data-dir=${join(work, 'user-data')}`], cwd: ROOT })
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
   await expect(page.getByRole('button', { name: 'Genesis', exact: true })).toBeVisible()
@@ -163,6 +163,33 @@ test('Follow audio: the display shows the chapter being read, marks the verse an
   await audioBar().getByRole('button', { name: 'Pause' }).click()
   await bar.getByRole('checkbox', { name: 'Follow audio' }).uncheck()
   await bar.getByRole('button', { name: 'Stop' }).click()
+  await openJohn3()
+})
+
+test('Selected verses: plays only those, one passage after another, then stops', async () => {
+  const box = page.getByPlaceholder('e.g. jn 3:16, mk 3:1-3, ps 23')
+  await box.fill('jn 3:16; jn 3:20-21')
+  await page.keyboard.press('Enter')
+  await page.getByRole('button', { name: 'Selected verses' }).click()
+  await expect(audioBar()).toContainText('John 3:16 · 1 of 2')
+  await expect(audioBar()).toContainText('0:00 / 0:01')
+  await audioBar().getByRole('button', { name: 'Play' }).click()
+  const heard: string[] = []
+  await expect
+    .poll(
+      async () => {
+        const text = (await audioBar().textContent())!
+        const verse = /John 3:\d+(?!-)/.exec(text)?.[0]
+        if (verse && heard.at(-1) !== verse) heard.push(verse)
+        if (verse === 'John 3:20') await page.screenshot({ path: test.info().outputPath('selected.png') })
+        return heard.includes('John 3:21') && (await audioBar().getByRole('button', { name: 'Play' }).isVisible())
+      },
+      { intervals: [100], timeout: 15_000 },
+    )
+    .toBe(true)
+  expect(heard.slice(0, 3)).toEqual(['John 3:16', 'John 3:20', 'John 3:21'])
+  await expect(audioBar()).toContainText('1 of 2')
+  await page.getByRole('button', { name: 'Chapter', exact: true }).click()
   await openJohn3()
 })
 

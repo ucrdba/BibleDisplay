@@ -11,6 +11,8 @@ export interface VerseAudioInfo {
 }
 
 export interface VerseAudioActions extends VerseAudioInfo {
+  /** The verse is in another selected passage, whose recording is not open: it can be played, but not corrected. */
+  playOnly?: boolean
   onPlay(): void
   onMark(): void
   onEarlier(): void

@@ -87,10 +87,14 @@ export function PreviewMenu({
       {v && (
         <>
           {item(`Play from verse ${v.verse}`, v.onPlay, { autoFocus: !copy, enabled: true })}
-          {v.canMark && item(`Verse ${v.verse} starts here`, v.onMark, { enabled: true })}
-          {item('Start ½ second earlier', v.onEarlier, { enabled: true })}
-          {item('Start ½ second later', v.onLater, { enabled: true })}
-          {v.fixed && item('Use the automatic time', v.onAutomatic, { enabled: true })}
+          {!v.playOnly && (
+            <>
+              {v.canMark && item(`Verse ${v.verse} starts here`, v.onMark, { enabled: true })}
+              {item('Start ½ second earlier', v.onEarlier, { enabled: true })}
+              {item('Start ½ second later', v.onLater, { enabled: true })}
+              {v.fixed && item('Use the automatic time', v.onAutomatic, { enabled: true })}
+            </>
+          )}
           <div className="context-menu__sep" role="separator" />
         </>
       )}

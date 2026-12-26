@@ -249,7 +249,7 @@ describe('audio in the study window', () => {
     expect(getChapterAudio).toHaveBeenLastCalledWith(JOHN_3)
   })
 
-  it('auto-continue from Selected verses view keeps playing into the next chapter', async () => {
+  it('auto-continue keeps playing into the next chapter while its text is still loading', async () => {
     const state: AudioState = { ...READY, prefs: { ...READY.prefs, autoContinue: true } }
     const getChapterAudio = vi.fn(audioFor)
     // John 4's text arrives late, as it can over IPC, so the pane is still on Genesis 1 for a while.
@@ -260,7 +260,7 @@ describe('audio in the study window', () => {
       return fakeGroups(groups)
     })
     const api = await openStudyWindow({ getAudioState: async () => state, getChapterAudio, loadGroups })
-    await selectJohnOnly()
+    await show('John 3')
     await click(find('.audio-bar button[aria-label="Play"]'))
     await settle(() => el().fire('ended'))
     await settle(release)

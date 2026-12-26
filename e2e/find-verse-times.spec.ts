@@ -19,7 +19,7 @@ let own: string
 
 async function launch(): Promise<void> {
   app = await _electron.launch({
-    args: ['.', `--user-data-dir=${join(work, 'user-data')}`],
+    args: ['-r', './e2e/support/ownDocuments.cjs', '.', `--user-data-dir=${join(work, 'user-data')}`],
     cwd: ROOT,
     env: { ...process.env, FAKE_FIND_WORDS_MS: '2500' },
   })

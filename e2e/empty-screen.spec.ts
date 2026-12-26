@@ -11,7 +11,7 @@ let page: Page
 let work: string
 
 async function launch() {
-  app = await _electron.launch({ args: ['.', `--user-data-dir=${join(work, 'user-data')}`], cwd: ROOT })
+  app = await _electron.launch({ args: ['-r', './e2e/support/ownDocuments.cjs', '.', `--user-data-dir=${join(work, 'user-data')}`], cwd: ROOT })
   page = await app.firstWindow()
   await expect(page.getByRole('button', { name: 'Genesis', exact: true })).toBeVisible()
 }

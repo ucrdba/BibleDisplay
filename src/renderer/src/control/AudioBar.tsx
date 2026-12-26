@@ -7,6 +7,8 @@ interface Props {
   /** The chapter the bar plays; null when there is none. */
   chapter: ChapterRef | null
   player: ChapterAudioView
+  /** In Selected verses view, the passage being played, and which it is of how many. */
+  passage?: { label: string; nth: number; count: number } | null
   /** The verse being read, or null. */
   verse?: number | null
   /** Goes to the verse being read; left out when it is not in the text shown. */
@@ -34,7 +36,7 @@ export function formatTime(t: number): string {
 }
 
 /** The slim player under the reading pane. */
-export function AudioBar({ chapter, player, verse = null, onVerse, marking, onMarking, volume, muted, onVolume, onMute, speed, onSpeed, onSettings }: Props) {
+export function AudioBar({ chapter, player, passage = null, verse = null, onVerse, marking, onMarking, volume, muted, onVolume, onMute, speed, onSpeed, onSettings }: Props) {
   if (player.status === 'unset') {
     return (
       <div className="audio-bar" role="group" aria-label="Audio">
@@ -44,12 +46,15 @@ export function AudioBar({ chapter, player, verse = null, onVerse, marking, onMa
       </div>
     )
   }
+  const at = Math.max(0, player.position - player.from)
   const playing = player.status === 'playing'
   const canPlay = player.status === 'ready' || player.status === 'playing' || player.status === 'paused'
   const message =
     player.status === 'none'
       ? chapter
-        ? NOT_RECORDED.includes(chapterKey(chapter))
+        ? player.audio
+          ? `No verse times for ${chapterLabel(chapter)}`
+          : NOT_RECORDED.includes(chapterKey(chapter))
           ? `${chapterLabel(chapter)} isn't in the LibriVox reading`
           : `No recording for ${chapterLabel(chapter)}`
         : 'No chapter to play'
@@ -75,10 +80,15 @@ export function AudioBar({ chapter, player, verse = null, onVerse, marking, onMa
           </button>
         ) : (
           <span className="audio-bar__chapter">
-            {chapterLabel(chapter)}
-            {verse !== null && `:${verse}`}
+            {verse !== null ? `${chapterLabel(chapter)}:${verse}` : (passage?.label ?? chapterLabel(chapter))}
           </span>
         ))}
+      {passage && passage.count > 1 && (
+        <span className="audio-bar__count">
+          {' · '}
+          {passage.nth} of {passage.count}
+        </span>
+      )}
       {message ? (
         <span className="audio-bar__message">{message}</span>
       ) : (
@@ -86,16 +96,16 @@ export function AudioBar({ chapter, player, verse = null, onVerse, marking, onMa
           <input
             type="range"
             className="audio-bar__progress"
-            aria-label="Position in the chapter"
+            aria-label={passage ? 'Position in the passage' : 'Position in the chapter'}
             min={0}
             max={player.length}
             step={0.1}
-            value={Math.min(player.position, player.length)}
+            value={Math.min(at, player.length)}
             disabled={!canPlay || player.length === 0}
-            onChange={e => player.seek(Number(e.target.value))}
+            onChange={e => player.seek(player.from + Number(e.target.value))}
           />
           <span className="audio-bar__time">
-            {formatTime(player.position)} / {player.length > 0 ? formatTime(player.length) : '–:––'}
+            {formatTime(at)} / {player.length > 0 ? formatTime(player.length) : '–:––'}
           </span>
         </>
       )}

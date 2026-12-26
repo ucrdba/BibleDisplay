@@ -20,7 +20,7 @@ test.skip(!HAVE_VIDEOS, 'No finished videos in videos/out.')
 
 test.beforeAll(async () => {
   userData = mkdtempSync(join(tmpdir(), 'bd-e2e-videos-'))
-  app = await _electron.launch({ args: ['.', `--user-data-dir=${userData}`], cwd: ROOT })
+  app = await _electron.launch({ args: ['-r', './e2e/support/ownDocuments.cjs', '.', `--user-data-dir=${userData}`], cwd: ROOT })
   page = await app.firstWindow()
   await page.waitForLoadState('domcontentloaded')
   await expect(page.getByRole('button', { name: 'Genesis', exact: true })).toBeVisible({ timeout: 30_000 })
