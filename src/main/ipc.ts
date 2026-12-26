@@ -4,6 +4,7 @@ import { writeFile } from 'node:fs/promises'
 import { createIndex } from '../shared/bibleIndex'
 import { normalizeChapter } from '../shared/chapters'
 import { isCommentaryWork } from '../shared/commentary'
+import { isDictionaryWork } from '../shared/dictionary'
 import { toVerseRef } from '../shared/crossRefs'
 import { normalizeExportRequest, suggestedFileName } from '../shared/exportSelection'
 import { IPC } from '../shared/ipc'
@@ -135,6 +136,10 @@ export function registerIpc(ctx: MainContext): void {
     if (isCommentaryWork(rawWork) && verse) return ctx.bible.commentary(rawWork, verse)
     return ctx.bible.hasCommentary ? [] : null
   })
+  ipcMain.handle(IPC.getDictionaryRows, () => ctx.bible.dictionaryRows())
+  ipcMain.handle(IPC.getArticle, (_e, work: unknown, heading: unknown) =>
+    isDictionaryWork(work) && typeof heading === 'string' ? ctx.bible.article(work, heading) : null,
+  )
   ipcMain.handle(IPC.getStrongsOnDisplay, () => ctx.user.getStrongsOnDisplay())
   ipcMain.handle(IPC.setStrongsOnDisplay, (_e, on: unknown) => ctx.user.setStrongsOnDisplay(on === true))
   ipcMain.handle(IPC.getSearchPrefs, () => ctx.user.getSearchPrefs())

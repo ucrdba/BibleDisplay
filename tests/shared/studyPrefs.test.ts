@@ -16,6 +16,7 @@ describe('normalizeStudyPrefs', () => {
       clicks: { crossRef: 'add', search: 'add', browse: 'add' },
       columns: DEFAULT_COLUMN_WIDTHS,
       commentary: 'jfb',
+      dictionary: 'smith',
     }
     expect(normalizeStudyPrefs(prefs)).toEqual(prefs)
   })
@@ -122,5 +123,13 @@ describe('normalizeStudyPrefs: Follow', () => {
 
   it('is ticked when the saved value is not a boolean', () => {
     for (const bad of ['no', 0, null, {}]) expect(normalizeStudyPrefs({ follow: bad }).follow).toBe(true)
+  })
+})
+
+describe('the dictionary', () => {
+  it('is Easton’s until another is chosen', () => {
+    expect(normalizeStudyPrefs({}).dictionary).toBe('easton')
+    expect(normalizeStudyPrefs({ dictionary: 'smith' }).dictionary).toBe('smith')
+    expect(normalizeStudyPrefs({ dictionary: 'webster' }).dictionary).toBe('easton')
   })
 })

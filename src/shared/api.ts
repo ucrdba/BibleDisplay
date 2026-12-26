@@ -1,6 +1,7 @@
 import type { AudioPrefs, AudioSource, AudioState, ChapterAudio, DownloadState, FinderState } from './audio'
 import type { ChapterRef } from './chapters'
 import type { CommentaryNote, CommentaryWork } from './commentary'
+import type { ArticleText, DictionaryRow, DictionaryWork } from './dictionary'
 import type { CrossRef } from './crossRefs'
 import type { ExportProgress, ExportRequest } from './exportSelection'
 import type { KeptLesson, LessonFileResult, SaveLessonResult } from './lesson'
@@ -44,6 +45,10 @@ export interface ControlApi {
   getCrossRefs(verse: VerseRef): Promise<CrossRef[] | null>
   /** The notes of one commentary on a verse; null when this copy has no commentary. */
   getCommentary(work: CommentaryWork, verse: VerseRef): Promise<CommentaryNote[] | null>
+  /** The dictionaries' headings and the keys that find them; null when this copy has no dictionary. */
+  getDictionaryRows(): Promise<DictionaryRow[] | null>
+  /** One article; null when there is none with that heading. */
+  getArticle(work: DictionaryWork, heading: string): Promise<ArticleText | null>
   /** The teacher's notes on verses, in Bible order. */
   getNotes(): Promise<VerseNote[]>
   /** Writes a note at once (id null: a new one). Synchronous, so nothing typed is lost as the window closes. Null: not saved. */

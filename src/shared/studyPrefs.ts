@@ -1,4 +1,5 @@
 import { isCommentaryWork, type CommentaryWork } from './commentary'
+import { isDictionaryWork, type DictionaryWork } from './dictionary'
 import { DEFAULT_COLUMN_WIDTHS, normalizeColumnWidths, type ColumnWidths } from './columns'
 import { FIRST_CHAPTER, normalizeChapter, type ChapterRef } from './chapters'
 import type { MapView } from './maps'
@@ -55,6 +56,8 @@ export interface StudyPrefs {
   columns: ColumnWidths
   /** The commentary the Commentary section shows. */
   commentary: CommentaryWork
+  /** The dictionary the Dictionary section shows first. */
+  dictionary: DictionaryWork
 }
 
 export const READING_SIZE_MIN = 10
@@ -76,6 +79,7 @@ export const DEFAULT_STUDY_PREFS: StudyPrefs = {
   followAudio: false,
   columns: DEFAULT_COLUMN_WIDTHS,
   commentary: 'jfb',
+  dictionary: 'easton',
 }
 
 const clampSize = (n: number) => Math.min(READING_SIZE_MAX, Math.max(READING_SIZE_MIN, Math.round(n)))
@@ -117,5 +121,6 @@ export function normalizeStudyPrefs(raw: unknown): StudyPrefs {
     followAudio: typeof r.followAudio === 'boolean' ? r.followAudio : D.followAudio,
     columns: normalizeColumnWidths(r.columns),
     commentary: isCommentaryWork(r.commentary) ? r.commentary : 'jfb',
+    dictionary: isDictionaryWork(r.dictionary) ? r.dictionary : 'easton',
   }
 }

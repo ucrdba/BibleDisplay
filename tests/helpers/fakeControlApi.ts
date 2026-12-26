@@ -4,6 +4,7 @@ import { DEFAULT_AUDIO_PREFS, type AudioState, type ChapterAudio } from '../../s
 import { BOOKS } from '../../src/shared/books'
 import type { CommentaryNote } from '../../src/shared/commentary'
 import type { CrossRef } from '../../src/shared/crossRefs'
+import type { ArticleText, DictionaryRow } from '../../src/shared/dictionary'
 import type { SearchHit } from '../../src/shared/search'
 import type { KeptLesson, LessonFileResult, SaveLessonResult } from '../../src/shared/lesson'
 import type { MapEntry } from '../../src/shared/maps'
@@ -61,6 +62,8 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     getStrongsEntry: vi.fn(async (id: string) => ({ id, lemma: 'x', xlit: 'theos', pron: '', derivation: '', definition: `about ${id}`, kjvDef: '' })),
     getCrossRefs: vi.fn(async (): Promise<CrossRef[] | null> => []),
     getCommentary: vi.fn(async (): Promise<CommentaryNote[] | null> => []),
+    getDictionaryRows: vi.fn(async (): Promise<DictionaryRow[] | null> => []),
+    getArticle: vi.fn(async (): Promise<ArticleText | null> => null),
     getNotes: vi.fn(async (): Promise<VerseNote[]> => [...notes]),
     saveNote: vi.fn((id: number | null, span: VerseNote['span'], text: string): VerseNote | null => {
       const note = { id: id ?? ++lastNote, span, text, createdAt: 'then', changedAt: 'now' }

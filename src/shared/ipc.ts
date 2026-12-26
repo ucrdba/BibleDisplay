@@ -7,6 +7,8 @@ export const IPC = {
   getWordStudy: 'strongs:word-study',
   getCrossRefs: 'crossrefs:get',
   getCommentary: 'commentary:get',
+  getDictionaryRows: 'dictionary:rows',
+  getArticle: 'dictionary:article',
   getNotes: 'notes:get',
   saveNote: 'notes:save',
   deleteNote: 'notes:delete',
