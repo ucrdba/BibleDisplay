@@ -283,8 +283,8 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           <li>
             <strong>The format:</strong> <code>Lesson: The Exodus</code> on the first line, then one step per line: a reference such
             as <code>ex 14:21-31</code>, or <code>map: The Exodus and Conquest of Canaan</code>. A line starting with{' '}
-            <code>&gt;</code> is the note for the step above it. Lines starting with <code>#</code> are ignored. Saving from the app does
-            not keep # lines or blank lines.
+            <code>&gt;</code> is the note for the step above it. Lines starting with <code>#</code> are ignored. Saving from the app
+            keeps only the handout&apos;s own <code>#handout</code> lines, no other # lines or blank lines.
           </li>
           <li>
             <strong>Export…</strong> saves the lesson as a Word document or a PDF: the title, each passage with its verses, each map
@@ -306,6 +306,32 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           all of Recent (it asks first, since it can&apos;t be undone).
         </p>
 
+        <h3>Student handouts</h3>
+        <p>
+          <strong>Handout…</strong> in the Lesson tab makes a page to print for the class from the open lesson: its verses with
+          blanks to fill in, and your own questions.
+        </p>
+        <ul>
+          <li>
+            Click a word to leave it blank, and click it again to bring it back. <strong>Suggest blanks</strong> picks some for
+            you (Few, Some or Many) and never takes yours away. <strong>Leave whole</strong> prints a passage without blanks.
+          </li>
+          <li>
+            <strong>Add question</strong> under a passage, a map or the whole lesson. Choose how many lines it gets to write on.
+            An answer you type is only on your answer sheet.
+          </li>
+          <li>
+            <strong>Word list</strong> prints the missing words in mixed-up order. Turn it off for a harder handout.
+          </li>
+          <li>
+            <strong>Save handout…</strong> saves the students&apos; page and <strong>Save answer sheet…</strong> yours, each as
+            its own Word or PDF file. Your notes are on neither.
+          </li>
+          <li>
+            The blanks and questions are part of the lesson: <strong>Save</strong> the lesson to keep them. A version before
+            0.1.35 can open that lesson, but leaves them out if it saves it.
+          </li>
+        </ul>
         <h3>Search</h3>
         {watch('search')}
         <p>

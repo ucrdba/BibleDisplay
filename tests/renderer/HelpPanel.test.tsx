@@ -153,7 +153,7 @@ describe('HelpPanel', () => {
       'Lesson: The Exodus',
       'map: The Exodus and Conquest of Canaan',
       'old verse lists open as lessons',
-      'Saving from the app does not keep # lines or blank lines',
+      'Saving from the app keeps only the handout',
       'Page Down / Page Up step through a lesson while presenting',
       '<strong>Export…</strong> saves the lesson as a Word document or a PDF',
       'Include my notes',
@@ -247,6 +247,11 @@ describe('HelpPanel', () => {
   it('explains the Bible dictionary', () => {
     const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
     for (const text of ['Bible dictionary', 'Look up', 'Hitchcock', 'DICTIONARY-SOURCES.txt']) expect(out).toContain(text)
+  })
+
+  it('explains student handouts', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
+    for (const text of ['Student handouts', 'Suggest blanks', 'Leave whole', 'Save answer sheet…']) expect(out).toContain(text)
   })
 
   it('explains moving the Study sections', () => {

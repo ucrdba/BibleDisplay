@@ -8,6 +8,14 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.35',
+    date: '2026-12-26',
+    changes: [
+      'Student handouts: from a lesson, make a page to print with blanks to fill in, your own questions and a word list. Click the words to leave out, or let the app suggest some.',
+      'The answer sheet is saved as a separate file. Both can be Word or PDF, and the blanks and questions are kept with the lesson.',
+    ],
+  },
+  {
     version: '0.1.34',
     date: '2026-12-26',
     changes: [
