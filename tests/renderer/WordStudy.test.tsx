@@ -26,7 +26,7 @@ beforeEach(() => {
 })
 afterEach(() => act(() => root.unmount()))
 
-const render = (id = 'G26', showAdd = true) => settle(() => root.render(<WordStudy id={id} showAdd={showAdd} onOpen={onOpen} onAdd={onAdd} />))
+const render = (id = 'G26', showAdd = true) => settle(() => root.render(<WordStudy id={id} showAdd={showAdd} onOpen={onOpen} onAdd={onAdd}><p>The entry</p></WordStudy>))
 const btn = (text: string) => [...host.querySelectorAll<HTMLElement>('button, [role="button"]')].find(b => b.textContent!.startsWith(text) || b.getAttribute('aria-label') === text)!
 const refs = () => [...host.querySelectorAll('.word-study__ref')].map(e => e.textContent)
 const setUp = (hits: SearchHit[] | Error = HITS) => {
@@ -47,6 +47,17 @@ describe('WordStudy', () => {
     expect(api.getWordStudy).toHaveBeenCalledWith('G26')
     expect(refs()).toEqual(['Matthew 1:1', 'John 1:2', '1 Corinthians 1:3'])
     expect(host.querySelector('.word-study__item b')!.textContent).toBe('love')
+  })
+
+  it('has the link above the entry, where a short section shows it, and the list below, with Hide', async () => {
+    setUp()
+    await render()
+    expect(host.textContent).toMatch(/^Used in 3 verses.*The entry$/)
+    await settle(() => btn('Used in').click())
+    expect(host.textContent).toMatch(/The entryTranslated.*Matthew 1:1/)
+    await settle(() => btn('Hide').click())
+    expect(refs()).toHaveLength(0)
+    expect(host.textContent).toContain('The entry')
   })
 
   it('lists one translation, and all of them again', async () => {

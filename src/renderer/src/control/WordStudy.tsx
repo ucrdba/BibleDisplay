@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { spanLabel } from '../../../shared/parser'
 import { markedPieces, type SearchHit, type SearchScope } from '../../../shared/search'
 import type { VerseSpan } from '../../../shared/types'
@@ -31,8 +31,9 @@ function paneOf(el: Element): Element | null {
   return null
 }
 
-/** Under a Strong's entry: every verse that uses the word. Stays open from one word to the next. */
-export function WordStudy(props: Props) {
+/** Around a Strong's entry: the link above it, where a short section shows it too, and below it every verse that uses the
+ * word. Stays open from one word to the next. */
+export function WordStudy({ children, ...props }: Props & { children: ReactNode }) {
   const { id } = props
   const [open, setOpen] = useState(false)
   const [count, setCount] = useState<{ id: string; n: number } | null>(null)
@@ -63,22 +64,31 @@ export function WordStudy(props: Props) {
     }
   }, [id])
 
-  if (count === null) return null
-  if (count.n === 0) return <p className="word-study muted">Not used in the KJV text.</p>
+  if (!count?.n) {
+    return (
+      <>
+        {count && <p className="word-study__toggle muted">Not used in the KJV text.</p>}
+        {children}
+      </>
+    )
+  }
   return (
-    <div className="word-study" ref={box}>
+    <>
       <button type="button" className="link-btn word-study__toggle" aria-expanded={open} onClick={() => {
           reveal.current = !open
           setOpen(!open)
         }}>
         Used in {verses(count.n)} <span aria-hidden="true">{open ? '\u25be' : '\u25b8'}</span>
       </button>
-      {open && <StudyList key={id} {...props} onListed={listed} />}
-    </div>
+      {children}
+      <div className="word-study" ref={box}>
+        {open && <StudyList key={id} {...props} onListed={listed} onHide={() => setOpen(false)} />}
+      </div>
+    </>
   )
 }
 
-function StudyList({ id, showAdd, onOpen, onAdd, onListed }: Props & { onListed(): void }) {
+function StudyList({ id, showAdd, onOpen, onAdd, onListed, onHide }: Props & { onListed(): void; onHide(): void }) {
   const [hits, setHits] = useState<SearchHit[] | 'loading' | 'error'>('loading')
   const [attempt, setAttempt] = useState(0)
   const [scope, setScope] = useState<SearchScope>('bible')
@@ -172,6 +182,9 @@ function StudyList({ id, showAdd, onOpen, onAdd, onListed }: Props & { onListed(
         <span className="muted">
           {listed.length > limit ? `First ${limit} of ${verses(listed.length)}` : verses(listed.length)}
         </span>
+        <button type="button" className="link-btn word-study__hide" onClick={onHide}>
+          Hide
+        </button>
       </div>
       <ul className="word-study__list">
         {listed.slice(0, limit).map(h => {

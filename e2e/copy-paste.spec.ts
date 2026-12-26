@@ -117,7 +117,11 @@ test('Word study: lists the verses with the word, by translation, opens one and 
   await verse.click({ position: { x: 40, y: 10 } })
   const strongs = section(page, "Strong's")
   await expect(strongs).toContainText('G26')
-  await strongs.getByRole('button', { name: 'Used in 106 verses' }).click()
+  // Seen without scrolling the section, which is short in the column.
+  const used = strongs.getByRole('button', { name: 'Used in 106 verses' })
+  await expect(used).toBeInViewport({ ratio: 1 })
+  await page.screenshot({ path: test.info().outputPath('word-closed.png') })
+  await used.click()
   await expect(strongs.locator('.word-study__item')).toHaveCount(106)
   // The section is short in the column: opening the list brings it into view.
   await expect(strongs.locator('.word-study__item').first()).toBeInViewport()

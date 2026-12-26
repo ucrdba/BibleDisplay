@@ -439,8 +439,8 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           and appears in a band under them, with the word tinted.
         </p>
         <p>
-          <strong>Word study:</strong> under the entry, click <strong>Used in 106 verses</strong> to list every verse that has that
-          Hebrew or Greek word.
+          <strong>Word study:</strong> above the entry, click <strong>Used in 106 verses</strong> to list every verse that has that
+          Hebrew or Greek word. The list opens below the entry; <strong>Hide</strong> closes it.
         </p>
         <ul>
           <li>

@@ -54,8 +54,13 @@ export function StrongsPanel({ state, onLink, onBack, onDisplay, onToggleDisplay
         )}
       </div>
       <div className="strongs-panel__body">
-        {body(state, onLink)}
-        {v.kind === 'entry' && <WordStudy id={v.entry.id} showAdd={showAdd} onOpen={onOpen} onAdd={onAdd} />}
+        {v.kind === 'entry' ? (
+          <WordStudy id={v.entry.id} showAdd={showAdd} onOpen={onOpen} onAdd={onAdd}>
+            {body(state, onLink)}
+          </WordStudy>
+        ) : (
+          body(state, onLink)
+        )}
       </div>
     </div>
   )

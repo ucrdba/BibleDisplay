@@ -11,7 +11,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     version: '0.1.32',
     date: '2026-12-26',
     changes: [
-      "Word study: under a Strong's entry, see every verse that uses the Hebrew or Greek word, and how the KJV translates it.",
+      "Word study: with each Strong's entry, see every verse that uses the Hebrew or Greek word, and how the KJV translates it.",
     ],
   },
   {

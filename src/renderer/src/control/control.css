@@ -1284,7 +1284,16 @@ input[type='color'] {
 }
 
 .word-study {
-  margin-top: 10px;
+  margin-top: 8px;
+}
+
+.word-study__toggle {
+  margin: 0;
+  padding: 0;
+}
+
+.word-study__hide {
+  margin-left: auto;
 }
 
 .word-study__forms {
