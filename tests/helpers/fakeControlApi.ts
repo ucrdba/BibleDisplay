@@ -7,6 +7,7 @@ import type { CrossRef } from '../../src/shared/crossRefs'
 import type { SearchHit } from '../../src/shared/search'
 import type { KeptLesson, LessonFileResult, SaveLessonResult } from '../../src/shared/lesson'
 import type { MapEntry } from '../../src/shared/maps'
+import { sortNotes, type BringInResult, type VerseNote } from '../../src/shared/notes'
 import type { VideoEntry } from '../../src/shared/videos'
 import { DEFAULT_LINKS, normalizeLinks, type OpenLinkResult, type ResourceLink } from '../../src/shared/resourceLinks'
 import { FOLDED_AT_FIRST } from '../../src/shared/panels'
@@ -51,6 +52,8 @@ const nothing = () => {}
 /** A complete ControlApi whose calls can be inspected; pass overrides to change some of it. */
 export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
   const popoutClosedListeners = new Set<(panel: PopoutPanel) => void>()
+  let notes: VerseNote[] = []
+  let lastNote = 0
   const fake = {
     verseCounts: vi.fn(async () => COUNTS),
     allVerses: vi.fn(async () => []),
@@ -58,6 +61,23 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     getStrongsEntry: vi.fn(async (id: string) => ({ id, lemma: 'x', xlit: 'theos', pron: '', derivation: '', definition: `about ${id}`, kjvDef: '' })),
     getCrossRefs: vi.fn(async (): Promise<CrossRef[] | null> => []),
     getCommentary: vi.fn(async (): Promise<CommentaryNote[] | null> => []),
+    getNotes: vi.fn(async (): Promise<VerseNote[]> => [...notes]),
+    saveNote: vi.fn((id: number | null, span: VerseNote['span'], text: string): VerseNote | null => {
+      const note = { id: id ?? ++lastNote, span, text, createdAt: 'then', changedAt: 'now' }
+      notes = sortNotes([...notes.filter(n => n.id !== note.id), note])
+      return note
+    }),
+    deleteNote: vi.fn((id: number) => {
+      notes = notes.filter(n => n.id !== id)
+      return true
+    }),
+    restoreNote: vi.fn((note: VerseNote) => {
+      notes = sortNotes([...notes, note])
+      return true
+    }),
+    saveNotesFile: vi.fn(async () => ({ kind: 'canceled' as const })),
+    bringInNotes: vi.fn(async (): Promise<BringInResult> => ({ kind: 'canceled' })),
+    openNotesCopies: vi.fn(async () => {}),
     getWordCount: vi.fn(async () => 0),
     getWordStudy: vi.fn(async (): Promise<SearchHit[]> => []),
     getStrongsOnDisplay: vi.fn(async () => false),

@@ -3,6 +3,7 @@ import { existsSync, mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { pathToFileURL } from 'node:url'
+import { createIndex } from '../shared/bibleIndex'
 import { IPC } from '../shared/ipc'
 import type { DisplayInfo } from '../shared/types'
 import { AudioLibrary, loadLibrivoxData } from './audio/audioLibrary'
@@ -24,6 +25,8 @@ import { registerIpc } from './ipc'
 import { loadMapCatalog, mapIdFromUrl, mapPicturePath } from './mapCatalog'
 import { isOn, placeDisplay, sameRect, type Rect } from './placeDisplay'
 import { serveFile } from './serveFile'
+import { localDay, writeDailyCopy } from './notesCopies'
+import { registerNotesIpc } from './notesIpc'
 import { UserDb } from './userDb'
 import { loadVideoCatalog, videoFilePath } from './videoFiles'
 import { Popouts } from './popouts'
@@ -289,6 +292,13 @@ if (!app.requestSingleInstanceLock()) {
       displayInfo,
       setMonitor,
     })
+    const copiesDir = join(app.getPath('userData'), 'Notes copies')
+    registerNotesIpc({ notes: user.notes, index: createIndex(bible.verseCounts()), copiesDir, getControl: () => control })
+    try {
+      writeDailyCopy(copiesDir, user.notes.list(), localDay(new Date()))
+    } catch (e) {
+      console.error("Could not make today's copy of the notes:", e)
+    }
 
     control = createControlWindow()
     attachTextMenu(control)

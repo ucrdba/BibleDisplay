@@ -6,6 +6,7 @@ import type { ExportProgress, ExportRequest } from './exportSelection'
 import type { KeptLesson, LessonFileResult, SaveLessonResult } from './lesson'
 import type { LessonExportRequest, LessonExportResult } from './lessonExport'
 import type { MapEntry } from './maps'
+import type { BringInResult, VerseNote } from './notes'
 import type { OpenLinkResult, ResourceLink } from './resourceLinks'
 import type { VideoEntry } from './videos'
 import type { PanelName } from './panels'
@@ -25,6 +26,7 @@ import type {
   StrongsEntry,
   VerseCounts,
   VerseRange,
+  VerseSpan,
 } from './types'
 
 export type Unsubscribe = () => void
@@ -42,6 +44,20 @@ export interface ControlApi {
   getCrossRefs(verse: VerseRef): Promise<CrossRef[] | null>
   /** The notes of one commentary on a verse; null when this copy has no commentary. */
   getCommentary(work: CommentaryWork, verse: VerseRef): Promise<CommentaryNote[] | null>
+  /** The teacher's notes on verses, in Bible order. */
+  getNotes(): Promise<VerseNote[]>
+  /** Writes a note at once (id null: a new one). Synchronous, so nothing typed is lost as the window closes. Null: not saved. */
+  saveNote(id: number | null, span: VerseSpan, text: string): VerseNote | null
+  /** False: not deleted. */
+  deleteNote(id: number): boolean
+  /** Undoes a delete. False: not restored. */
+  restoreNote(note: VerseNote): boolean
+  /** Asks where, and writes every note to a text file. */
+  saveNotesFile(): Promise<SaveResult>
+  /** Asks for a notes file and adds the notes that are not here yet. */
+  bringInNotes(): Promise<BringInResult>
+  /** Opens the folder with the automatic copies. */
+  openNotesCopies(): Promise<void>
   getStrongsOnDisplay(): Promise<boolean>
   setStrongsOnDisplay(on: boolean): Promise<void>
   getSearchPrefs(): Promise<SearchPrefs>
