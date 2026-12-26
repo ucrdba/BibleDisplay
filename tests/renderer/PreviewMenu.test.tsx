@@ -136,3 +136,11 @@ describe('Add note…', () => {
     expect(renderToStaticMarkup(<PreviewMenu {...props(true)} />)).not.toContain('Add note')
   })
 })
+
+describe('Look up', () => {
+  it('names the article, and is there only when there is one', () => {
+    const out = renderToStaticMarkup(<PreviewMenu {...props(false)} lookUp={{ heading: 'Nicodemus', onLookUp: noop }} />)
+    expect(out).toMatch(/<button(?![^>]*disabled)[^>]*>Look up “Nicodemus”</)
+    expect(renderToStaticMarkup(<PreviewMenu {...props(true)} />)).not.toContain('Look up')
+  })
+})

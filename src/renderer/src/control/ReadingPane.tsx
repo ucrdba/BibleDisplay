@@ -22,7 +22,7 @@ interface Anchor {
 const TOOLBAR_WIDTH = 480
 const TOOLBAR_HEIGHT = 40
 const MENU_WIDTH = 190
-const MENU_HEIGHT = 310
+const MENU_HEIGHT = 340
 /** The verse-audio items, at most five and a separator. */
 const AUDIO_MENU_HEIGHT = 170
 
@@ -50,6 +50,10 @@ interface Props {
   onNote?(verse: VerseRef): void
   /** "Add note…" on a right-clicked verse. */
   onAddNote?(verse: VerseRef): void
+  /** The heading of the dictionary's article on a word, or null. */
+  dictionaryWord?(p: VersePoint): string | null
+  /** Look the word up in the dictionary. */
+  onDictionary?(p: VersePoint): void
   /** The verse-audio items for a right-clicked verse, or null when it has none. */
   verseAudioMenu?(verse: VerseRef): VerseAudioActions | null
   /** The verse the audio is reading ("43.3.16"), marked and kept in view; null when there is none. */
@@ -101,7 +105,7 @@ export function ReadingPane(props: Props) {
   const { chapter, group, view, passages, selected, text, theme, target, scrollerRef, strongsMark, playing = null } = props
   const menuRef = useRef<HTMLDivElement>(null)
   const [anchor, setAnchor] = useState<Anchor | null>(null)
-  const [menu, setMenu] = useState<(Anchor & { verse: VerseRef | null; hasText: boolean }) | null>(null)
+  const [menu, setMenu] = useState<(Anchor & { verse: VerseRef | null; point: VersePoint | null; hasText: boolean }) | null>(null)
 
   const groups = view === 'selected' ? selected : group ? [group] : []
   const verses = groups.flatMap(g => g.verses)
@@ -217,9 +221,12 @@ export function ReadingPane(props: Props) {
       x: Math.min(e.clientX, Math.max(0, window.innerWidth - MENU_WIDTH)),
       y: Math.min(e.clientY, Math.max(0, window.innerHeight - height)),
       verse: at,
+      point: wordUnder(e.clientX, e.clientY)?.p ?? null,
       hasText: (window.getSelection()?.toString().trim() ?? '') !== '',
     })
   }
+
+  const heading = menu?.point ? (props.dictionaryWord?.(menu.point) ?? null) : null
 
   // The selected verses, or the open chapter when none are.
   const toCopy = selected.length > 0 ? selected : group ? [group] : []
@@ -378,6 +385,7 @@ export function ReadingPane(props: Props) {
           onAddToLesson={props.onAddToLesson}
           onClear={props.onClear}
           onAddNote={menu.verse && props.onAddNote ? () => props.onAddNote!(menu.verse!) : null}
+          lookUp={heading && menu.point ? { heading, onLookUp: () => props.onDictionary?.(menu.point!) } : null}
           verseAudio={menu.verse ? (props.verseAudioMenu?.(menu.verse) ?? null) : null}
         />
       )}

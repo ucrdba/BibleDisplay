@@ -12,6 +12,7 @@ import { toDisplayMap, type MapEntry } from '../../../shared/maps'
 import { WHOLE_VIEW } from '../../../shared/mapView'
 import { POPOUT_PANELS, POPOUT_TITLES, type PopoutPanel } from '../../../shared/popouts'
 import { NOTHING_SHOWN, type Shown } from '../../../shared/presenting'
+import { keysAt } from '../../../shared/dictionary'
 import { parseReferences } from '../../../shared/parser'
 import { checkVerseFix, NUDGE, playFromTime, REACTION, roundTime, verseAt } from '../../../shared/verseStarts'
 import { covers, noteCounts, passageFor } from '../../../shared/notes'
@@ -20,7 +21,7 @@ import { playlist } from '../../../shared/playlist'
 import { buildPrintHtml } from '../../../shared/printHtml'
 import { SAMPLE_CHAPTER } from '../../../shared/resourceLinks'
 import { DEFAULT_SEARCH_PREFS, hitReference, parseSearchPrefix, type SearchPrefs, type SearchQuery } from '../../../shared/search'
-import { lookupTarget, type VersePoint } from '../../../shared/strongs'
+import { lookupTarget, strongsAt, type VersePoint } from '../../../shared/strongs'
 import { DEFAULT_STUDY_PREFS, stepReadingSize } from '../../../shared/studyPrefs'
 import { stepScale, type Styles } from '../../../shared/styles'
 import { themeVars } from '../../../shared/theme'
@@ -32,6 +33,7 @@ import { AudioSettings } from './AudioSettings'
 import { BrowsePanel } from './BrowsePanel'
 import { ColumnHandle } from './ColumnHandle'
 import { CommentaryPanel } from './CommentaryPanel'
+import { DictionaryPanel } from './DictionaryPanel'
 import { NotesPanel, type NotesView } from './NotesPanel'
 import { useNotes } from './useNotes'
 import { CrossRefsPanel } from './CrossRefsPanel'
@@ -77,6 +79,7 @@ import { useVolume } from './useVolume'
 import { useChapterAudio } from './useChapterAudio'
 import { usePlaylist } from './usePlaylist'
 import { useCommentary } from './useCommentary'
+import { useDictionary } from './useDictionary'
 import { useCrossRefs } from './useCrossRefs'
 import { useLesson } from './useLesson'
 import { useLessonFiles } from './useLessonFiles'
@@ -93,7 +96,7 @@ const api = () => window.bible.control
 /** Matches line-height in reading.css. */
 const READING_LINE_HEIGHT = 1.6
 const subscribeExportProgress: ControlApi['onExportProgress'] = cb => api().onExportProgress(cb)
-const SECTION_CLASS: Partial<Record<PopoutPanel, string>> = { display: 'section--display', commentary: 'section--commentary' }
+const SECTION_CLASS: Partial<Record<PopoutPanel, string>> = { display: 'section--display', commentary: 'section--commentary', dictionary: 'section--commentary' }
 /** The side column each section sits in. */
 const FIND_SECTIONS: readonly PopoutPanel[] = ['browse', 'search', 'lists']
 const TEXT_INPUTS = ['', 'text', 'search', 'number', 'email', 'url', 'tel', 'password']
@@ -185,13 +188,14 @@ export function ControlScreen() {
   const crossRefs = useCrossRefs(crossRefVerse)
   const commentary = useCommentary(prefs.commentary, crossRefVerse)
   const notes = useNotes()
+  const dictionary = useDictionary(prefs.dictionary, work => updatePrefs({ dictionary: work }))
   const [notesView, setNotesView] = useState<NotesView>('verse')
   const noteMarks = useMemo(() => noteCounts(notes.list), [notes.list])
-  // The section is near the bottom of the column: when it is asked for, bring it into view.
-  const [notesAsked, setNotesAsked] = useState(0)
+  // A section that is asked for may be far down its column: bring it into view.
+  const [asked, setAsked] = useState<{ panel: PopoutPanel } | null>(null)
   useEffect(() => {
-    if (notesAsked > 0) document.querySelector('section[aria-label="Notes"]')?.scrollIntoView?.({ block: 'nearest' })
-  }, [notesAsked])
+    if (asked) document.querySelector(`section[aria-label="${POPOUT_TITLES[asked.panel]}"]`)?.scrollIntoView?.({ block: 'nearest' })
+  }, [asked])
   // Moving to a verse outside the note being written finishes it.
   useEffect(() => {
     if (notes.draft && crossRefVerse && !covers(notes.draft.span, crossRefVerse)) notes.finish()
@@ -443,23 +447,34 @@ export function ControlScreen() {
     else reading.scrollTo({ bookId: p.bookId, chapter: p.startChapter, verse: p.startVerse })
   }
 
+  /** Opens a Study section wherever it is: unfolded and in view, or its own window in front. */
+  const reveal = (panel: PopoutPanel) => {
+    if (popouts.out[panel]) {
+      popouts.show(panel)
+      return
+    }
+    fold('study', false)
+    fold(panel, false)
+    setAsked({ panel })
+  }
+  /** The dictionary keys for a word in the text. */
+  const keysOf = (p: VersePoint) => {
+    const verse = [reading.group, ...selection.groups].flatMap(g => g?.verses ?? []).find(v => v.bookId === p.bookId && v.chapter === p.chapter && v.verse === p.verse)
+    return verse ? keysAt(verse.text, p.offset, strongsAt(verse.strongs ?? [], p.offset)?.id ?? null) : []
+  }
+
   /** Follows a verse in the Notes section, opening the section wherever it is. */
   const showNotes = (verse: VerseRef) => {
     setCrossRefVerse(verse)
     setNotesView('verse')
-    if (popouts.out.notes) popouts.show('notes')
-    else {
-      fold('study', false)
-      fold('notes', false)
-      setNotesAsked(n => n + 1)
-    }
+    reveal('notes')
   }
   const addNote = (verse: VerseRef) => {
     showNotes(verse)
     notes.start(passageFor(selection.passages, verse))
   }
-  // References in a note open as cross-references do; the notes stay on their verse.
-  const openFromNote = (refs: Passage[]) => {
+  // References in a note or an article open as cross-references do; the section stays as it is.
+  const openPassages = (refs: Passage[]) => {
     if (prefs.clicks.crossRef === 'show') {
       const text = toReferenceText(refs)
       resetListSel()
@@ -713,6 +728,7 @@ export function ControlScreen() {
 
   // A click on a word in the reading pane.
   const lookupWord = async (p: VersePoint) => {
+    dictionary.lookUp(keysOf(p))
     const verses = [reading.group, ...selection.groups].flatMap(g => g?.verses ?? [])
     const target = lookupTarget(verses, p)
     if (!target) return
@@ -1075,7 +1091,7 @@ export function ControlScreen() {
         notes={notes}
         index={index}
         onAdd={() => crossRefVerse && addNote(crossRefVerse)}
-        onOpen={openFromNote}
+        onOpen={openPassages}
       />
     ),
     commentary: (
@@ -1087,6 +1103,9 @@ export function ControlScreen() {
       >
         <LinkButtons links={links} chapter={linkChapter} onOpen={id => api().openLink(id, linkChapter)} />
       </CommentaryPanel>
+    ),
+    dictionary: (
+      <DictionaryPanel dictionary={dictionary} onOpen={refs => index && openPassages(parseReferences(refs, index).groups)} />
     ),
   }
   const popout = (p: PopoutPanel): SectionPopout => ({
@@ -1254,6 +1273,11 @@ export function ControlScreen() {
             notes={noteMarks}
             onNote={showNotes}
             onAddNote={addNote}
+            dictionaryWord={p => dictionary.find(keysOf(p))}
+            onDictionary={p => {
+              dictionary.lookUp(keysOf(p))
+              reveal('dictionary')
+            }}
             words={words}
             onWords={setWords}
             onHighlight={c => void highlight(c)}
@@ -1361,6 +1385,15 @@ export function ControlScreen() {
               popout={popout('commentary')}
             >
               {sectionBody.commentary}
+            </Section>
+            <Section
+              title="Dictionary"
+              className="section--commentary"
+              folded={folded.dictionary}
+              onFold={f => fold('dictionary', f)}
+              popout={popout('dictionary')}
+            >
+              {sectionBody.dictionary}
             </Section>
           </SidePanel>
         </div>

@@ -11,6 +11,7 @@ export const POPOUT_PANELS = [
   'crossrefs',
   'notes',
   'commentary',
+  'dictionary',
 ] as const satisfies readonly PanelName[]
 export type PopoutPanel = (typeof POPOUT_PANELS)[number]
 
@@ -27,6 +28,7 @@ export const POPOUT_TITLES: Record<PopoutPanel, string> = {
   crossrefs: 'Cross-references',
   notes: 'Notes',
   commentary: 'Commentary',
+  dictionary: 'Dictionary',
 }
 
 /** The size a pop-out opens at the first time. */
@@ -40,6 +42,7 @@ export const POPOUT_SIZES: Record<PopoutPanel, { width: number; height: number }
   crossrefs: { width: 420, height: 600 },
   notes: { width: 440, height: 600 },
   commentary: { width: 460, height: 640 },
+  dictionary: { width: 460, height: 640 },
 }
 
 const FRAME_PREFIX = 'popout:'

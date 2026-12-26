@@ -29,6 +29,8 @@ interface Props {
   copy?: CopyActions | null
   /** Starts a note on the right-clicked verse; null when no verse was. */
   onAddNote?: (() => void) | null
+  /** The dictionary article on the right-clicked word; null when it has none. */
+  lookUp?: { heading: string; onLookUp(): void } | null
 }
 
 /** The reading pane's right-click menu. */
@@ -47,6 +49,7 @@ export function PreviewMenu({
   verseAudio,
   copy,
   onAddNote,
+  lookUp,
 }: Props) {
   // Runs before the study window's own key handler, so Esc only closes the menu, wherever focus is.
   useEffect(() => {
@@ -101,6 +104,8 @@ export function PreviewMenu({
           <div className="context-menu__sep" role="separator" />
         </>
       )}
+      {lookUp && item(`Look up “${lookUp.heading}”`, lookUp.onLookUp, { enabled: true })}
+      {lookUp && !onAddNote && <div className="context-menu__sep" role="separator" />}
       {onAddNote && (
         <>
           {item('Add note…', onAddNote, { enabled: true })}

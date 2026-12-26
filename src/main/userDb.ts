@@ -92,6 +92,7 @@ const PANEL_KEYS: Record<PanelName, string> = {
   crossrefs: 'crossrefsSectionCollapsed',
   notes: 'notesSectionCollapsed',
   commentary: 'commentarySectionCollapsed',
+  dictionary: 'dictionarySectionCollapsed',
   display: 'displaySectionCollapsed',
   maps: 'mapsSectionCollapsed',
 }
