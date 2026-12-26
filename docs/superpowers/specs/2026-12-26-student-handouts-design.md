@@ -115,8 +115,9 @@ John 3:16
 - **Word list:** once each, mixed up, the same each time, the "more than once" heading.
 - **Lesson file:** there and back unchanged; a lesson without a handout is byte for byte as before; the parser of 0.1.34 opens
   the new file with the same steps and notes; bad lines and limits.
-- **Files:** real Word and PDF files are opened and read. The students' file has no answer, note or blanked word outside the
-  word list, in any part of the file; with the word list off, none at all. The same length for every blank.
+- **Files:** real Word and PDF files are opened and read. The students' file has no answer or note in any part of it. A blanked
+  word that is nowhere else in the lesson is only in the word list, and with the list off it is not in the file at all.
+  Every blank has the same length.
 - **Window:** clicks, keyboard, Suggest, Clear, Leave whole, questions, Undo, choices, and that Esc and typing never
   reach the study window or the display.
 - **The real app:** build a lesson, make a handout, save both files, save the lesson, restart, and find it all there. Pictures of
