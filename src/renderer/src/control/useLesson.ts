@@ -16,6 +16,8 @@ export interface LessonControl {
   move(from: number, to: number): void
   setNote(index: number | null, note: string): void
   rename(title: string): void
+  /** Any other change, such as to the handout. */
+  change(change: (lesson: Lesson) => Lesson): void
   markSaved(path: string): void
   /** A plain click returns the step to go to; Ctrl/Shift+click only select and return null. */
   click(index: number, mods: ClickMods): number | null
@@ -98,6 +100,7 @@ export function useLesson(load: () => Promise<KeptLesson | null>, save: (kept: K
       const t = title.trim()
       if (t) edit(lesson => ({ ...lesson, title: t }))
     },
+    change: edit,
     markSaved: path => {
       const k = live.current.kept
       if (k) keep({ ...k, path, dirty: false })

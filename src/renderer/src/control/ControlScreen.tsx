@@ -44,6 +44,7 @@ import { HelpPanel } from './HelpPanel'
 import { SettingsDialog } from './SettingsDialog'
 import { useLinks } from './useLinks'
 import { keyToAction } from './keys'
+import { HandoutWindow } from './HandoutWindow'
 import { LessonExportDialog } from './LessonExportDialog'
 import { LessonList } from './LessonList'
 import { LinkButtons } from './LinkButtons'
@@ -174,6 +175,8 @@ export function ControlScreen() {
   const [exportOpen, setExportOpen] = useState(false)
   const [lessonExportOpen, setLessonExportOpen] = useState(false)
   const [lessonExportPrefs, setLessonExportPrefs] = useState(DEFAULT_LESSON_EXPORT_PREFS)
+  const [handoutOpen, setHandoutOpen] = useState(false)
+  const [handoutFiles, setHandoutFiles] = useState({ format: DEFAULT_LESSON_EXPORT_PREFS.format, open: DEFAULT_LESSON_EXPORT_PREFS.open })
   const [styleOpen, setStyleOpen] = useState(false)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const closeSettings = useCallback(() => setSettingsOpen(false), [])
@@ -867,7 +870,7 @@ export function ControlScreen() {
 
   const chooseMonitor = (id: number | null) => void api().setDisplayMonitor(id)
   const otherTheme = prefs.theme === 'dark' ? 'light' : 'dark'
-  const dialogOpen = exportOpen || (lessonExportOpen && !!lesson.kept) || styleOpen || audioOpen || settingsOpen
+  const dialogOpen = exportOpen || (lessonExportOpen && !!lesson.kept) || (handoutOpen && !!lesson.kept) || styleOpen || audioOpen || settingsOpen
   // Esc first drops dragged words (and their toolbar); only the next Esc clears.
   const dropWords = () => {
     window.getSelection()?.removeAllRanges()
@@ -1024,6 +1027,7 @@ export function ControlScreen() {
             onSave={() => void lessonFiles.save()}
             onSaveAs={() => void lessonFiles.saveAs()}
             onExport={() => setLessonExportOpen(true)}
+            onHandout={() => setHandoutOpen(true)}
             onAnswer={lessonFiles.answer}
           />
         ) : (
@@ -1406,6 +1410,19 @@ export function ControlScreen() {
             onPrefs={setLessonExportPrefs}
             onExport={prefs => api().exportLesson({ lesson: withCatalogTitles(lesson.kept!.lesson, maps ?? []), ...prefs })}
             onClose={() => setLessonExportOpen(false)}
+          />
+        )}
+        {handoutOpen && lesson.kept && index && (
+          <HandoutWindow
+            lesson={lesson.kept.lesson}
+            onChange={lesson.change}
+            index={index}
+            maps={maps ?? []}
+            problemCount={lessonProblems.filter(Boolean).length}
+            files={handoutFiles}
+            onFiles={setHandoutFiles}
+            onSave={sheet => api().exportHandout({ lesson: withCatalogTitles(lesson.kept!.lesson, maps ?? []), sheet, ...handoutFiles })}
+            onClose={() => setHandoutOpen(false)}
           />
         )}
         {settingsOpen && (

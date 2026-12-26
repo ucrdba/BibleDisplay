@@ -22,6 +22,7 @@ export interface LessonListProps {
   onSave(): void
   onSaveAs(): void
   onExport(): void
+  onHandout(): void
   onAnswer(answer: 'save' | 'discard' | 'cancel'): void
 }
 
@@ -149,6 +150,9 @@ export function LessonList(p: LessonListProps) {
           </button>
           <button type="button" className="btn" disabled={steps.length === 0} onClick={p.onExport}>
             Export…
+          </button>
+          <button type="button" className="btn" disabled={steps.length === 0} onClick={p.onHandout}>
+            Handout…
           </button>
         </div>
       )}

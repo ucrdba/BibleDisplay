@@ -1,0 +1,108 @@
+.handout {
+  display: flex;
+  flex-direction: column;
+  width: min(980px, 96vw);
+  height: 94vh;
+  background: var(--panel);
+  border-radius: 8px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.3);
+}
+.handout__bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+  padding: 10px 16px;
+}
+.handout__bar h2 {
+  margin: 0;
+  font-size: 16px;
+}
+.handout__close {
+  margin-left: auto;
+}
+.handout__scroll {
+  flex: 1;
+  min-height: 0;
+  padding: 16px;
+  overflow-y: auto;
+  border: solid var(--border);
+  border-width: 1px 0;
+  background: var(--bg);
+}
+.handout__page {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 36px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+}
+.handout__page h1 {
+  margin: 0 0 6px;
+  font-size: 22px;
+}
+.handout__page h3 {
+  margin: 20px 0 6px;
+  font-size: 16px;
+}
+.handout__page h4 {
+  margin: 8px 0 4px;
+}
+.handout__words {
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+}
+.handout-verses {
+  font: 17px/1.6 Georgia, serif;
+}
+.handout-verses p {
+  margin: 0 0 4px;
+}
+.handout-word {
+  border-radius: 3px;
+  cursor: pointer;
+}
+.handout-word:hover {
+  background: var(--hover);
+}
+.handout-word.is-blank {
+  background: var(--current);
+  text-decoration: underline 2px;
+  text-underline-offset: 3px;
+}
+/* Printed without its blanks for now. */
+.is-whole .handout-word.is-blank {
+  background: none;
+  text-decoration-style: dotted;
+}
+.handout__tools {
+  display: flex;
+  gap: 16px;
+  margin: 4px 0;
+  font-size: 13px;
+}
+.handout__map {
+  display: block;
+  max-width: 100%;
+  max-height: 260px;
+}
+.handout-question {
+  margin: 8px 0;
+}
+.handout-question__row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.handout-question input[type='text'] {
+  flex: 1;
+  min-width: 0;
+  padding: 4px 6px;
+  font: inherit;
+}
+.handout-question__answer {
+  box-sizing: border-box;
+  width: 100%;
+  margin-top: 4px;
+}

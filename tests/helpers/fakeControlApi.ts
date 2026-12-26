@@ -7,6 +7,7 @@ import type { CrossRef } from '../../src/shared/crossRefs'
 import type { ArticleText, DictionaryRow } from '../../src/shared/dictionary'
 import type { SearchHit } from '../../src/shared/search'
 import type { KeptLesson, LessonFileResult, SaveLessonResult } from '../../src/shared/lesson'
+import type { HandoutRequest, LessonExportResult } from '../../src/shared/lessonExport'
 import type { MapEntry } from '../../src/shared/maps'
 import { sortNotes, type BringInResult, type VerseNote } from '../../src/shared/notes'
 import type { VideoEntry } from '../../src/shared/videos'
@@ -122,6 +123,7 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     openLessonFile: vi.fn(async (): Promise<LessonFileResult> => ({ kind: 'canceled' })),
     saveLessonFile: vi.fn(async (): Promise<SaveLessonResult> => ({ kind: 'canceled' })),
     exportLesson: vi.fn(async () => ({ kind: 'canceled' as const })),
+    exportHandout: vi.fn(async (_: HandoutRequest): Promise<LessonExportResult> => ({ kind: 'canceled' })),
     listFonts: vi.fn(async () => ['Georgia', 'Arial']),
     getDisplayInfo: vi.fn(async () => ({ width: 1920, height: 1080, secondMonitor: true, monitors: [], chosenMonitorId: null, activeMonitorId: null })),
     setDisplayMonitor: vi.fn(async () => {}),

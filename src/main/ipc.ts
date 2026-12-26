@@ -11,7 +11,7 @@ import { IPC } from '../shared/ipc'
 import { isPanelName } from '../shared/panels'
 import { isPopoutPanel, openFlags, type PopoutPanel } from '../shared/popouts'
 import { normalizeKeptLesson } from '../shared/lesson'
-import { normalizeLessonExportRequest, type LessonExportResult } from '../shared/lessonExport'
+import { normalizeHandoutRequest, normalizeLessonExportRequest, type LessonExportResult } from '../shared/lessonExport'
 import { roundTime, withVerseFixes } from '../shared/verseStarts'
 import type { MapEntry } from '../shared/maps'
 import type { VideoEntry } from '../shared/videos'
@@ -32,7 +32,8 @@ import type { BibleDb } from './bibleDb'
 import type { ExportJobs } from './export/exportJob'
 import { listFonts } from './fonts'
 import { loadGroups } from './loadGroups'
-import { exportLesson } from './lessonExport/exportLesson'
+import { exportHandout } from './lessonExport/exportHandout'
+import { exportLesson, type LessonExportDeps } from './lessonExport/exportLesson'
 import { loadMapPicture } from './lessonExport/mapPicture'
 import { openLink } from './openLink'
 import { LessonPaths, readLessonFile, safeFileName, writeLessonFile } from './lessonFiles'
@@ -94,29 +95,34 @@ export function registerIpc(ctx: MainContext): void {
     lessonPaths.allow(pick.filePath)
     return writeLessonFile(pick.filePath, body)
   })
+  const documentDeps = (title: string): LessonExportDeps => ({
+    sources: {
+      index: createIndex(ctx.bible.verseCounts()),
+      getVerses: span => ctx.bible.getVerses(span),
+      maps: ctx.maps,
+      picture: (map, view) => loadMapPicture(ctx.mapsDir, map, view),
+    },
+    askPath: async (suggestedName, format) => {
+      const options: Electron.SaveDialogOptions = {
+        title,
+        defaultPath: suggestedName,
+        filters: [format === 'pdf' ? { name: 'PDF files', extensions: ['pdf'] } : { name: 'Word documents', extensions: ['docx'] }],
+      }
+      const parent = ctx.getControl()
+      const pick = parent ? await dialog.showSaveDialog(parent, options) : await dialog.showSaveDialog(options)
+      return pick.canceled || !pick.filePath ? null : pick.filePath
+    },
+    // Only the file just written: the window never names a path to open.
+    openPath: path => shell.openPath(path),
+  })
+  const noSteps: LessonExportResult = { kind: 'error', message: 'This lesson has no steps to export.' }
   ipcMain.handle(IPC.exportLesson, async (_e, raw: unknown): Promise<LessonExportResult> => {
     const request = normalizeLessonExportRequest(raw)
-    if (!request) return { kind: 'error', message: 'This lesson has no steps to export.' }
-    return exportLesson(request, {
-      sources: {
-        index: createIndex(ctx.bible.verseCounts()),
-        getVerses: span => ctx.bible.getVerses(span),
-        maps: ctx.maps,
-        picture: (map, view) => loadMapPicture(ctx.mapsDir, map, view),
-      },
-      askPath: async (suggestedName, format) => {
-        const options: Electron.SaveDialogOptions = {
-          title: 'Export lesson',
-          defaultPath: suggestedName,
-          filters: [format === 'pdf' ? { name: 'PDF files', extensions: ['pdf'] } : { name: 'Word documents', extensions: ['docx'] }],
-        }
-        const parent = ctx.getControl()
-        const pick = parent ? await dialog.showSaveDialog(parent, options) : await dialog.showSaveDialog(options)
-        return pick.canceled || !pick.filePath ? null : pick.filePath
-      },
-      // Only the file just written: the window never names a path to open.
-      openPath: path => shell.openPath(path),
-    })
+    return request ? exportLesson(request, documentDeps('Export lesson')) : noSteps
+  })
+  ipcMain.handle(IPC.exportHandout, async (_e, raw: unknown): Promise<LessonExportResult> => {
+    const request = normalizeHandoutRequest(raw)
+    return request ? exportHandout(request, documentDeps(request.sheet === 'answers' ? 'Save answer sheet' : 'Save handout')) : noSteps
   })
 
   ipcMain.handle(IPC.verseCounts, () => ctx.bible.verseCounts())

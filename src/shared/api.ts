@@ -5,7 +5,7 @@ import type { ArticleText, DictionaryRow, DictionaryWork } from './dictionary'
 import type { CrossRef } from './crossRefs'
 import type { ExportProgress, ExportRequest } from './exportSelection'
 import type { KeptLesson, LessonFileResult, SaveLessonResult } from './lesson'
-import type { LessonExportRequest, LessonExportResult } from './lessonExport'
+import type { HandoutRequest, LessonExportRequest, LessonExportResult } from './lessonExport'
 import type { MapEntry } from './maps'
 import type { BringInResult, VerseNote } from './notes'
 import type { OpenLinkResult, ResourceLink } from './resourceLinks'
@@ -116,6 +116,8 @@ export interface ControlApi {
   saveLessonFile(path: string | null, title: string, text: string): Promise<SaveLessonResult>
   /** Asks where to save, writes the lesson as Word or PDF, and opens it if asked. */
   exportLesson(request: LessonExportRequest): Promise<LessonExportResult>
+  /** Saves a lesson's student handout, or its answer sheet. */
+  exportHandout(request: HandoutRequest): Promise<LessonExportResult>
   listFonts(): Promise<string[]>
   getDisplayInfo(): Promise<DisplayInfo>
   setDisplayMonitor(id: number | null): Promise<void>

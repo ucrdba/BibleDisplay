@@ -42,6 +42,7 @@ function props(over: Partial<LessonListProps> = {}): LessonListProps {
     onSave: vi.fn(),
     onSaveAs: vi.fn(),
     onExport: vi.fn(),
+    onHandout: vi.fn(),
     onAnswer: vi.fn(),
     ...over,
   }
@@ -200,6 +201,15 @@ describe('LessonList', () => {
     }
     expect(host.querySelector('.context-menu')).toBeNull()
     expect(reached).not.toHaveBeenCalled()
+  })
+
+  it('has Handout… after Export…, greyed out when the lesson has no steps', async () => {
+    const p = props()
+    await mount(p)
+    await settle(() => button('Handout…')!.click())
+    expect(p.onHandout).toHaveBeenCalled()
+    await mount(props({ kept: { ...KEPT, lesson: { ...KEPT.lesson, steps: [] } } }))
+    expect(button('Handout…')!.disabled).toBe(true)
   })
 
   it('has Export… after Save As…, greyed out with no lesson or no steps', async () => {
