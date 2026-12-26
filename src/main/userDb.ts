@@ -5,6 +5,7 @@ import type { VerseFixes } from '../shared/verseStarts'
 import { normalizeKeptLesson, type KeptLesson } from '../shared/lesson'
 import { FOLDED_AT_FIRST, type PanelName } from '../shared/panels'
 import { emptyPopouts, normalizePopouts, type PopoutBounds, type PopoutPanel, type PopoutState } from '../shared/popouts'
+import { normalizeMemory, type MemoryVerse } from '../shared/memory'
 import { normalizePlan, type ReadingPlan } from '../shared/readingPlan'
 import { DEFAULT_SEARCH_PREFS, normalizeSearchPrefs, type SearchPrefs } from '../shared/search'
 import { DEFAULT_LINKS, normalizeLinks, type ResourceLink } from '../shared/resourceLinks'
@@ -43,6 +44,14 @@ CREATE TABLE IF NOT EXISTS verse_time_fixes (
   PRIMARY KEY (fix_key, verse)
 );
 `
+
+function readMemory(text: string): MemoryVerse[] | null {
+  try {
+    return normalizeMemory(JSON.parse(text))
+  } catch {
+    return null
+  }
+}
 
 function connect(path: string): Database.Database {
   let db: Database.Database | undefined
@@ -423,6 +432,29 @@ export class UserDb {
     this.db
       .prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
       .run('readingPlan', JSON.stringify(plan))
+  }
+
+  /** The verses being learned; none when what was kept cannot be read. */
+  getMemory(): MemoryVerse[] {
+    const text = this.memoryText()
+    return (text !== null && readMemory(text)) || []
+  }
+
+  setMemory(raw: unknown): void {
+    const list = normalizeMemory(raw)
+    if (!list) throw new Error('Not a list of memory verses')
+    const before = this.memoryText()
+    const put = this.db.prepare('INSERT INTO settings (key, value) VALUES (?, ?) ON CONFLICT(key) DO UPDATE SET value = excluded.value')
+    this.db.transaction(() => {
+      // A list that cannot be read is put aside, not lost.
+      if (before !== null && !readMemory(before)) put.run('memoryVerses.damaged', before)
+      put.run('memoryVerses', JSON.stringify(list))
+    })()
+  }
+
+  private memoryText(): string | null {
+    const row = this.db.prepare('SELECT value FROM settings WHERE key = ?').get('memoryVerses') as { value: string } | undefined
+    return row?.value ?? null
   }
 
   close(): void {
