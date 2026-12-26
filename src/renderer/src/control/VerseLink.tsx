@@ -19,6 +19,8 @@ export function VerseLink({ className, title, onOpen, children }: { className: s
       title={title}
       onMouseDown={e => (pressed.current = { x: e.clientX, y: e.clientY })}
       onClick={e => {
+        // Inside another link (a reference in a note), the click is only this one's.
+        e.stopPropagation()
         // The end of a drag over this text was to select it, not to open it. Text selected earlier (Copy all) does not count.
         const moved = Math.hypot(e.clientX - pressed.current.x, e.clientY - pressed.current.y) >= DRAG_PX
         if (!(moved && isSelected(e.currentTarget))) onOpen()
@@ -26,6 +28,7 @@ export function VerseLink({ className, title, onOpen, children }: { className: s
       onKeyDown={e => {
         if (e.ctrlKey || (e.key !== 'Enter' && e.key !== ' ')) return
         e.preventDefault()
+        e.stopPropagation()
         onOpen()
       }}
     >

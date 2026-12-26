@@ -1,0 +1,85 @@
+.notes {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.notes__bar,
+.notes__files {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.notes__bar input {
+  flex: 1;
+  min-width: 100px;
+}
+.notes__title {
+  margin: 4px 0 0;
+  font-size: 13px;
+}
+.notes__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.notes__item {
+  margin-bottom: 10px;
+}
+.notes__head {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-size: 13px;
+}
+.notes__passage {
+  font-weight: 600;
+  cursor: pointer;
+  user-select: text;
+}
+.notes__delete {
+  margin-left: auto;
+}
+.notes__text {
+  padding: 3px 4px;
+  line-height: 1.45;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  cursor: text;
+  user-select: text;
+}
+.notes__text:hover,
+.notes__text:focus-visible {
+  background: var(--hover);
+}
+.notes__ref {
+  display: inline;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.notes__box {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 90px;
+  field-sizing: content;
+  max-height: 50vh;
+  padding: 3px 4px;
+  font: inherit;
+  line-height: 1.45;
+  resize: vertical;
+}
+.notes__problem {
+  margin: 0;
+  color: var(--error);
+}
+.notes__notice {
+  margin: 0;
+}
+/* Controls are left out when the section is copied. */
+.notes__bar,
+.notes__files,
+.notes__delete,
+.notes__notice {
+  user-select: none;
+}
