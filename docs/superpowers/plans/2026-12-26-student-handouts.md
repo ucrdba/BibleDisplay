@@ -1991,6 +1991,7 @@ Changes:
 +    const request = normalizeHandoutRequest(raw)
 +    return request ? exportHandout(request, documentDeps(request.sheet === 'answers' ? 'Save answer sheet' : 'Save handout')) : noSteps
    })
+ 
 ```
 
 ```diff
