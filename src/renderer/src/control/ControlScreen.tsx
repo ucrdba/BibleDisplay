@@ -187,6 +187,11 @@ export function ControlScreen() {
   const notes = useNotes()
   const [notesView, setNotesView] = useState<NotesView>('verse')
   const noteMarks = useMemo(() => noteCounts(notes.list), [notes.list])
+  // The section is near the bottom of the column: when it is asked for, bring it into view.
+  const [notesAsked, setNotesAsked] = useState(0)
+  useEffect(() => {
+    if (notesAsked > 0) document.querySelector('section[aria-label="Notes"]')?.scrollIntoView?.({ block: 'nearest' })
+  }, [notesAsked])
   // Moving to a verse outside the note being written finishes it.
   useEffect(() => {
     if (notes.draft && crossRefVerse && !covers(notes.draft.span, crossRefVerse)) notes.finish()
@@ -446,6 +451,7 @@ export function ControlScreen() {
     else {
       fold('study', false)
       fold('notes', false)
+      setNotesAsked(n => n + 1)
     }
   }
   const addNote = (verse: VerseRef) => {

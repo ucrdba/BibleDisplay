@@ -102,11 +102,15 @@ describe('useNotes', () => {
   })
   it('saves what is being typed before writing or reading a file, and reloads', async () => {
     const api = await open({ bringInNotes: async () => ({ kind: 'ok', added: 2, already: 1, unreadable: [] }) })
+    write('gone')
+    act(() => hook.current.remove(null))
     write('a')
     await settle(() => hook.current.saveFile())
     expect(api.saveNote.mock.invocationCallOrder[0]).toBeLessThan(api.saveNotesFile.mock.invocationCallOrder[0])
     await settle(() => hook.current.bringIn())
     expect(hook.current.notice).toBe('Added 2 notes. 1 was already here.')
+    // The deleted note may be back from the file; Undo would make it two.
+    expect(hook.current.deleted).toBeNull()
     expect(api.getNotes).toHaveBeenCalledTimes(2)
   })
   it('says when the notes could not be read', async () => {

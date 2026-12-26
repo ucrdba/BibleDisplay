@@ -149,8 +149,10 @@ export function useNotes(): Notes {
         if (!finish()) return
         const r = await api().bringInNotes()
         if (r.kind === 'canceled') return
-        set({ notice: r.kind === 'ok' ? broughtInText(r) : r.message })
-        if (r.kind === 'ok') load()
+        if (r.kind === 'error') return set({ notice: r.message })
+        // The deleted note may be back from the file, so Undo is over.
+        set({ notice: broughtInText(r), deleted: null })
+        load()
       },
     }
   }, [])
