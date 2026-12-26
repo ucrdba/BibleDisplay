@@ -27,6 +27,8 @@ interface Props {
   /** Play from and correct the right-clicked verse; null or missing when its chapter's audio has no verse starts. */
   verseAudio?: VerseAudioActions | null
   copy?: CopyActions | null
+  /** Starts a note on the right-clicked verse; null when no verse was. */
+  onAddNote?: (() => void) | null
 }
 
 /** The reading pane's right-click menu. */
@@ -44,6 +46,7 @@ export function PreviewMenu({
   onClear,
   verseAudio,
   copy,
+  onAddNote,
 }: Props) {
   // Runs before the study window's own key handler, so Esc only closes the menu, wherever focus is.
   useEffect(() => {
@@ -95,6 +98,12 @@ export function PreviewMenu({
               {v.fixed && item('Use the automatic time', v.onAutomatic, { enabled: true })}
             </>
           )}
+          <div className="context-menu__sep" role="separator" />
+        </>
+      )}
+      {onAddNote && (
+        <>
+          {item('Add note…', onAddNote, { enabled: true })}
           <div className="context-menu__sep" role="separator" />
         </>
       )}

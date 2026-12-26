@@ -77,3 +77,28 @@ describe('ReadingView', () => {
     expect([...host.querySelectorAll('[data-number]')].map(e => e.textContent)).toEqual(['25', '3:1'])
   })
 })
+
+describe('note marks', () => {
+  it('marks the verse where a note starts, with or without numbers, and adds nothing to the text', () => {
+    const onNote = vi.fn()
+    for (const numbers of [true, false]) {
+      host = document.createElement('div')
+      document.body.replaceChildren(host)
+      root = createRoot(host)
+      act(() =>
+        root!.render(
+          <ReadingView groups={[group(verse(3, 16), verse(3, 17))]} text={{ ...DEFAULT_STUDY_PREFS.text, numbers }} theme="light" marked={[]}
+            headings={false} onVerseNumber={onNumber} notes={new Map([['43.3.16', 2]])} onNote={onNote} />,
+        ),
+      )
+      const marks = host.querySelectorAll<HTMLButtonElement>('.reading__note')
+      expect(marks).toHaveLength(1)
+      expect([marks[0].title, marks[0].textContent]).toEqual(['2 notes', ''])
+      act(() => marks[0].click())
+      expect(onNote).toHaveBeenLastCalledWith({ bookId: 43, chapter: 3, verse: 16 })
+      act(() => root!.unmount())
+    }
+    root = null
+    expect(onNumber).not.toHaveBeenCalled()
+  })
+})

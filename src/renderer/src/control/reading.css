@@ -74,6 +74,22 @@
   text-decoration: underline;
 }
 
+.reading__note {
+  margin-right: 0.3em;
+  padding: 0 0.1em;
+  border: none;
+  background: none;
+  color: var(--accent);
+  font: 0.75em/1 'Segoe UI Symbol', sans-serif;
+  vertical-align: super;
+  cursor: pointer;
+  user-select: none;
+}
+
+.reading__note::before {
+  content: '✎';
+}
+
 .reading__red {
   color: var(--red);
 }

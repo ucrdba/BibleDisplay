@@ -1,4 +1,5 @@
 import type { CSSProperties, MouseEvent } from 'react'
+import { plural } from '../../../shared/parser'
 import { isSelected, type ClickMods, type Passage, type VerseRef } from '../../../shared/pickerSelection'
 import { buildMarkedSegments, type MarkedSegment } from '../../../shared/segments'
 import type { ReadingText, Theme } from '../../../shared/studyPrefs'
@@ -17,6 +18,9 @@ interface Props {
   /** The verse the audio is reading ("43.3.16"), or null. */
   playing?: string | null
   onVerseNumber(verse: VerseRef, mods: ClickMods): void
+  /** How many notes start at a verse, by "43.3.16"; each such verse gets a ✎. */
+  notes?: ReadonlyMap<string, number>
+  onNote?(verse: VerseRef): void
 }
 
 function segmentStyle(seg: MarkedSegment, theme: Theme): CSSProperties | undefined {
@@ -28,7 +32,7 @@ function segmentStyle(seg: MarkedSegment, theme: Theme): CSSProperties | undefin
 const refOf = (v: VerseData): VerseRef => ({ bookId: v.bookId, chapter: v.chapter, verse: v.verse })
 
 /** Bible text in the study window. Uses the same data attributes as VerseView, so word lookup works on it. */
-export function ReadingView({ groups, text, theme, marked, headings, playing = null, onVerseNumber }: Props) {
+export function ReadingView({ groups, text, theme, marked, headings, playing = null, onVerseNumber, notes, onNote }: Props) {
   const clickNumber = (v: VerseData, e: MouseEvent) =>
     onVerseNumber(refOf(v), { ctrl: e.ctrlKey || e.metaKey, shift: e.shiftKey })
 
@@ -58,6 +62,15 @@ export function ReadingView({ groups, text, theme, marked, headings, playing = n
                     >
                       {showChapter ? `${v.chapter}:${v.verse}` : v.verse}
                     </button>
+                  )}
+                  {notes?.has(verseKey) && (
+                    <button
+                      type="button"
+                      className="reading__note"
+                      title={plural(notes.get(verseKey)!, 'note')}
+                      aria-label={`${plural(notes.get(verseKey)!, 'note')} on verse ${v.verse}`}
+                      onClick={() => onNote?.(refOf(v))}
+                    />
                   )}
                   <span className="reading__text" data-verse-key={verseKey}>
                     {buildMarkedSegments(v.text, v.redLetter, v.highlights).map(seg => (

@@ -128,3 +128,11 @@ describe('PreviewMenu verse audio', () => {
     expect(renderToStaticMarkup(<PreviewMenu {...props(true)} verseAudio={null} />)).not.toContain('Play from verse')
   })
 })
+
+describe('Add note…', () => {
+  it('is there for a verse, also when nothing is selected, and not otherwise', () => {
+    const out = renderToStaticMarkup(<PreviewMenu {...props(false)} onAddNote={noop} />)
+    expect(out).toMatch(/<button(?![^>]*disabled)[^>]*>Add note…</)
+    expect(renderToStaticMarkup(<PreviewMenu {...props(true)} />)).not.toContain('Add note')
+  })
+})

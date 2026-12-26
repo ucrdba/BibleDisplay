@@ -22,7 +22,7 @@ interface Anchor {
 const TOOLBAR_WIDTH = 480
 const TOOLBAR_HEIGHT = 40
 const MENU_WIDTH = 190
-const MENU_HEIGHT = 270
+const MENU_HEIGHT = 310
 /** The verse-audio items, at most five and a separator. */
 const AUDIO_MENU_HEIGHT = 170
 
@@ -45,6 +45,11 @@ interface Props {
   onPassage(passage: RefGroup): void
   onRemove(i: number): void
   onVerseNumber(verse: VerseRef, mods: ClickMods): void
+  /** How many notes start at a verse; those verses get a ✎, and a click on it shows them. */
+  notes?: ReadonlyMap<string, number>
+  onNote?(verse: VerseRef): void
+  /** "Add note…" on a right-clicked verse. */
+  onAddNote?(verse: VerseRef): void
   /** The verse-audio items for a right-clicked verse, or null when it has none. */
   verseAudioMenu?(verse: VerseRef): VerseAudioActions | null
   /** The verse the audio is reading ("43.3.16"), marked and kept in view; null when there is none. */
@@ -327,6 +332,8 @@ export function ReadingPane(props: Props) {
               headings={view === 'selected'}
               playing={playing}
               onVerseNumber={props.onVerseNumber}
+              notes={props.notes}
+              onNote={props.onNote}
             />
           )}
         </div>
@@ -370,6 +377,7 @@ export function ReadingPane(props: Props) {
           onAddRecent={props.onAddRecent}
           onAddToLesson={props.onAddToLesson}
           onClear={props.onClear}
+          onAddNote={menu.verse && props.onAddNote ? () => props.onAddNote!(menu.verse!) : null}
           verseAudio={menu.verse ? (props.verseAudioMenu?.(menu.verse) ?? null) : null}
         />
       )}
