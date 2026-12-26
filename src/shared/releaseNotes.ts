@@ -8,6 +8,15 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.37',
+    date: '2026-12-26',
+    changes: [
+      'Memory verses: the new Memory tab in Lists keeps the verses you want to learn by heart. Practice hides a few more words each time, and verses you know come back less and less often.',
+      'Practice with the class: the display shows the passage with blanks while you see every word.',
+      'Print your memory verses as cards to cut out, as Word or PDF.',
+    ],
+  },
+  {
     version: '0.1.36',
     date: '2026-12-26',
     changes: [

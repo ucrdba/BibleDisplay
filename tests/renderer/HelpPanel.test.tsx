@@ -249,6 +249,11 @@ describe('HelpPanel', () => {
     for (const text of ['Bible dictionary', 'Look up', 'Hitchcock', 'DICTIONARY-SOURCES.txt']) expect(out).toContain(text)
   })
 
+  it('explains memory verses', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
+    for (const text of ['Memory verses', 'Add these verses', 'Hide more', 'I knew it', 'Practice with the class', 'Print cards…']) expect(out).toContain(text)
+  })
+
   it('explains the yearly reading plan', () => {
     const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
     for (const text of ['Yearly reading plan', 'Start plan', 'Move the unread days to start today', 'Print plan…']) expect(out).toContain(text)

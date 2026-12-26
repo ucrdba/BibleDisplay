@@ -306,6 +306,31 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           all of Recent (it asks first, since it can&apos;t be undone).
         </p>
 
+        <h3>Memory verses</h3>
+        <p>
+          The <strong>Memory</strong> tab in Lists keeps the verses you want to learn by heart. You can practice alone or with the class.
+        </p>
+        <ul>
+          <li>
+            Select a verse or a passage of up to 12 verses, then click <strong>Add these verses</strong>. You can also right-click a
+            verse and choose <strong>Add to memory verses</strong>.
+          </li>
+          <li>
+            Click <strong>Practice</strong>, then <strong>Hide more</strong> to take away a few more words each time. Left and Right
+            arrow, or a clicker&apos;s Page Up and Page Down, go back and hide more.
+          </li>
+          <li>
+            Say the verse, check it, then click <strong>I knew it</strong> or <strong>Not yet</strong>. A verse you know comes back after
+            1 day, then 3 days, 1 week, 2 weeks, 1 month, 2 months and 4 months. One you do not know comes back tomorrow.
+          </li>
+          <li>
+            <strong>Practice with the class</strong> puts the passage on the display while you are presenting. The class sees the
+            blanks; you see every word. Up and Down arrow scroll the display. <strong>Finish</strong> puts back what was there before.
+          </li>
+          <li>
+            <strong>Print cards…</strong> saves the verses you tick as cards to cut out, as Word or PDF.
+          </li>
+        </ul>
         <h3>Yearly reading plan</h3>
         <p>
           The <strong>Plan</strong> tab in Lists takes you through the whole Bible in a year, about 11 minutes a day.
