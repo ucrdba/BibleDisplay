@@ -89,7 +89,7 @@ const LITTLE = new Set(
 )
 
 /** How good a word is as a blank; 0: not at all. Names first, then longer words. */
-function worth(text: string, w: VerseWord): number {
+export function worth(text: string, w: VerseWord): number {
   if (LITTLE.has(w.word.toLowerCase())) return 0
   // A capital in the middle of a clause is a name; after punctuation it may only start what somebody says.
   const name = /^[A-Z]/.test(w.word) && /[A-Za-z’'] $/.test(text.slice(0, w.start))
