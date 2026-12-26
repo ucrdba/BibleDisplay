@@ -51,7 +51,7 @@ on the class display; following the plan by audio on its own (the audio bar play
 - **Behind** is the number of unread readings dated before today: "3 days behind", with **Go to the first one** and **Move the
   unread days to start today**. Nothing is said when none are.
 - Below, the whole year by month: each day's date, its passages and its tick. The current month is open and the others are
-  folded; today is marked and in view when the tab opens. Any day can be ticked or unticked, also ahead of time.
+  folded; today is marked. The tab opens at the top, with today's reading in view. Any day can be ticked or unticked, also ahead of time.
 - A day has **one tick for all its passages**.
 - A click on a passage opens its first chapter in the reading window, in Chapter view, at its first verse. **It never changes
   what the class sees.** It does not go into Recent, and it does not tick the day.

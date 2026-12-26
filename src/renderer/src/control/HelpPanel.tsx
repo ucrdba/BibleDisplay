@@ -306,6 +306,26 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           all of Recent (it asks first, since it can&apos;t be undone).
         </p>
 
+        <h3>Yearly reading plan</h3>
+        <p>
+          The <strong>Plan</strong> tab in Lists takes you through the whole Bible in a year, about 11 minutes a day.
+        </p>
+        <ul>
+          <li>
+            Choose the order, the day to start on and, if you like, a free day each week, then <strong>Start plan</strong>. With
+            the Old and New Testament together, long New Testament chapters are read over two days.
+          </li>
+          <li>
+            Click a reading to open it. Only you see it: the display does not change. Tick <strong>Read</strong> when you are done.
+          </li>
+          <li>
+            If you fall behind, <strong>Move the unread days to start today</strong> gives them new dates. The plan then ends later.
+          </li>
+          <li>
+            <strong>Print plan…</strong> saves the whole year as a Word or PDF file to print, with an empty box beside each
+            reading. Your own ticks are never printed. You can print a plan without starting it.
+          </li>
+        </ul>
         <h3>Student handouts</h3>
         <p>
           <strong>Handout…</strong> in the Lesson tab makes a page to print for the class from the open lesson: its verses with

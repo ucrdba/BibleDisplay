@@ -8,6 +8,15 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.36',
+    date: '2026-12-26',
+    changes: [
+      'Yearly reading plan: the new Plan tab in Lists takes you through the whole Bible in a year. Choose the Old and New Testament together or straight through, the day to start, and a free day each week if you want one.',
+      'Click a reading to open it and tick it off. If you fall behind, one click moves the unread days on.',
+      'Print the plan for the class as Word or PDF, with dates or day numbers and your own title.',
+    ],
+  },
+  {
     version: '0.1.35',
     date: '2026-12-26',
     changes: [
