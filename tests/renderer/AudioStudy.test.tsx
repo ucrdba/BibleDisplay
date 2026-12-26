@@ -216,9 +216,11 @@ describe('audio in the study window', () => {
         slider().dispatchEvent(new Event('input', { bubbles: true }))
       })
     const saved = () => act(async () => void (await new Promise(r => setTimeout(r, 400))))
-    const open = () => {
+    const open = async () => {
       const state: AudioState = { ...READY, prefs: { ...READY.prefs, volume: 70 } }
-      return openStudyWindow({ getAudioState: async () => state, setAudioPrefs: vi.fn(async () => state), getChapterAudio: vi.fn(audioFor) })
+      const api = await openStudyWindow({ getAudioState: async () => state, setAudioPrefs: vi.fn(async () => state), getChapterAudio: vi.fn(audioFor) })
+      await click(find('.audio-bar button[aria-haspopup]'))
+      return api
     }
 
     it('starts at the saved volume, changes at once, and saves once the slider rests', async () => {

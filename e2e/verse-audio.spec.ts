@@ -70,16 +70,34 @@ test('plays from the verse right-clicked', async () => {
 
 test('changes the volume while playing, mutes, and remembers the volume but not the mute after a restart', async () => {
   const volume = () => audioBar().getByRole('slider', { name: 'Volume' })
-  await expect(volume()).toHaveValue('100')
+  const speaker = () => audioBar().getByRole('button', { name: /^Volume/ })
+  await expect(speaker()).toHaveAccessibleName('Volume 100%')
   await audioBar().getByRole('button', { name: 'Play' }).click()
+  await speaker().click()
+  await expect(volume()).toBeFocused()
   await volume().fill('40')
   await expect(audioBar().getByRole('button', { name: 'Pause' })).toBeVisible()
-  await volume().press('ArrowLeft')
+  await volume().press('ArrowDown')
   await expect(volume()).toHaveValue('35')
+  await volume().press('ArrowUp')
+  await expect(volume()).toHaveValue('40')
+  // Up is louder: near the top of the slider.
+  const box = (await volume().boundingBox())!
+  expect(box.height).toBeGreaterThan(box.width * 2)
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height * 0.1)
+  await expect.poll(async () => Number(await volume().inputValue())).toBeGreaterThan(80)
+  await page.mouse.wheel(0, 100)
+  await expect.poll(async () => Number(await volume().inputValue())).toBeLessThan(95)
+  await volume().fill('35')
   await page.waitForTimeout(600) // it is saved once the slider rests
   await audioBar().getByRole('button', { name: 'Mute' }).click()
   await expect(volume()).toHaveValue('0')
   await page.screenshot({ path: test.info().outputPath('wide.png') })
+  // Esc closes the pop-up and nothing else: the verses stay selected.
+  await page.keyboard.press('Escape')
+  await expect(volume()).toHaveCount(0)
+  await expect(speaker()).toHaveAccessibleName('Volume: muted')
+  await expect(page.locator('.passages')).toContainText('John 3')
 
   // As narrow as the columns get: every control of the bar stays inside the pane.
   await app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].setSize(1000, 760))
@@ -94,8 +112,7 @@ test('changes the volume while playing, mutes, and remembers the volume but not 
   await app.close()
   await launch()
   await openJohn3()
-  await expect(volume()).toHaveValue('35')
-  await expect(audioBar().getByRole('button', { name: 'Mute' })).toBeVisible()
+  await expect(speaker()).toHaveAccessibleName('Volume 35%')
 })
 
 test('keeps a corrected start after a restart, until the automatic time is chosen again', async () => {

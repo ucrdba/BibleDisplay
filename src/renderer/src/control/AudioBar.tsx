@@ -1,6 +1,7 @@
-import { chapterKey, NOT_RECORDED, VOLUME_STEP, type AudioSpeed } from '../../../shared/audio'
+import { chapterKey, NOT_RECORDED, type AudioSpeed } from '../../../shared/audio'
 import { chapterLabel, type ChapterRef } from '../../../shared/chapters'
 import type { ChapterAudioView } from './useChapterAudio'
+import { VolumeControl } from './VolumeControl'
 
 interface Props {
   /** The chapter the bar plays; null when there is none. */
@@ -81,28 +82,7 @@ export function AudioBar({ chapter, player, volume, muted, onVolume, onMute, spe
           </span>
         </>
       )}
-      <span className="audio-bar__sound">
-        <button
-          type="button"
-          className="icon-btn"
-          aria-label={muted ? 'Unmute' : 'Mute'}
-          title={muted ? 'Turn the sound back on' : 'Mute'}
-          onClick={onMute}
-        >
-          {muted ? '🔇' : '🔊'}
-        </button>
-        <input
-          type="range"
-          className="audio-bar__volume"
-          aria-label="Volume"
-          title={muted ? 'Volume: muted' : `Volume: ${volume}%`}
-          min={0}
-          max={100}
-          step={VOLUME_STEP}
-          value={muted ? 0 : volume}
-          onChange={e => onVolume(Number(e.target.value))}
-        />
-      </span>
+      <VolumeControl volume={volume} muted={muted} onVolume={onVolume} onMute={onMute} />
       <button type="button" className="btn" aria-label={`Speed ${speed}×`} title="Reading speed" onClick={onSpeed}>
         {speed}×
       </button>

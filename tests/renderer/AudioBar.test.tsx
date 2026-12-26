@@ -88,23 +88,75 @@ describe('AudioBar', () => {
     expect(onSettings).toHaveBeenCalled()
   })
 
-  it('has a volume slider and a mute button', () => {
-    const onVolume = vi.fn()
-    const onMute = vi.fn()
-    render(view(), { onVolume, onMute })
-    const slider = () => host.querySelector<HTMLInputElement>('input[aria-label="Volume"]')!
-    expect(slider().value).toBe('60')
-    act(() => {
-      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(slider(), '25')
-      slider().dispatchEvent(new Event('input', { bubbles: true }))
+  describe('the volume pop-up', () => {
+    const slider = () => host.querySelector<HTMLInputElement>('input[aria-label="Volume"]')
+    const speaker = () => host.querySelector<HTMLButtonElement>('button[aria-haspopup]')!
+    const wheel = (deltaY: number) => act(() => void slider()!.dispatchEvent(new WheelEvent('wheel', { bubbles: true, deltaY })))
+
+    it('opens from the speaker with the slider ready for the arrow keys, and the speaker closes it', () => {
+      render(view())
+      document.body.append(host)
+      expect(slider()).toBeNull()
+      expect(speaker().getAttribute('aria-label')).toBe('Volume 60%')
+      act(() => speaker().click())
+      expect(slider()!.value).toBe('60')
+      expect(document.activeElement).toBe(slider())
+      expect(host.textContent).toContain('60%')
+      act(() => speaker().click())
+      expect(slider()).toBeNull()
+      host.remove()
     })
-    expect(onVolume).toHaveBeenCalledWith(25)
-    act(() => btn('Mute')!.click())
-    expect(onMute).toHaveBeenCalled()
-    act(() => root!.unmount())
-    render(view(), { muted: true })
-    expect(slider().value).toBe('0')
-    expect(btn('Unmute')!.textContent).toBe('🔇')
+
+    it('changes the volume by the slider and the wheel, and mutes', () => {
+      const onVolume = vi.fn()
+      const onMute = vi.fn()
+      render(view(), { onVolume, onMute })
+      act(() => speaker().click())
+      act(() => {
+        Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(slider(), '25')
+        slider()!.dispatchEvent(new Event('input', { bubbles: true }))
+      })
+      expect(onVolume).toHaveBeenLastCalledWith(25)
+      wheel(-100)
+      expect(onVolume).toHaveBeenLastCalledWith(65)
+      wheel(100)
+      expect(onVolume).toHaveBeenLastCalledWith(55)
+      // A touchpad sends many small moves: they add up to a step.
+      onVolume.mockClear()
+      for (let i = 0; i < 4; i++) wheel(-10)
+      expect(onVolume).not.toHaveBeenCalled()
+      wheel(-10)
+      expect(onVolume).toHaveBeenCalledTimes(1)
+      act(() => btn('Mute')!.click())
+      expect(onMute).toHaveBeenCalled()
+    })
+
+    it('shows on the bar that it is muted', () => {
+      render(view(), { muted: true })
+      expect(speaker().textContent).toBe('🔇')
+      expect(speaker().getAttribute('aria-label')).toBe('Volume: muted')
+      act(() => speaker().click())
+      expect(slider()!.value).toBe('0')
+      expect(btn('Unmute')).not.toBeNull()
+    })
+
+    it('closes on Esc, which goes no further, and on a press elsewhere but not inside', () => {
+      const after = vi.fn()
+      window.addEventListener('keydown', after)
+      render(view())
+      document.body.append(host)
+      act(() => speaker().click())
+      act(() => void slider()!.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true })))
+      expect(slider()).toBeNull()
+      expect(after).not.toHaveBeenCalled()
+      act(() => speaker().click())
+      act(() => void slider()!.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true })))
+      expect(slider()).not.toBeNull()
+      act(() => void document.body.dispatchEvent(new MouseEvent('pointerdown', { bubbles: true })))
+      expect(slider()).toBeNull()
+      window.removeEventListener('keydown', after)
+      host.remove()
+    })
   })
 
   it('shows Pause while playing', () => {

@@ -10,7 +10,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
   {
     version: '0.1.27',
     date: '2026-12-26',
-    changes: ['The audio bar has a volume slider and a mute button. The volume is remembered.'],
+    changes: ['Volume: click the speaker on the audio bar for a volume slider and a mute button. The volume is remembered.'],
   },
   {
     version: '0.1.26',
