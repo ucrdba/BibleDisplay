@@ -17,6 +17,16 @@ export interface LessonExportRequest extends LessonExportPrefs {
   lesson: Lesson
 }
 
+/** The students' page, or the teacher's sheet with the answers. */
+export type HandoutSheet = 'students' | 'answers'
+
+export interface HandoutRequest {
+  lesson: Lesson
+  sheet: HandoutSheet
+  format: LessonExportFormat
+  open: boolean
+}
+
 /** openError: why Windows could not open the saved file; null when it opened or was not asked to. */
 export type LessonExportResult =
   | { kind: 'saved'; fileName: string; openError: string | null }
@@ -35,6 +45,13 @@ export function normalizeLessonExportRequest(raw: unknown): LessonExportRequest 
     includeNotes: r.includeNotes !== false,
     open: r.open !== false,
   }
+}
+
+/** Checks a handout request sent by the window; null when it is not a lesson with at least one step. */
+export function normalizeHandoutRequest(raw: unknown): HandoutRequest | null {
+  const r = normalizeLessonExportRequest(raw)
+  if (!r) return null
+  return { lesson: r.lesson, sheet: (raw as Record<string, unknown>).sheet === 'answers' ? 'answers' : 'students', format: r.format, open: r.open }
 }
 
 export interface PixelRect {

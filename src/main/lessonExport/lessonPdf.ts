@@ -1,11 +1,13 @@
 import { buffer } from 'node:stream/consumers'
 import PDFDocument from 'pdfkit'
 import { PAGE } from '../../shared/exportLayout'
-import { NOT_FOUND, type LessonDoc } from './lessonDoc'
+import { BLANK, hasBlanks, NAME_LINE, NOT_FOUND, type LessonDoc } from './lessonDoc'
 
 const TEXT_WIDTH = PAGE.width - 2 * PAGE.margin
 const TEXT_HEIGHT = PAGE.height - 2 * PAGE.margin
 const BOTTOM = PAGE.height - PAGE.margin
+/** Between the lines to write an answer on. */
+const WRITING_PITCH = 24
 
 /** The lesson as a PDF on Letter pages, in the Times fonts every PDF reader has. */
 export async function lessonPdf(doc: LessonDoc, compress = true): Promise<Buffer> {
@@ -14,12 +16,19 @@ export async function lessonPdf(doc: LessonDoc, compress = true): Promise<Buffer
   const para = (font: string, size: number, text: string, color = 'black') =>
     pdf.font(font).fontSize(size).fillColor(color).text(text, { width: TEXT_WIDTH })
 
+  /** Starts a new page when this much does not fit on this one. */
+  const keep = (height: number) => {
+    if (pdf.y + height > BOTTOM) pdf.addPage()
+  }
+
   para('Times-Bold', 20, doc.title)
   for (const b of doc.blocks) {
     if (b.kind === 'credit' && !b.text.trim()) continue
     pdf.moveDown(0.5)
     switch (b.kind) {
       case 'heading':
+        // With at least the first lines of what it is over.
+        keep(b.level === 1 ? 70 : 50)
         para('Times-Bold', b.level === 1 ? 14 : 12, b.text)
         break
       case 'verses':
@@ -47,6 +56,47 @@ export async function lessonPdf(doc: LessonDoc, compress = true): Promise<Buffer
       case 'missing':
         para('Times-Italic', 11, NOT_FOUND)
         break
+      case 'subtitle':
+        para('Times-Italic', 14, b.text)
+        break
+      case 'nameDate':
+        para('Times-Roman', 12, NAME_LINE)
+        break
+      case 'words':
+        pdf.font('Times-Bold').fontSize(12).fillColor('black').text(`${b.heading}: `, { width: TEXT_WIDTH, continued: true })
+        pdf.font('Times-Roman').text(b.words.join('  ·  '), { lineGap: 4 })
+        break
+      case 'gapped':
+        for (const v of b.verses) {
+          // Room to write in the blanks.
+          const lineGap = hasBlanks(v.parts) ? 9 : 2
+          pdf.font('Times-Bold').fontSize(8).fillColor('black').text(`${v.number} `, { width: TEXT_WIDTH, continued: true, lineGap })
+          v.parts.forEach((p, i) => {
+            const continued = i < v.parts.length - 1
+            if (typeof p !== 'string' && 'filled' in p) pdf.font('Times-Bold').fontSize(12).text(p.filled, { continued, underline: true })
+            else pdf.font('Times-Roman').fontSize(12).text(typeof p === 'string' ? p : BLANK, { continued, underline: false })
+          })
+        }
+        break
+      case 'question': {
+        const text = `${b.number}. ${b.text}`
+        keep(pdf.font('Times-Roman').fontSize(12).heightOfString(text, { width: TEXT_WIDTH }) + (b.lines > 0 ? WRITING_PITCH : 0))
+        para('Times-Roman', 12, text)
+        for (let i = 0; i < b.lines; i++) {
+          keep(WRITING_PITCH)
+          pdf.y += WRITING_PITCH
+          pdf.moveTo(PAGE.margin, pdf.y).lineTo(PAGE.width - PAGE.margin, pdf.y).lineWidth(0.5).stroke('#555555')
+        }
+        if (b.lines > 0) pdf.y += 6
+        break
+      }
+      case 'answer': {
+        const text = `${b.number}. ${b.text}`
+        keep(pdf.font('Times-Roman').fontSize(12).heightOfString(text, { width: TEXT_WIDTH }) + 16)
+        para('Times-Roman', 12, text)
+        if (b.answer) para('Times-Bold', 12, b.answer)
+        break
+      }
     }
   }
   pdf.end()

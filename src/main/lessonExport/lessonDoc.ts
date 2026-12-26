@@ -11,6 +11,9 @@ export interface MapPicture {
   height: number
 }
 
+/** Part of a handout's verse: text, a blank, or on the answer sheet the word that fills it. */
+export type VersePart = string | { blank: true } | { filled: string }
+
 /** One piece of an exported lesson, in reading order. Both writers draw the same blocks. */
 export type LessonBlock =
   | { kind: 'heading'; level: 1 | 2; text: string }
@@ -19,6 +22,13 @@ export type LessonBlock =
   | { kind: 'credit'; text: string }
   | { kind: 'note'; text: string }
   | { kind: 'missing' }
+  // Only in handouts:
+  | { kind: 'subtitle'; text: string }
+  | { kind: 'nameDate' }
+  | { kind: 'words'; heading: string; words: string[] }
+  | { kind: 'gapped'; verses: { number: string; parts: VersePart[] }[] }
+  | { kind: 'question'; number: number; text: string; lines: number }
+  | { kind: 'answer'; number: number; text: string; answer: string }
 
 export interface LessonDoc {
   title: string
@@ -33,6 +43,11 @@ export interface LessonDocSources {
   /** The map's picture cropped to the view; null when it cannot be read. */
   picture(map: MapEntry, view: MapView | null): MapPicture | null
 }
+
+/** Every blank is this long, so its length tells nothing about the word. */
+export const BLANK = '_'.repeat(14)
+export const NAME_LINE = `Name ${'_'.repeat(34)}   Date ${'_'.repeat(16)}`
+export const hasBlanks = (parts: VersePart[]) => parts.some(p => typeof p !== 'string' && 'blank' in p)
 
 /** What a step that cannot be shown says in the document. */
 export const NOT_FOUND = '(not found)'
