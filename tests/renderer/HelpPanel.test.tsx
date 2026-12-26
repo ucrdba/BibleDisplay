@@ -243,4 +243,9 @@ describe('HelpPanel', () => {
     }
     expect(out.indexOf('<h3>Listening to the Bible</h3>')).toBeLessThan(out.indexOf('<h3>Starting the audio on a verse</h3>'))
   })
+
+  it('explains the Bible dictionary', () => {
+    const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
+    for (const text of ['Bible dictionary', 'Look up', 'Hitchcock', 'DICTIONARY-SOURCES.txt']) expect(out).toContain(text)
+  })
 })

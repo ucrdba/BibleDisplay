@@ -109,7 +109,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         <h3>Pop-out windows</h3>
         <p>
           Click <strong>{'\u29c9'}</strong> beside a section&apos;s name (Browse, Search, Lists, Display, Maps, Strong&apos;s,
-          Cross-references, Notes or Commentary) to open it in its own window, for example Commentary on another screen. It works
+          Cross-references, Notes, Commentary or Dictionary) to open it in its own window, for example Commentary on another screen. It works
           just as in the column: it follows the verse you click, and its buttons still change the passage or the display.
         </p>
         <p>
@@ -243,7 +243,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         <h3>Copy and paste</h3>
         <ul>
           <li>
-            Drag over words in the reading pane, Strong&apos;s, Cross-references, Notes or Commentary, then press <kbd>Ctrl</kbd>+<kbd>C</kbd> or
+            Drag over words in the reading pane, Strong&apos;s, Cross-references, Notes, Commentary or Dictionary, then press <kbd>Ctrl</kbd>+<kbd>C</kbd> or
             right-click and choose <strong>Copy</strong>. Paste into Word, an email or a lesson note with <kbd>Ctrl</kbd>+<kbd>V</kbd>.
           </li>
           <li>
@@ -252,7 +252,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
             selected the menu has <strong>Copy chapter</strong>.
           </li>
           <li>
-            A whole section: right-click in Strong&apos;s, Cross-references, Notes or Commentary and choose <strong>Copy all</strong>. Cross-references
+            A whole section: right-click in Strong&apos;s, Cross-references, Notes, Commentary or Dictionary and choose <strong>Copy all</strong>. Cross-references
             copies the ones listed, so choose <strong>Show all</strong> first to get every one.
           </li>
           <li>In a box you type in, right-click for Cut, Copy and Paste.</li>
@@ -519,6 +519,30 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         <p className="muted">
           Both commentaries are in the public domain; see COMMENTARY-SOURCES.txt beside the program.
         </p>
+
+        <h3>Bible dictionary</h3>
+        <p>
+          The <strong>Dictionary</strong> section says who a person was, where a place was, or what a thing such as an ephah is.
+          Click a word in the text: if there is an article on it, it is shown there. Or right-click the word and choose{' '}
+          <strong>Look up</strong>, which opens the section too, or type a name in its box.
+        </p>
+        <ul>
+          <li>
+            Choose <strong>Easton&apos;s</strong> or <strong>Smith&apos;s</strong>. If only the other has the article, you see that one,
+            and it says so. Above it is what a name means, from Hitchcock.
+          </li>
+          <li>
+            Verses in an article open the way <strong>Settings</strong> says a cross-reference does. Links to other articles open
+            here, and <strong>Back</strong> returns.
+          </li>
+          <li>Several people can have one name: the article covers them all, or <strong>Also</strong> lists the others.</li>
+          <li>
+            These are books from the 1800s. Some history is out of date, and each has its author&apos;s views, for example on
+            baptism. The name of the dictionary is always under the article.
+          </li>
+          <li>The dictionary is for you; it never goes to the display.</li>
+        </ul>
+        <p className="muted">Easton, Smith and Hitchcock are in the public domain; see DICTIONARY-SOURCES.txt beside the program.</p>
 
         <h3>Maps</h3>
         {watch('maps')}

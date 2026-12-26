@@ -8,6 +8,14 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.34',
+    date: '2026-12-26',
+    changes: [
+      "Bible dictionary: click a word, or right-click it and choose Look up, to read about it in Easton's or Smith's Bible Dictionary, with what a name means.",
+      'You can also type a name in the Dictionary section. It works without the internet.',
+    ],
+  },
+  {
     version: '0.1.33',
     date: '2026-12-26',
     changes: [
