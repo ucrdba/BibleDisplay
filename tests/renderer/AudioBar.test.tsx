@@ -24,7 +24,7 @@ function view(patch: Partial<ChapterAudioView> = {}): ChapterAudioView {
   }
 }
 
-function render(player: ChapterAudioView, extra: { volume?: number; muted?: boolean; onVolume?: (v: number) => void; onMute?: () => void; onSpeed?: () => void; onSettings?: () => void; chapter?: typeof ACTS_13 } = {}) {
+function render(player: ChapterAudioView, extra: { marking?: boolean; onMarking?: (on: boolean) => void; volume?: number; muted?: boolean; onVolume?: (v: number) => void; onMute?: () => void; onSpeed?: () => void; onSettings?: () => void; chapter?: typeof ACTS_13 } = {}) {
   host = document.createElement('div')
   root = createRoot(host)
   act(() =>
@@ -36,6 +36,8 @@ function render(player: ChapterAudioView, extra: { volume?: number; muted?: bool
         muted={extra.muted ?? false}
         onVolume={extra.onVolume ?? vi.fn()}
         onMute={extra.onMute ?? vi.fn()}
+        marking={extra.marking ?? true}
+        onMarking={extra.onMarking ?? vi.fn()}
         speed={1.25}
         onSpeed={extra.onSpeed ?? vi.fn()}
         onSettings={extra.onSettings ?? vi.fn()}
@@ -157,6 +159,28 @@ describe('AudioBar', () => {
       window.removeEventListener('keydown', after)
       host.remove()
     })
+  })
+
+  it('turns marking the verse being read on and off, when the recording has verse times', () => {
+    const mark = () => [...host.querySelectorAll('button')].find(b => b.textContent === 'Track verse')
+    const timed = { ...view().audio!, verseStarts: [0.5, 10] }
+    const onMarking = vi.fn()
+    render(view({ audio: timed }), { onMarking })
+    expect(mark()!.getAttribute('aria-pressed')).toBe('true')
+    act(() => mark()!.click())
+    expect(onMarking).toHaveBeenLastCalledWith(false)
+    act(() => root!.unmount())
+    render(view({ audio: timed }), { onMarking, marking: false })
+    expect(mark()!.getAttribute('aria-pressed')).toBe('false')
+    act(() => mark()!.click())
+    expect(onMarking).toHaveBeenLastCalledWith(true)
+    act(() => root!.unmount())
+    render(view())
+    expect(mark()!.disabled).toBe(true)
+    expect(mark()!.title).toContain('no verse times')
+    act(() => root!.unmount())
+    render(view({ status: 'none', audio: null }))
+    expect(mark()).toBeUndefined()
   })
 
   it('shows Pause while playing', () => {

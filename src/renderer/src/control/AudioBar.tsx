@@ -11,6 +11,9 @@ interface Props {
   verse?: number | null
   /** Goes to the verse being read; left out when it is not in the text shown. */
   onVerse?(): void
+  /** The verse being read is marked (the same choice as in Settings). */
+  marking: boolean
+  onMarking(on: boolean): void
   /** Percent. */
   volume: number
   muted: boolean
@@ -31,7 +34,7 @@ export function formatTime(t: number): string {
 }
 
 /** The slim player under the reading pane. */
-export function AudioBar({ chapter, player, verse = null, onVerse, volume, muted, onVolume, onMute, speed, onSpeed, onSettings }: Props) {
+export function AudioBar({ chapter, player, verse = null, onVerse, marking, onMarking, volume, muted, onVolume, onMute, speed, onSpeed, onSettings }: Props) {
   if (player.status === 'unset') {
     return (
       <div className="audio-bar" role="group" aria-label="Audio">
@@ -100,6 +103,24 @@ export function AudioBar({ chapter, player, verse = null, onVerse, volume, muted
       <button type="button" className="btn" aria-label={`Speed ${speed}×`} title="Reading speed" onClick={onSpeed}>
         {speed}×
       </button>
+      {player.audio && (
+        <button
+          type="button"
+          className={`btn audio-bar__mark${marking ? ' is-on' : ''}`}
+          aria-pressed={marking}
+          disabled={!player.audio.verseStarts}
+          title={
+            !player.audio.verseStarts
+              ? 'This recording has no verse times, so the verse being read cannot be tracked'
+              : marking
+                ? 'Stop tracking the verse being read'
+                : 'Track the verse being read'
+          }
+          onClick={() => onMarking(!marking)}
+        >
+          Track verse
+        </button>
+      )}
       {player.audio && <span className="audio-bar__voice">{player.audio.voice}</span>}
       <button type="button" className="icon-btn" aria-label="Audio settings" title="Audio settings" onClick={onSettings}>
         ⚙

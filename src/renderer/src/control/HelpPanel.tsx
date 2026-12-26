@@ -548,7 +548,8 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
             <strong>The verse being read</strong> has an orange background as the audio plays, and the text scrolls to keep it in
             view. If you scroll away, the text stays where you put it; click the reference on the audio bar, such as{' '}
             <strong>John 3:16</strong>, to go back. Only you see the mark, not the display. Your own recordings need their verse
-            times made first (see below). To turn it off, untick <strong>Mark the verse being read</strong> in Settings.
+            times made first (see below). <strong>Track verse</strong> on the audio bar turns it
+            off and on (orange means on), as does <strong>Track the verse being read</strong> in Settings.
           </li>
           <li>
             Opening another chapter stops the reading. With <strong>Auto-continue</strong> ticked, it goes on into the next
@@ -706,8 +707,8 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
             <strong>Go on to the next chapter when one ends</strong> is the same choice as in Audio settings.
           </li>
           <li>
-            <strong>Mark the verse being read</strong> is ticked at first. Untick it and the text no longer shows, or follows,
-            where the audio is.
+            <strong>Track the verse being read</strong> is ticked at first. Untick it and the text no longer shows, or follows,
+            where the audio is. <strong>Track verse</strong> on the audio bar is the same choice.
           </li>
           <li>
             <strong>Page Down / Page Up step through a lesson while presenting</strong> is ticked at first; untick it to keep those

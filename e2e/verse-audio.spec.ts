@@ -78,6 +78,12 @@ test('marks the verse being read, keeps it in view, and leaves you alone when yo
   await expect(audioBar()).toContainText(/John 3:[678]/)
   await expect(markedVerse).toHaveCount(1)
   await page.screenshot({ path: test.info().outputPath('marked.png') })
+  // Off and on while playing: the audio goes on.
+  await audioBar().getByRole('button', { name: 'Track verse' }).click()
+  await expect(markedVerse).toHaveCount(0)
+  await expect(audioBar().getByRole('button', { name: 'Pause' })).toBeVisible()
+  await audioBar().getByRole('button', { name: 'Track verse' }).click()
+  await expect(markedVerse).toHaveCount(1)
   // Seven more verses, a second each, go past the bottom of the pane: the text has moved along with them.
   await expect.poll(markedNumber, { timeout: 15_000 }).toBeGreaterThanOrEqual(16)
   await expect(markedVerse).toBeInViewport({ ratio: 0.5 })
@@ -95,9 +101,17 @@ test('marks the verse being read, keeps it in view, and leaves you alone when yo
   expect(await markedNumber()).toBe(paused)
 
   await page.getByRole('button', { name: 'Settings', exact: true }).click()
-  await page.getByRole('checkbox', { name: 'Mark the verse being read' }).uncheck()
+  await page.getByRole('checkbox', { name: 'Track the verse being read' }).uncheck()
   await expect(markedVerse).toHaveCount(0)
-  await page.getByRole('checkbox', { name: 'Mark the verse being read' }).check()
+  await page.getByRole('button', { name: 'Close settings' }).click()
+  // The same choice as Track verse on the audio bar.
+  const mark = audioBar().getByRole('button', { name: 'Track verse', exact: true })
+  await expect(mark).toHaveAttribute('aria-pressed', 'false')
+  await page.screenshot({ path: test.info().outputPath('mark-off.png') })
+  await mark.click()
+  await expect(markedVerse).toHaveCount(1)
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await expect(page.getByRole('checkbox', { name: 'Track the verse being read' })).toBeChecked()
   await page.getByRole('button', { name: 'Close settings' }).click()
   await expect(markedVerse).toHaveCount(1)
   await openJohn3() // the whole chapter selected, as it was

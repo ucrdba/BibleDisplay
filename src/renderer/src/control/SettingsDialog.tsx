@@ -117,7 +117,7 @@ export function SettingsDialog({ clicks, autoContinue, lessonKeys, captions, emp
         </label>
 
         <label className="settings__check">
-          <input type="checkbox" checked={markReading} onChange={e => onMarkReading(e.target.checked)} /> Mark the verse being read
+          <input type="checkbox" checked={markReading} onChange={e => onMarkReading(e.target.checked)} /> Track the verse being read
         </label>
 
         <h3>Lessons</h3>

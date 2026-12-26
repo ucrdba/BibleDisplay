@@ -75,6 +75,20 @@ describe('marking the verse being read', () => {
     expect(bar().textContent).not.toContain(':2')
   })
 
+  it('is turned off and on by Track verse on the audio bar, which is remembered', async () => {
+    const setStudyPrefs = vi.fn(async () => {})
+    await open({ setStudyPrefs })
+    await play()
+    await at(12)
+    await click(button('Track verse'))
+    expect(marked()).toEqual([])
+    expect(el().paused).toBe(false)
+    expect(setStudyPrefs).toHaveBeenLastCalledWith(expect.objectContaining({ markReading: false }))
+    await click(button('Track verse'))
+    expect(marked()).toEqual(['1.1.2'])
+    expect(setStudyPrefs).toHaveBeenLastCalledWith(expect.objectContaining({ markReading: true }))
+  })
+
   it('goes when the chapter ends', async () => {
     await open()
     await play()

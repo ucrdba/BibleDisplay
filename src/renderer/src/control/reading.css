@@ -206,6 +206,13 @@
   min-width: 36px;
 }
 
+/* On: the colors of the mark in the text. */
+.audio-bar__mark.is-on:not(:disabled) {
+  border-color: var(--playing-mark);
+  background: var(--playing);
+  color: var(--playing-mark);
+}
+
 .audio-bar__progress {
   flex: 1;
   min-width: 80px;

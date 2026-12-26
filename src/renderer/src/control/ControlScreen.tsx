@@ -1133,6 +1133,8 @@ export function ControlScreen() {
                   player={player}
                   verse={readVerse}
                   onVerse={readShown ? goToRead : undefined}
+                  marking={prefs.markReading}
+                  onMarking={on => updatePrefs({ markReading: on })}
                   volume={sound.volume}
                   muted={sound.muted}
                   onVolume={sound.setVolume}

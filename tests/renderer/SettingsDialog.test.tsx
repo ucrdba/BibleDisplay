@@ -102,7 +102,7 @@ describe('SettingsDialog', () => {
 
   it('can stop marking the verse being read', () => {
     render()
-    const box = [...host.querySelectorAll<HTMLLabelElement>('label.settings__check')].find(l => l.textContent?.includes('Mark the verse being read'))!.querySelector('input')!
+    const box = [...host.querySelectorAll<HTMLLabelElement>('label.settings__check')].find(l => l.textContent?.includes('Track the verse being read'))!.querySelector('input')!
     expect(box.checked).toBe(true)
     click(box)
     expect(onMarkReading).toHaveBeenCalledWith(false)
