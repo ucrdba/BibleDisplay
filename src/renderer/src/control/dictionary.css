@@ -1,0 +1,79 @@
+.dictionary {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  gap: 6px;
+}
+.dictionary__find {
+  position: relative;
+}
+.dictionary__find input {
+  box-sizing: border-box;
+  width: 100%;
+}
+.dictionary__find p {
+  margin: 4px 0 0;
+}
+.dictionary__matches {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  right: 0;
+  left: 0;
+  max-height: 220px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  list-style: none;
+}
+.dictionary__matches li {
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.dictionary__matches li:hover,
+.dictionary__matches li[aria-selected='true'] {
+  background: var(--hover);
+}
+.dictionary__bar {
+  display: flex;
+  gap: 6px;
+}
+.dictionary__title {
+  margin: 4px 0 0;
+  font-size: 15px;
+}
+.dictionary__other,
+.dictionary__credit {
+  margin: 0;
+  font-size: 12px;
+}
+.dictionary__article {
+  flex: 1;
+  min-height: 90px;
+  overflow-y: auto;
+  user-select: text;
+}
+.dictionary__p {
+  margin: 0 0 8px;
+  line-height: 1.45;
+}
+.dictionary__item {
+  padding-left: 1em;
+}
+.dictionary__link {
+  display: inline;
+  color: var(--accent);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.dictionary__error {
+  color: var(--error);
+}
+/* Controls are left out when the section is copied. */
+.dictionary__find,
+.dictionary__bar {
+  user-select: none;
+}
