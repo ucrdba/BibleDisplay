@@ -1,0 +1,13 @@
+Bible dictionaries in Bible Display
+
+Easton's Bible Dictionary (M. G. Easton).
+Smith's Bible Dictionary (William Smith).
+Hitchcock's Bible Names (Roswell D. Hitchcock), for what names mean.
+
+All are in the public domain. The text comes from the CrossWire Bible Society's SWORD modules
+Easton (version 2.0.1), Smith (version 1.3) and Hitchcock (version 2.0), all marked "DistributionLicense=Public Domain":
+  https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=Easton
+  https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=Smith
+  https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=Hitchcock
+
+The articles are not changed, except that a verse reference whose text and target disagree in the source is not a link.
