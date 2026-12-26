@@ -2,6 +2,7 @@ import Database from 'better-sqlite3'
 import { existsSync } from 'node:fs'
 import type { CommentaryNote, CommentaryWork } from '../shared/commentary'
 import type { CrossRef } from '../shared/crossRefs'
+import type { ArticleText, DictionaryRow, DictionaryWork } from '../shared/dictionary'
 import type { VerseRef } from '../shared/pickerSelection'
 import type { SearchHit, VerseRow } from '../shared/search'
 import type { BibleVerse, Span, StrongsEntry, StrongsSpan, VerseCounts, VerseSpan } from '../shared/types'
@@ -21,6 +22,7 @@ export class BibleDb {
     readonly hasStrongs: boolean,
     readonly hasCrossRefs: boolean,
     readonly hasCommentary: boolean,
+    readonly hasDictionary: boolean,
   ) {}
 
   static open(path: string): BibleDb {
@@ -35,7 +37,8 @@ export class BibleDb {
         .get() as { n: number }
       const crossRefs = db.prepare("SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name = 'cross_refs'").get() as { n: number }
       const commentary = db.prepare("SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name = 'commentary'").get() as { n: number }
-      return new BibleDb(db, tables.n === 2, crossRefs.n === 1, commentary.n === 1)
+      const dictionary = db.prepare("SELECT count(*) AS n FROM sqlite_master WHERE type = 'table' AND name IN ('dictionary', 'dictionary_keys')").get() as { n: number }
+      return new BibleDb(db, tables.n === 2, crossRefs.n === 1, commentary.n === 1, dictionary.n === 2)
     } catch (e) {
       db?.close()
       throw new BibleDbError(`Bible database is damaged (${(e as Error).message}): ${path}`)
@@ -180,6 +183,21 @@ export class BibleDb {
   commentaryCount(work: CommentaryWork): number {
     if (!this.hasCommentary) return 0
     return (this.db.prepare('SELECT count(*) AS n FROM commentary WHERE work = ?').get(work) as { n: number }).n
+  }
+
+  /** Every heading of the dictionaries and the other keys that find it; null when this database has no dictionary. */
+  dictionaryRows(): DictionaryRow[] | null {
+    if (!this.hasDictionary) return null
+    return this.db.prepare('SELECT key, work, heading, rank FROM dictionary_keys').raw().all() as DictionaryRow[]
+  }
+
+  /** One article; null when there is none with that heading. */
+  article(work: DictionaryWork, heading: string): ArticleText | null {
+    if (!this.hasDictionary) return null
+    const row = this.db.prepare('SELECT body, meaning FROM dictionary WHERE work = ? AND heading = ?').get(work, heading) as
+      | { body: string; meaning: string | null }
+      | undefined
+    return row ? { blocks: JSON.parse(row.body) as ArticleText['blocks'], meaning: row.meaning } : null
   }
 
   close(): void {
