@@ -287,8 +287,8 @@ test.afterAll(async () => {
 test.describe('A. Old Imported list moved into a lesson', () => {
   test('A1-A6', async () => {
     await test.step('A1 open Lists in the Find column if folded', openLists)
-    await test.step('A2 tabs are Lesson, Recent and Plan; no Imported tab', async () => {
-      await expect(lists().getByRole('tab')).toHaveText(['Lesson', 'Recent', 'Plan'])
+    await test.step('A2 tabs are Lesson, Recent, Plan and Memory; no Imported tab', async () => {
+      await expect(lists().getByRole('tab')).toHaveText(['Lesson', 'Recent', 'Plan', 'Memory'])
     })
     await test.step('A3 Lesson tab shows "Imported list" with the old lines, numbered', async () => {
       await expect(title()).toHaveText('Imported list')
