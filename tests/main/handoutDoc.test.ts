@@ -5,14 +5,21 @@ import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
 import { exportHandout } from '../../src/main/lessonExport/exportHandout'
 import { buildHandoutDoc } from '../../src/main/lessonExport/handoutDoc'
-import { BLANK } from '../../src/main/lessonExport/lessonDoc'
+import { BLANK, buildLessonDoc, type LessonDocSources } from '../../src/main/lessonExport/lessonDoc'
 import { lessonDocx } from '../../src/main/lessonExport/lessonDocx'
 import { lessonPdf } from '../../src/main/lessonExport/lessonPdf'
 import { changeQuestions, changeStep, changeWhole, toggleBlank } from '../../src/shared/handout'
 import type { Lesson } from '../../src/shared/lesson'
 import { normalizeHandoutRequest } from '../../src/shared/lessonExport'
+import type { MapEntry } from '../../src/shared/maps'
 import { fakeIndex } from '../helpers/fakeIndex'
 import { pdfText } from '../helpers/pdfText'
+
+const TINY_JPEG = Buffer.from(
+  '/9j/4AAQSkZJRgABAQEASABIAAD/2wBDAP//////////////////////////////////////////////////////////////////////////////////////wgALCAABAAEBAREA/8QAFBABAAAAAAAAAAAAAAAAAAAAAP/aAAgBAQABPxA=',
+  'base64',
+)
+const TALL_MAP: MapEntry = { id: 'tall', title: 'Holy Land', source: 'biblica', period: 'The Holy Land', credit: 'Map: x', width: 1000, height: 1500, chapters: [] }
 
 const sources = {
   index: fakeIndex,
@@ -59,6 +66,24 @@ describe('the handout’s pages', () => {
     const plain = students(changeWhole(changeStep(LESSON, 0, h => ({ ...h, whole: true })), h => ({ ...h, nameDate: false, maps: false })))
     expect(plain.blocks.map(b => b.kind)).toEqual(['heading', 'gapped', 'question', 'heading', 'question'])
     expect(JSON.stringify(plain)).not.toContain('blank')
+  })
+})
+
+describe('a map on a handout', () => {
+  const withMap: LessonDocSources = { ...sources, maps: [TALL_MAP], picture: () => ({ jpeg: TINY_JPEG, width: 1000, height: 1500 }) }
+  const lesson = { ...LESSON, steps: [LESSON.steps[0], { kind: 'map' as const, name: 'Holy Land', view: null, note: '', handout: LESSON.steps[0].handout }] }
+  const pages = (pdf: Buffer) => pdf.toString('latin1').match(/\/Type \/Page\b/g)!.length
+
+  it('leaves room for its heading and question, so none is stranded on a page of its own', async () => {
+    const doc = buildHandoutDoc(lesson, 'students', withMap)
+    expect(pages(await lessonPdf(doc, false))).toBe(2)
+    const xml = strFromU8(unzipSync(new Uint8Array(await lessonDocx(doc)))['word/document.xml'])
+    // In EMU, 914400 to the inch; the page has room for 9 inches.
+    expect(Number(/<wp:extent cx="\d+" cy="(\d+)"/.exec(xml)![1]) / 914400).toBeLessThan(6)
+    expect(xml).toMatch(/<w:keepNext\/>(?:(?!<\/w:p>).)*<w:drawing>/)
+  })
+  it('is still as large as the page allows in Export…', () => {
+    expect(buildLessonDoc(lesson, false, withMap).blocks.find(b => b.kind === 'picture')).not.toHaveProperty('small')
   })
 })
 

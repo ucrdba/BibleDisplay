@@ -18,7 +18,8 @@ export type VersePart = string | { blank: true } | { filled: string }
 export type LessonBlock =
   | { kind: 'heading'; level: 1 | 2; text: string }
   | { kind: 'verses'; verses: { number: string; text: string }[] }
-  | { kind: 'picture'; picture: MapPicture }
+  // small: leaves room on the page for its heading and questions, as handouts need.
+  | { kind: 'picture'; picture: MapPicture; small?: true }
   | { kind: 'credit'; text: string }
   | { kind: 'note'; text: string }
   | { kind: 'missing' }
@@ -48,6 +49,11 @@ export interface LessonDocSources {
 export const BLANK = '_'.repeat(14)
 export const NAME_LINE = `Name ${'_'.repeat(34)}   Date ${'_'.repeat(16)}`
 export const hasBlanks = (parts: VersePart[]) => parts.some(p => typeof p !== 'string' && 'blank' in p)
+
+/** A small picture's greatest height, as a part of the page's. */
+export const SMALL_PICTURE = 0.6
+/** Between the words of the word list. Never starts a line. */
+export const WORD_GAP = '\u00a0\u00a0·  '
 
 /** What a step that cannot be shown says in the document. */
 export const NOT_FOUND = '(not found)'

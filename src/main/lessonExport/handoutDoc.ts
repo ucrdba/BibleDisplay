@@ -47,7 +47,7 @@ export function buildHandoutDoc(original: Lesson, sheet: HandoutSheet, src: Less
     if (step.kind === 'map') {
       const map = findMap(step.name, src.maps)
       const picture = map && choices.maps ? src.picture(map, step.view) : null
-      if (map && picture) blocks.push({ kind: 'picture', picture }, { kind: 'credit', text: map.credit })
+      if (map && picture) blocks.push({ kind: 'picture', picture, small: true }, { kind: 'credit', text: map.credit })
       else if (choices.maps) blocks.push({ kind: 'missing' })
     } else {
       const parsed = parseReferences(step.text, src.index)

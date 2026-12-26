@@ -1,7 +1,7 @@
 import { buffer } from 'node:stream/consumers'
 import PDFDocument from 'pdfkit'
 import { PAGE } from '../../shared/exportLayout'
-import { BLANK, hasBlanks, NAME_LINE, NOT_FOUND, type LessonDoc } from './lessonDoc'
+import { BLANK, hasBlanks, NAME_LINE, NOT_FOUND, SMALL_PICTURE, WORD_GAP, type LessonDoc, type MapPicture } from './lessonDoc'
 
 const TEXT_WIDTH = PAGE.width - 2 * PAGE.margin
 const TEXT_HEIGHT = PAGE.height - 2 * PAGE.margin
@@ -21,16 +21,21 @@ export async function lessonPdf(doc: LessonDoc, compress = true): Promise<Buffer
     if (pdf.y + height > BOTTOM) pdf.addPage()
   }
 
+  const pictureScale = ({ picture, small }: { picture: MapPicture; small?: true }) =>
+    Math.min(TEXT_WIDTH / picture.width, (TEXT_HEIGHT * (small ? SMALL_PICTURE : 1)) / picture.height)
+
   para('Times-Bold', 20, doc.title)
-  for (const b of doc.blocks) {
+  for (const [i, b] of doc.blocks.entries()) {
     if (b.kind === 'credit' && !b.text.trim()) continue
     pdf.moveDown(0.5)
     switch (b.kind) {
-      case 'heading':
-        // With at least the first lines of what it is over.
-        keep(b.level === 1 ? 70 : 50)
+      case 'heading': {
+        // With at least the first lines of what it is over, or a small picture with its credit and first question.
+        const next = doc.blocks[i + 1]
+        keep(next?.kind === 'picture' && next.small ? 110 + next.picture.height * pictureScale(next) : b.level === 1 ? 70 : 50)
         para('Times-Bold', b.level === 1 ? 14 : 12, b.text)
         break
+      }
       case 'verses':
         for (const v of b.verses) {
           pdf.font('Times-Bold').fontSize(8).fillColor('black').text(`${v.number} `, { width: TEXT_WIDTH, continued: true })
@@ -39,7 +44,7 @@ export async function lessonPdf(doc: LessonDoc, compress = true): Promise<Buffer
         break
       case 'picture': {
         const { width, height } = b.picture
-        const scale = Math.min(TEXT_WIDTH / width, TEXT_HEIGHT / height)
+        const scale = pictureScale(b)
         const w = width * scale
         const h = height * scale
         if (pdf.y + h > BOTTOM) pdf.addPage()
@@ -64,7 +69,7 @@ export async function lessonPdf(doc: LessonDoc, compress = true): Promise<Buffer
         break
       case 'words':
         pdf.font('Times-Bold').fontSize(12).fillColor('black').text(`${b.heading}: `, { width: TEXT_WIDTH, continued: true })
-        pdf.font('Times-Roman').text(b.words.join('  ·  '), { lineGap: 4 })
+        pdf.font('Times-Roman').text(b.words.join(WORD_GAP), { lineGap: 4 })
         break
       case 'gapped':
         for (const v of b.verses) {

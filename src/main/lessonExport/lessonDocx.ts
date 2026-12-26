@@ -1,11 +1,11 @@
 import { Document, HeadingLevel, ImageRun, LeaderType, Packer, Paragraph, Tab, TabStopType, TextRun, UnderlineType } from 'docx'
-import { BLANK, hasBlanks, NAME_LINE, NOT_FOUND, type LessonDoc, type VersePart } from './lessonDoc'
+import { BLANK, hasBlanks, NAME_LINE, NOT_FOUND, SMALL_PICTURE, WORD_GAP, type LessonDoc, type VersePart } from './lessonDoc'
 
 /** Pixels at 96 per inch: the text width and height of a Letter page with 1-inch margins. */
 const MAX_WIDTH = 624
 const MAX_HEIGHT = 864
 
-const italic = (text: string, size?: number) => new Paragraph({ children: [new TextRun({ text, italics: true, size })] })
+const italic = (text: string, size?: number, keepNext?: boolean) => new Paragraph({ keepNext, children: [new TextRun({ text, italics: true, size })] })
 
 /** 12 point, in half points: easier to read and write in than Word's usual size. */
 const plain = (text: string, bold = false) => new TextRun({ text, size: 24, bold })
@@ -26,7 +26,7 @@ const versePart = (p: VersePart) => {
 /** The lesson as a Word document with real headings, so it can be edited. */
 export async function lessonDocx(doc: LessonDoc): Promise<Buffer> {
   const children: Paragraph[] = [new Paragraph({ text: doc.title, heading: HeadingLevel.TITLE })]
-  for (const b of doc.blocks) {
+  for (const [i, b] of doc.blocks.entries()) {
     switch (b.kind) {
       case 'heading':
         children.push(new Paragraph({ text: b.text, heading: b.level === 1 ? HeadingLevel.HEADING_1 : HeadingLevel.HEADING_2, keepNext: true }))
@@ -37,13 +37,17 @@ export async function lessonDocx(doc: LessonDoc): Promise<Buffer> {
         }
         break
       case 'picture': {
-        const scale = Math.min(MAX_WIDTH / b.picture.width, MAX_HEIGHT / b.picture.height)
+        const scale = Math.min(MAX_WIDTH / b.picture.width, (MAX_HEIGHT * (b.small ? SMALL_PICTURE : 1)) / b.picture.height)
         const transformation = { width: Math.round(b.picture.width * scale), height: Math.round(b.picture.height * scale) }
-        children.push(new Paragraph({ children: [new ImageRun({ type: 'jpg', data: b.picture.jpeg, transformation })] }))
+        children.push(new Paragraph({ keepNext: b.small, children: [new ImageRun({ type: 'jpg', data: b.picture.jpeg, transformation })] }))
         break
       }
       case 'credit':
-        if (b.text.trim()) children.push(italic(b.text, 16))
+        if (b.text.trim()) {
+          // Under a small picture it holds on to the question about the map.
+          const above = doc.blocks[i - 1]
+          children.push(italic(b.text, 16, above?.kind === 'picture' && above.small))
+        }
         break
       case 'note':
         for (const line of b.text.split(/\r?\n/)) children.push(italic(line))
@@ -59,7 +63,7 @@ export async function lessonDocx(doc: LessonDoc): Promise<Buffer> {
         break
       case 'words':
         children.push(
-          new Paragraph({ spacing: { after: 120 }, children: [plain(`${b.heading}: `, true), plain(b.words.join('  ·  '))] }),
+          new Paragraph({ spacing: { after: 120 }, children: [plain(`${b.heading}: `, true), plain(b.words.join(WORD_GAP))] }),
         )
         break
       case 'gapped':
