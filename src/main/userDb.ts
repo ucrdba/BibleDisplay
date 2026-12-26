@@ -10,6 +10,7 @@ import { DEFAULT_LINKS, normalizeLinks, type ResourceLink } from '../shared/reso
 import { normalizeStudyPrefs, type StudyPrefs } from '../shared/studyPrefs'
 import { normalizeStyles, type Styles } from '../shared/styles'
 import type { Highlight, VerseRange, VerseSpan } from '../shared/types'
+import { NOTES_SCHEMA, NotesDb } from './notesDb'
 import type { Rect } from './placeDisplay'
 
 export type StoredHighlight = Highlight & { chapter: number; verse: number }
@@ -48,7 +49,7 @@ function connect(path: string): Database.Database {
     db = new Database(path)
     const check = db.pragma('quick_check', { simple: true })
     if (check !== 'ok') throw new Error(`quick_check: ${String(check)}`)
-    db.exec(SCHEMA)
+    db.exec(SCHEMA + NOTES_SCHEMA)
     // A failed move must not set the whole database aside: the imported table stays for a later try.
     try {
       moveImportedList(db)
@@ -95,7 +96,12 @@ const PANEL_KEYS: Record<PanelName, string> = {
 }
 
 export class UserDb {
-  private constructor(private readonly db: Database.Database) {}
+  /** The teacher's notes on verses. */
+  readonly notes: NotesDb
+
+  private constructor(private readonly db: Database.Database) {
+    this.notes = new NotesDb(db)
+  }
 
   static open(path: string): UserDb {
     try {
