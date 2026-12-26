@@ -109,7 +109,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         <h3>Pop-out windows</h3>
         <p>
           Click <strong>{'\u29c9'}</strong> beside a section&apos;s name (Browse, Search, Lists, Display, Maps, Strong&apos;s,
-          Cross-references or Commentary) to open it in its own window, for example Commentary on another screen. It works
+          Cross-references, Notes or Commentary) to open it in its own window, for example Commentary on another screen. It works
           just as in the column: it follows the verse you click, and its buttons still change the passage or the display.
         </p>
         <p>
@@ -243,7 +243,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         <h3>Copy and paste</h3>
         <ul>
           <li>
-            Drag over words in the reading pane, Strong&apos;s, Cross-references or Commentary, then press <kbd>Ctrl</kbd>+<kbd>C</kbd> or
+            Drag over words in the reading pane, Strong&apos;s, Cross-references, Notes or Commentary, then press <kbd>Ctrl</kbd>+<kbd>C</kbd> or
             right-click and choose <strong>Copy</strong>. Paste into Word, an email or a lesson note with <kbd>Ctrl</kbd>+<kbd>V</kbd>.
           </li>
           <li>
@@ -252,7 +252,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
             selected the menu has <strong>Copy chapter</strong>.
           </li>
           <li>
-            A whole section: right-click in Strong&apos;s, Cross-references or Commentary and choose <strong>Copy all</strong>. Cross-references
+            A whole section: right-click in Strong&apos;s, Cross-references, Notes or Commentary and choose <strong>Copy all</strong>. Cross-references
             copies the ones listed, so choose <strong>Show all</strong> first to get every one.
           </li>
           <li>In a box you type in, right-click for Cut, Copy and Paste.</li>
@@ -479,6 +479,30 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           </li>
         </ul>
         <p className="muted">Cross references: OpenBible.info, licensed under CC BY 4.0.</p>
+
+        <h3>Notes on verses</h3>
+        <p>
+          The <strong>Notes</strong> section keeps your own notes on a verse or a passage. Right-click a verse and choose{' '}
+          <strong>Add note…</strong>, or click a verse and then <strong>Add note</strong>. If the verse is in a passage you have
+          selected, the note is on the whole passage; <strong>Only</strong> beside it narrows it to the verse. A small ✎ marks
+          the verse where a note starts: click it to see the note.
+        </p>
+        <ul>
+          <li>Notes save by themselves. Click a note to change it; Esc or a click elsewhere finishes.</li>
+          <li><strong>Delete</strong> removes a note, and <strong>Undo</strong> brings it back.</li>
+          <li>
+            A reference in a note, such as Romans 5:8 or Romans 8, is a link. It opens the way <strong>Settings</strong> says a
+            cross-reference does.
+          </li>
+          <li><strong>All notes</strong> lists every note in Bible order, with a search box.</li>
+          <li>Your notes are private: they are never on the display, or in anything you print or export.</li>
+        </ul>
+        <p>
+          <strong>Keep a copy.</strong> Under <strong>All notes</strong>, <strong>Save all notes…</strong> writes them to a text
+          file, and <strong>Bring in notes…</strong> adds the ones you do not have from such a file; it never changes or deletes a
+          note. The app also makes a copy each day you use it and keeps the last 10 (<strong>Automatic copies</strong>), but those
+          are on this computer, so save a copy to a USB stick or OneDrive too.
+        </p>
 
         <h3>Commentary</h3>
         <p>

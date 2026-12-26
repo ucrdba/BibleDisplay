@@ -8,6 +8,14 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.33',
+    date: '2026-12-26',
+    changes: [
+      'Notes on verses: write your own private notes on a verse or a passage. A ✎ marks verses that have one, and references in a note are links.',
+      'All your notes can be listed, searched, saved to a file and brought back. The app also keeps a copy for each of the last 10 days you used it.',
+    ],
+  },
+  {
     version: '0.1.32',
     date: '2026-12-26',
     changes: [
