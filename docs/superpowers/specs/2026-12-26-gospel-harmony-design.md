@@ -43,12 +43,12 @@ and corrects it before it goes into the app.**
 ## The Harmony section
 
 - A new folding section in the Study column, after Maps. It starts folded, remembers its state, can be moved like the others,
-  and opens in its own window with ⧉. For someone who has already arranged the sections, it is added without disturbing them.
+  and opens in its own window with ⧉. For someone who has used the app before, it is at the bottom of the column, so the order they have stays.
 - With a Gospel chapter open, "For Mark 6" lists that chapter's events first.
 - A box, **Search events**: finds words in the titles, and a reference such as `mk 6:41`.
 - The whole list, in order, under the period headings. Each event shows its title and the Gospels that tell it: `Mt Mk Lk Jn`.
 - A click selects an event and shows its references. **Open**, a double-click or Enter opens it. **Show on display** is there
-  while presenting. This is how Maps works.
+  while presenting, and opens it and shows it to the class in one step. This is how Maps works.
 - A credit line: `Order: A. T. Robertson, A Harmony of the Gospels, 1922 · public domain`, and under it: "Others put some events in a different order."
 
 Right-click a verse in the text that is in the harmony: **Show in harmony** opens its event. When several have the verse, the
@@ -66,7 +66,7 @@ one with the shortest passage around it is opened.
   dictionary, as there. Words can be dragged over and copied.
 - All accounts are ticked when an event opens. The last one ticked cannot be unticked. Ticks are for this event only.
 - The columns scroll together. On a narrow pane they keep a readable width, and the pane scrolls sideways.
-- **Add to lesson** adds the ticked accounts as ordinary passages, in order.
+- **Add to lesson** adds each ticked account as a step of its own, in order.
 
 ## On the display
 
@@ -75,7 +75,7 @@ one with the shortest passage around it is opened.
 - The fonts and colors are those of the display. The text gets smaller as columns are added, to a floor that can still be
   read; the display's own size setting makes it larger or smaller as now.
 - The rules are those for a map: **Send** shows what is in front, **Follow** shows it at once, **Show on display** in the
-  section shows an event without opening it. The preview shows the same as the display.
+  section opens an event and shows it in one step. The preview shows the same as the display.
 - A tick changes the display only with Follow on or when it is sent.
 - Practicing memory verses still holds the display. With Follow audio on, the audio's chapter takes the harmony's place, as it does a map's.
 - The class never sees the list, the search or the tick boxes. No verse is marked as being read in the columns.
@@ -83,7 +83,7 @@ one with the shortest passage around it is opened.
 
 ## Data
 
-- `npm run import-harmony` reads the outline from `data/source/harmony/` (not in git) and the titles from `data/harmony/titles.json` (in git), and
+- `npm run import-harmony` reads the outline from `data/source/harmony/` (not in git) and the titles from `data/harmony/titles.txt` (in git), and
   writes `src/shared/harmony.json`: parts, events and spans. It is small, needs no database, and is built into the app.
 - It stops, changing nothing, if the outline does not have 14 parts and 185 entries, a reference is not a real verse, an entry has no title, or a
   Gospel verse has no place.
