@@ -143,6 +143,36 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           select that verse; <kbd>Ctrl+click</kbd> adds or removes verses, and <kbd>Shift+click</kbd> selects a range.
         </p>
 
+        <h3>Comparing translations</h3>
+        <p>
+          <strong>Compare</strong>, above the text, puts other translations beside the King James Version, each verse level with its
+          partners: the American Standard Version (1901), the World English Bible and the Berean Standard Bible.
+        </p>
+        <ul>
+          <li>
+            Click <strong>Compare</strong> and tick the ones you want. Your ticks are remembered. Untick them all to go back to the King
+            James Version alone.
+          </li>
+          <li>
+            With <strong>The class sees them too</strong> ticked, the display shows the same columns: at once with{' '}
+            <strong>Follow</strong> ticked, or when you click <strong>Send to display</strong>. Untick it to compare on your own. One
+            other translation is easiest to read from the back of the room.
+          </li>
+          <li>
+            Strong&apos;s, highlights, notes, search, audio and printing work with the King James Version. In the other columns you can
+            drag over words and copy them.
+          </li>
+          <li>
+            Where a translation leaves a verse out, its place says &ldquo;Not in this translation&rdquo;.{' '}
+            <strong>Verses not in a translation…</strong>, in the same menu, lists them all. Click one to open its chapter.
+          </li>
+        </ul>
+        <p className="muted">
+          All three are in the public domain and come from eBible.org; see TRANSLATIONS-SOURCES.txt beside the program. &ldquo;World
+          English Bible&rdquo; is a trademark of eBible.org. Only its text marks the words of Jesus in red, as the King James Version
+          here does.
+        </p>
+
         <h3>Typing verses</h3>
         {watch('typing')}
         <p>Type a reference and press Enter or Show. Its chapter opens with the verses selected. Examples:</p>
