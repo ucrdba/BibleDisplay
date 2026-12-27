@@ -1,0 +1,235 @@
+# The app's own short titles for the events of A. T. Robertson's harmony (1922).
+# P1 to P14 are the periods; 54.1 is the first part of event 54. The order and the references are his.
+
+P1 Luke's Introduction
+1 Why Luke wrote
+
+P2 The Word Made Flesh
+2 In the beginning was the Word
+
+P3 The Genealogies
+3 The genealogies of Jesus
+
+P4 The Birth and Childhood of John and Jesus
+4 Gabriel tells Zacharias of John's birth
+5 Gabriel tells Mary of Jesus' birth
+6 Mary visits Elisabeth
+7 Mary's song of praise
+8 The birth of John the Baptist
+9 An angel speaks to Joseph
+10 The birth of Jesus
+11 The angels and the shepherds
+12 Jesus is circumcised and named
+13 Simeon and Anna in the temple
+14 The wise men from the east
+15 The flight into Egypt
+16 The return to Nazareth
+17 The child Jesus grows
+18 Jesus in the temple at twelve years old
+19 Jesus grows up in Nazareth
+
+P5 John the Baptist Begins to Preach
+20 When John began
+21 The voice in the wilderness
+22 John calls the people to repent
+23 John tells of the one coming after him
+
+P6 The Beginning of Jesus' Ministry
+24 The baptism of Jesus
+25 The temptation of Jesus
+26 John answers the priests and Levites
+27 Behold the Lamb of God
+28 The first disciples
+29 Water made wine at Cana
+30 A short stay at Capernaum
+31 Jesus cleanses the temple the first time
+32 Nicodemus
+33 He must increase, but I must decrease
+34 Jesus leaves Judaea for Galilee
+35 The woman at the well
+36 Jesus arrives in Galilee
+
+P7 The Great Ministry in Galilee
+37 Jesus preaches in Galilee
+38 The nobleman's son is healed
+39 Jesus is rejected at Nazareth
+40 Jesus dwells in Capernaum
+41 Four fishermen are called
+42 An unclean spirit cast out in the synagogue
+43 Peter's wife's mother and many others are healed
+44 Jesus preaches throughout Galilee
+45 A leper is healed
+46 The man let down through the roof
+47 The call of Matthew
+48 A question about fasting
+49 The lame man at the pool of Bethesda
+50 The disciples pluck corn on the sabbath
+51 The man with the withered hand
+52 Great multitudes by the sea
+53 The twelve apostles are chosen
+54 The Sermon on the Mount
+54.1 Jesus sits down to teach
+54.2 The Beatitudes
+54.3 Salt, light, and the law fulfilled
+54.4 Ye have heard, but I say unto you
+54.5 Giving, prayer and fasting
+54.6 Treasures in heaven, and take no thought
+54.7 Judge not
+54.8 Ask, seek, knock, and the golden rule
+54.9 The two ways, the fruits and the two houses
+55 The centurion's servant
+56 The widow's son at Nain
+57 Jesus answers John the Baptist
+58 Woe to the cities, and rest for the weary
+59 A woman anoints Jesus' feet
+60 Women who helped Jesus on his way
+61 A house divided against itself
+62 The sign of Jonas
+63 Jesus' mother and brethren
+64 Parables by the sea
+64.1 Jesus teaches from a ship
+64.2 The sower
+64.3 The seed that grows by itself
+64.4 The tares
+64.5 The mustard seed
+64.6 The leaven
+64.7 The tares explained
+64.8 The hidden treasure
+64.9 The pearl of great price
+64.10 The net
+64.11 The householder
+65 Jesus calms the storm
+66 The man with the legion of devils
+67 Jairus' daughter, and the woman who touched his garment
+68 Two blind men and a dumb man
+69 Jesus' last visit to Nazareth
+70 The twelve are sent out
+71 The death of John the Baptist
+
+P8 Jesus Teaches the Twelve
+72 Feeding the five thousand
+73 The people want to make Jesus a king
+74 Jesus walks on the sea
+75 The sick are healed at Gennesaret
+76 The bread of life
+77 What defiles a man
+78 The Syrophenician woman's daughter
+79 The deaf man healed, and four thousand fed
+80 The Pharisees ask for a sign
+81 The leaven of the Pharisees, and a blind man healed
+82 Peter's confession of Christ
+83 Jesus foretells his death, and take up your cross
+84 The Son of man coming in glory
+85 The transfiguration
+86 A question about Elias
+87 The boy the disciples could not heal
+88 Jesus foretells his death again
+89 The tribute money in the fish's mouth
+90 Who is the greatest?
+91 He that is not against us is for us
+92 If thy brother trespass, and the unforgiving servant
+93 The cost of following Jesus
+94 Jesus' brethren do not believe
+95 Jesus goes up to Jerusalem
+
+P9 The Later Ministry in Judaea
+96 Jesus at the feast of tabernacles
+97 The woman taken in adultery
+98 The light of the world
+99 Before Abraham was, I am
+100 The man born blind
+101 The good shepherd
+102 The seventy are sent out
+103 The good Samaritan
+104 Martha and Mary
+105 Teach us to pray
+106 A house divided, and the sign of Jonas
+107 Woe to the Pharisees and lawyers
+108 The rich fool, and be ye ready
+109 Repent, and the barren fig tree
+110 The woman bowed together eighteen years
+111 I and my Father are one
+
+P10 The Later Ministry in Perea
+112 Jesus goes beyond Jordan
+113 The strait gate, and weeping over Jerusalem
+114 Dinner with a chief Pharisee, and the great supper
+115 Counting the cost
+116 The lost sheep, the lost coin and the lost son
+117 The unjust steward, and the rich man and Lazarus
+118 Lazarus raised from the dead
+119 The council plans to kill Jesus
+120 The ten lepers, and the days of the Son of man
+121 The unjust judge, and the Pharisee and the publican
+122 A question about divorce
+123 Jesus blesses the children
+124 The rich young ruler, and the laborers in the vineyard
+125 Jesus foretells his death, and James and John ask for honor
+126 Blind Bartimaeus
+127 Zacchaeus, and the parable of the pounds
+
+P11 The Last Public Ministry in Jerusalem
+128a Jesus comes to Bethany
+128b The triumphal entry
+129 The fig tree cursed, and the temple cleansed
+130 Certain Greeks would see Jesus
+131 The fig tree withered
+132 By what authority? The wicked husbandmen
+133 Tribute to Caesar
+134 The Sadducees ask about the resurrection
+135 The great commandment
+136 Whose son is Christ?
+137 Woe to the scribes and Pharisees
+138 The widow's mites
+
+P12 The Last Days with the Disciples
+139 The Olivet discourse
+140 The rulers plot against Jesus
+141 Mary anoints Jesus at Bethany
+142 Judas agrees to betray Jesus
+143 The passover made ready
+144 Jesus eats the passover with the twelve
+145 Jesus washes the disciples' feet
+146 Jesus tells who will betray him
+147 Jesus tells Peter he will deny him
+148 The Lord's Supper
+149 Let not your heart be troubled
+150 The true vine, and the promise of the Comforter
+151 Jesus prays for his disciples
+152 Gethsemane
+
+P13 The Arrest, Trial, Crucifixion and Burial
+153 Jesus is betrayed and arrested
+154 Jesus before Annas
+155 Jesus before Caiaphas and the council
+156 Peter denies Jesus
+157 The council condemns Jesus
+158 The death of Judas
+159 Jesus before Pilate
+160 Jesus before Herod
+161 Pilate gives Jesus up to be crucified
+162 The soldiers mock Jesus
+163 The way to Golgotha
+164 Jesus is crucified
+165 Darkness, and the death of Jesus
+166 The veil rent, and the centurion's words
+167 The burial of Jesus
+168 The tomb is watched
+
+P14 The Resurrection and Ascension
+169 The women prepare to visit the tomb
+170 The stone rolled away
+171 He is risen
+172 Peter and John run to the tomb
+173 Jesus appears to Mary Magdalene
+174 Jesus meets the other women
+175 The report of the watch
+176 The road to Emmaus
+177 The Lord is risen indeed
+178 Jesus appears to the disciples
+179 Thomas believes
+180 Jesus by the sea of Tiberias
+181 The great commission
+182 Jesus appears to James
+183 Jesus opens their understanding
+184 The ascension

@@ -1,5 +1,5 @@
 import type { DisplayMap } from './maps'
-import type { DisplayGroup, DisplayState, DisplayStrongs, RefGroup } from './types'
+import type { DisplayColumns, DisplayGroup, DisplayState, DisplayStrongs, RefGroup } from './types'
 
 /** A snapshot of what was last sent to the display, or what would be sent now. */
 export interface Shown {
@@ -10,6 +10,8 @@ export interface Shown {
   map: DisplayMap | null
   /** While practicing by heart: the words to draw as blanks. */
   hidden?: string[]
+  /** An event from the harmony: the groups side by side. */
+  columns?: DisplayColumns
 }
 
 export const NOTHING_SHOWN: Shown = { passages: [], groups: [], strongs: null, map: null }
@@ -18,12 +20,13 @@ export const NOTHING_SHOWN: Shown = { passages: [], groups: [], strongs: null, m
 const round = (n: number) => Math.round(n * 1e4) / 1e4
 
 // Highlights are left out: they reach the display by themselves.
-const keyOf = ({ passages, strongs, map }: Shown) =>
+const keyOf = ({ passages, strongs, map, columns }: Shown) =>
   JSON.stringify([
     passages.map(p => [p.label, p.bookId, p.startChapter, p.startVerse, p.endChapter, p.endVerse]),
     // Without verses the display shows no Strong's entry either.
     strongs && passages.length > 0 ? [strongs.entry.id, strongs.mark] : null,
     map ? [map.id, round(map.view.cx), round(map.view.cy), round(map.view.w), round(map.view.h)] : null,
+    columns ? [columns.title, columns.accounts.map(a => a.label)] : null,
   ])
 
 /** Whether sending `next` would change what the display shows. */
@@ -32,16 +35,17 @@ export const wouldChange = (shown: Shown, next: Shown) => keyOf(shown) !== keyOf
 /** What tells one passage or map on the display from another, whatever Strong's entry is with it. */
 export const textKey = (shown: Shown) => keyOf({ ...shown, strongs: null })
 
-export const toDisplayState = ({ groups, strongs, map, hidden }: Shown, blank: boolean, reading: string | null = null): DisplayState => ({
+export const toDisplayState = ({ groups, strongs, map, hidden, columns }: Shown, blank: boolean, reading: string | null = null): DisplayState => ({
   groups,
   strongs,
   blank,
   map,
   ...(reading !== null && { reading }),
   ...(hidden && { hidden }),
+  ...(columns && { columns }),
 })
 
-export function shownLabel({ passages, map }: Shown, blank: boolean): string {
-  const what = map ? `Map: ${map.title}` : passages.length > 0 ? passages.map(p => p.label).join(', ') : 'nothing'
+export function shownLabel({ passages, map, columns }: Shown, blank: boolean): string {
+  const what = map ? `Map: ${map.title}` : columns ? `Harmony: ${columns.title}` : passages.length > 0 ? passages.map(p => p.label).join(', ') : 'nothing'
   return blank ? `${what} (blank)` : what
 }

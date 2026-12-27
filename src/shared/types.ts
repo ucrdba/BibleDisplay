@@ -105,6 +105,12 @@ export interface VerseRange {
   end: number
 }
 
+/** Verses drawn side by side: each account has the next `count` groups. */
+export interface DisplayColumns {
+  title: string
+  accounts: { label: string; count: number }[]
+}
+
 export type ScrollCommand =
   | { kind: 'lineUp' | 'lineDown' | 'pageUp' | 'pageDown' | 'home' | 'end' }
   | { kind: 'by'; px: number }
@@ -121,6 +127,8 @@ export interface DisplayState {
   reading?: string
   /** Practicing by heart: the words drawn as blanks ("43.3.16/5"); left out at other times. */
   hidden?: string[]
+  /** An event from the harmony of the Gospels: the groups side by side; left out at other times. */
+  columns?: DisplayColumns
 }
 
 export interface MonitorInfo {

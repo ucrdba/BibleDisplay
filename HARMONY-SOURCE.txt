@@ -1,0 +1,10 @@
+Harmony of the Gospels in Bible Display
+
+The order of the events, their periods and their references come from:
+A. T. Robertson, A Harmony of the Gospels for Students of the Life of Christ (Harper & Brothers, 1922),
+as published by Project Gutenberg, eBook 36264, which lists it as public domain in the USA:
+  https://www.gutenberg.org/ebooks/36264
+
+The titles are Bible Display's own. The verses are the King James text of the app.
+Matthew 17:21 and Mark 11:26, which the Revised Version printed by Robertson leaves out, were added to the events of the
+verses before them.
