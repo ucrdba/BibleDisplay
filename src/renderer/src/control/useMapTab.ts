@@ -11,7 +11,7 @@ export interface MapTab {
   entry: MapEntry | null
   /** The part of the open map being looked at. */
   view: MapView
-  /** What the reading pane shows; always 'text' without a map. */
+  /** What the reading pane shows; never 'map' without one. */
   front: ReadingFront
   /** Opens a map and brings it forward: at the given view, else as last seen (the same map) or whole. */
   open(id: string, view?: MapView): void
@@ -44,7 +44,7 @@ export function useMapTab(
 
   // A remembered map that is no longer in the catalog is forgotten.
   useEffect(() => {
-    if (catalog && saved && !entry) update({ map: null, front: 'text' })
+    if (catalog && saved && !entry) update({ map: null, front: savedFront === 'map' ? 'text' : savedFront })
   }, [catalog, saved?.id])
 
   useEffect(() => cancelSave, [])
@@ -52,7 +52,7 @@ export function useMapTab(
   return {
     entry,
     view,
-    front: entry ? savedFront : 'text',
+    front: savedFront === 'map' && !entry ? 'text' : savedFront,
     open: (id, at) => {
       cancelSave()
       if (at) {
@@ -83,7 +83,7 @@ export function useMapTab(
     },
     close: () => {
       cancelSave()
-      update({ map: null, front: 'text' })
+      update({ map: null, front: savedFront === 'map' ? 'text' : savedFront })
     },
   }
 }

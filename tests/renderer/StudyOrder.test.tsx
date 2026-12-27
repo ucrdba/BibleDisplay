@@ -41,7 +41,7 @@ describe('ordering the Study sections', () => {
     expect(order()).toEqual(before.flatMap(n => (n === 'Dictionary' ? [] : n === "Strong's" ? ['Dictionary', n] : [n])))
     expect(all('[class*="is-drop"]')).toEqual([])
     expect(api.setStudyPrefs).toHaveBeenLastCalledWith(
-      expect.objectContaining({ studyOrder: ['display', 'maps', 'dictionary', 'strongs', 'crossrefs', 'notes', 'commentary'] }),
+      expect.objectContaining({ studyOrder: ['display', 'maps', 'harmony', 'dictionary', 'strongs', 'crossrefs', 'notes', 'commentary'] }),
     )
   })
   it('takes no drop of anything else', async () => {

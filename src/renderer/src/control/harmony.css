@@ -1,0 +1,113 @@
+/* Room for the chapter's events, the list and the chosen event. */
+.section--harmony.section--open {
+  min-height: 400px;
+}
+
+/* Its own window may be smaller than that. */
+.popout > .section--harmony.section--open {
+  min-height: 0;
+}
+
+.harmony__item {
+  display: flex;
+  gap: 6px;
+  align-items: baseline;
+}
+
+.harmony__item--part {
+  padding-left: 20px;
+}
+
+.harmony__name {
+  flex: 1;
+}
+
+.harmony__chapter {
+  flex: none;
+  box-sizing: border-box;
+  max-height: 30%;
+  overflow-y: auto;
+}
+
+.harmony__chosen {
+  padding: 6px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.harmony__credit {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.harmony-view {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+}
+
+.harmony-view__bar {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.harmony-view__bar .btn {
+  flex: none;
+}
+
+.harmony-view__title {
+  flex: 1;
+  margin: 0;
+  font-size: 16px;
+  text-align: center;
+}
+
+.harmony-view__ticks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 14px;
+  justify-content: center;
+}
+
+.harmony-view__ticks label {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+.harmony-view__scroll {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+}
+
+/* Side by side at a width that can be read; a narrow pane scrolls sideways. */
+.harmony-view__columns {
+  display: grid;
+  grid-auto-columns: minmax(165px, 1fr);
+  grid-auto-flow: column;
+}
+
+.harmony-view__account {
+  padding: 0 6px;
+}
+
+.harmony-view__account + .harmony-view__account {
+  border-left: 1px solid var(--border);
+}
+
+.harmony-view__account h3 {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin: 0;
+  padding: 2px 0 6px;
+  background: var(--panel);
+  font-size: 14px;
+}

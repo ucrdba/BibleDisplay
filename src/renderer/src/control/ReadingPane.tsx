@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactMouseEvent, type ReactNode, type RefObject } from 'react'
 import { chapterLabel, nextChapter, prevChapter, type ChapterRef } from '../../../shared/chapters'
 import type { ClickMods, VerseRef } from '../../../shared/pickerSelection'
-import { lookupTarget, pointInRects, type VersePoint } from '../../../shared/strongs'
+import type { VersePoint } from '../../../shared/strongs'
 import { toVerseText } from '../../../shared/exportVerses'
 import type { ReadingFront, ReadingText, ReadingViewMode, Theme } from '../../../shared/studyPrefs'
 import type { DisplayGroup, RefGroup, VerseRange } from '../../../shared/types'
@@ -10,9 +10,10 @@ import { goToVerse, verseInView } from './followVerse'
 import { HighlightToolbar } from './HighlightToolbar'
 import { PreviewMenu } from './PreviewMenu'
 import { ReadingView } from './ReadingView'
-import { pointToVerseOffset, selectionToRanges, verseTextRange } from './selection'
+import { selectionToRanges, verseTextRange } from './selection'
 import type { ScrollRequest } from './useReading'
 import type { VerseAudioActions } from './verseAudioMenu'
+import { wordUnder } from './wordUnder'
 
 interface Anchor {
   x: number
@@ -22,7 +23,7 @@ interface Anchor {
 const TOOLBAR_WIDTH = 480
 const TOOLBAR_HEIGHT = 40
 const MENU_WIDTH = 190
-const MENU_HEIGHT = 370
+const MENU_HEIGHT = 400
 /** The verse-audio items, at most five and a separator. */
 const AUDIO_MENU_HEIGHT = 170
 
@@ -87,20 +88,12 @@ interface Props {
   onCloseMap(): void
   /** The map viewer, shown while the map tab is in front. */
   map: ReactNode
+  /** The open event of the harmony: its title and its view; null or missing when none is open. */
+  harmony?: { title: string; view: ReactNode; onClose(): void } | null
+  /** "Show in harmony" on a right-clicked verse; null when it is in no event. */
+  harmonyAction?(verse: VerseRef): (() => void) | null
   /** The audio bar, always at the bottom of the pane (also when a map is in front). */
   audio?: ReactNode
-}
-
-/** The text node and offset under a screen point. */
-function caretAt(x: number, y: number): { node: Node; offset: number } | null {
-  const doc = document as Document & {
-    caretPositionFromPoint?(x: number, y: number): { offsetNode: Node; offset: number } | null
-    caretRangeFromPoint?(x: number, y: number): Range | null
-  }
-  const p = doc.caretPositionFromPoint?.(x, y)
-  if (p) return { node: p.offsetNode, offset: p.offset }
-  const r = doc.caretRangeFromPoint?.(x, y)
-  return r ? { node: r.startContainer, offset: r.startOffset } : null
 }
 
 export function ReadingPane(props: Props) {
@@ -114,6 +107,9 @@ export function ReadingPane(props: Props) {
   const before = prevChapter(chapter)
   const after = nextChapter(chapter)
   const showMap = props.mapTitle !== null && props.front === 'map'
+  const harmony = props.harmony ?? null
+  const showHarmony = harmony !== null && props.front === 'harmony'
+  const showText = !showMap && !showHarmony
 
   useLayoutEffect(() => {
     const el = scrollerRef.current
@@ -126,7 +122,7 @@ export function ReadingPane(props: Props) {
   // Keeps the verse being read in view, unless the user has scrolled away from it. Waits while the text is hidden or in use.
   const lastPlaying = useRef<string | null>(null)
   const scrollDue = useRef(false)
-  const busy = showMap || menu !== null || props.words.length > 0
+  const busy = !showText || menu !== null || props.words.length > 0
   useEffect(() => {
     const el = scrollerRef.current
     const last = lastPlaying.current
@@ -151,38 +147,28 @@ export function ReadingPane(props: Props) {
     return () => window.removeEventListener('mousedown', close)
   }, [menu])
 
-  // Tint the looked-up word.
+  // Tint the looked-up word. (In the harmony, its own view does.)
   useEffect(() => {
+    if (showHarmony) return
     const el = scrollerRef.current
     const m = strongsMark
     setHighlight(
       'strongs-current',
       el && m ? verseTextRange(el, `${m.bookId}.${m.chapter}.${m.verse}`, m.start, m.end) : null,
     )
-  }, [strongsMark, group, selected, view, text, theme])
+  }, [strongsMark, group, selected, view, text, theme, showHarmony])
 
   useEffect(() => () => {
     setHighlight('strongs-hover', null)
     setHighlight('strongs-current', null)
   }, [])
 
-  // The word under the pointer, only if the pointer is really over it (not nearby blank space).
-  const wordUnder = (x: number, y: number) => {
-    const root = scrollerRef.current
-    const caret = root ? caretAt(x, y) : null
-    const p = root && caret ? pointToVerseOffset(root, caret.node, caret.offset) : null
-    const found = p ? lookupTarget(verses, p) : null
-    if (!root || !p || !found) return null
-    const { start, end } = found.kind === 'tagged' ? found.span : found
-    const range = verseTextRange(root, `${p.bookId}.${p.chapter}.${p.verse}`, start, end)
-    if (!range || !pointInRects(Array.from(range.getClientRects()), x, y)) return null
-    return { p, tagged: found.kind === 'tagged', range }
-  }
+  const wordAt = (x: number, y: number) => wordUnder(scrollerRef.current, verses, x, y)
 
   const handleMouseMove = (e: ReactMouseEvent<HTMLDivElement>) => {
     const el = scrollerRef.current
     if (!props.strongsEnabled || !el) return
-    const hit = wordUnder(e.clientX, e.clientY)
+    const hit = wordAt(e.clientX, e.clientY)
     setHighlight('strongs-hover', hit?.tagged ? hit.range : null)
     el.style.cursor = hit?.tagged ? 'pointer' : ''
   }
@@ -194,7 +180,7 @@ export function ReadingPane(props: Props) {
       props.onWords([])
       setAnchor(null)
       // A click (no text dragged) looks up the word under the pointer.
-      const hit = e.button === 0 ? wordUnder(e.clientX, e.clientY) : null
+      const hit = e.button === 0 ? wordAt(e.clientX, e.clientY) : null
       if (hit) props.onLookup(hit.p)
       return
     }
@@ -223,7 +209,7 @@ export function ReadingPane(props: Props) {
       x: Math.min(e.clientX, Math.max(0, window.innerWidth - MENU_WIDTH)),
       y: Math.min(e.clientY, Math.max(0, window.innerHeight - height)),
       verse: at,
-      point: wordUnder(e.clientX, e.clientY)?.p ?? null,
+      point: wordAt(e.clientX, e.clientY)?.p ?? null,
       hasText: (window.getSelection()?.toString().trim() ?? '') !== '',
     })
   }
@@ -252,17 +238,18 @@ export function ReadingPane(props: Props) {
 
   return (
     <main className="panel reading-pane">
-      {props.mapTitle !== null && (
+      {(props.mapTitle !== null || harmony) && (
         <div className="reading-tabs" role="tablist" aria-label="Reading pane">
           <button
             type="button"
             role="tab"
             className="reading-tabs__tab"
-            aria-selected={!showMap}
+            aria-selected={showText}
             onClick={() => props.onFront('text')}
           >
             {view === 'selected' ? 'Selected verses' : chapterLabel(chapter)}
           </button>
+          {props.mapTitle !== null && (
           <span className="reading-tabs__map">
             <button
               type="button"
@@ -277,13 +264,31 @@ export function ReadingPane(props: Props) {
               ✕
             </button>
           </span>
-          {showMap && addToLesson}
+          )}
+          {harmony && (
+            <span className="reading-tabs__map">
+              <button
+                type="button"
+                role="tab"
+                className="reading-tabs__tab"
+                aria-selected={showHarmony}
+                onClick={() => props.onFront('harmony')}
+              >
+                Harmony: {harmony.title}
+              </button>
+              <button type="button" className="icon-btn" aria-label="Close harmony" title="Close harmony" onClick={harmony.onClose}>
+                ✕
+              </button>
+            </span>
+          )}
+          {!showText && addToLesson}
         </div>
       )}
       {props.lessonStrip}
       {showMap && <div className="reading-pane__map">{props.map}</div>}
+      {showHarmony && <div className="reading-pane__map">{harmony.view}</div>}
 
-      <div className="reading-pane__text" hidden={showMap}>
+      <div className="reading-pane__text" hidden={!showText}>
         <div className="reading-pane__bar">
           <div className="reading-pane__chapters">
             <button type="button" className="btn" title="Previous chapter" disabled={!before} onClick={() => before && props.onChapter(before)}>
@@ -389,6 +394,7 @@ export function ReadingPane(props: Props) {
           onAddNote={menu.verse && props.onAddNote ? () => props.onAddNote!(menu.verse!) : null}
           onAddMemory={menu.verse && props.onAddMemory ? () => props.onAddMemory!(menu.verse!) : null}
           lookUp={heading && menu.point ? { heading, onLookUp: () => props.onDictionary?.(menu.point!) } : null}
+          onHarmony={menu.verse ? (props.harmonyAction?.(menu.verse) ?? null) : null}
           verseAudio={menu.verse ? (props.verseAudioMenu?.(menu.verse) ?? null) : null}
         />
       )}

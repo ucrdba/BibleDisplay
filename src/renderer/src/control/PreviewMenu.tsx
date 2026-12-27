@@ -31,6 +31,8 @@ interface Props {
   onAddNote?: (() => void) | null
   /** Adds the right-clicked verse, or its selected passage, to the memory verses; null when no verse was. */
   onAddMemory?: (() => void) | null
+  /** Opens the right-clicked verse's event in the harmony of the Gospels; null when it has none. */
+  onHarmony?: (() => void) | null
   /** The dictionary article on the right-clicked word; null when it has none. */
   lookUp?: { heading: string; onLookUp(): void } | null
 }
@@ -52,6 +54,7 @@ export function PreviewMenu({
   copy,
   onAddNote,
   onAddMemory,
+  onHarmony,
   lookUp,
 }: Props) {
   // Runs before the study window's own key handler, so Esc only closes the menu, wherever focus is.
@@ -113,6 +116,7 @@ export function PreviewMenu({
         <>
           {item('Add note…', onAddNote, { enabled: true })}
           {onAddMemory && item('Add to memory verses', onAddMemory, { enabled: true })}
+          {onHarmony && item('Show in harmony', onHarmony, { enabled: true })}
           <div className="context-menu__sep" role="separator" />
         </>
       )}

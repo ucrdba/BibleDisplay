@@ -105,6 +105,7 @@ const PANEL_KEYS: Record<PanelName, string> = {
   dictionary: 'dictionarySectionCollapsed',
   display: 'displaySectionCollapsed',
   maps: 'mapsSectionCollapsed',
+  harmony: 'harmonySectionCollapsed',
 }
 
 export class UserDb {

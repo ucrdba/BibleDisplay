@@ -8,6 +8,7 @@ import { toVerseList, toVerseText } from '../../../shared/exportVerses'
 import { EMPTY_SELECTION, clickSelection, contextSelection, joinSelected, type ListSelection } from '../../../shared/listSelection'
 import { DEFAULT_LESSON_EXPORT_PREFS } from '../../../shared/lessonExport'
 import { findMap, stepLabel, stepProblem, withCatalogTitles } from '../../../shared/lessonCheck'
+import { accountPassages, entryById, entryForVerse, toColumns } from '../../../shared/harmony'
 import { toDisplayMap, type MapEntry } from '../../../shared/maps'
 import { WHOLE_VIEW } from '../../../shared/mapView'
 import { POPOUT_PANELS, POPOUT_TITLES, type PopoutPanel } from '../../../shared/popouts'
@@ -70,6 +71,8 @@ import { ReferenceInput } from './ReferenceInput'
 import { SearchPanel } from './SearchPanel'
 import { Section, type SectionPopout } from './Section'
 import { SidePanel } from './SidePanel'
+import { HarmonyPanel } from './HarmonyPanel'
+import { HarmonyView } from './HarmonyView'
 import { MapsPanel } from './MapsPanel'
 import { MapViewer } from './MapViewer'
 import { StrongsPanel } from './StrongsPanel'
@@ -99,6 +102,7 @@ import { useReading } from './useReading'
 import { useSearch } from './useSearch'
 import { useSelection } from './useSelection'
 import { verseAudioItems, type VerseAudioActions } from './verseAudioMenu'
+import { useHarmonyTab } from './useHarmonyTab'
 import { useMapTab } from './useMapTab'
 import { usePopouts } from './usePopouts'
 import { usePanels, useStudyPrefs } from './useStudyPrefs'
@@ -107,7 +111,7 @@ const api = () => window.bible.control
 /** Matches line-height in reading.css. */
 const READING_LINE_HEIGHT = 1.6
 const subscribeExportProgress: ControlApi['onExportProgress'] = cb => api().onExportProgress(cb)
-const SECTION_CLASS: Partial<Record<PopoutPanel, string>> = { display: 'section--display', commentary: 'section--commentary', dictionary: 'section--commentary section--dictionary' }
+const SECTION_CLASS: Partial<Record<PopoutPanel, string>> = { display: 'section--display', harmony: 'section--harmony', commentary: 'section--commentary', dictionary: 'section--commentary section--dictionary' }
 /** The side column each section sits in. */
 const FIND_SECTIONS: readonly PopoutPanel[] = ['browse', 'search', 'lists']
 const TEXT_INPUTS = ['', 'text', 'search', 'number', 'email', 'url', 'tel', 'password']
@@ -158,6 +162,9 @@ export function ControlScreen() {
   const [maps, setMaps] = useState<MapEntry[] | null>(null)
   const mapTab = useMapTab(maps, savedPrefs, updatePrefs)
   const mapFront = mapTab.front === 'map' && mapTab.entry !== null
+  const harmony = useHarmonyTab(savedPrefs, updatePrefs)
+  const harmonyFront = mapTab.front === 'harmony' && harmony.entry !== null
+  const harmonyRef = useRef<HTMLDivElement>(null)
   // Choosing or reading verses shows the text.
   const toText = () => mapTab.setFront('text')
   const paneRef = useRef<HTMLDivElement>(null)
@@ -230,13 +237,19 @@ export function ControlScreen() {
     () => (mapFront && mapTab.entry ? toDisplayMap(mapTab.entry, mapTab.view) : null),
     [mapFront, mapTab.entry, mapTab.view],
   )
-  const inFront = useMemo<Shown>(
+  const chosenNow = useMemo<Shown>(
     () =>
       shownMap
         ? { ...NOTHING_SHOWN, map: shownMap }
+        : harmonyFront && harmony.shown
+        ? { ...NOTHING_SHOWN, ...harmony.shown }
         : { passages: selection.passages, groups: selection.groups, strongs: shownStrongs, map: null },
-    [shownMap, selection.passages, selection.groups, shownStrongs],
+    [shownMap, harmonyFront, harmony.shown, selection.passages, selection.groups, shownStrongs],
   )
+  // While an event's verses load, what was in front before stays, so nothing in between reaches the class.
+  const lastFront = useRef<Shown>(NOTHING_SHOWN)
+  const inFront = harmonyFront && !harmony.shown ? lastFront.current : chosenNow
+  lastFront.current = inFront
   const presenting = usePresenting(inFront, {
     follow: prefs.follow,
     setFollow: follow => updatePrefs({ follow }),
@@ -248,6 +261,19 @@ export function ControlScreen() {
     const view = mapTab.entry?.id === id ? mapTab.view : WHOLE_VIEW
     mapTab.open(id)
     presenting.showNow({ ...NOTHING_SHOWN, map: toDisplayMap(entry, view) })
+  }
+  // The same for an event. A later choice wins if its verses are slow to load.
+  const eventsShown = useRef(0)
+  const showEventNow = (id: string) => {
+    const entry = entryById(id)
+    if (!entry) return
+    const n = ++eventsShown.current
+    const hidden = harmony.entry?.id === id ? harmony.hidden : new Set<number>()
+    harmony.open(id)
+    void api()
+      .loadGroups(entry.accounts.flatMap(accountPassages))
+      .then(groups => n === eventsShown.current && presenting.showNow({ ...NOTHING_SHOWN, ...toColumns(entry, groups, hidden) }))
+      .catch(() => {})
   }
   const [scrollTop, setScrollTop] = useState(0)
   const [words, setWords] = useState<VerseRange[]>([])
@@ -489,7 +515,7 @@ export function ControlScreen() {
   }
   /** The dictionary keys for a word in the text. */
   const keysOf = (p: VersePoint) => {
-    const verse = [reading.group, ...selection.groups].flatMap(g => g?.verses ?? []).find(v => v.bookId === p.bookId && v.chapter === p.chapter && v.verse === p.verse)
+    const verse = [reading.group, ...selection.groups, ...(harmony.shown?.groups ?? [])].flatMap(g => g?.verses ?? []).find(v => v.bookId === p.bookId && v.chapter === p.chapter && v.verse === p.verse)
     return verse ? keysAt(verse.text, p.offset, strongsAt(verse.strongs ?? [], p.offset)?.id ?? null) : []
   }
 
@@ -591,6 +617,7 @@ export function ControlScreen() {
     setWords([])
     reading.reload()
     selection.reload()
+    harmony.reload()
     await presenting.refresh()
   }
   const highlight = (color: string) => changeHighlight(() => api().addHighlights(words, color))
@@ -729,7 +756,7 @@ export function ControlScreen() {
   // Ctrl+C with no words dragged over copies the selected verses.
   const onCopyKey = useRef<(e: ClipboardEvent) => void>(() => {})
   onCopyKey.current = e => {
-    if (e.defaultPrevented || !e.clipboardData || dialogOpen || helpOpen || mapFront || selection.groups.length === 0) return
+    if (e.defaultPrevented || !e.clipboardData || dialogOpen || helpOpen || mapFront || harmonyFront || selection.groups.length === 0) return
     if (isTextEntry(document.activeElement) || (window.getSelection()?.toString() ?? '') !== '') return
     e.preventDefault()
     e.clipboardData.setData('text/plain', toVerseText(selection.groups))
@@ -759,7 +786,7 @@ export function ControlScreen() {
   // A click on a word in the reading pane.
   const lookupWord = async (p: VersePoint) => {
     dictionary.lookUp(keysOf(p))
-    const verses = [reading.group, ...selection.groups].flatMap(g => g?.verses ?? [])
+    const verses = [reading.group, ...selection.groups, ...(harmony.shown?.groups ?? [])].flatMap(g => g?.verses ?? [])
     const target = lookupTarget(verses, p)
     if (!target) return
     fold('study', false)
@@ -862,11 +889,18 @@ export function ControlScreen() {
     if (target !== null) goToStep(target)
   }
 
+  // Each ticked account is a step of its own. Steps go in after the current one, so then the last goes in first.
+  const addAccounts = () => {
+    const steps = (harmony.entry?.accounts ?? []).filter(a => !harmony.hidden.has(a.bookId)).map(a => toReferenceText(accountPassages(a)))
+    if (lesson.current !== null) steps.reverse()
+    for (const text of steps) lesson.add({ kind: 'passage', text, note: '' })
+  }
   const addToLesson = () => {
     if (mapFront && mapTab.entry) lesson.add({ kind: 'map', name: mapTab.entry.title, view: mapTab.view, note: '' })
+    else if (harmonyFront) addAccounts()
     else if (selection.passages.length > 0) lesson.add({ kind: 'passage', text: toReferenceText(selection.passages), note: '' })
   }
-  const canAddToLesson = (mapFront && mapTab.entry !== null) || selection.passages.length > 0
+  const canAddToLesson = (mapFront && mapTab.entry !== null) || harmonyFront || selection.passages.length > 0
 
   const lessonStepNow = lesson.current !== null ? lessonSteps[lesson.current] : undefined
   const lessonStrip =
@@ -881,7 +915,7 @@ export function ControlScreen() {
   const lessonKeys = prefs.lessonKeys && presenting.presenting && lessonSteps.length > 0
 
   const scrollPane = (cmd: ScrollCommand) => {
-    const el = paneRef.current
+    const el = harmonyFront ? harmonyRef.current : paneRef.current
     if (!el) return
     const top = scrollTarget(cmd, {
       top: el.scrollTop,
@@ -913,7 +947,7 @@ export function ControlScreen() {
     stepText,
     words,
     dropWords,
-    mapFront,
+    textFront: !mapFront && !harmonyFront,
     toText,
     toggleAudio: togglePlay,
     lessonKeys,
@@ -930,7 +964,7 @@ export function ControlScreen() {
     stepText,
     words,
     dropWords,
-    mapFront,
+    textFront: !mapFront && !harmonyFront,
     toText,
     toggleAudio: togglePlay,
     lessonKeys,
@@ -973,8 +1007,8 @@ export function ControlScreen() {
       if (action.type === 'scroll') cur.scrollPane(action.cmd)
       else if (action.type === 'scale') cur.stepText(action.dir)
       else if (action.type === 'clear') {
-        // Esc first brings the text forward from the map, then drops dragged words, then clears.
-        if (cur.mapFront) cur.toText()
+        // Esc first brings the text forward from the map or the harmony, then drops dragged words, then clears.
+        if (!cur.textFront) cur.toText()
         else if (cur.words.length > 0) cur.dropWords()
         else cur.clear()
         // While presenting, Esc once keeps N, P and B working; Esc again goes into the verse box.
@@ -1086,6 +1120,7 @@ export function ControlScreen() {
           map={presenting.shown.map}
           reading={presenting.reading}
           hidden={presenting.shown.hidden}
+          columns={presenting.shown.columns}
           styles={styles}
           blank={presenting.blank}
           info={info}
@@ -1103,6 +1138,16 @@ export function ControlScreen() {
           onShow={showMapNow}
         />
       ) : null,
+    harmony: (
+      <HarmonyPanel
+        chapter={prefs.view === 'chapter' ? reading.chapter : null}
+        index={index}
+        open={harmony.entry?.id ?? null}
+        presenting={presenting.presenting}
+        onOpen={harmony.open}
+        onShow={showEventNow}
+      />
+    ),
     strongs: (
       <StrongsPanel
         state={strongs}
@@ -1344,6 +1389,28 @@ export function ControlScreen() {
             map={
               mapTab.entry && <MapViewer key={mapTab.entry.id} map={mapTab.entry} view={mapTab.view} onView={mapTab.setView} />
             }
+            harmony={
+              harmony.entry && {
+                title: harmony.entry.title,
+                onClose: harmony.close,
+                view: (
+                  <HarmonyView
+                    tab={harmony}
+                    text={prefs.text}
+                    theme={prefs.theme}
+                    scrollerRef={harmonyRef}
+                    strongsEnabled={strongsAvailable}
+                    strongsMark={strongsMark}
+                    onLookup={p => void lookupWord(p)}
+                    onAccount={a => openForUser({ bookId: a.bookId, chapter: a.spans[0][0], verse: a.spans[0][1] })}
+                  />
+                ),
+              }
+            }
+            harmonyAction={v => {
+              const event = entryForVerse(v)
+              return event && (() => harmony.open(event.id))
+            }}
             audio={
               audioState && (
                 <AudioBar

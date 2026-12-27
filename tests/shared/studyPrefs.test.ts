@@ -12,15 +12,20 @@ describe('normalizeStudyPrefs', () => {
 
   it('keeps good values', () => {
     const prefs = {
-      theme: 'dark', view: 'selected', text: { font: 'Arial', size: 24, numbers: false, layout: 'paragraph' }, chapter: { bookId: 43, chapter: 3 }, map: null, front: 'text', follow: false, lessonKeys: false, captions: false, markReading: false, followAudio: true,
+      theme: 'dark', view: 'selected', text: { font: 'Arial', size: 24, numbers: false, layout: 'paragraph' }, chapter: { bookId: 43, chapter: 3 }, map: null, harmony: '72', front: 'harmony', follow: false, lessonKeys: false, captions: false, markReading: false, followAudio: true,
       clicks: { crossRef: 'add', search: 'add', browse: 'add' },
       columns: DEFAULT_COLUMN_WIDTHS,
       commentary: 'jfb',
       dictionary: 'smith',
-      studyOrder: ['notes', 'maps', 'display', 'strongs', 'crossrefs', 'commentary', 'dictionary'],
+      studyOrder: ['notes', 'maps', 'display', 'harmony', 'strongs', 'crossrefs', 'commentary', 'dictionary'],
       planTitle: 'Our church',
     }
     expect(normalizeStudyPrefs(prefs)).toEqual(prefs)
+  })
+
+  it('forgets an event that is not in the harmony', () => {
+    const { harmony, front } = normalizeStudyPrefs({ harmony: '999', front: 'harmony' })
+    expect({ harmony, front }).toEqual({ harmony: null, front: 'text' })
   })
 
   it('keeps the text size within limits', () => {

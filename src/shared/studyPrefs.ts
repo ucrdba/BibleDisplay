@@ -3,6 +3,7 @@ import { isDictionaryWork, type DictionaryWork } from './dictionary'
 import { DEFAULT_COLUMN_WIDTHS, normalizeColumnWidths, type ColumnWidths } from './columns'
 import { FIRST_CHAPTER, normalizeChapter, type ChapterRef } from './chapters'
 import { normalizeStudyOrder, type StudySection } from './studyOrder'
+import { entryById } from './harmony'
 import type { MapView } from './maps'
 import { DEFAULT_PLAN_TITLE, PLAN_TITLE_MAX } from './readingPlan'
 import { normalizeMapView } from './mapView'
@@ -10,8 +11,8 @@ import { normalizeMapView } from './mapView'
 export type Theme = 'light' | 'dark'
 export type ReadingViewMode = 'chapter' | 'selected'
 
-/** What the reading pane shows: the text, or the open map. */
-export type ReadingFront = 'text' | 'map'
+/** What the reading pane shows: the text, the open map, or the open event of the harmony. */
+export type ReadingFront = 'text' | 'map' | 'harmony'
 
 /** The map open in the reading pane, and the part of it being looked at. */
 export interface OpenMap {
@@ -41,6 +42,8 @@ export interface StudyPrefs {
   text: ReadingText
   chapter: ChapterRef
   map: OpenMap | null
+  /** The event of the harmony of the Gospels that is open ("72"), or null. */
+  harmony: string | null
   front: ReadingFront
   /** Send every change to the display at once while presenting. */
   follow: boolean
@@ -76,6 +79,7 @@ export const DEFAULT_STUDY_PREFS: StudyPrefs = {
   text: { font: 'Georgia', size: 18, numbers: true, layout: 'lines' },
   chapter: FIRST_CHAPTER,
   map: null,
+  harmony: null,
   front: 'text',
   follow: true,
   clicks: { crossRef: 'show', search: 'show', browse: 'only' },
@@ -105,6 +109,7 @@ export function normalizeStudyPrefs(raw: unknown): StudyPrefs {
   const c = obj(r.clicks)
   const view = normalizeMapView(m.view)
   const map = typeof m.id === 'string' && m.id !== '' && view ? { id: m.id, view } : null
+  const harmony = typeof r.harmony === 'string' && entryById(r.harmony) ? r.harmony : null
   return {
     theme: r.theme === 'dark' ? 'dark' : 'light',
     view: r.view === 'selected' ? 'selected' : 'chapter',
@@ -116,7 +121,8 @@ export function normalizeStudyPrefs(raw: unknown): StudyPrefs {
     },
     chapter: normalizeChapter(r.chapter),
     map,
-    front: map && r.front === 'map' ? 'map' : 'text',
+    harmony,
+    front: map && r.front === 'map' ? 'map' : harmony && r.front === 'harmony' ? 'harmony' : 'text',
     follow: typeof r.follow === 'boolean' ? r.follow : D.follow,
     clicks: {
       crossRef: c.crossRef === 'add' ? 'add' : 'show',

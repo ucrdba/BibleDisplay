@@ -1,7 +1,7 @@
 import type { PopoutPanel } from './popouts'
 
 /** The Study column's sections in their usual order. */
-export const STUDY_SECTIONS = ['display', 'maps', 'strongs', 'crossrefs', 'notes', 'commentary', 'dictionary'] as const satisfies readonly PopoutPanel[]
+export const STUDY_SECTIONS = ['display', 'maps', 'harmony', 'strongs', 'crossrefs', 'notes', 'commentary', 'dictionary'] as const satisfies readonly PopoutPanel[]
 export type StudySection = (typeof STUDY_SECTIONS)[number]
 
 /** Reads a saved order. Sections it does not have (new in this version) go at the bottom. */
