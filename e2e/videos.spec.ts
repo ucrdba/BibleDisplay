@@ -1,7 +1,8 @@
 import { _electron, expect, test, type ElectronApplication, type Page } from '@playwright/test'
-import { existsSync, mkdtempSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, rmSync, readFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import type { VideoEntry } from '../src/shared/videos'
 
 /*
  * Plays a bundled instruction video in the real app (real Chromium): the app-video: scheme serves the video with range
@@ -32,10 +33,11 @@ test.afterAll(async () => {
 })
 
 test('plays a help video with seeking and captions, and Esc closes only the player', async () => {
+  const { videos } = JSON.parse(readFileSync(join(ROOT, 'videos', 'out', 'catalog.json'), 'utf8')) as { videos: VideoEntry[] }
   await page.keyboard.press('F1')
   const help = page.getByRole('dialog', { name: 'Help' })
   await expect(help).toBeVisible()
-  await expect(help.locator('.help-videos li')).toHaveCount(27)
+  await expect(help.locator('.help-videos li')).toHaveCount(videos.length)
 
   await help.locator('.help-videos').getByRole('button', { name: '▶ Lessons 3: teaching from a lesson' }).click()
   const player = page.getByRole('dialog', { name: 'Lessons 3: teaching from a lesson' })
@@ -44,8 +46,7 @@ test('plays a help video with seeking and captions, and Esc closes only the play
 
   await expect.poll(() => video.evaluate((v: HTMLVideoElement) => v.readyState)).toBeGreaterThanOrEqual(1)
   const duration = await video.evaluate((v: HTMLVideoElement) => v.duration)
-  expect(duration).toBeGreaterThan(60)
-  expect(duration).toBeLessThan(70)
+  expect(Math.abs(duration - videos.find(v => v.number === 13)!.seconds)).toBeLessThan(1)
 
   // Seeking far ahead needs range requests from app-video:.
   await video.evaluate(async (v: HTMLVideoElement) => {
