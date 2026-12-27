@@ -14,6 +14,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
       'Teacher view: while presenting, see what the class sees, your note in large letters, the next step of the lesson and the time on one screen. Click Teacher view or press T.',
       'Set when class ends, and the teacher view shows the minutes left.',
       'In the teacher view, Esc goes back to the study window, and / goes straight to the verse box.',
+      'Roll up all, at the top of Find and Study, folds every section to its name. Open again brings back the ones you had open.',
     ],
   },
   {

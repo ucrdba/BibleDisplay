@@ -103,6 +103,8 @@
 .panel--side {
   display: flex;
   flex-direction: column;
+  /* A section brought into view does not end up under the heading. */
+  scroll-padding-top: 52px;
 }
 
 .panel__head {
@@ -113,10 +115,27 @@
   margin-bottom: 8px;
 }
 
+.panel__roll {
+  flex: none;
+  margin-right: 6px;
+  white-space: nowrap;
+}
+
 .panel__name {
   flex: 1;
+  min-width: 0;
   margin: 0;
   font-size: 14px;
+}
+
+/* Stays in view while the column's sections scroll. Reaches over the column's own padding. */
+.panel--side:not(.panel--collapsed) > .panel__head {
+  position: sticky;
+  z-index: 2;
+  top: -10px;
+  margin: -10px -10px 0;
+  padding: 10px 10px 8px;
+  background: var(--panel);
 }
 
 .panel--collapsed .panel__head {

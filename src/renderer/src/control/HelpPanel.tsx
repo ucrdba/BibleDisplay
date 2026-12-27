@@ -98,7 +98,8 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         <p>
           <strong>Find</strong> on the left has Browse, Search and Lists. The middle is for reading.{' '}
           <strong>Study</strong> on the right has Strong&apos;s. Click a section&apos;s name to open or close it, and « or »
-          to fold a whole column away. <strong>Dark</strong> and <strong>Light</strong> change the look of this window only. Drag
+          to fold a whole column away. <strong>Roll up all</strong>, at the top of a column, folds all its sections to their names;{' '}
+          <strong>Open again</strong> opens the ones you had open. <strong>Dark</strong> and <strong>Light</strong> change the look of this window only. Drag
           the edge between a side column and the text to make the column wider or narrower (or click the edge and use ← →);
           double-click it for the standard width. The widths are remembered.
         </p>

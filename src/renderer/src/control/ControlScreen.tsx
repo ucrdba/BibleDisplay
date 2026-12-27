@@ -1266,6 +1266,26 @@ export function ControlScreen() {
     },
   })
 
+  // Roll up all folds a column's sections, apart from those in their own windows. Open again opens the ones it folded.
+  const wereOpen = useRef<Record<'find' | 'study', PopoutPanel[]>>({ find: [], study: [] })
+  const rollOf = (column: 'find' | 'study') => {
+    const sections = (column === 'find' ? FIND_SECTIONS : prefs.studyOrder).filter(p => sectionBody[p] && !popouts.out[p])
+    if (sections.length === 0) return undefined
+    const open = sections.filter(p => !folded[p])
+    return {
+      rolled: open.length === 0,
+      onRoll: () => {
+        if (open.length > 0) {
+          wereOpen.current[column] = open
+          open.forEach(p => fold(p, true))
+          return
+        }
+        const again = sections.filter(p => wereOpen.current[column].includes(p))
+        ;(again.length > 0 ? again : sections).forEach(p => fold(p, false))
+      },
+    }
+  }
+
   const popoutHost: PopoutHost = {
     style: { ...themeVars(prefs.theme), colorScheme: prefs.theme },
     onKey: e => keyHandler.current(e),
@@ -1361,6 +1381,7 @@ export function ControlScreen() {
             className="panel--side"
             collapsed={folded.find}
             onToggle={() => fold('find', !folded.find)}
+            roll={rollOf('find')}
           >
             <Section title="Browse" folded={folded.browse} onFold={f => fold('browse', f)} popout={popout('browse')}>
               {sectionBody.browse}
@@ -1515,6 +1536,7 @@ export function ControlScreen() {
             className="panel--side"
             collapsed={folded.study}
             onToggle={() => fold('study', !folded.study)}
+            roll={rollOf('study')}
           >
             <StudySections
               order={prefs.studyOrder}
