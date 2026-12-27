@@ -249,10 +249,10 @@ describe('HelpPanel', () => {
     for (const text of ['Bible dictionary', 'Look up', 'Hitchcock', 'DICTIONARY-SOURCES.txt']) expect(out).toContain(text)
   })
 
-  it('says what the videos call My Work', () => {
+  it('names My Work, and no longer its old name', () => {
     const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
     expect(out).toContain('Browse, Search and My Work')
-    expect(out).toContain('The videos call it Lists')
+    expect(out).not.toContain('The videos call it Lists')
   })
 
   it('explains rolling up a column', () => {

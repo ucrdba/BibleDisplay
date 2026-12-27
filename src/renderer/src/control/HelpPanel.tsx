@@ -97,7 +97,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         {watch('window')}
         <p>
           <strong>Find</strong> on the left has Browse, Search and My Work (your lesson, Recent, reading plan and memory
-          verses). The videos call it Lists, its old name. The middle is for reading.{' '}
+          verses). The middle is for reading.{' '}
           <strong>Study</strong> on the right has Strong&apos;s. Click a section&apos;s name to open or close it, and « or »
           to fold a whole column away. <strong>Roll up all</strong>, at the top of a column, folds all its sections to their names;{' '}
           <strong>Open again</strong> opens the ones you had open. <strong>Dark</strong> and <strong>Light</strong> change the look of this window only. Drag
