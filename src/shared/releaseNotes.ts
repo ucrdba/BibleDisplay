@@ -8,6 +8,16 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.41',
+    date: '2026-12-26',
+    changes: [
+      'Nine new videos in Help: following the audio; word study, dictionary and commentary; notes on verses; comparing translations; the harmony of the Gospels; the yearly reading plan; memory verses; student handouts; and the teacher view.',
+      'The other videos are filmed again, so they show Bible Display as it is now.',
+      'Each of the new features has a Watch how link beside it in Help.',
+      'While verse times are being found for your own recordings, the progress bar in Audio settings stays in view.',
+    ],
+  },
+  {
     version: '0.1.40',
     date: '2026-12-26',
     changes: [
