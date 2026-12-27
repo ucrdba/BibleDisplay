@@ -150,8 +150,8 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         </p>
         <ul>
           <li>
-            Click <strong>Compare</strong> and tick the ones you want. Your ticks are remembered. Untick them all to go back to the King
-            James Version alone.
+            Click <strong>Compare</strong> and tick the ones you want. Untick <strong>Show other translations</strong> to go back
+            to the King James Version alone; tick it again to bring the same ones back. Your ticks are remembered.
           </li>
           <li>
             With <strong>The class sees them too</strong> ticked, the display shows the same columns: at once with{' '}

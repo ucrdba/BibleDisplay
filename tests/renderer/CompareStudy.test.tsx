@@ -36,7 +36,7 @@ const box = (label: string) => all('.compare-menu__popup label').find(l => l.tex
 
 async function open(compare: Partial<ComparePrefs> = {}, prefs: Partial<StudyPrefs> = {}, overrides: Partial<ControlApi> = {}) {
   return openStudyWindow({
-    getStudyPrefs: async () => ({ ...DEFAULT_STUDY_PREFS, ...prefs, compare: { ids: [], classSees: true, ...compare } }),
+    getStudyPrefs: async () => ({ ...DEFAULT_STUDY_PREFS, ...prefs, compare: { ids: [], on: true, classSees: true, ...compare } }),
     getTranslations: async () => INFOS,
     getTranslation: vi.fn(async (id: string) => ROWS(id)),
     ...overrides,
@@ -57,11 +57,40 @@ describe('the Compare button', () => {
     await tick('American Standard')
     expect(columns()).toEqual(['KJV', 'ASV', 'Berean'])
     expect(compareButton().textContent).toBe('Compare: ASV, Berean ▾')
-    expect(api.setStudyPrefs).toHaveBeenLastCalledWith(expect.objectContaining({ compare: { ids: ['bsb', 'asv'], classSees: true } }))
+    expect(api.setStudyPrefs).toHaveBeenLastCalledWith(expect.objectContaining({ compare: { ids: ['bsb', 'asv'], on: true, classSees: true } }))
     await tick('Berean Standard Bible')
     await tick('American Standard')
     expect(find('.compare')).toBeNull()
     expect(all('.reading__verse').length).toBe(40)
+  })
+
+  it('hides them all in one click, for the class too, and brings the same ones back', async () => {
+    const api = await open({ ids: ['asv', 'bsb'] })
+    await show('jn 3:16')
+    await click(button('Present ▶'))
+    await tick('Show other translations')
+    expect(find('.compare')).toBeNull()
+    expect(sent(api)!.others).toBeUndefined()
+    expect(sent(api)!.groups[0].label).toBe('John 3:16')
+    expect(compareButton().textContent).toBe('Compare ▾')
+    expect(['American Standard', 'World English Bible', 'Berean Standard Bible'].map(n => box(n).checked)).toEqual([true, false, true])
+    expect(api.setStudyPrefs).toHaveBeenLastCalledWith(expect.objectContaining({ compare: { ids: ['asv', 'bsb'], on: false, classSees: true } }))
+    await tick('Show other translations')
+    expect(columns()).toEqual(['KJV', 'ASV', 'Berean'])
+    expect(sent(api)!.others!.map(o => o.id)).toEqual(['asv', 'bsb'])
+  })
+
+  it('stays off the next time, until a translation is ticked', async () => {
+    await open({ ids: ['asv'], on: false })
+    expect(find('.compare')).toBeNull()
+    await tick('Berean Standard Bible')
+    expect(columns()).toEqual(['KJV', 'ASV', 'Berean'])
+  })
+
+  it('has nothing to show or hide with none ticked', async () => {
+    await open()
+    await click(compareButton())
+    expect([box('Show other translations').checked, box('Show other translations').disabled]).toEqual([false, true])
   })
 
   it('opens with the ticks of last time, and leaves out one that is gone', async () => {

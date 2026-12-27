@@ -12,6 +12,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     date: '2026-12-26',
     changes: [
       'Compare translations: click Compare above the text to read the American Standard Version, the World English Bible or the Berean Standard Bible beside the King James Version, verse by verse.',
+      'Show other translations, at the top of the Compare menu, hides them all in one click and brings the same ones back.',
       'The class can see the same columns on the display, or you can compare on your own.',
       'Verses not in a translation, in the Compare menu, lists every verse of the King James Version that the others leave out. Click one to open it, or copy the list.',
     ],

@@ -22,7 +22,7 @@ export function useTranslations(prefs: ComparePrefs): TranslationsControl {
     window.bible.control.getTranslations().then(setInfos, e => console.error('The translations could not be listed:', e))
   }, [])
 
-  const wanted = infos.filter(i => prefs.ids.includes(i.id))
+  const wanted = prefs.on ? infos.filter(i => prefs.ids.includes(i.id)) : []
   const wantedKey = wanted.map(i => i.id).join('|')
   useEffect(() => {
     const mine = ++asked.current

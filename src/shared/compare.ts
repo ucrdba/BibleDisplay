@@ -19,6 +19,8 @@ export type TranslationRow = [bookId: number, chapter: number, verse: number, te
 export interface ComparePrefs {
   /** The ticked translations. */
   ids: string[]
+  /** The ticked ones are shown; when off they stay ticked for the next time. */
+  on: boolean
   /** The class sees them too. */
   classSees: boolean
 }
@@ -26,7 +28,7 @@ export interface ComparePrefs {
 export function normalizeCompare(raw: unknown): ComparePrefs {
   const r = (typeof raw === 'object' && raw !== null ? raw : {}) as Record<string, unknown>
   const ids = Array.isArray(r.ids) ? r.ids.filter((id): id is string => typeof id === 'string' && id !== '') : []
-  return { ids: [...new Set(ids)], classSees: r.classSees !== false }
+  return { ids: [...new Set(ids)], on: r.on !== false, classSees: r.classSees !== false }
 }
 
 const keyOf = (v: VerseRef) => `${v.bookId}.${v.chapter}.${v.verse}`

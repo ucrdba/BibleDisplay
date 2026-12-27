@@ -155,6 +155,19 @@ test('the teacher compares alone, and the teacher view shows what the class sees
   await expect(display.locator('.compare-rows')).toHaveCount(1)
 })
 
+test('one click hides the other translations, and one brings them back', async () => {
+  await tick(/Show other translations/, false)
+  await expect(page.locator('.compare')).toHaveCount(0)
+  await expect(display.locator('.compare-rows')).toHaveCount(0)
+  await expect(compare()).toHaveText('Compare ▾')
+  await compare().click()
+  await picture(page, 'off')
+  await page.keyboard.press('Escape')
+  await tick(/Show other translations/)
+  expect(await names(page)).toHaveLength(4)
+  await expect(display.locator('.compare-rows')).toHaveCount(1)
+})
+
 test('Romans 16:25 stands beside the World English 14:24', async () => {
   await show('ro 16:24-27')
   const web = column('World English')

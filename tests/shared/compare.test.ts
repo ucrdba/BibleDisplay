@@ -13,12 +13,12 @@ const group = (...verses: [number, number, number][]): DisplayGroup => ({
 
 describe('the saved choices', () => {
   it('are none ticked, and the class sees them, until changed', () => {
-    expect(normalizeStudyPrefs({}).compare).toEqual({ ids: [], classSees: true })
+    expect(normalizeStudyPrefs({}).compare).toEqual({ ids: [], on: true, classSees: true })
   })
   it('survive anything saved wrongly', () => {
-    expect(normalizeCompare({ ids: ['bsb', 3, '', 'bsb', null, 'asv'], classSees: 'no' })).toEqual({ ids: ['bsb', 'asv'], classSees: true })
-    expect(normalizeCompare({ ids: 'bsb', classSees: false })).toEqual({ ids: [], classSees: false })
-    expect(normalizeCompare(7)).toEqual({ ids: [], classSees: true })
+    expect(normalizeCompare({ ids: ['bsb', 3, '', 'bsb', null, 'asv'], on: 0, classSees: 'no' })).toEqual({ ids: ['bsb', 'asv'], on: true, classSees: true })
+    expect(normalizeCompare({ ids: 'bsb', on: false, classSees: false })).toEqual({ ids: [], on: false, classSees: false })
+    expect(normalizeCompare(7)).toEqual({ ids: [], on: true, classSees: true })
   })
 })
 

@@ -44,27 +44,36 @@ export function CompareMenu({ infos, prefs, onPrefs, onMissing }: Props) {
     }
   }, [open])
 
-  const label = ticked.length > 0 ? `Compare: ${ticked.map(i => i.short).join(', ')}` : 'Compare'
+  const showing = prefs.on && ticked.length > 0
+  const label = showing ? `Compare: ${ticked.map(i => i.short).join(', ')}` : 'Compare'
   return (
     <div className="compare-menu" ref={root}>
       <button
         type="button"
-        className={`btn compare-menu__button${ticked.length > 0 ? ' btn--primary' : ''}`}
+        className={`btn compare-menu__button${showing ? ' btn--primary' : ''}`}
         aria-haspopup="dialog"
         aria-expanded={open}
-        title={ticked.length > 0 ? label : 'Read other translations beside the King James Version'}
+        title={showing ? label : 'Read other translations beside the King James Version'}
         onClick={() => setOpen(o => !o)}
       >
         {label} ▾
       </button>
       {open && (
         <div className={`compare-menu__popup${toRight ? ' compare-menu__popup--right' : ''}`} ref={popup} role="dialog" aria-label="Compare translations">
+          <label title={ticked.length > 0 ? 'Hides them all, or brings back the ones ticked below' : 'Tick a translation below'}>
+            <input type="checkbox" checked={showing} disabled={ticked.length === 0} onChange={e => onPrefs({ ...prefs, on: e.target.checked })} /> Show
+            other translations
+          </label>
+          <hr />
           {infos.map(i => (
             <label key={i.id} title={`${i.name}. ${i.terms}`}>
               <input
                 type="checkbox"
                 checked={prefs.ids.includes(i.id)}
-                onChange={e => onPrefs({ ...prefs, ids: e.target.checked ? [...prefs.ids, i.id] : prefs.ids.filter(id => id !== i.id) })}
+                // Ticking one is asking to see it.
+                onChange={e =>
+                  onPrefs(e.target.checked ? { ...prefs, on: true, ids: [...prefs.ids, i.id] } : { ...prefs, ids: prefs.ids.filter(id => id !== i.id) })
+                }
               />{' '}
               {i.name}
             </label>
