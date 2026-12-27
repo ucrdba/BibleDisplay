@@ -41,9 +41,11 @@
     "check-dictionaries": "esbuild scripts/check-dictionaries.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --outfile=out/check-dictionaries.cjs && cross-env ELECTRON_RUN_AS_NODE=1 electron out/check-dictionaries.cjs",
     "import-harmony": "esbuild data/import-harmony.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --outfile=out/import-harmony.cjs && cross-env ELECTRON_RUN_AS_NODE=1 electron out/import-harmony.cjs",
     "check-harmony": "esbuild scripts/check-harmony.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --outfile=out/check-harmony.cjs && cross-env ELECTRON_RUN_AS_NODE=1 electron out/check-harmony.cjs",
+    "import-translations": "esbuild data/import-translations.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --outfile=out/import-translations.cjs && cross-env ELECTRON_RUN_AS_NODE=1 electron out/import-translations.cjs",
+    "check-translations": "esbuild scripts/check-translations.ts --bundle --platform=node --format=cjs --external:better-sqlite3 --outfile=out/check-translations.cjs && cross-env ELECTRON_RUN_AS_NODE=1 electron out/check-translations.cjs",
     "icons": "node scripts/make-icons.mjs",
     "postinstall": "electron-rebuild -f -w better-sqlite3",
-    "dist": "npm run check-release-notes && node scripts/check-maps.mjs && npm run check-audio && npm run check-crossrefs && npm run check-commentary && npm run check-dictionaries && npm run check-harmony && npm run check-videos && npm version patch --no-git-tag-version && npm run build && electron-builder --win"
+    "dist": "npm run check-release-notes && node scripts/check-maps.mjs && npm run check-audio && npm run check-crossrefs && npm run check-commentary && npm run check-dictionaries && npm run check-harmony && npm run check-translations && npm run check-videos && npm version patch --no-git-tag-version && npm run build && electron-builder --win"
   },
   "dependencies": {
     "better-sqlite3": "^13.0.3",
@@ -149,6 +151,17 @@
       {
         "from": "HARMONY-SOURCE.txt",
         "to": "HARMONY-SOURCE.txt"
+      },
+      {
+        "from": "TRANSLATIONS-SOURCES.txt",
+        "to": "TRANSLATIONS-SOURCES.txt"
+      },
+      {
+        "from": "resources/translations",
+        "to": "translations",
+        "filter": [
+          "*.db"
+        ]
       },
       {
         "from": "resources/maps",

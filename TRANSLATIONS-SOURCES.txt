@@ -1,0 +1,18 @@
+Other translations in Bible Display
+
+These go beside the King James Version. All three come from eBible.org, downloaded on 2026-12-26, whose page for each says
+that it is in the public domain:
+
+  American Standard Version (1901)
+    https://ebible.org/details.php?id=eng-asv
+
+  World English Bible Updated
+    https://ebible.org/details.php?id=engwebp
+    "World English Bible" is a trademark of eBible.org.
+
+  Berean Standard Bible
+    https://ebible.org/details.php?id=engbsb
+
+The words of the verses are unchanged. Footnotes, headings, cross-references, titles of Psalms and the Hebrew letters of
+Psalm 119 are left out. Romans 16:25-27, which the World English Bible has as 14:24-26, is shown beside the King James
+Version's 16:25-27 with its own numbers.
