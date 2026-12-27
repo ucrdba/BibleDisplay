@@ -1,0 +1,115 @@
+.compare {
+  /* Each column at least 220 pixels wide: when they do not fit, the text scrolls sideways. */
+  min-width: calc(var(--compare-columns) * 220px + (var(--compare-columns) - 1) * 1.2em);
+  max-width: calc(var(--compare-columns) * 34em);
+}
+
+.compare__names,
+.compare__rows {
+  display: grid;
+  column-gap: 1.2em;
+}
+
+/* The names stay at the top while the text scrolls. */
+.compare__names {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 0 0 0.3em 0.9em;
+  border-bottom: 1px solid var(--border);
+  margin-bottom: 0.4em;
+  background: var(--panel);
+  user-select: none;
+}
+
+.compare__names h3 {
+  margin: 0;
+  padding: 0 0.3em;
+  font: 600 14px/1.5 'Segoe UI', sans-serif;
+}
+
+/* The verses themselves are what the grid lines up. */
+.compare__column {
+  display: contents;
+}
+
+.compare__column--other .reading__verse.is-playing::before {
+  content: none;
+}
+
+.compare__none {
+  padding: 0 0.6em;
+  color: var(--muted);
+  font-size: 0.85em;
+  font-style: italic;
+  user-select: none;
+}
+
+.compare-menu {
+  position: relative;
+}
+
+.compare-menu__button {
+  max-width: 16em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.compare-menu__popup {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 5;
+  width: max-content;
+  max-width: 300px;
+  padding: 10px 14px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--panel);
+  box-shadow: 0 2px 10px rgb(0 0 0 / 25%);
+}
+
+.compare-menu__popup--right {
+  right: auto;
+  left: 0;
+}
+
+.compare-menu__popup label {
+  display: block;
+  padding: 3px 0;
+}
+
+.compare-menu__popup hr {
+  margin: 8px 0;
+  border: none;
+  border-top: 1px solid var(--border);
+}
+
+.missing-verses {
+  display: flex;
+  flex-direction: column;
+}
+
+.missing-verses__list {
+  flex: 1;
+  min-height: 0;
+  margin: 8px 0;
+  padding: 0;
+  overflow-y: auto;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  list-style: none;
+}
+
+.missing-verses__list li {
+  padding: 6px 0;
+}
+
+.missing-verses__list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.missing-verses__list p {
+  margin: 2px 0 0;
+}

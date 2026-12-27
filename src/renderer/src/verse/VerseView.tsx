@@ -51,17 +51,19 @@ interface VerseProps {
   showChapter: boolean
   read: boolean
   hidden: ReadonlySet<string> | null
+  /** From another translation, whose own number is shown if it has one. Words are not marked in it. */
+  other?: { number?: string }
 }
 
-export function Verse({ v, styles, showChapter, read, hidden }: VerseProps) {
+export function Verse({ v, styles, showChapter, read, hidden, other }: VerseProps) {
   return (
     <span className={read ? 'verse is-reading' : 'verse'}>
       {styles.verseNumbers.show && (
         <sup className="verse-num" style={{ color: styles.verseNumbers.color }}>
-          {showChapter ? `${v.chapter}:${v.verse}` : v.verse}
+          {other?.number ?? (showChapter ? `${v.chapter}:${v.verse}` : v.verse)}
         </sup>
       )}
-      <span className="verse-text" data-verse-key={keyOf(v)}>
+      <span className="verse-text" data-verse-key={other ? undefined : keyOf(v)}>
         {buildSegments(v.text, v.redLetter, v.highlights).map(seg => (
           <span key={seg.start} data-offset={seg.start} style={segmentStyle(seg, styles)}>
             {hidden ? <PracticeWords v={v} seg={seg} hidden={hidden} color={styles.verse.color} /> : seg.text}

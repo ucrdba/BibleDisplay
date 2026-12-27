@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { DisplayMap } from '../../../shared/maps'
 import type { Styles } from '../../../shared/styles'
-import type { DisplayColumns, DisplayGroup, DisplayInfo, DisplayStrongs, ScrollCommand } from '../../../shared/types'
+import type { DisplayColumns, DisplayGroup, DisplayInfo, DisplayStrongs, OtherText, ScrollCommand } from '../../../shared/types'
 import { DisplayLayout } from '../verse/DisplayLayout'
 import { setHighlight } from '../verse/highlights'
 import { observeSize } from './panelWindow'
@@ -34,6 +34,8 @@ interface Props {
   hidden?: string[]
   /** An event from the harmony, side by side there. */
   columns?: DisplayColumns
+  /** Other translations beside the verses there. */
+  others?: OtherText[]
   /** The name its word mark is painted under; each picture needs its own. */
   markName?: 'strongs-preview' | 'strongs-teacher'
 }
@@ -56,6 +58,7 @@ export function PreviewPanel({
   reading,
   hidden,
   columns,
+  others,
   markName = 'strongs-preview',
 }: Props) {
   const outer = useRef<HTMLDivElement>(null)
@@ -80,7 +83,7 @@ export function PreviewPanel({
 
   useEffect(() => {
     if (versesEl.current) versesEl.current.scrollTop = scrollTop
-  }, [scrollTop, groups, strongs, map, columns])
+  }, [scrollTop, groups, strongs, map, columns, others])
 
   // Measure the verses area so the scrollbar beside the preview matches it.
   useLayoutEffect(() => {
@@ -95,7 +98,7 @@ export function PreviewPanel({
     ro.observe(el)
     if (el.firstElementChild) ro.observe(el.firstElementChild)
     return () => ro.disconnect()
-  }, [groups, strongs, map, columns, styles, blank, info])
+  }, [groups, strongs, map, columns, others, styles, blank, info])
 
   const k = previewScale({ width: Math.max(0, panel.width - BAR_SPACE), height: panel.height }, info)
 
@@ -131,7 +134,7 @@ export function PreviewPanel({
       markName,
       viewport.current && m && !blank ? verseTextRange(viewport.current, `${m.bookId}.${m.chapter}.${m.verse}`, m.start, m.end) : null,
     )
-  }, [strongs, groups, map, blank, styles])
+  }, [strongs, groups, map, others, blank, styles])
 
   useEffect(() => () => setHighlight(markName, null), [])
 
@@ -148,7 +151,7 @@ export function PreviewPanel({
             ref={viewport}
             style={{ width: info.width, height: info.height, transform: `scale(${k})` }}
           >
-            <DisplayLayout groups={groups} styles={styles} blank={blank} strongs={strongs} map={map} reading={reading} hidden={hidden} columns={columns} versesRef={versesEl} />
+            <DisplayLayout groups={groups} styles={styles} blank={blank} strongs={strongs} map={map} reading={reading} hidden={hidden} columns={columns} others={others} versesRef={versesEl} />
           </div>
         </div>
         <div

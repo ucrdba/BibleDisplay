@@ -86,6 +86,7 @@ export function TeacherView(p: Props) {
               reading={reading}
               hidden={shown.hidden}
               columns={shown.columns}
+              others={shown.others}
               styles={p.styles}
               blank={blank}
               info={p.info}

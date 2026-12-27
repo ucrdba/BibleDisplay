@@ -96,6 +96,22 @@
   white-space: nowrap;
 }
 
+/* Other translations beside the verses. */
+.compare-rows__label,
+.compare-rows__names h3 {
+  margin: 0;
+}
+
+.compare-rows__grid {
+  display: grid;
+  column-gap: 3%;
+}
+
+.compare-rows__none {
+  font-size: 0.75em;
+  font-style: italic;
+}
+
 .columns-view {
   min-height: 100%;
   box-sizing: border-box;

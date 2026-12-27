@@ -1,10 +1,11 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from 'react'
 import type { DisplayMap } from '../../../shared/maps'
 import { fontStack, type Styles } from '../../../shared/styles'
-import type { DisplayColumns, DisplayGroup, DisplayStrongs } from '../../../shared/types'
+import type { DisplayColumns, DisplayGroup, DisplayStrongs, OtherText } from '../../../shared/types'
 import { observeSize } from '../control/panelWindow'
 import { StrongsEntryView } from '../control/StrongsEntryView'
 import { ColumnsView } from './ColumnsView'
+import { CompareRows } from './CompareRows'
 import { DisplayLogo } from './DisplayLogo'
 import { MapDisplay } from './MapDisplay'
 import { VerseView } from './VerseView'
@@ -22,6 +23,8 @@ interface Props {
   hidden?: string[]
   /** An event from the harmony: the groups side by side. */
   columns?: DisplayColumns
+  /** Other translations beside the verses. */
+  others?: OtherText[]
   /** The scrolling verses element (scroll commands, scroll reports, the tint). */
   versesRef?: Ref<HTMLDivElement>
 }
@@ -60,7 +63,7 @@ function Band({ strongs, styles }: { strongs: DisplayStrongs; styles: Styles }) 
 }
 
 /** What the projector shows (and the preview mirrors): the verses, and optionally a Strong's band under them; the logo (or only the background, if the user chose that) when there are none, or while blank; a map instead of the verses when one is sent. */
-export function DisplayLayout({ groups, styles, blank, strongs, map, reading = null, hidden, columns, versesRef }: Props) {
+export function DisplayLayout({ groups, styles, blank, strongs, map, reading = null, hidden, columns, others, versesRef }: Props) {
   const showBand = strongs !== null && !blank && !map && !columns && groups.length > 0
   const empty = blank || (!map && groups.length === 0)
   return (
@@ -76,6 +79,8 @@ export function DisplayLayout({ groups, styles, blank, strongs, map, reading = n
           <MapDisplay key={map.id} map={map} styles={styles} />
         ) : columns ? (
           <ColumnsView groups={groups} columns={columns} styles={styles} />
+        ) : others && !hidden ? (
+          <CompareRows groups={groups} others={others} styles={styles} reading={reading} />
         ) : (
           <VerseView groups={groups} styles={styles} blank={false} reading={reading} hidden={hidden} />
         )}

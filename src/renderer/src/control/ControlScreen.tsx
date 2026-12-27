@@ -103,6 +103,9 @@ import { useReading } from './useReading'
 import { useSearch } from './useSearch'
 import { useSelection } from './useSelection'
 import { verseAudioItems, type VerseAudioActions } from './verseAudioMenu'
+import { CompareMenu } from './CompareMenu'
+import { MissingVersesDialog } from './MissingVersesDialog'
+import { useTranslations } from './useTranslations'
 import { useHarmonyTab } from './useHarmonyTab'
 import { useMapTab } from './useMapTab'
 import { usePopouts } from './usePopouts'
@@ -251,10 +254,10 @@ export function ControlScreen() {
   const lastFront = useRef<Shown>(NOTHING_SHOWN)
   const inFront = harmonyFront && !harmony.shown ? lastFront.current : chosenNow
   lastFront.current = inFront
-  const presenting = usePresenting(inFront, {
-    follow: prefs.follow,
-    setFollow: follow => updatePrefs({ follow }),
-  })
+  const translations = useTranslations(prefs.compare)
+  const [missingOpen, setMissingOpen] = useState(false)
+  const closeMissing = useCallback(() => setMissingOpen(false), [])
+  const presenting = usePresenting(inFront, { follow: prefs.follow, setFollow: follow => updatePrefs({ follow }) }, translations.forClass)
   // Show on display: opens the map and sends it in one step.
   const showMapNow = (id: string) => {
     const entry = maps?.find(m => m.id === id)
@@ -931,7 +934,7 @@ export function ControlScreen() {
 
   const chooseMonitor = (id: number | null) => void api().setDisplayMonitor(id)
   const otherTheme = prefs.theme === 'dark' ? 'light' : 'dark'
-  const dialogOpen = exportOpen || (lessonExportOpen && !!lesson.kept) || (handoutOpen && !!lesson.kept) || !!printPlan || !!practicing || cardsOpen || styleOpen || audioOpen || settingsOpen
+  const dialogOpen = exportOpen || (lessonExportOpen && !!lesson.kept) || (handoutOpen && !!lesson.kept) || !!printPlan || !!practicing || cardsOpen || styleOpen || audioOpen || settingsOpen || missingOpen
   // The teacher view covers the study window. Whatever opens a window, or ends presenting, closes it.
   const [teacherOpen, setTeacherOpen] = useState(false)
   const canTeach = presenting.presenting && styles !== null && !dialogOpen && !helpOpen
@@ -1179,6 +1182,7 @@ export function ControlScreen() {
           reading={presenting.reading}
           hidden={presenting.shown.hidden}
           columns={presenting.shown.columns}
+          others={presenting.shown.others}
           styles={styles}
           blank={presenting.blank}
           info={info}
@@ -1410,6 +1414,17 @@ export function ControlScreen() {
           )}
 
           <ReadingPane
+            translations={translations.open}
+            compare={
+              translations.infos.length > 0 && (
+                <CompareMenu
+                  infos={translations.infos}
+                  prefs={prefs.compare}
+                  onPrefs={compare => updatePrefs({ compare })}
+                  onMissing={() => setMissingOpen(true)}
+                />
+              )
+            }
             verseAudioMenu={verseAudioMenu}
             playing={readKey}
             chapter={reading.chapter}
@@ -1659,6 +1674,7 @@ export function ControlScreen() {
             onTryLink={id => api().openLink(id, SAMPLE_CHAPTER)}
           />
         )}
+        {missingOpen && <MissingVersesDialog infos={translations.infos} onOpen={openForUser} onClose={closeMissing} />}
         {helpOpen && <HelpPanel version={__APP_VERSION__} videos={videos} captions={savedPrefs?.captions ?? true} onClose={() => setHelpOpen(false)} />}
         {POPOUT_PANELS.filter(p => popouts.out[p] && sectionBody[p] !== null).map(p => (
           <PopoutWindow key={p} panel={p} onClosed={() => popout(p).onBringBack()} onFailed={() => popouts.failedToOpen(p)}>

@@ -1,5 +1,6 @@
 import type { AudioPrefs, AudioSource, AudioState, ChapterAudio, DownloadState, FinderState } from './audio'
 import type { ChapterRef } from './chapters'
+import type { MissingVerses, TranslationInfo, TranslationRow } from './compare'
 import type { CommentaryNote, CommentaryWork } from './commentary'
 import type { ArticleText, DictionaryRow, DictionaryWork } from './dictionary'
 import type { CrossRef } from './crossRefs'
@@ -98,6 +99,12 @@ export interface ControlApi {
   pauseVerseFinder(paused: boolean): Promise<void>
   stopVerseFinder(): Promise<void>
   loadGroups(groups: RefGroup[]): Promise<DisplayGroup[]>
+  /** The translations that can go beside the KJV, in order. */
+  getTranslations(): Promise<TranslationInfo[]>
+  /** Every verse of one of them. Fails if its file cannot be read. */
+  getTranslation(id: string): Promise<TranslationRow[]>
+  /** The verses of the KJV that a translation does not have, and those numbered differently there. */
+  getMissingVerses(): Promise<MissingVerses>
   getStyles(): Promise<Styles>
   setStyles(styles: Styles): Promise<void>
   addHighlights(ranges: VerseRange[], color: string): Promise<void>

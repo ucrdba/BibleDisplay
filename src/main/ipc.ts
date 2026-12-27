@@ -41,10 +41,12 @@ import { chapterWords, makePlan, normalizeChoices, normalizePlanPrint, type Chap
 import { exportPlan } from './planExport/exportPlan'
 import { normalizeCards } from '../shared/memory'
 import { exportCards } from './memoryExport/exportCards'
+import type { Translations } from './translations'
 import type { UserDb } from './userDb'
 
 export interface MainContext {
   bible: BibleDb
+  translations: Translations
   user: UserDb
   exports: ExportJobs
   maps: MapEntry[]
@@ -215,6 +217,9 @@ export function registerIpc(ctx: MainContext): void {
     ctx.user.setVerseFix(fixKey, verse, seconds === null ? null : roundTime(seconds))
   })
   ipcMain.handle(IPC.loadGroups, (_e, groups: RefGroup[]) => loadGroups(ctx.bible, ctx.user, groups))
+  ipcMain.handle(IPC.getTranslations, () => ctx.translations.list())
+  ipcMain.handle(IPC.getTranslation, (_e, id: unknown) => ctx.translations.rows(id))
+  ipcMain.handle(IPC.getMissingVerses, () => ctx.translations.missing(ctx.bible.allVerses()))
   ipcMain.handle(IPC.getStyles, () => ctx.user.getStyles())
   ipcMain.handle(IPC.setStyles, (_e, styles: Styles) => {
     ctx.user.setStyles(styles)

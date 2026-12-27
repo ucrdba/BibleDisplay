@@ -38,6 +38,30 @@ describe('DisplayLayout', () => {
     expect(size(draw([{ label: 'x', count: 1 }, { label: 'y', count: 1 }, { label: 'z', count: 1 }]))).toBeLessThan(size(out))
   })
 
+  it('puts other translations beside the verses, marks the verse being read in all of them, and keeps the band', () => {
+    const verse = (n: number) => ({ bookId: 45, chapter: 16, verse: n, text: `kjv ${n}`, redLetter: [], highlights: [] })
+    const groups = [{ label: 'Romans 16:24-25', verses: [verse(24), verse(25)] }]
+    const other = (id: string) => ({ id, short: id.toUpperCase(), verses: { '45.16.25': { text: `${id} 25`, redLetter: [], own: '14:24' } } })
+    const draw = (ids: string[], more: { reading?: string; hidden?: string[]; strongs?: DisplayStrongs } = {}) =>
+      renderToStaticMarkup(
+        <DisplayLayout groups={groups} styles={DEFAULT_STYLES} blank={false} strongs={null} map={null} others={ids.map(other)} {...more} />,
+      )
+    const out = draw(['web'], { reading: '45.16.24', strongs: STRONGS })
+    expect(out.replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ')).toContain('Romans 16:24-25 KJV WEB 24 kjv 24 Not in this translation 25 kjv 25 14:24 web 25')
+    expect(out).toContain('verse-view--reading')
+    expect(out.match(/is-reading/g)).toHaveLength(2)
+    expect(out).toContain('strongs-band')
+    // Words are marked in the KJV only.
+    expect(out.match(/data-verse-key/g)).toHaveLength(2)
+    const size = (html: string) => Number(/verse-body[^>]*?font-size:([\d.]+)px/.exec(html)![1])
+    const alone = Number(/verse-body[^>]*?font-size:([\d.]+)px/.exec(render())![1])
+    expect(size(out)).toBe(alone)
+    expect(size(draw(['asv', 'web']))).toBeLessThan(alone)
+    expect(size(draw(['asv', 'web', 'bsb']))).toBeLessThan(size(draw(['asv', 'web'])))
+    // Practicing by heart shows only the verses.
+    expect(draw(['web'], { hidden: [] })).not.toContain('compare-rows')
+  })
+
   it('shows only the verses when there is no Strong\u2019s entry', () => {
     const out = render()
     expect(out).toContain('class="display-layout__verses"')

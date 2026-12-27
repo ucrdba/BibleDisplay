@@ -2,12 +2,15 @@ import { useEffect, useLayoutEffect, useRef, useState, type MouseEvent as ReactM
 import { chapterLabel, nextChapter, prevChapter, type ChapterRef } from '../../../shared/chapters'
 import type { ClickMods, VerseRef } from '../../../shared/pickerSelection'
 import type { VersePoint } from '../../../shared/strongs'
+import type { LoadedTranslation } from '../../../shared/compare'
 import { toVerseText } from '../../../shared/exportVerses'
 import type { ReadingFront, ReadingText, ReadingViewMode, Theme } from '../../../shared/studyPrefs'
 import type { DisplayGroup, RefGroup, VerseRange } from '../../../shared/types'
 import { setHighlight } from '../verse/highlights'
+import { CompareView } from './CompareView'
 import { goToVerse, verseInView } from './followVerse'
 import { HighlightToolbar } from './HighlightToolbar'
+import { KeepPlace } from './KeepPlace'
 import { PreviewMenu } from './PreviewMenu'
 import { ReadingView } from './ReadingView'
 import { selectionToRanges, verseTextRange } from './selection'
@@ -92,17 +95,33 @@ interface Props {
   harmony?: { title: string; view: ReactNode; onClose(): void } | null
   /** "Show in harmony" on a right-clicked verse; null when it is in no event. */
   harmonyAction?(verse: VerseRef): (() => void) | null
+  /** The translations beside the text. */
+  translations?: LoadedTranslation[]
+  /** The Compare button. */
+  compare?: ReactNode
   /** The audio bar, always at the bottom of the pane (also when a map is in front). */
   audio?: ReactNode
 }
 
 export function ReadingPane(props: Props) {
-  const { chapter, group, view, passages, selected, text, theme, target, scrollerRef, strongsMark, playing = null } = props
+  const { chapter, group, view, passages, selected, text, theme, target, scrollerRef, strongsMark, playing = null, translations = [] } = props
+  const beside = translations.map(t => t.id).join('|')
   const menuRef = useRef<HTMLDivElement>(null)
   const [anchor, setAnchor] = useState<Anchor | null>(null)
   const [menu, setMenu] = useState<(Anchor & { verse: VerseRef | null; point: VersePoint | null; hasText: boolean }) | null>(null)
 
   const groups = view === 'selected' ? selected : group ? [group] : []
+  const shown = {
+    groups,
+    text,
+    theme,
+    marked: view === 'selected' ? [] : passages,
+    headings: view === 'selected',
+    playing,
+    onVerseNumber: props.onVerseNumber,
+    notes: props.notes,
+    onNote: props.onNote,
+  }
   const verses = groups.flatMap(g => g.verses)
   const before = prevChapter(chapter)
   const after = nextChapter(chapter)
@@ -156,7 +175,7 @@ export function ReadingPane(props: Props) {
       'strongs-current',
       el && m ? verseTextRange(el, `${m.bookId}.${m.chapter}.${m.verse}`, m.start, m.end) : null,
     )
-  }, [strongsMark, group, selected, view, text, theme, showHarmony])
+  }, [strongsMark, group, selected, view, text, theme, showHarmony, beside])
 
   useEffect(() => () => {
     setHighlight('strongs-hover', null)
@@ -300,6 +319,7 @@ export function ReadingPane(props: Props) {
           </div>
           <h2 className="reading-pane__title">{view === 'selected' ? 'Selected verses' : chapterLabel(chapter)}</h2>
           {props.notice && <span className="save-notice">{props.notice}</span>}
+          {props.compare}
           <div className="btn-group" role="group" aria-label="View">
             {viewButton('chapter', 'Chapter')}
             {viewButton('selected', 'Selected verses')}
@@ -338,17 +358,9 @@ export function ReadingPane(props: Props) {
           {view === 'selected' && selected.length === 0 ? (
             <p className="muted">No verses selected. Type a reference, search, or pick verses in Browse.</p>
           ) : (
-            <ReadingView
-              groups={groups}
-              text={text}
-              theme={theme}
-              marked={view === 'selected' ? [] : passages}
-              headings={view === 'selected'}
-              playing={playing}
-              onVerseNumber={props.onVerseNumber}
-              notes={props.notes}
-              onNote={props.onNote}
-            />
+            <KeepPlace scroller={scrollerRef} by={beside}>
+              {translations.length > 0 ? <CompareView {...shown} translations={translations} /> : <ReadingView {...shown} />}
+            </KeepPlace>
           )}
         </div>
       </div>

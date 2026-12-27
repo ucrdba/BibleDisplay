@@ -2,6 +2,7 @@ import { vi } from 'vitest'
 import type { ControlApi } from '../../src/shared/api'
 import { DEFAULT_AUDIO_PREFS, type AudioState, type ChapterAudio } from '../../src/shared/audio'
 import { BOOKS } from '../../src/shared/books'
+import type { MissingVerses, TranslationInfo, TranslationRow } from '../../src/shared/compare'
 import type { CommentaryNote } from '../../src/shared/commentary'
 import type { CrossRef } from '../../src/shared/crossRefs'
 import type { ArticleText, DictionaryRow } from '../../src/shared/dictionary'
@@ -108,6 +109,9 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     pauseVerseFinder: vi.fn(async () => {}),
     stopVerseFinder: vi.fn(async () => {}),
     loadGroups: vi.fn(async (groups: RefGroup[]) => fakeGroups(groups)),
+    getTranslations: vi.fn(async (): Promise<TranslationInfo[]> => []),
+    getTranslation: vi.fn(async (_: string): Promise<TranslationRow[]> => []),
+    getMissingVerses: vi.fn(async (): Promise<MissingVerses> => ({ verses: [], moved: [] })),
     getStyles: vi.fn(async () => DEFAULT_STYLES),
     setStyles: vi.fn(async () => {}),
     addHighlights: vi.fn(async () => {}),

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { DEFAULT_STYLES, type Styles } from '../../../shared/styles'
 import type { DisplayState } from '../../../shared/types'
 import { goToVerse, verseInView } from '../control/followVerse'
+import { KeepPlace } from '../control/KeepPlace'
 import { verseTextRange } from '../control/selection'
 import { DisplayLayout } from '../verse/DisplayLayout'
 import { setHighlight } from '../verse/highlights'
@@ -103,7 +104,9 @@ export function DisplayScreen() {
   return (
     <div className="display" style={{ background: styles.background }}>
       <div className="display__content" style={loaded ? undefined : { visibility: 'hidden' }}>
-        <DisplayLayout groups={state.groups} styles={styles} blank={state.blank} strongs={state.strongs} map={state.map} reading={state.reading} hidden={state.hidden} columns={state.columns} versesRef={scroller} />
+        <KeepPlace scroller={scroller} by={(state.others ?? []).map(o => o.id).join('|')}>
+          <DisplayLayout groups={state.groups} styles={styles} blank={state.blank} strongs={state.strongs} map={state.map} reading={state.reading} hidden={state.hidden} columns={state.columns} others={state.others} versesRef={scroller} />
+        </KeepPlace>
       </div>
     </div>
   )

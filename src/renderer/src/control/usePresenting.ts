@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { NOTHING_SHOWN, textKey, toDisplayState, wouldChange, type Shown } from '../../../shared/presenting'
 
 /** Follow sends map moves at most this often. */
@@ -38,11 +38,17 @@ export interface Presenting {
   refresh(): Promise<void>
 }
 
+const asItIs = (shown: Shown) => shown
+
 /**
  * The only code that tells the display what to show. It keeps its own snapshot, so changes to the
- * selection (`next`) stay private until they are sent, or Follow is on.
+ * selection (`next`) stay private until they are sent, or Follow is on. `forClass` puts the translations
+ * the class sees beside whatever is sent.
  */
-export function usePresenting(next: Shown, followState: FollowState): Presenting {
+export function usePresenting(chosen: Shown, followState: FollowState, forClass: (shown: Shown) => Shown = asItIs): Presenting {
+  const next = useMemo(() => forClass(chosen), [chosen, forClass])
+  const forClassRef = useRef(forClass)
+  forClassRef.current = forClass
   const [presenting, setPresenting] = useState(false)
   const { follow, setFollow } = followState
   const [blank, setBlank] = useState(false)
@@ -92,9 +98,9 @@ export function usePresenting(next: Shown, followState: FollowState): Presenting
       followTimer.current = null
       if (!followRef.current || !live.current.presenting || held.current) return
       lastFollow.current = Date.now()
-      // Only a Strong's entry is new: it joins the chapter being read.
+      // Only a Strong's entry or the translations are new: they join the chapter being read.
       if (under.current !== null && under.current === textKey(nextRef.current)) {
-        put({ ...live.current.shown, strongs: nextRef.current.strongs }, live.current.blank)
+        put(forClassRef.current({ ...live.current.shown, strongs: nextRef.current.strongs }), live.current.blank)
         return
       }
       under.current = null
@@ -103,7 +109,7 @@ export function usePresenting(next: Shown, followState: FollowState): Presenting
     const wait = nextRef.current.map ? lastFollow.current + FOLLOW_MAP_MS - Date.now() : 0
     if (wait > 0) followTimer.current = setTimeout(go, wait)
     else go()
-  }, [follow, next.groups, next.strongs, next.map, next.columns])
+  }, [follow, next.groups, next.strongs, next.map, next.columns, forClass])
   useEffect(
     () => () => {
       if (followTimer.current) clearTimeout(followTimer.current)
@@ -143,12 +149,12 @@ export function usePresenting(next: Shown, followState: FollowState): Presenting
     showNow: shown => {
       if (held.current) return
       under.current = null
-      if (live.current.presenting) put(shown, live.current.blank)
+      if (live.current.presenting) put(forClass(shown), live.current.blank)
     },
     showReading: shown => {
       if (!live.current.presenting || held.current) return
       under.current = textKey(nextRef.current)
-      put(shown, live.current.blank)
+      put(forClass(shown), live.current.blank)
     },
     markReading: verse => {
       if (verse === readingRef.current) return
