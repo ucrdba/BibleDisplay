@@ -14,7 +14,7 @@ const launch = async () => {
   page = await app.firstWindow()
   await expect(page.getByRole('button', { name: 'Genesis', exact: true })).toBeVisible()
 }
-const NAMES = ['Display', 'Maps', "Strong's", 'Cross-references', 'Notes', 'Commentary', 'Dictionary']
+const NAMES = ['Display', 'Maps', 'Harmony', "Strong's", 'Cross-references', 'Notes', 'Commentary', 'Dictionary']
 const order = async () =>
   (await page.locator('section').evaluateAll(all => all.map(s => s.getAttribute('aria-label')!))).filter(n => NAMES.includes(n))
 const section = (name: string) => page.locator(`section[aria-label="${name}"]`)
