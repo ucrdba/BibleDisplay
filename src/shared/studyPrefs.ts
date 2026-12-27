@@ -4,6 +4,7 @@ import { DEFAULT_COLUMN_WIDTHS, normalizeColumnWidths, type ColumnWidths } from 
 import { FIRST_CHAPTER, normalizeChapter, type ChapterRef } from './chapters'
 import { normalizeStudyOrder, type StudySection } from './studyOrder'
 import { isClassEnd } from './classClock'
+import { normalizeCompare, type ComparePrefs } from './compare'
 import { entryById } from './harmony'
 import type { MapView } from './maps'
 import { DEFAULT_PLAN_TITLE, PLAN_TITLE_MAX } from './readingPlan'
@@ -72,6 +73,8 @@ export interface StudyPrefs {
   classEnds: string | null
   /** The size of the note in the teacher view. */
   teacherNoteSize: number
+  /** The translations beside the KJV. */
+  compare: ComparePrefs
 }
 
 export const READING_SIZE_MIN = 10
@@ -102,6 +105,7 @@ export const DEFAULT_STUDY_PREFS: StudyPrefs = {
   planTitle: DEFAULT_PLAN_TITLE,
   classEnds: null,
   teacherNoteSize: 28,
+  compare: normalizeCompare(null),
 }
 
 const clampSize = (n: number) => Math.min(READING_SIZE_MAX, Math.max(READING_SIZE_MIN, Math.round(n)))
@@ -155,5 +159,6 @@ export function normalizeStudyPrefs(raw: unknown): StudyPrefs {
     classEnds: isClassEnd(r.classEnds) ? r.classEnds : null,
     teacherNoteSize:
       typeof r.teacherNoteSize === 'number' && Number.isFinite(r.teacherNoteSize) ? clampNote(r.teacherNoteSize) : D.teacherNoteSize,
+    compare: normalizeCompare(r.compare),
   }
 }

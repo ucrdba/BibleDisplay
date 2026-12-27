@@ -1,5 +1,5 @@
 import type { DisplayMap } from './maps'
-import type { DisplayColumns, DisplayGroup, DisplayState, DisplayStrongs, RefGroup } from './types'
+import type { DisplayColumns, DisplayGroup, DisplayState, DisplayStrongs, OtherText, RefGroup } from './types'
 
 /** A snapshot of what was last sent to the display, or what would be sent now. */
 export interface Shown {
@@ -12,6 +12,8 @@ export interface Shown {
   hidden?: string[]
   /** An event from the harmony: the groups side by side. */
   columns?: DisplayColumns
+  /** Other translations beside the verses. usePresenting puts them in. */
+  others?: OtherText[]
 }
 
 export const NOTHING_SHOWN: Shown = { passages: [], groups: [], strongs: null, map: null }
@@ -20,22 +22,23 @@ export const NOTHING_SHOWN: Shown = { passages: [], groups: [], strongs: null, m
 const round = (n: number) => Math.round(n * 1e4) / 1e4
 
 // Highlights are left out: they reach the display by themselves.
-const keyOf = ({ passages, strongs, map, columns }: Shown) =>
+const keyOf = ({ passages, strongs, map, columns, others }: Shown) =>
   JSON.stringify([
     passages.map(p => [p.label, p.bookId, p.startChapter, p.startVerse, p.endChapter, p.endVerse]),
     // Without verses the display shows no Strong's entry either.
     strongs && passages.length > 0 ? [strongs.entry.id, strongs.mark] : null,
     map ? [map.id, round(map.view.cx), round(map.view.cy), round(map.view.w), round(map.view.h)] : null,
     columns ? [columns.title, columns.accounts.map(a => a.label)] : null,
+    others ? others.map(o => o.id) : null,
   ])
 
 /** Whether sending `next` would change what the display shows. */
 export const wouldChange = (shown: Shown, next: Shown) => keyOf(shown) !== keyOf(next)
 
-/** What tells one passage or map on the display from another, whatever Strong's entry is with it. */
-export const textKey = (shown: Shown) => keyOf({ ...shown, strongs: null })
+/** What tells one passage or map on the display from another, whatever Strong's entry or translations are with it. */
+export const textKey = (shown: Shown) => keyOf({ ...shown, strongs: null, others: undefined })
 
-export const toDisplayState = ({ groups, strongs, map, hidden, columns }: Shown, blank: boolean, reading: string | null = null): DisplayState => ({
+export const toDisplayState = ({ groups, strongs, map, hidden, columns, others }: Shown, blank: boolean, reading: string | null = null): DisplayState => ({
   groups,
   strongs,
   blank,
@@ -43,6 +46,7 @@ export const toDisplayState = ({ groups, strongs, map, hidden, columns }: Shown,
   ...(reading !== null && { reading }),
   ...(hidden && { hidden }),
   ...(columns && { columns }),
+  ...(others && { others }),
 })
 
 export function shownLabel({ passages, map, columns }: Shown, blank: boolean): string {

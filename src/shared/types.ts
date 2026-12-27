@@ -111,6 +111,23 @@ export interface DisplayColumns {
   accounts: { label: string; count: number }[]
 }
 
+/** A verse of another translation. */
+export interface OtherVerse {
+  text: string
+  redLetter: Span[]
+  /** Its own number, "14:24", where that is not the KJV's. */
+  own?: string
+}
+
+/** Another translation's verses, to go beside the KJV's. Those it does not have are left out. */
+export interface OtherText {
+  id: string
+  /** Over its column. */
+  short: string
+  /** By the KJV's number, "43.3.16". */
+  verses: Record<string, OtherVerse>
+}
+
 export type ScrollCommand =
   | { kind: 'lineUp' | 'lineDown' | 'pageUp' | 'pageDown' | 'home' | 'end' }
   | { kind: 'by'; px: number }
@@ -129,6 +146,8 @@ export interface DisplayState {
   hidden?: string[]
   /** An event from the harmony of the Gospels: the groups side by side; left out at other times. */
   columns?: DisplayColumns
+  /** Other translations beside the verses; left out when there are none. */
+  others?: OtherText[]
 }
 
 export interface MonitorInfo {
