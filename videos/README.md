@@ -3,7 +3,10 @@
 The videos are made from the scripts in `scripts/`: the app drives itself while it is recorded, and your voice is laid
 under each scene.
 
-1. `npm run videos:voiceover` writes `voiceover.md`: every scene's words and the file name to save.
+1. `npm run videos:voiceover` writes `voiceover.html`: every scene's words and the file name to save. Words that are not
+   in your recordings yet are red, and each scene says whether to record it or keep the recording. `recorded.json` holds
+   the words of the recordings. After recording every scene as written, run `npm run videos:voiceover -- --recorded` to
+   bring it up to date, so the next changes are the only red ones.
 2. Record one file per scene into `videos/audio/` (WAV or MP3), named as listed, e.g. `13-01.wav`.
 3. `npm run videos` records the screen and builds the videos (`npm run videos:record` and `npm run videos:build` do
    one half each; add a video number to do only that one, e.g. `npm run videos:build -- 13`).
