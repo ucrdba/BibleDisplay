@@ -58,6 +58,8 @@ test('finds verse times for each recording, and the chapters then play from a ve
   await expect(recordings()).toContainText('several hours for a whole Bible')
   await recordings().getByRole('button', { name: 'Start' }).click()
   await expect(recordings()).toContainText('chapter 1 of 2 (John 03)')
+  // The long line of text beside it must not squeeze the bar away.
+  expect((await recordings().getByRole('progressbar').boundingBox())!.width).toBeGreaterThanOrEqual(80)
   await expect(recordings()).toContainText('Verse times found for 2 chapters.', { timeout: 20_000 })
   expect(Object.keys(JSON.parse(readFileSync(join(own, OWN_VERSE_FILE), 'utf8')).files).sort()).toEqual(['John 03.mp3', 'John 04.mp3'])
   await expect(recordings().getByRole('button', { name: 'Find verse times for new recordings' })).toBeDisabled()

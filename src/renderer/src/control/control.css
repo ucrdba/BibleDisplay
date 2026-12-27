@@ -1259,6 +1259,7 @@ input[type='color'] {
 
 .audio-settings__download progress {
   flex: 1;
+  min-width: 80px;
 }
 
 .audio-settings__finder,
