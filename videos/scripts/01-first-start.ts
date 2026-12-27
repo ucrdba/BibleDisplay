@@ -1,7 +1,15 @@
-import type { VideoScript } from '../tool/model'
-import { columnFold, sectionName } from './ui'
+import type { Director, VideoScript } from '../tool/model'
+import { ROOT } from '../tool/app'
+import { workFolder } from '../tool/workFolder'
+import { columnFold, dragBy, noAudio, sectionName } from './ui'
+
+const rollUp = (d: Director, column: 'find' | 'study') => d.page.locator('aside.panel--side').nth(column === 'find' ? 0 : 1).locator('.panel__roll')
 
 export const firstStart: VideoScript = {
+  async setup(d) {
+    // As on a new computer: no audio yet.
+    await noAudio(d, workFolder(ROOT, ['_first-start']))
+  },
   scenes: [
     {
       narration:
@@ -18,21 +26,21 @@ export const firstStart: VideoScript = {
     },
     {
       narration:
-        'On the left is Find. It has three sections: Browse, to pick books, chapters and verses; Search, to find words; and Lists, for your lessons and your recent verses. Lists starts closed.',
+        'On the left is Find. It has three sections: Browse, to pick books, chapters and verses; Search, to find words; and My Work, for your lessons, recent verses, reading plan and memory verses. My Work starts closed.',
       run: async d => {
         await d.point(sectionName(d, 'Browse'))
         await d.point(sectionName(d, 'Search'))
-        await d.point(sectionName(d, 'Lists'))
+        await d.point(sectionName(d, 'My Work'))
       },
     },
     {
       narration:
-        'The middle is for reading. The verses you choose appear here. On the right is Study. It has Strong\'s, cross-references and the Bible maps.',
+        'The middle is for reading. The verses you choose appear here. On the right is Study. It has the Bible maps, a harmony of the Gospels, Strong\'s, cross-references, your notes, commentaries and a dictionary.',
       run: async d => {
         await d.point(d.page.locator('.reading-pane__title'))
-        await d.point(sectionName(d, 'Strong\'s'))
-        await d.point(sectionName(d, 'Cross-references'))
-        await d.point(sectionName(d, 'Maps'))
+        for (const name of ['Maps', 'Harmony', 'Strong\'s', 'Cross-references', 'Notes', 'Commentary', 'Dictionary']) {
+          await d.point(sectionName(d, name))
+        }
       },
     },
     {
@@ -46,6 +54,29 @@ export const firstStart: VideoScript = {
         await d.click(columnFold(d, 'find'))
         await d.pause(700)
         await d.click(columnFold(d, 'find'))
+      },
+    },
+    {
+      narration:
+        'Roll up all, at the top of a column, folds every section to its name. Click Open again, and the ones you had open come back.',
+      run: async d => {
+        await d.click(rollUp(d, 'study'))
+        await d.pause(1300)
+        await d.click(rollUp(d, 'study'))
+        await d.pause(500)
+      },
+    },
+    {
+      narration:
+        'Put the sections of the Study column in your own order: drag one by its name, here Commentary up above Notes. Or right-click the name for Move up and Move down. The order is remembered.',
+      run: async d => {
+        // To the top edge of Notes, so it lands above.
+        const [from, to] = [(await sectionName(d, 'Commentary').boundingBox())!, (await sectionName(d, 'Notes').boundingBox())!]
+        await dragBy(d, sectionName(d, 'Commentary'), 0, to.y + 3 - (from.y + from.height / 2))
+        await d.pause(1500)
+        await d.click(sectionName(d, 'Commentary'), { right: true })
+        await d.point(d.page.getByRole('menuitem', { name: 'Move up' }))
+        await d.press('Escape')
       },
     },
     {

@@ -1,5 +1,5 @@
 import type { VideoScript } from '../tool/model'
-import { book, chapterButton, clickWith, helpAt, verseInBrowse } from './ui'
+import { book, chapterButton, clickWith, helpAt, openMyWork, verseInBrowse } from './ui'
 
 const JOHN = 43
 
@@ -63,6 +63,14 @@ export const browsing: VideoScript = {
       run: async d => {
         await d.click(chapterButton(d, 5), { double: true })
         await d.pause(1000)
+      },
+    },
+    {
+      narration:
+        'The verses you choose here are kept in the Recent list too. Open My Work and click Recent to find them again.',
+      run: async d => {
+        await openMyWork(d, 'Recent')
+        await d.pause(1500)
       },
     },
     {

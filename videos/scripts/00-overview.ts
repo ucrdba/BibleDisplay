@@ -1,12 +1,15 @@
 import type { Director, VideoScript } from '../tool/model'
 import { writeDemoLesson } from '../tool/demo'
-import { clickWord, dragWords, helpAt, searchBox, sectionName, verseBox, verseInBrowse, verseNumber, viewButton, book, chapterButton } from './ui'
+import { ROOT } from '../tool/app'
+import { workFolder } from '../tool/workFolder'
+import { clickWord, displayBar, dragWords, helpAt, myWork, noAudio, openMyWork, searchBox, sectionName, study, verseBox, verseInBrowse, verseNumber, viewButton, book, chapterButton } from './ui'
 
 const JOHN = 43
 const strip = (d: Director) => d.page.locator('.lesson-strip')
 
 export const overview: VideoScript = {
   async setup(d) {
+    await noAudio(d, workFolder(ROOT, ['_overview']))
     // A sample lesson for Open... to find.
     await d.stubDialogs({ open: writeDemoLesson(d.work) })
   },
@@ -72,6 +75,28 @@ export const overview: VideoScript = {
     },
     {
       narration:
+        'Used in, above the entry, lists every verse with that same word. The Bible dictionary tells you about people and places, and two commentaries explain the verse you clicked.',
+      run: async d => {
+        await d.point(study(d, "Strong's").getByRole('button', { name: /^Used in/ }))
+        await d.point(sectionName(d, 'Dictionary'))
+        await d.point(sectionName(d, 'Commentary'))
+      },
+    },
+    {
+      narration:
+        'Notes keeps your own private thoughts on a verse. Compare, above the text, puts another translation beside the King James Version, verse by verse.',
+      run: async d => {
+        await d.point(sectionName(d, 'Notes'))
+        await d.pause(1500)
+        await d.click(d.page.locator('.compare-menu__button'))
+        await d.click(d.page.getByRole('dialog', { name: 'Compare translations' }).getByLabel(/Berean/))
+        await d.pause(1800)
+        await d.click(d.page.getByRole('dialog', { name: 'Compare translations' }).getByLabel('Show other translations'))
+        await d.press('Escape')
+      },
+    },
+    {
+      narration:
         'When you are ready, click Present. The monitor or projector shows the selected verses. From then on it follows what you choose, until you click Stop. Blank hides the verses for a moment, and pressing B brings them back.',
       tv: true,
       run: async d => {
@@ -92,7 +117,18 @@ export const overview: VideoScript = {
     },
     {
       narration:
-        'Bible Display can read a chapter aloud. Set up audio gives you a reading to download, or you can choose your own recordings. Then play and pause from the bar at the bottom of the reading pane, or press Ctrl+Space.',
+        'Harmony puts the life of Christ in order. Double-click an event, and what Matthew, Mark, Luke and John each tell of it opens side by side.',
+      tv: true,
+      run: async d => {
+        await d.click(sectionName(d, 'Harmony'))
+        await d.type(study(d, 'Harmony').getByLabel('Search events'), 'five thousand')
+        await d.click(study(d, 'Harmony').locator('.maps__all').getByRole('button', { name: 'Feeding the five thousand' }), { double: true })
+        await d.pause(1800)
+      },
+    },
+    {
+      narration:
+        'Bible Display can read a chapter aloud, and mark each verse as it is read. Set up audio gives you a reading to download, or you can choose your own recordings. Then play and pause from the bar at the bottom of the reading pane, or press Ctrl+Space.',
       run: async d => {
         await d.click(d.page.getByRole('tablist', { name: 'Reading pane' }).getByRole('tab').first())
         await d.point('Set up audio…')
@@ -121,10 +157,10 @@ export const overview: VideoScript = {
     },
     {
       narration:
-        'A lesson is a list of passages and maps to step through in class, each with a private note. Open Lists, choose Lesson, and open a lesson, or build one.',
+        'A lesson is a list of passages and maps to step through in class, each with a private note. Open My Work, choose Lesson, and open a lesson, or build one.',
       run: async d => {
-        await d.click(sectionName(d, 'Lists'))
-        await d.click(d.page.getByRole('region', { name: 'Lists' }).getByRole('button', { name: 'Open…', exact: true }))
+        await openMyWork(d, 'Lesson')
+        await d.click(myWork(d).getByRole('button', { name: 'Open…', exact: true }))
         await d.pause(800)
       },
     },
@@ -137,14 +173,14 @@ export const overview: VideoScript = {
     },
     {
       narration:
-        'Export saves a lesson as a Word document or a PDF, with the verses and the maps, and your notes if you want them. Untick the notes for a handout.',
+        'Export saves a lesson as a Word document or a PDF, with the verses and the maps, and your notes if you want them. Handout makes a page for the class, with blanks to fill in and your own questions.',
       run: async d => {
-        const lists = d.page.getByRole('region', { name: 'Lists' })
-        await d.click(lists.getByRole('button', { name: 'Export…', exact: true }))
+        await d.click(myWork(d).getByRole('button', { name: 'Export…', exact: true }))
         await d.pause(900)
         await d.point(d.page.getByRole('dialog', { name: 'Export lesson' }).getByLabel('Include my notes'))
         await d.pause(600)
         await d.click(d.page.getByRole('dialog', { name: 'Export lesson' }).getByRole('button', { name: 'Cancel', exact: true }))
+        await d.point(myWork(d).getByRole('button', { name: 'Handout…', exact: true }))
       },
     },
     {
@@ -152,7 +188,7 @@ export const overview: VideoScript = {
         'To teach, click a step, then press N for the next step and P for the one before. The strip above the text shows your note, and only you see it.',
       tv: true,
       run: async d => {
-        await d.click(d.page.getByRole('region', { name: 'Lists' }).locator('.lesson-step__open').first())
+        await d.click(myWork(d).locator('.lesson-step__open').first())
         await d.pause(800)
         await d.point(strip(d))
         await d.press('n')
@@ -169,6 +205,27 @@ export const overview: VideoScript = {
         // The next step is a map: go back to the passage before the next scenes need the text.
         await d.press('PageUp')
         await d.pause(900)
+      },
+    },
+    {
+      narration:
+        'Teacher view puts what the class sees, your note, the next step and the time on one screen. Click it, or press T. Press Esc to go back.',
+      tv: true,
+      run: async d => {
+        await d.click('Teacher view')
+        await d.pause(2500)
+        await d.press('Escape')
+      },
+    },
+    {
+      narration:
+        'My Work also has a reading plan that takes you through the whole Bible in a year, and memory verses to practice alone or with the class.',
+      run: async d => {
+        await openMyWork(d, 'Plan')
+        await d.pause(1500)
+        await openMyWork(d, 'Memory')
+        await d.pause(1200)
+        await openMyWork(d, 'Lesson')
       },
     },
     {
@@ -203,7 +260,7 @@ export const overview: VideoScript = {
       narration:
         'When you are finished, click Stop, and the monitor or projector closes. For a short video on each of these subjects, open Help and look under Videos.',
       run: async d => {
-        await d.click(d.page.getByRole('toolbar', { name: 'Display' }).getByRole('button', { name: 'Stop' }))
+        await d.click(displayBar(d).getByRole('button', { name: 'Stop' }))
         await helpAt(d, 'Videos')
       },
     },

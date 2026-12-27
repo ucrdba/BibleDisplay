@@ -144,6 +144,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         </p>
 
         <h3>Comparing translations</h3>
+        {watch('compare')}
         <p>
           <strong>Compare</strong>, above the text, puts other translations beside the King James Version, each verse level with its
           partners: the American Standard Version (1901), the World English Bible and the Berean Standard Bible.
@@ -342,6 +343,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         </p>
 
         <h3>Memory verses</h3>
+        {watch('memory')}
         <p>
           The <strong>Memory</strong> tab in My Work keeps the verses you want to learn by heart. You can practice alone or with the class.
         </p>
@@ -367,6 +369,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           </li>
         </ul>
         <h3>Yearly reading plan</h3>
+        {watch('plan')}
         <p>
           The <strong>Plan</strong> tab in My Work takes you through the whole Bible in a year, about 11 minutes a day.
         </p>
@@ -387,6 +390,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           </li>
         </ul>
         <h3>Student handouts</h3>
+        {watch('handouts')}
         <p>
           <strong>Handout…</strong> in the Lesson tab makes a page to print for the class from the open lesson: its verses with
           blanks to fill in, and your own questions.
@@ -592,6 +596,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         <p className="muted">Cross references: OpenBible.info, licensed under CC BY 4.0.</p>
 
         <h3>Notes on verses</h3>
+        {watch('notes')}
         <p>
           The <strong>Notes</strong> section keeps your own notes on a verse or a passage. Right-click a verse and choose{' '}
           <strong>Add note…</strong>, or click a verse and then <strong>Add note</strong>. If the verse is in a passage you have
@@ -616,6 +621,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         </p>
 
         <h3>Commentary</h3>
+        {watch('commentary')}
         <p>
           The <strong>Commentary</strong> section shows the notes on the verse you last clicked or showed (the same verse as
           Cross-references). Choose <strong>JFB</strong> (Jamieson, Fausset and Brown: short notes on most verses) or{' '}
@@ -632,6 +638,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         </p>
 
         <h3>Bible dictionary</h3>
+        {watch('dictionary')}
         <p>
           The <strong>Dictionary</strong> section says who a person was, where a place was, or what a thing such as an ephah is.
           Click a word in the text: if there is an article on it, it is shown there. Or right-click the word and choose{' '}
@@ -656,6 +663,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         <p className="muted">Easton, Smith and Hitchcock are in the public domain; see DICTIONARY-SOURCES.txt beside the program.</p>
 
         <h3>Harmony of the Gospels</h3>
+        {watch('harmony')}
         <p>
           The <strong>Harmony</strong> section in Study lists the life of Christ in order, and shows what Matthew, Mark, Luke and John
           each tell of an event, side by side.
@@ -956,6 +964,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         </p>
 
         <h3>Teacher view</h3>
+        {watch('teacher')}
         <p>
           While presenting, click <strong>Teacher view</strong> or press <kbd>T</kbd>. It fills this window with what you need while
           you teach; the class never sees it. Maximize the window to fill your screen.

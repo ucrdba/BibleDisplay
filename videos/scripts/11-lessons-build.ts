@@ -2,10 +2,9 @@ import { join } from 'node:path'
 import type { Director, VideoScript } from '../tool/model'
 import { ROOT } from '../tool/app'
 import { workFolder } from '../tool/workFolder'
-import { helpAt, verseBox } from './ui'
+import { helpAt, myWork as lists, openMyWork, verseBox } from './ui'
 
-const lists = (d: Director) => d.page.getByRole('region', { name: 'Lists' })
-const tab = (d: Director, name: 'Lesson' | 'Recent') => lists(d).getByRole('tab', { name })
+const tab = (d: Director, name: 'Recent' | 'Plan' | 'Memory') => lists(d).getByRole('tab', { name })
 const step = (d: Director, n: number) => lists(d).locator('.lesson-step__open').nth(n - 1)
 const menuItem = (d: Director, name: string) => d.page.getByRole('menuitem', { name, exact: true })
 
@@ -31,12 +30,10 @@ export const lessonsBuild: VideoScript = {
     },
     {
       narration:
-        'Open Lists in the Find column. It has two tabs: Recent, which keeps what you typed and showed, and Lesson. Click Lesson, then click New to start an empty lesson. It begins as Untitled lesson.',
+        'Open My Work in the Find column. It has four tabs: Lesson, Recent, Plan and Memory. Plan and Memory have their own videos. Click Lesson, then click New to start an empty lesson. It begins as Untitled lesson.',
       run: async d => {
-        const head = lists(d).getByRole('button', { name: /^\W*Lists$/ })
-        if ((await head.getAttribute('aria-expanded')) === 'false') await d.click(head)
-        await d.click(tab(d, 'Recent'))
-        await d.click(tab(d, 'Lesson'))
+        await openMyWork(d, 'Lesson')
+        for (const name of ['Recent', 'Plan', 'Memory'] as const) await d.point(tab(d, name))
         await d.click(lists(d).getByRole('button', { name: 'New', exact: true }))
         await d.pause(500)
       },

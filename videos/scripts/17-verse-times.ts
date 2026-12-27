@@ -74,7 +74,7 @@ export const verseTimes: VideoScript = {
         'It works through your recordings one chapter at a time, and after a few chapters it shows about how long is left. You can keep using Bible Display while it works.',
       run: async d => {
         await recordings(d).getByText(/Finding verse times: chapter/).waitFor({ timeout: 20_000 })
-        await d.point(recordings(d).getByRole('progressbar'))
+        await d.point(recordings(d).getByText(/Finding verse times: chapter/))
         await d.pause(3000)
       },
     },

@@ -10,7 +10,7 @@ async function main(): Promise<void> {
   let failed = 0
   for (const item of list) {
     if (typeof item === 'string') {
-      console.error(`No video "${item}". Use a number from 0 to 15.`)
+      console.error(`No video "${item}". Use a number from 0 to ${VIDEOS.length - 1}.`)
       failed++
       continue
     }

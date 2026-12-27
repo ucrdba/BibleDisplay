@@ -3,12 +3,14 @@ import { HELP_TOPICS } from '../../src/shared/videos'
 import { findVideo, sceneId, VIDEOS, videoId } from '../../videos/list'
 
 describe('the video list', () => {
-  it('has the 18 videos, numbered 0 to 17 in order', () => {
-    expect(VIDEOS.map(v => v.number)).toEqual([...Array(18).keys()])
+  it('has the 27 videos, numbered 0 to 26 in order', () => {
+    expect(VIDEOS.map(v => v.number)).toEqual([...Array(27).keys()])
     expect(VIDEOS.map(videoId)).toEqual([
       '00-overview', '01-first-start', '02-finding-verses', '03-searching', '04-browsing', '05-reading',
       '06-presenting', '07-maps', '08-audio', '09-cross-references', '10-highlights', '11-lessons-build',
       '12-lessons-export', '13-lessons-teach', '14-saving', '15-settings', '16-popouts', '17-verse-times',
+      '18-following-audio', '19-word-study', '20-notes', '21-compare', '22-harmony', '23-reading-plan',
+      '24-memory-verses', '25-handouts', '26-teacher-view',
     ])
   })
 
@@ -28,7 +30,8 @@ describe('the video list', () => {
     expect(findVideo('13-lessons-teach')?.number).toBe(13)
     expect(findVideo('16')?.slug).toBe('popouts')
     expect(findVideo('17')?.slug).toBe('verse-times')
-    expect(findVideo('18')).toBeUndefined()
+    expect(findVideo('26')?.slug).toBe('teacher-view')
+    expect(findVideo('27')).toBeUndefined()
     expect(findVideo('lessons')).toBeUndefined()
   })
 })

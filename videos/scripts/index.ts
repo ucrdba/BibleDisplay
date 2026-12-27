@@ -17,6 +17,15 @@ import { saving } from './14-saving'
 import { settingsVideo } from './15-settings'
 import { popouts } from './16-popouts'
 import { verseTimes } from './17-verse-times'
+import { followingAudio } from './18-following-audio'
+import { wordStudy } from './19-word-study'
+import { notesVideo } from './20-notes'
+import { compareVideo } from './21-compare'
+import { harmonyVideo } from './22-harmony'
+import { readingPlan } from './23-reading-plan'
+import { memoryVerses } from './24-memory-verses'
+import { handouts } from './25-handouts'
+import { teacherView } from './26-teacher-view'
 
 /** Each video's script, by video id (videos/list.ts). Videos with no entry have no script yet. */
 export const SCRIPTS: Record<string, VideoScript> = {
@@ -38,4 +47,13 @@ export const SCRIPTS: Record<string, VideoScript> = {
   '15-settings': settingsVideo,
   '16-popouts': popouts,
   '17-verse-times': verseTimes,
+  '18-following-audio': followingAudio,
+  '19-word-study': wordStudy,
+  '20-notes': notesVideo,
+  '21-compare': compareVideo,
+  '22-harmony': harmonyVideo,
+  '23-reading-plan': readingPlan,
+  '24-memory-verses': memoryVerses,
+  '25-handouts': handouts,
+  '26-teacher-view': teacherView,
 }

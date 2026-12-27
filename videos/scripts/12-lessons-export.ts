@@ -1,18 +1,15 @@
 import type { Director, VideoScript } from '../tool/model'
 import { join } from 'node:path'
 import { writeDemoLesson } from '../tool/demo'
-import { helpAt, verseBox } from './ui'
+import { helpAt, myWork as lists, openMyWork, verseBox } from './ui'
 
-const lists = (d: Director) => d.page.getByRole('region', { name: 'Lists' })
 const dialog = (d: Director) => d.page.getByRole('dialog', { name: 'Export lesson' })
 
 export const lessonsExport: VideoScript = {
   async setup(d) {
     // Open the sample lesson before filming starts, and say where Export will save it.
     await verseBox(d).waitFor()
-    const head = lists(d).getByRole('button', { name: /^\W*Lists$/ })
-    if ((await head.getAttribute('aria-expanded')) === 'false') await head.click()
-    await lists(d).getByRole('tab', { name: 'Lesson' }).click()
+    await openMyWork(d, 'Lesson', false)
     await d.stubDialogs({ open: writeDemoLesson(d.work) })
     await lists(d).getByRole('button', { name: 'Open…', exact: true }).click()
     await d.stubDialogs({ save: join(d.work, 'The Good Shepherd.docx') })
@@ -41,7 +38,7 @@ export const lessonsExport: VideoScript = {
     },
     {
       narration:
-        'Include my notes puts your notes under each step, for you as the teacher. Untick it to make a handout for the class without them.',
+        'Include my notes puts your notes under each step, for you as the teacher. Untick it for a copy without them. For a page with blanks to fill in, see the video on student handouts.',
       run: async d => {
         await d.click(dialog(d).getByLabel('Include my notes'))
         await d.pause(700)

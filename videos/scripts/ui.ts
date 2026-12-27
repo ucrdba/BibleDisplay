@@ -13,6 +13,44 @@ export const searchScope = (d: Director) => d.page.getByLabel('Search in')
 export const sectionName = (d: Director, title: string) =>
   d.page.getByRole('region', { name: title, exact: true }).locator('.section__head button[aria-expanded]')
 
+/** The My Work section of the Find column. */
+export const myWork = (d: Director) => d.page.getByRole('region', { name: 'My Work', exact: true })
+
+/** Opens My Work on one of its tabs; with `film` the pointer does it, for the viewer to see. */
+export async function openMyWork(d: Director, tab: 'Lesson' | 'Recent' | 'Plan' | 'Memory', film = true): Promise<void> {
+  const head = sectionName(d, 'My Work')
+  const click = (l: Locator) => (film ? d.click(l) : l.click())
+  if ((await head.getAttribute('aria-expanded')) === 'false') await click(head)
+  await click(myWork(d).getByRole('tab', { name: tab, exact: true }))
+}
+
+/** A section of the Study column, by its name. */
+export const study = (d: Director, name: string) => d.page.getByRole('region', { name, exact: true })
+
+/** The bar that shows while presenting. */
+export const displayBar = (d: Director) => d.page.getByRole('toolbar', { name: 'Display' })
+
+/** A verse of the reading pane, to right-click. */
+export const verseText = (d: Director, key: string) => d.page.locator(`.reading-pane [data-verse-key="${key}"]`).first()
+
+/** Shows a passage before filming starts. */
+export async function openPassage(d: Director, text: string): Promise<void> {
+  await verseBox(d).waitFor()
+  await verseBox(d).fill(text)
+  await verseBox(d).press('Enter')
+  await d.page.locator('.reading__verse.is-selected').first().waitFor()
+}
+
+/** Points LibriVox at an empty folder, so the audio bar is the same on every computer. */
+export async function noAudio(d: Director, folder: string): Promise<void> {
+  await d.stubDialogs({ open: folder })
+  await d.page.evaluate(() =>
+    (window as unknown as { bible: { control: { chooseAudioFolder(k: string): Promise<unknown> } } }).bible.control.chooseAudioFolder('librivox'),
+  )
+  await d.page.reload()
+  await verseBox(d).waitFor()
+}
+
 /** The « / » button of a whole column. */
 export const columnFold = (d: Director, column: 'find' | 'study') =>
   d.page.locator('aside.panel--side').nth(column === 'find' ? 0 : 1).locator('.panel__toggle')

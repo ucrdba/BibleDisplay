@@ -2,7 +2,7 @@ import type { Director, VideoScript } from '../tool/model'
 import { helpAt, verseBox } from './ui'
 
 const bar = (d: Director) => d.page.getByRole('toolbar', { name: 'Display' })
-const follow = (d: Director) => bar(d).getByRole('checkbox', { name: 'Follow' })
+const follow = (d: Director) => bar(d).getByRole('checkbox', { name: 'Follow', exact: true })
 
 export const presenting: VideoScript = {
   async setup(d) {
@@ -80,7 +80,7 @@ export const presenting: VideoScript = {
     },
     {
       narration:
-        'Press B to blank the monitor or projector. It shows the Bible Display logo while you talk. Press B again to bring the verses back, as long as you are presenting.',
+        'Press B to blank the monitor or projector. It shows the Bible Display logo while you talk. Press B again to bring the verses back, as long as you are presenting. If you would rather have a blank screen than the logo, choose it in Settings.',
       tv: true,
       run: async d => {
         await d.press('b')

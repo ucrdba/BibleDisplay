@@ -10,8 +10,8 @@ export interface VideoInfo {
 }
 
 export const VIDEOS: VideoInfo[] = [
-  { number: 0, slug: 'overview', title: 'Overview', target: '4–5 min', topics: [] },
-  { number: 1, slug: 'first-start', title: 'Installing and first start', target: '1½ min', topics: ['window'] },
+  { number: 0, slug: 'overview', title: 'Overview', target: '6 min', topics: [] },
+  { number: 1, slug: 'first-start', title: 'Installing and first start', target: '2 min', topics: ['window'] },
   { number: 2, slug: 'finding-verses', title: 'Finding verses', target: '2 min', topics: ['typing'] },
   { number: 3, slug: 'searching', title: 'Searching words and phrases', target: '2 min', topics: ['search', 'regex'] },
   { number: 4, slug: 'browsing', title: 'Browsing books and chapters', target: '1½ min', topics: ['browse'] },
@@ -25,9 +25,18 @@ export const VIDEOS: VideoInfo[] = [
   { number: 12, slug: 'lessons-export', title: 'Lessons 2: saving a lesson as Word or PDF', target: '1½ min', topics: ['lessons'] },
   { number: 13, slug: 'lessons-teach', title: 'Lessons 3: teaching from a lesson', target: '2 min', topics: ['lessons'] },
   { number: 14, slug: 'saving', title: 'Saving, printing and exporting', target: '1½ min', topics: ['saving', 'export'] },
-  { number: 15, slug: 'settings', title: 'Settings and keyboard shortcuts', target: '1½ min', topics: ['settings', 'shortcuts'] },
+  { number: 15, slug: 'settings', title: 'Settings and keyboard shortcuts', target: '2 min', topics: ['settings', 'shortcuts'] },
   { number: 16, slug: 'popouts', title: 'Pop-out windows', target: '1 min', topics: ['popouts'] },
   { number: 17, slug: 'verse-times', title: 'Verse times for your own recordings', target: '1½ min', topics: ['verseaudio'] },
+  { number: 18, slug: 'following-audio', title: 'Following the audio', target: '2 min', topics: ['audio', 'verseaudio'] },
+  { number: 19, slug: 'word-study', title: 'Word study, dictionary and commentary', target: '2 min', topics: ['strongs', 'dictionary', 'commentary'] },
+  { number: 20, slug: 'notes', title: 'Notes on verses', target: '2 min', topics: ['notes'] },
+  { number: 21, slug: 'compare', title: 'Comparing translations', target: '2 min', topics: ['compare'] },
+  { number: 22, slug: 'harmony', title: 'Harmony of the Gospels', target: '1½ min', topics: ['harmony'] },
+  { number: 23, slug: 'reading-plan', title: 'Yearly reading plan', target: '1½ min', topics: ['plan'] },
+  { number: 24, slug: 'memory-verses', title: 'Memory verses', target: '2 min', topics: ['memory'] },
+  { number: 25, slug: 'handouts', title: 'Student handouts', target: '2 min', topics: ['handouts'] },
+  { number: 26, slug: 'teacher-view', title: 'Teacher view', target: '2 min', topics: ['teacher'] },
 ]
 
 export const pad2 = (n: number) => String(n).padStart(2, '0')

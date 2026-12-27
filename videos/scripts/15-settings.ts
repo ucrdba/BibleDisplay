@@ -1,19 +1,16 @@
 import type { Director, VideoScript } from '../tool/model'
 import { writeDemoLesson } from '../tool/demo'
-import { helpAt, verseBox } from './ui'
+import { displayBar, helpAt, myWork as lists, openMyWork, verseBox } from './ui'
 
-const lists = (d: Director) => d.page.getByRole('region', { name: 'Lists' })
 const step = (d: Director, n: number) => lists(d).locator('.lesson-step__open').nth(n - 1)
 const settings = (d: Director) => d.page.getByRole('dialog', { name: 'Settings' })
-const stop = (d: Director) => d.page.getByRole('toolbar', { name: 'Display' }).getByRole('button', { name: 'Stop' })
+const stop = (d: Director) => displayBar(d).getByRole('button', { name: 'Stop' })
 
 export const settingsVideo: VideoScript = {
   async setup(d) {
     // The sample lesson is open before filming starts, for the lesson keys.
     await d.stubDialogs({ open: writeDemoLesson(d.work) })
-    const head = lists(d).getByRole('button', { name: /^\W*Lists$/ })
-    if ((await head.getAttribute('aria-expanded')) === 'false') await head.click()
-    await lists(d).getByRole('tab', { name: 'Lesson' }).click()
+    await openMyWork(d, 'Lesson', false)
     await lists(d).getByRole('button', { name: 'Open…', exact: true }).click()
     await step(d, 4).waitFor()
     await verseBox(d).fill('jn 3:16')
@@ -32,6 +29,14 @@ export const settingsVideo: VideoScript = {
         await d.click('Settings')
         await d.point(settings(d).getByRole('group', { name: 'A cross-reference' }))
         await d.point(settings(d).getByRole('group', { name: 'A verse in Browse' }))
+      },
+    },
+    {
+      narration:
+        'Under Display, choose what the class sees when there are no verses to show: the logo, or a blank screen.',
+      run: async d => {
+        await d.point(settings(d).getByRole('group', { name: 'When there are no verses to show' }))
+        await d.pause(900)
       },
     },
     {
@@ -89,6 +94,16 @@ export const settingsVideo: VideoScript = {
         await d.pause(1200)
         await d.press('p')
         await d.pause(1200)
+      },
+    },
+    {
+      narration:
+        'T opens the teacher view while you present, and Esc leaves it. Ctrl+C copies the selected verses. Ctrl+Space plays or pauses the audio, when it is set up.',
+      tv: true,
+      run: async d => {
+        await d.press('t')
+        await d.pause(1800)
+        await d.press('Escape')
       },
     },
     {

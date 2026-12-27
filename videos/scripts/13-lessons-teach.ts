@@ -1,18 +1,16 @@
 import type { Director, VideoScript } from '../tool/model'
 import { writeDemoLesson } from '../tool/demo'
+import { displayBar, myWork as lists, openMyWork } from './ui'
 
-const lists = (d: Director) => d.page.getByRole('region', { name: 'Lists' })
 const step = (d: Director, n: number) => lists(d).locator('.lesson-step__open').nth(n - 1)
 const strip = (d: Director) => d.page.locator('.lesson-strip')
-const stop = (d: Director) => d.page.getByRole('toolbar', { name: 'Display' }).getByRole('button', { name: 'Stop' })
+const stop = (d: Director) => displayBar(d).getByRole('button', { name: 'Stop' })
 
 export const lessonsTeach: VideoScript = {
   async setup(d) {
     // Open the sample lesson before filming starts.
     await d.stubDialogs({ open: writeDemoLesson(d.work) })
-    const head = lists(d).getByRole('button', { name: /^\W*Lists$/ })
-    if ((await head.getAttribute('aria-expanded')) === 'false') await head.click()
-    await lists(d).getByRole('tab', { name: 'Lesson' }).click()
+    await openMyWork(d, 'Lesson', false)
     await lists(d).getByRole('button', { name: 'Open…', exact: true }).click()
     await step(d, 4).waitFor()
   },
@@ -77,6 +75,16 @@ export const lessonsTeach: VideoScript = {
         await d.pause(1800)
         await d.press('b')
         await d.pause(800)
+      },
+    },
+    {
+      narration:
+        'Teacher view, or the T key, fills this window with your note, the next step and the time. It has its own video. Esc brings you back here.',
+      tv: true,
+      run: async d => {
+        await d.click('Teacher view')
+        await d.pause(2500)
+        await d.press('Escape')
       },
     },
     {

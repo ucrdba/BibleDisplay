@@ -25,6 +25,17 @@ export const saving: VideoScript = {
     },
     {
       narration:
+        'To paste the verses somewhere else, such as Word or an email, press Ctrl+C. Or right-click the text and choose Copy verses. The reference and the verse numbers come too. In Word, press Ctrl+V.',
+      run: async d => {
+        await d.click(verse(d), { right: true })
+        await d.point(menuItem(d, 'Copy verses'))
+        await d.pause(2500)
+        // Not clicked: it would replace what is on this computer's clipboard.
+        await d.press('Escape')
+      },
+    },
+    {
+      narration:
         'Right-click the reading pane. Save verse list keeps the references as a text file, and Save verse text keeps the headings and the full words of each verse, to paste elsewhere. A note at the top confirms the file name.',
       run: async d => {
         await d.stubDialogs({ save: join(folder, 'Verse list.txt') })

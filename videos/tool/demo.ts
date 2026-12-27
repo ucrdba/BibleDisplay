@@ -1,5 +1,5 @@
 import { copyFileSync, existsSync, mkdirSync, writeFileSync } from 'node:fs'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
 import type { Page } from '@playwright/test'
 import type { ControlApi } from '../../src/shared/api'
 
@@ -38,9 +38,8 @@ export async function seedDemo(page: Page): Promise<void> {
   await page.reload()
 }
 
-/** The LibriVox recording holding Psalm 23 (public domain), for video 08; null when it is not on this machine. */
-export function findDemoAudio(root: string, documents: string): string | null {
-  const name = 'bible_052_kjv_64kb.mp3'
+/** A LibriVox recording (public domain), at first the one holding Psalm 23; null when it is not on this machine. */
+export function findDemoAudio(root: string, documents: string, name = 'bible_052_kjv_64kb.mp3'): string | null {
   for (const dir of [join(root, 'data', 'source', 'audio'), join(documents, 'Bible Display Audio')]) {
     if (existsSync(join(dir, name))) return join(dir, name)
   }
@@ -51,6 +50,6 @@ export function findDemoAudio(root: string, documents: string): string | null {
 export function copyDemoAudio(file: string, work: string): string {
   const dir = join(work, 'audio')
   mkdirSync(dir, { recursive: true })
-  copyFileSync(file, join(dir, 'bible_052_kjv_64kb.mp3'))
+  copyFileSync(file, join(dir, basename(file)))
   return dir
 }
