@@ -8,6 +8,15 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.38',
+    date: '2026-12-26',
+    changes: [
+      'Harmony of the Gospels: the new Harmony section lists the life of Christ in order. Open an event to compare what Matthew, Mark, Luke and John each tell, side by side.',
+      'Show the accounts side by side on the display, and choose which Gospels the class sees.',
+      'Right-click a verse in the Gospels and choose Show in harmony to open its event.',
+    ],
+  },
+  {
     version: '0.1.37',
     date: '2026-12-26',
     changes: [

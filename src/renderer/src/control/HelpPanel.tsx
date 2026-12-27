@@ -620,6 +620,37 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         </ul>
         <p className="muted">Easton, Smith and Hitchcock are in the public domain; see DICTIONARY-SOURCES.txt beside the program.</p>
 
+        <h3>Harmony of the Gospels</h3>
+        <p>
+          The <strong>Harmony</strong> section in Study lists the life of Christ in order, and shows what Matthew, Mark, Luke and John
+          each tell of an event, side by side.
+        </p>
+        <ul>
+          <li>
+            Click <strong>Harmony</strong> to open the section. The events of the chapter you are reading are at the top. Search for
+            words, such as <code>good samaritan</code>, or a reference, such as <code>mk 6:41</code>.
+          </li>
+          <li>
+            Double-click an event to open it. You can also right-click a verse in the Gospels and choose{' '}
+            <strong>Show in harmony</strong>.
+          </li>
+          <li>
+            Untick a Gospel to leave it out. <strong>Previous event</strong> and <strong>Next event</strong> go through the life of
+            Christ. Click a reference, or a verse number, to open its chapter.
+          </li>
+          <li>
+            While presenting, the class sees the ticked accounts side by side: at once with <strong>Follow</strong> ticked, or when you
+            click <strong>Send to display</strong>. Two accounts are easier to read from the back of the room than four.
+          </li>
+          <li>
+            <strong>Add to lesson</strong> adds each ticked account as a step of its own.
+          </li>
+        </ul>
+        <p>
+          The order is that of A. T. Robertson&apos;s <em>A Harmony of the Gospels</em> (1922). Others put some events in a different
+          order.
+        </p>
+
         <h3>Maps</h3>
         {watch('maps')}
         <p>
