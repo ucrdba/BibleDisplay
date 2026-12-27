@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { DEFAULT_COLUMN_WIDTHS } from '../../src/shared/columns'
-import { DEFAULT_STUDY_PREFS, normalizeStudyPrefs, stepReadingSize } from '../../src/shared/studyPrefs'
+import { DEFAULT_STUDY_PREFS, normalizeStudyPrefs, stepNoteSize, stepReadingSize } from '../../src/shared/studyPrefs'
 
 describe('normalizeStudyPrefs', () => {
   it('uses the defaults for missing or damaged values', () => {
@@ -19,8 +19,18 @@ describe('normalizeStudyPrefs', () => {
       dictionary: 'smith',
       studyOrder: ['notes', 'maps', 'display', 'harmony', 'strongs', 'crossrefs', 'commentary', 'dictionary'],
       planTitle: 'Our church',
+      classEnds: '10:45',
+      teacherNoteSize: 40,
     }
     expect(normalizeStudyPrefs(prefs)).toEqual(prefs)
+  })
+
+  it('keeps only a real end of class, and a note size that can be read', () => {
+    expect(normalizeStudyPrefs({})).toMatchObject({ classEnds: null, teacherNoteSize: 28 })
+    expect(normalizeStudyPrefs({ classEnds: '25:00', teacherNoteSize: 500 })).toMatchObject({ classEnds: null, teacherNoteSize: 72 })
+    expect(normalizeStudyPrefs({ classEnds: 1045, teacherNoteSize: 'big' })).toMatchObject({ classEnds: null, teacherNoteSize: 28 })
+    expect(stepNoteSize(28, 1)).toBe(32)
+    expect(stepNoteSize(18, -1)).toBe(18)
   })
 
   it('forgets an event that is not in the harmony', () => {

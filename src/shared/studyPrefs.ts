@@ -3,6 +3,7 @@ import { isDictionaryWork, type DictionaryWork } from './dictionary'
 import { DEFAULT_COLUMN_WIDTHS, normalizeColumnWidths, type ColumnWidths } from './columns'
 import { FIRST_CHAPTER, normalizeChapter, type ChapterRef } from './chapters'
 import { normalizeStudyOrder, type StudySection } from './studyOrder'
+import { isClassEnd } from './classClock'
 import { entryById } from './harmony'
 import type { MapView } from './maps'
 import { DEFAULT_PLAN_TITLE, PLAN_TITLE_MAX } from './readingPlan'
@@ -67,11 +68,18 @@ export interface StudyPrefs {
   studyOrder: StudySection[]
   /** The title of a printed reading plan. */
   planTitle: string
+  /** When class ends ("10:45"), for the teacher view's clock, or null. */
+  classEnds: string | null
+  /** The size of the note in the teacher view. */
+  teacherNoteSize: number
 }
 
 export const READING_SIZE_MIN = 10
 export const READING_SIZE_MAX = 60
 const READING_SIZE_STEP = 2
+const NOTE_SIZE_MIN = 18
+const NOTE_SIZE_MAX = 72
+const NOTE_SIZE_STEP = 4
 
 export const DEFAULT_STUDY_PREFS: StudyPrefs = {
   theme: 'light',
@@ -92,11 +100,17 @@ export const DEFAULT_STUDY_PREFS: StudyPrefs = {
   dictionary: 'easton',
   studyOrder: normalizeStudyOrder(null),
   planTitle: DEFAULT_PLAN_TITLE,
+  classEnds: null,
+  teacherNoteSize: 28,
 }
 
 const clampSize = (n: number) => Math.min(READING_SIZE_MAX, Math.max(READING_SIZE_MIN, Math.round(n)))
 
 export const stepReadingSize = (size: number, dir: 1 | -1) => clampSize(size + dir * READING_SIZE_STEP)
+
+const clampNote = (n: number) => Math.min(NOTE_SIZE_MAX, Math.max(NOTE_SIZE_MIN, Math.round(n)))
+
+export const stepNoteSize = (size: number, dir: 1 | -1) => clampNote(size + dir * NOTE_SIZE_STEP)
 
 type Obj = Record<string, unknown>
 const obj = (v: unknown): Obj => (typeof v === 'object' && v !== null ? (v as Obj) : {})
@@ -138,5 +152,8 @@ export function normalizeStudyPrefs(raw: unknown): StudyPrefs {
     dictionary: isDictionaryWork(r.dictionary) ? r.dictionary : 'easton',
     studyOrder: normalizeStudyOrder(r.studyOrder),
     planTitle: typeof r.planTitle === 'string' ? r.planTitle.slice(0, PLAN_TITLE_MAX) : D.planTitle,
+    classEnds: isClassEnd(r.classEnds) ? r.classEnds : null,
+    teacherNoteSize:
+      typeof r.teacherNoteSize === 'number' && Number.isFinite(r.teacherNoteSize) ? clampNote(r.teacherNoteSize) : D.teacherNoteSize,
   }
 }
