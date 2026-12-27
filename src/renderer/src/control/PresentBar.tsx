@@ -12,10 +12,12 @@ interface Props {
   onFollowAudio?(on: boolean): void
   onScroll(cmd: ScrollCommand): void
   onScale(dir: 1 | -1): void
+  /** Left out while it cannot be opened. */
+  onTeacher?(): void
 }
 
 /** Controls for the display, shown only while presenting. */
-export function PresentBar({ presenting: p, empty, followAudio, onFollowAudio, onScroll, onScale }: Props) {
+export function PresentBar({ presenting: p, empty, followAudio, onFollowAudio, onScroll, onScale, onTeacher }: Props) {
   const label = shownLabel(p.shown, p.blank)
   // Scrolling and text size apply only to verses.
   const onMap = p.shown.map !== null
@@ -76,6 +78,15 @@ export function PresentBar({ presenting: p, empty, followAudio, onFollowAudio, o
       </button>
       <button type="button" className="btn" title="Bigger text on the display" disabled={onMap} onClick={() => onScale(1)}>
         A+
+      </button>
+      <button
+        type="button"
+        className="btn"
+        title="What the class sees, your note, the next step and the time, for you alone (T)"
+        disabled={!onTeacher}
+        onClick={onTeacher}
+      >
+        Teacher view
       </button>
       <button type="button" className="btn" title="Stop presenting and close the display" onClick={p.stop}>
         Stop

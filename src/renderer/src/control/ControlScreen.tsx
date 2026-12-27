@@ -23,7 +23,7 @@ import { buildPrintHtml } from '../../../shared/printHtml'
 import { SAMPLE_CHAPTER } from '../../../shared/resourceLinks'
 import { DEFAULT_SEARCH_PREFS, hitReference, parseSearchPrefix, type SearchPrefs, type SearchQuery } from '../../../shared/search'
 import { lookupTarget, strongsAt, type VersePoint } from '../../../shared/strongs'
-import { DEFAULT_STUDY_PREFS, stepReadingSize } from '../../../shared/studyPrefs'
+import { DEFAULT_STUDY_PREFS, stepNoteSize, stepReadingSize } from '../../../shared/studyPrefs'
 import { stepScale, type Styles } from '../../../shared/styles'
 import { themeVars } from '../../../shared/theme'
 import type { DisplayInfo, RefError, RefGroup, ScrollCommand, VerseRange, VerseSpan } from '../../../shared/types'
@@ -85,6 +85,7 @@ import {
   type StrongsState,
   type StrongsView,
 } from './strongsState'
+import { TeacherView } from './TeacherView'
 import { TextStyleDialog } from './TextStyleDialog'
 import { useBibleIndex } from './useBibleIndex'
 import { goToVerse } from './followVerse'
@@ -931,11 +932,42 @@ export function ControlScreen() {
   const chooseMonitor = (id: number | null) => void api().setDisplayMonitor(id)
   const otherTheme = prefs.theme === 'dark' ? 'light' : 'dark'
   const dialogOpen = exportOpen || (lessonExportOpen && !!lesson.kept) || (handoutOpen && !!lesson.kept) || !!printPlan || !!practicing || cardsOpen || styleOpen || audioOpen || settingsOpen
+  // The teacher view covers the study window. Whatever opens a window, or ends presenting, closes it.
+  const [teacherOpen, setTeacherOpen] = useState(false)
+  const canTeach = presenting.presenting && styles !== null && !dialogOpen && !helpOpen
+  const teaching = teacherOpen && canTeach
+  useEffect(() => {
+    if (!canTeach) setTeacherOpen(false)
+  }, [canTeach])
+  /** What to do once the study window can be used again. */
+  const afterTeacher = useRef<(() => void) | null>(null)
+  const openTeacher = () => {
+    // Finishes a note or a name that is being written.
+    ;(document.activeElement as HTMLElement | null)?.blur()
+    setTeacherOpen(true)
+  }
+  const closeTeacher = (then?: () => void) => {
+    afterTeacher.current = then ?? null
+    setTeacherOpen(false)
+  }
+  useEffect(() => {
+    if (teaching) return
+    afterTeacher.current?.()
+    afterTeacher.current = null
+  }, [teaching])
+  const scrollDisplay = (cmd: ScrollCommand) => api().scroll(cmd)
+  const scaleDisplay = (dir: 1 | -1) => styles && updateStyles({ ...styles, scale: stepScale(styles.scale, dir) })
+  const sizeNote = (teacherNoteSize: number) => updatePrefs({ teacherNoteSize })
   // Esc first drops dragged words (and their toolbar); only the next Esc clears.
   const dropWords = () => {
     window.getSelection()?.removeAllRanges()
     setWords([])
   }
+  const typeVerse = () => {
+    focusVerseBox()
+    verseInputRef.current?.select()
+  }
+  const teacherKeys = { typeVerse, teaching, canTeach, openTeacher, closeTeacher, stepNote: (dir: 1 | -1) => sizeNote(stepNoteSize(prefs.teacherNoteSize, dir)) }
   const latest = useRef({
     presenting,
     clear,
@@ -952,6 +984,7 @@ export function ControlScreen() {
     toggleAudio: togglePlay,
     lessonKeys,
     stepLesson,
+    ...teacherKeys,
   })
   latest.current = {
     presenting,
@@ -969,13 +1002,18 @@ export function ControlScreen() {
     toggleAudio: togglePlay,
     lessonKeys,
     stepLesson,
+    ...teacherKeys,
   }
 
   const keyHandler = useRef<(e: KeyboardEvent) => void>(() => {})
   /** The key pressed before this one, so that Esc twice can be told from Esc once. */
   const lastKey = useRef('')
+  /** Esc closed the teacher view and is still held down: it must not go on to clear the verses. */
+  const escHeld = useRef(false)
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (!e.repeat) escHeld.current = false
+      else if (escHeld.current) return
       const escAgain = e.key === 'Escape' && lastKey.current === 'Escape'
       lastKey.current = e.key
       // The book menu handles its own keys (e.g. Esc closes it) and marks them handled.
@@ -997,11 +1035,30 @@ export function ControlScreen() {
         return
       }
       if (!action) return
+      if (cur.teaching) {
+        e.preventDefault()
+        if (action.type === 'clear') {
+          // It closes the teacher view and does nothing else, nor does it count as the first of two.
+          cur.closeTeacher()
+          lastKey.current = ''
+          escHeld.current = true
+        } else if (action.type === 'verseBox') cur.closeTeacher(cur.typeVerse)
+        else if (action.type === 'search') cur.closeTeacher(cur.openSearch)
+        else if (action.type === 'help') setHelpOpen(true)
+        else if (action.type === 'scroll') cur.presenting.shown.map === null && api().scroll(action.cmd)
+        else if (action.type === 'scale') cur.stepNote(action.dir)
+        else if (action.type === 'audio') cur.toggleAudio()
+        else if (action.type === 'lessonStep') cur.stepLesson(action.dir)
+        else if (action.type === 'toggleBlank') cur.presenting.toggleBlank()
+        // Send does nothing: what would be sent is out of sight.
+        return
+      }
+      if (action.type === 'verseBox' || (action.type === 'teacher' && !cur.canTeach)) return
       e.preventDefault()
       // A key from a section's own window that opens something in the study window brings the study
       // window forward first, so it does not open behind the pop-out. (Ctrl+F with Search popped out
       // brings that pop-out forward instead; the other shortcuts need no window in front.)
-      const opensHere = action.type === 'help' || (action.type === 'search' && !popoutsRef.current.out.search)
+      const opensHere = action.type === 'help' || action.type === 'teacher' || (action.type === 'search' && !popoutsRef.current.out.search)
       const from = keyDocument(e.target)
       if (opensHere && from && from !== document) window.focus()
       if (action.type === 'scroll') cur.scrollPane(action.cmd)
@@ -1015,6 +1072,7 @@ export function ControlScreen() {
         if (escAgain && cur.presenting.presenting) cur.focusVerseBox()
       }
       else if (action.type === 'help') setHelpOpen(true)
+      else if (action.type === 'teacher') cur.openTeacher()
       else if (action.type === 'search') cur.openSearch()
       else if (action.type === 'send') cur.presenting.send()
       else if (action.type === 'audio') cur.toggleAudio()
@@ -1216,7 +1274,7 @@ export function ControlScreen() {
 
   return (
     <PopoutHostContext.Provider value={popoutHost}>
-      <div className="control" style={{ ...themeVars(prefs.theme), colorScheme: prefs.theme }}>
+      <div className="control" inert={teaching} style={{ ...themeVars(prefs.theme), colorScheme: prefs.theme }}>
         <div className="toolbar">
           <div className="toolbar__verses">
             <ReferenceInput
@@ -1283,8 +1341,9 @@ export function ControlScreen() {
             empty={styles?.empty ?? 'logo'}
             followAudio={prefs.followAudio}
             onFollowAudio={audioState && player.status !== 'unset' ? on => updatePrefs({ followAudio: on }) : undefined}
-            onScroll={cmd => api().scroll(cmd)}
-            onScale={dir => styles && updateStyles({ ...styles, scale: stepScale(styles.scale, dir) })}
+            onScroll={scrollDisplay}
+            onScale={scaleDisplay}
+            onTeacher={canTeach ? openTeacher : undefined}
           />
         )}
         {presenting.presenting && !info.secondMonitor && info.chosenMonitorId === null && (
@@ -1587,6 +1646,29 @@ export function ControlScreen() {
           </PopoutWindow>
         ))}
       </div>
+      {teaching && (
+        <TeacherView
+          theme={prefs.theme}
+          presenting={presenting}
+          styles={styles}
+          info={info}
+          scrollTop={scrollTop}
+          lesson={lesson.kept?.lesson ?? null}
+          current={lesson.current}
+          labels={lessonLabels}
+          problems={lessonProblems}
+          index={index}
+          maps={maps ?? []}
+          noteSize={prefs.teacherNoteSize}
+          onNoteSize={sizeNote}
+          ends={prefs.classEnds}
+          onEnds={classEnds => updatePrefs({ classEnds })}
+          onStep={stepLesson}
+          onScroll={scrollDisplay}
+          onScale={scaleDisplay}
+          onBack={() => closeTeacher()}
+        />
+      )}
     </PopoutHostContext.Provider>
   )
 }

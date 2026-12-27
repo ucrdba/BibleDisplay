@@ -34,6 +34,8 @@ interface Props {
   hidden?: string[]
   /** An event from the harmony, side by side there. */
   columns?: DisplayColumns
+  /** The name its word mark is painted under; each picture needs its own. */
+  markName?: 'strongs-preview' | 'strongs-teacher'
 }
 
 export function previewScale(panel: Size, display: Size): number {
@@ -54,6 +56,7 @@ export function PreviewPanel({
   reading,
   hidden,
   columns,
+  markName = 'strongs-preview',
 }: Props) {
   const outer = useRef<HTMLDivElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
@@ -125,12 +128,12 @@ export function PreviewPanel({
   useEffect(() => {
     const m = strongs?.mark
     setHighlight(
-      'strongs-preview',
+      markName,
       viewport.current && m && !blank ? verseTextRange(viewport.current, `${m.bookId}.${m.chapter}.${m.verse}`, m.start, m.end) : null,
     )
   }, [strongs, groups, map, blank, styles])
 
-  useEffect(() => () => setHighlight('strongs-preview', null), [])
+  useEffect(() => () => setHighlight(markName, null), [])
 
   return (
     <div

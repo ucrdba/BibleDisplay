@@ -6,9 +6,9 @@ import { themeVars } from '../../src/shared/theme'
 const css = (name: string) => readFileSync(join(__dirname, '../../src/renderer/src/control', name), 'utf8')
 
 /** The Strong's preview rule must match the display's, which has no theme, so it keeps its own see-through yellow. */
-const withoutPreviewRule = (text: string) => text.replace(/\r?\n\r?\n::highlight\(strongs-preview\) \{[^}]*\}/, '')
+const withoutPreviewRule = (text: string) => text.replace(/\r?\n\r?\n::highlight\(strongs-(preview|teacher)\) \{[^}]*\}/, '')
 
-describe.each(['control.css', 'reading.css'])('%s', name => {
+describe.each(['control.css', 'reading.css', 'teacherView.css'])('%s', name => {
   it('uses only colors that change with Light and Dark', () => {
     // Shadows are black in both looks, so lines that draw one are allowed.
     const lines = css(name).split('\n').filter(l => !l.includes('box-shadow'))

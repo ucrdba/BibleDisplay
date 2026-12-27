@@ -1,0 +1,222 @@
+/* Over the study window, which stays as it is behind. */
+.teacher {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 10px 14px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 15px;
+  outline: none;
+}
+
+.teacher .btn {
+  min-height: 36px;
+  font-size: 15px;
+}
+
+.teacher h2 {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.teacher h2 strong {
+  font-size: 20px;
+  color: var(--text);
+}
+
+.teacher__top {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 24px;
+}
+
+.teacher__step {
+  min-width: 0;
+  overflow: hidden;
+  font-size: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.class-clock {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.class-clock__time {
+  font-size: 40px;
+  font-weight: 600;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+}
+
+.class-clock__left {
+  padding: 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.class-clock__left:hover {
+  border-color: var(--border);
+}
+
+.class-clock__left.is-soon {
+  background: var(--error);
+  color: var(--on-error);
+  font-weight: 700;
+}
+
+.class-clock__set {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 18px;
+}
+
+.class-clock__set input {
+  font: inherit;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.teacher__main {
+  display: grid;
+  flex: 1;
+  grid-template: minmax(0, 3fr) minmax(0, 2fr) / minmax(0, 9fr) minmax(0, 11fr);
+  gap: 10px;
+  min-height: 0;
+}
+
+.teacher--alone .teacher__main {
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+}
+
+.teacher__main > section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  padding: 10px 14px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+
+.teacher__class {
+  grid-row: 1 / -1;
+}
+
+.teacher__picture {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.teacher__shown {
+  flex: none;
+  margin: 8px 0 0;
+  font-size: 18px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.teacher__shown::first-letter {
+  text-transform: uppercase;
+}
+
+.teacher__words {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+.teacher__words p {
+  margin: 0;
+  white-space: pre-wrap;
+}
+
+.teacher__verses {
+  flex: 1;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  font-family: Georgia, serif;
+  font-size: 19px;
+  line-height: 1.45;
+}
+
+.teacher__verses sup {
+  margin-right: 3px;
+  font-size: 0.65em;
+  color: var(--number);
+}
+
+.teacher__next img {
+  flex: 1;
+  min-height: 0;
+  object-fit: contain;
+  object-position: left top;
+}
+
+.teacher__bar {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.teacher__space {
+  flex: 1;
+}
+
+@media (max-width: 899px) {
+  .teacher__main {
+    display: flex;
+    flex-direction: column;
+    overflow-y: auto;
+  }
+
+  .teacher__main > section {
+    flex: none;
+  }
+
+  .teacher__class {
+    height: 45vh;
+  }
+
+  .teacher__next {
+    max-height: 40vh;
+  }
+
+  .teacher--alone .teacher__class {
+    flex: 1;
+  }
+}
+
+::highlight(strongs-teacher) {
+  background-color: rgba(255, 214, 0, 0.35);
+}

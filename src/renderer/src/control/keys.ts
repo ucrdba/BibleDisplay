@@ -10,6 +10,8 @@ export type KeyAction =
   | { type: 'send' }
   | { type: 'audio' }
   | { type: 'lessonStep'; dir: 1 | -1 }
+  | { type: 'teacher' }
+  | { type: 'verseBox' }
 
 export interface KeyInfo {
   key: string
@@ -59,6 +61,11 @@ export function keyToAction(k: KeyInfo): KeyAction | null {
     case 'p':
     case 'P':
       return { type: 'lessonStep', dir: -1 }
+    case 't':
+    case 'T':
+      return { type: 'teacher' }
+    case '/':
+      return { type: 'verseBox' }
     default:
       return null
   }
