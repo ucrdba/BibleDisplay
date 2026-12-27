@@ -69,7 +69,7 @@ export function DisplayScreen() {
   }, [])
 
   // New selection of verses → start at the top. (Re-sends with the same labels, e.g. after a highlight, keep the position.)
-  const contentKey = state.groups.map(g => g.label).join('|')
+  const contentKey = [state.columns?.title ?? '', ...state.groups.map(g => g.label)].join('|')
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 })
   }, [contentKey])
@@ -81,14 +81,14 @@ export function DisplayScreen() {
     const el = scroller.current
     const key = state.reading
     const last = lastRead.current
-    if (!el || !key || !loaded || state.blank || state.map) {
+    if (!el || !key || !loaded || state.blank || state.map || state.columns) {
       lastRead.current = null
       return
     }
     lastRead.current = { key, content: contentKey, styles }
     const fresh = !last || last.content !== contentKey || last.styles !== styles
     if (fresh || verseInView(el, last.key) || verseInView(el, key)) goToVerse(el, key, AHEAD)
-  }, [state.reading, state.blank, state.map, contentKey, styles, loaded])
+  }, [state.reading, state.blank, state.map, state.columns, contentKey, styles, loaded])
 
   // Tint the looked-up word while its Strong's entry is shown.
   useEffect(() => {
@@ -103,7 +103,7 @@ export function DisplayScreen() {
   return (
     <div className="display" style={{ background: styles.background }}>
       <div className="display__content" style={loaded ? undefined : { visibility: 'hidden' }}>
-        <DisplayLayout groups={state.groups} styles={styles} blank={state.blank} strongs={state.strongs} map={state.map} reading={state.reading} hidden={state.hidden} versesRef={scroller} />
+        <DisplayLayout groups={state.groups} styles={styles} blank={state.blank} strongs={state.strongs} map={state.map} reading={state.reading} hidden={state.hidden} columns={state.columns} versesRef={scroller} />
       </div>
     </div>
   )

@@ -54,6 +54,7 @@ export function useAudioDisplay(o: AudioDisplayOptions): void {
     const passage = chapterGroup(c, index)
     const has = (n: number) =>
       p.shown.map === null &&
+      !p.shown.columns &&
       p.shown.groups.some(g => g.verses.some(x => x.bookId === c.bookId && x.chapter === c.chapter && x.verse === n))
     if (timed ? has(v ?? 1) : has(1) && has(passage.endVerse)) return
     const mine = ++loads.current

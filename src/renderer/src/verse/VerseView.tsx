@@ -53,7 +53,7 @@ interface VerseProps {
   hidden: ReadonlySet<string> | null
 }
 
-function Verse({ v, styles, showChapter, read, hidden }: VerseProps) {
+export function Verse({ v, styles, showChapter, read, hidden }: VerseProps) {
   return (
     <span className={read ? 'verse is-reading' : 'verse'}>
       {styles.verseNumbers.show && (

@@ -96,6 +96,45 @@
   white-space: nowrap;
 }
 
+.columns-view {
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: 0 3% 2.5%;
+}
+
+/* The title and the references stay at the top while the accounts scroll. */
+.columns-view__top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 1.5% 0 0.8%;
+}
+
+.columns-view__title,
+.columns-view__label {
+  margin: 0;
+  font-weight: inherit;
+  line-height: 1.2;
+}
+
+.columns-view__title {
+  margin-bottom: 0.25em;
+  text-align: center;
+}
+
+.columns-view__label {
+  font-size: inherit;
+}
+
+.columns-view__grid {
+  display: grid;
+  column-gap: 2.5%;
+}
+
+.columns-view__passage + .columns-view__passage {
+  margin-top: 0.8em;
+}
+
 .strongs-band {
   flex: none;
   max-height: 36%;

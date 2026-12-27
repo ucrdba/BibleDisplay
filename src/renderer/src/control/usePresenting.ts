@@ -103,7 +103,7 @@ export function usePresenting(next: Shown, followState: FollowState): Presenting
     const wait = nextRef.current.map ? lastFollow.current + FOLLOW_MAP_MS - Date.now() : 0
     if (wait > 0) followTimer.current = setTimeout(go, wait)
     else go()
-  }, [follow, next.groups, next.strongs, next.map])
+  }, [follow, next.groups, next.strongs, next.map, next.columns])
   useEffect(
     () => () => {
       if (followTimer.current) clearTimeout(followTimer.current)

@@ -23,6 +23,21 @@ const render = (opts: { groups?: DisplayGroup[]; blank?: boolean; strongs?: Disp
   )
 
 describe('DisplayLayout', () => {
+  it('puts the accounts of an event side by side, with smaller text the more there are, and no band', () => {
+    const g = (label: string, text: string): DisplayGroup => ({ label, verses: [{ bookId: 42, chapter: 23, verse: 45, text, redLetter: [], highlights: [] }] })
+    const draw = (accounts: { label: string; count: number }[]) =>
+      renderToStaticMarkup(
+        <DisplayLayout groups={[g('a', 'one'), g('b', 'two'), g('c', 'three')]} styles={DEFAULT_STYLES} blank={false} strongs={STRONGS} map={null} columns={{ title: 'The veil rent', accounts }} />,
+      )
+    const out = draw([{ label: 'Mark 15:38', count: 1 }, { label: 'Luke 23:45, 47', count: 2 }])
+    expect(out).toContain('The veil rent')
+    expect(out).toContain('repeat(2, minmax(0, 1fr))')
+    expect(out.match(/columns-view__passage/g)).toHaveLength(3)
+    expect(out).not.toContain('strongs-band')
+    const size = (html: string) => Number(/verse-num|font-size:([\d.]+)px;color/.exec(html.slice(html.indexOf('</h3></div></div>')))![1])
+    expect(size(draw([{ label: 'x', count: 1 }, { label: 'y', count: 1 }, { label: 'z', count: 1 }]))).toBeLessThan(size(out))
+  })
+
   it('shows only the verses when there is no Strong\u2019s entry', () => {
     const out = render()
     expect(out).toContain('class="display-layout__verses"')

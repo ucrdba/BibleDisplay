@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { DisplayMap } from '../../../shared/maps'
 import type { Styles } from '../../../shared/styles'
-import type { DisplayGroup, DisplayInfo, DisplayStrongs, ScrollCommand } from '../../../shared/types'
+import type { DisplayColumns, DisplayGroup, DisplayInfo, DisplayStrongs, ScrollCommand } from '../../../shared/types'
 import { DisplayLayout } from '../verse/DisplayLayout'
 import { setHighlight } from '../verse/highlights'
 import { observeSize } from './panelWindow'
@@ -32,6 +32,8 @@ interface Props {
   reading: string | null
   /** Practicing by heart with the class: the words drawn as blanks there. */
   hidden?: string[]
+  /** An event from the harmony, side by side there. */
+  columns?: DisplayColumns
 }
 
 export function previewScale(panel: Size, display: Size): number {
@@ -51,6 +53,7 @@ export function PreviewPanel({
   map,
   reading,
   hidden,
+  columns,
 }: Props) {
   const outer = useRef<HTMLDivElement>(null)
   const viewport = useRef<HTMLDivElement>(null)
@@ -74,7 +77,7 @@ export function PreviewPanel({
 
   useEffect(() => {
     if (versesEl.current) versesEl.current.scrollTop = scrollTop
-  }, [scrollTop, groups, strongs, map])
+  }, [scrollTop, groups, strongs, map, columns])
 
   // Measure the verses area so the scrollbar beside the preview matches it.
   useLayoutEffect(() => {
@@ -89,7 +92,7 @@ export function PreviewPanel({
     ro.observe(el)
     if (el.firstElementChild) ro.observe(el.firstElementChild)
     return () => ro.disconnect()
-  }, [groups, strongs, map, styles, blank, info])
+  }, [groups, strongs, map, columns, styles, blank, info])
 
   const k = previewScale({ width: Math.max(0, panel.width - BAR_SPACE), height: panel.height }, info)
 
@@ -142,7 +145,7 @@ export function PreviewPanel({
             ref={viewport}
             style={{ width: info.width, height: info.height, transform: `scale(${k})` }}
           >
-            <DisplayLayout groups={groups} styles={styles} blank={blank} strongs={strongs} map={map} reading={reading} hidden={hidden} versesRef={versesEl} />
+            <DisplayLayout groups={groups} styles={styles} blank={blank} strongs={strongs} map={map} reading={reading} hidden={hidden} columns={columns} versesRef={versesEl} />
           </div>
         </div>
         <div
