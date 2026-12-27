@@ -210,6 +210,9 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
             <kbd>Ctrl</kbd>+<kbd>Enter</kbd> = send the selected verses to the display
           </li>
           <li>
+            <kbd>T</kbd> = the teacher view, while presenting; in it, <kbd>Esc</kbd> = back, and <kbd>/</kbd> = back to the verse box
+          </li>
+          <li>
             <kbd>B</kbd> = Blank / unblank the display
           </li>
           <li>
@@ -919,6 +922,30 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           <strong>Display</strong> sets the fonts, sizes and colors of the display, and <strong>Display on</strong> chooses
           which monitor it uses.
         </p>
+
+        <h3>Teacher view</h3>
+        <p>
+          While presenting, click <strong>Teacher view</strong> or press <kbd>T</kbd>. It fills this window with what you need while
+          you teach; the class never sees it. Maximize the window to fill your screen.
+        </p>
+        <ul>
+          <li>
+            <strong>The class sees</strong> is a picture of the display. <strong>My note</strong> is the lesson step&apos;s private
+            note, in large letters; A− and A+ beside it change its size. <strong>Next</strong> is the lesson&apos;s next step.
+          </li>
+          <li>
+            <kbd>N</kbd>, <kbd>P</kbd>, <kbd>B</kbd> and a presentation clicker work as always. Here <kbd>↑</kbd> and <kbd>↓</kbd>{' '}
+            scroll the display.
+          </li>
+          <li>
+            Click <strong>Set when class ends</strong> beside the clock to see the minutes left. They stand out for the last 5
+            minutes, and never make a sound. The time is kept for next week.
+          </li>
+          <li>
+            <kbd>Esc</kbd> goes back to the study window and clears nothing. <kbd>/</kbd> goes back with the cursor in the verse box,
+            ready for a reference. The display stays as it is.
+          </li>
+        </ul>
 
         <h3>Presenting on a second monitor</h3>
         {watch('presenting')}

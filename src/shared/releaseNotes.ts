@@ -8,6 +8,15 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.39',
+    date: '2026-12-26',
+    changes: [
+      'Teacher view: while presenting, see what the class sees, your note in large letters, the next step of the lesson and the time on one screen. Click Teacher view or press T.',
+      'Set when class ends, and the teacher view shows the minutes left.',
+      'In the teacher view, Esc goes back to the study window, and / goes straight to the verse box.',
+    ],
+  },
+  {
     version: '0.1.38',
     date: '2026-12-26',
     changes: [

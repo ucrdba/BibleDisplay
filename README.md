@@ -52,6 +52,7 @@ Read, search and study the KJV Bible in one window, and show verses on a second 
 - **Follow audio** (off at first): while the audio plays, the display shows the chapter being read, dims all but the verse being read, and scrolls along. Another passage or map sent meanwhile stays until Play is pressed again or the next chapter starts.
 - **Blank** or **B** hides the verses for a moment and shows the logo (or the blank screen). **▲ ▼** scroll the display, as does the mouse wheel over its small picture. **A− A+** change its text size.
 - Tick **Show on display** in Strong's to send the open entry too, in a band under the verses, with the word tinted.
+- **Teacher view** (or **T**): fills the study window with what the class sees, the lesson step's private note in large letters, the next step, and a clock with the minutes left until a time you set. **Esc** goes back and clears nothing; **/** goes back to the verse box. The class never sees it.
 - **Stop** closes the display, so that monitor shows the Windows desktop. For a short pause use **Blank**.
 
 ### Listening
