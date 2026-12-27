@@ -84,6 +84,8 @@ describe('Follow audio', () => {
 
   it('puts the chapter being read in place of the harmony, even when that has the verse', async () => {
     const { last, labels } = await open()
+    await show('lk 1:1')
+    await settle(() => el().fire('loadedmetadata'))
     await click(button('Present ▶'))
     if (!find('.harmony')) await click(find('section[aria-label="Harmony"] .section__head button'))
     await click(document.querySelector<HTMLElement>('[data-event="1"]'))
@@ -92,7 +94,7 @@ describe('Follow audio', () => {
     expect(last().columns!.title).toBe('Why Luke wrote')
     await play()
     await settle()
-    expect(labels()).toEqual(['Genesis 1'])
+    expect(labels()).toEqual(['Luke 1'])
     expect(last().columns).toBeUndefined()
   })
 
