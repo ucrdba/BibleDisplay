@@ -51,7 +51,8 @@ step". A step that cannot be shown gives its warning here, as the strip does tod
 
 **Next** (right, bottom): the next step's reference and the beginning of its verses, as many lines as fit; for a map, its name
 and a small picture. A step that cannot be shown gives its warning, so the teacher knows before getting there. On the last
-step: "Last step". Before the first step is taught: the first step.
+step: "Last step". Before the first step is taught: the first step, and under My note
+the note about the whole lesson.
 
 **Bottom line:** Previous, Next, Blank, ▲ ▼, A− A+ (the display's text size) and Back to study window. Stop is not here, so
 that it cannot be hit by mistake.
@@ -69,6 +70,7 @@ that it cannot be hit by mistake.
 | N, P, and Page Down / Page Up (a clicker, if on in Settings) | Next and previous step, as now |
 | ↑ ↓ Home End | Scroll the **display** (in the study window they scroll the text) |
 | Page Down / Page Up, when they do not step the lesson | Scroll the display a page |
+| Ctrl + and Ctrl − | The size of the note |
 | B, Ctrl+Space | Blank; play or pause the audio, as now |
 | Esc, / | Back, as above |
 | Ctrl+F, F1 | Back to the study window, then as now |
@@ -79,7 +81,7 @@ open. A button that was clicked does not keep the focus, so the keys go on worki
 
 ## The clock
 
-- The time of day, large, in the way Windows is set to show it (10:22 or 22:22).
+- The time of day, large, in the usual way for the app's language (10:22 AM).
 - Beside it, **Set when class ends**, or once set, "23 minutes left". A click opens a small box with a time and **Clear**.
   Enter or a click elsewhere keeps the time, and Esc closes the box only.
 - Minutes are rounded up: "1 minute left" lasts until the end time. For the last 5 minutes it changes color and is bold.
@@ -97,8 +99,8 @@ open. A button that was clicked does not keep the focus, so the keys go on worki
   `ClassClock.tsx`: the time, the time left and the box to set it. `useNextStep.ts`: loads the next step's verses.
 - `keys.ts`: T and /, and which keys mean something else while it is open.
 - `PresentBar.tsx`: the button. `ControlScreen.tsx`: whether it is open, and the study window's part made inert behind it.
-- The picture is the existing `PreviewPanel`. Two of them share one word mark (Strong's), and closing one would clear it for
-  the other, so only one is drawn in the window at a time.
+- The picture is the existing `PreviewPanel`. Each one gives its Strong's word mark a name of its own, so closing the teacher
+  view does not clear the mark in the Display section.
 - Nothing is sent to the display by any of this. `usePresenting` stays the only code that does so.
 
 If the next step's verses cannot be loaded, its reference still shows. A step that has changed or been moved meanwhile never
