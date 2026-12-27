@@ -17,7 +17,7 @@ const launch = async () => {
   await expect(page.getByRole('button', { name: 'Genesis', exact: true })).toBeVisible()
 }
 const button = (name: string) => page.getByRole('button', { name, exact: true })
-const lists = () => page.locator('section[aria-label="Lists"]')
+const lists = () => page.locator('section[aria-label="My Work"]')
 const plan = () => page.locator('.plan')
 /** Today as the app writes it, some days from now. */
 const day = (offset = 0) => {
@@ -38,13 +38,13 @@ test.afterAll(async () => {
 })
 
 test('a plan is chosen, started two days ago, and today is ticked', async () => {
-  const head = lists().getByRole('button', { name: /^\W*Lists$/ })
+  const head = lists().getByRole('button', { name: /^\W*My Work$/ })
   if ((await head.getAttribute('aria-expanded')) === 'false') await head.click()
   await lists().getByRole('tab', { name: 'Plan' }).click()
   await expect(plan().getByRole('status')).toContainText('365 readings, January 1')
   await expect(plan().getByRole('status')).toContainText('About 11 minutes a day.')
   await page.screenshot({ path: test.info().outputPath('choose.png') })
-  // Lists is short: what matters must be seen without scrolling.
+  // My Work is short: what matters must be seen without scrolling.
   await expect(button('Start plan')).toBeInViewport({ ratio: 1 })
   await plan().getByLabel('Start on').fill(day(-2))
   await expect(button('Start plan')).toBeEnabled()

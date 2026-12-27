@@ -70,17 +70,17 @@ test('the study window’s stylesheets apply in a pop-out', async () => {
   expect(await win.locator('.popout').evaluate(el => getComputedStyle(el).paddingLeft)).toBe('10px')
 })
 
-test('the Lists menu opens and closes in its own window', async () => {
+test('the My Work menu opens and closes in its own window', async () => {
   await verseBox().fill('jn 3:16')
   await verseBox().press('Enter')
   await page.locator('.reading-pane__bar').getByRole('button', { name: 'Add to lesson' }).click()
-  const win = await popOut('Lists')
+  const win = await popOut('My Work')
   // The step's own button takes the right-click, as in the study window.
-  const first = win.locator('section[aria-label="Lists"] li[role="option"] button').first()
+  const first = win.locator('section[aria-label="My Work"] li[role="option"] button').first()
   await expect(first).toBeVisible()
   await first.click({ button: 'right' })
   await expect(win.getByRole('menu')).toBeVisible()
-  await win.locator('section[aria-label="Lists"]').click({ position: { x: 5, y: 5 } })
+  await win.locator('section[aria-label="My Work"]').click({ position: { x: 5, y: 5 } })
   await expect(win.getByRole('menu')).toHaveCount(0)
 })
 
@@ -124,7 +124,7 @@ test('pop-outs come back where they were after a restart, and Bring back returns
   await app.close()
   await launch()
   await expect.poll(async () => (await windowTitled('Commentary')) !== undefined).toBe(true)
-  await expect.poll(async () => (await windowTitled('Lists')) !== undefined).toBe(true)
+  await expect.poll(async () => (await windowTitled('My Work')) !== undefined).toBe(true)
   const again = (await windowTitled('Commentary'))!
   expect(await again.evaluate(() => [window.screenX, window.screenY])).toEqual([140, 160])
   await expect(page.locator('section[aria-label="Commentary"]')).toContainText('In its own window')

@@ -17,7 +17,7 @@ vi.mock('../../src/renderer/src/control/useSearch', () => {
 
 afterEach(closeStudyWindow)
 
-// The Lists section starts folded; these tests need it open.
+// The My Work section starts folded; these tests need it open.
 const OPEN = { getPanelCollapsed: vi.fn(async () => false) }
 
 const KEPT: KeptLesson = {

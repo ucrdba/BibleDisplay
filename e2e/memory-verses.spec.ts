@@ -18,7 +18,7 @@ const launch = async () => {
   await standIns.stubOpenPath(app)
 }
 const button = (name: string) => page.getByRole('button', { name, exact: true })
-const lists = () => page.locator('section[aria-label="Lists"]')
+const lists = () => page.locator('section[aria-label="My Work"]')
 const memory = () => page.locator('.memory')
 const practice = () => page.getByRole('dialog', { name: 'Practice' })
 const picture = (p: Page, name: string) => p.screenshot({ path: test.info().outputPath(`${name}.png`) })
@@ -39,7 +39,7 @@ test.afterAll(async () => {
 })
 
 test('verses are added by the button and by right-click', async () => {
-  const head = lists().getByRole('button', { name: /^\W*Lists$/ })
+  const head = lists().getByRole('button', { name: /^\W*My Work$/ })
   if ((await head.getAttribute('aria-expanded')) === 'false') await head.click()
   await lists().getByRole('tab', { name: 'Memory' }).click()
   await picture(page, 'empty')

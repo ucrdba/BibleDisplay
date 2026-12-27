@@ -22,7 +22,7 @@ describe('pop-out windows in the study window', () => {
   it('offers every section of both columns', async () => {
     stubWindowOpen()
     await openStudyWindow()
-    for (const title of ['Browse', 'Search', 'Lists', "Strong's", 'Cross-references', 'Commentary']) {
+    for (const title of ['Browse', 'Search', 'My Work', "Strong's", 'Cross-references', 'Commentary']) {
       expect(popButton(title), title).toBeDefined()
     }
   })
@@ -70,7 +70,7 @@ describe('pop-out windows in the study window', () => {
   it('shows only the strips when every section of a column is out', async () => {
     stubWindowOpen()
     await openStudyWindow()
-    for (const t of ['Browse', 'Search', 'Lists']) await click(popButton(t))
+    for (const t of ['Browse', 'Search', 'My Work']) await click(popButton(t))
     const left = find('.panel--side')!
     expect(left.querySelectorAll('.section--popped')).toHaveLength(3)
     expect(left.querySelectorAll('.section__body')).toHaveLength(0)

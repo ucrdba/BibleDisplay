@@ -27,7 +27,7 @@ const PLAN: ReadingPlan = {
 }
 const open = async (more: Partial<ControlApi> = {}, plan: ReadingPlan | null = PLAN) => {
   const api = await openStudyWindow({ getPlan: async () => plan, ...more })
-  if (!button('Plan')) await click(find('section[aria-label="Lists"] .section__head button'))
+  if (!button('Plan')) await click(find('section[aria-label="My Work"] .section__head button'))
   await click(button('Plan'))
   await settle()
   return api

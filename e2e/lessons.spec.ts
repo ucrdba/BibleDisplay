@@ -190,7 +190,7 @@ async function displayPage(): Promise<Page> {
 // ---------- the study window ----------
 
 const verseBox = () => page.getByPlaceholder('e.g. jn 3:16, mk 3:1-3, ps 23')
-const lists = () => page.getByRole('region', { name: 'Lists' })
+const lists = () => page.getByRole('region', { name: 'My Work' })
 const title = () => lists().locator('.lesson__title')
 const dirtyMark = () => lists().locator('.lesson__dirty')
 const steps = () => lists().locator('.lesson-step')
@@ -217,7 +217,7 @@ async function showRef(text: string): Promise<void> {
 }
 
 async function openLists(): Promise<void> {
-  const head = lists().getByRole('button', { name: /^\W*Lists$/ })
+  const head = lists().getByRole('button', { name: /^\W*My Work$/ })
   if ((await head.getAttribute('aria-expanded')) === 'false') await head.click()
   await expect(lists().getByRole('tablist')).toBeVisible()
 }
@@ -286,7 +286,7 @@ test.afterAll(async () => {
 
 test.describe('A. Old Imported list moved into a lesson', () => {
   test('A1-A6', async () => {
-    await test.step('A1 open Lists in the Find column if folded', openLists)
+    await test.step('A1 open My Work in the Find column if folded', openLists)
     await test.step('A2 tabs are Lesson, Recent, Plan and Memory; no Imported tab', async () => {
       await expect(lists().getByRole('tab')).toHaveText(['Lesson', 'Recent', 'Plan', 'Memory'])
     })

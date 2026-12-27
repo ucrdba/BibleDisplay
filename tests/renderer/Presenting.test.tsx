@@ -61,7 +61,7 @@ async function studyPrivately() {
   await click(find('.search-hit'))
   await click(button('Selected verses'))
   await click(find('.passages .icon-btn'))
-  await click(button('▸ Lists'))
+  await click(button('▸ My Work'))
   await click(button('Recent'))
   await click([...document.querySelectorAll<HTMLElement>('.selectable button')].find(b => b.textContent === 'ps 23'))
   await click(find('.strongs-panel__display input'))

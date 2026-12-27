@@ -24,7 +24,7 @@ const verse = (chapter: number, v: number, stage: number, due: string): MemoryVe
 const LIST = [verse(3, 16, 1, '2027-01-05'), verse(3, 17, 0, '2027-01-04'), verse(4, 1, 2, '2027-01-10')]
 const open = async (list: MemoryVerse[] = LIST, more: Partial<ControlApi> = {}) => {
   const api = await openStudyWindow({ getMemory: async () => list, ...more })
-  if (!button('Memory')) await click(find('section[aria-label="Lists"] .section__head button'))
+  if (!button('Memory')) await click(find('section[aria-label="My Work"] .section__head button'))
   await click(button('Memory'))
   await settle()
   return api

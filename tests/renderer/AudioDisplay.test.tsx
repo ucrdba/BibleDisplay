@@ -70,7 +70,7 @@ describe('Follow audio', () => {
     await play()
     await settle()
     await at(12)
-    if (!button('Memory')) await click(find('section[aria-label="Lists"] .section__head button'))
+    if (!button('Memory')) await click(find('section[aria-label="My Work"] .section__head button'))
     await click(button('Memory'))
     await click(find('[aria-label="Practice Genesis 1:2"]'))
     await click(button('Practice with the class'))

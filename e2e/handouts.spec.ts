@@ -22,7 +22,7 @@ const word = (verse: string, at: number) => handout().locator(`.handout-word[dat
 const blanked = () => handout().locator('.handout-word.is-blank').allTextContents()
 const lesson = () => join(work, 'Born again.txt')
 const openLists = async () => {
-  const head = page.locator('section[aria-label="Lists"]').getByRole('button', { name: /^\W*Lists$/ })
+  const head = page.locator('section[aria-label="My Work"]').getByRole('button', { name: /^\W*My Work$/ })
   if ((await head.getAttribute('aria-expanded')) === 'false') await head.click()
 }
 const openHandout = async () => {

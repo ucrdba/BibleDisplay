@@ -96,7 +96,8 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         <h3>The window</h3>
         {watch('window')}
         <p>
-          <strong>Find</strong> on the left has Browse, Search and Lists. The middle is for reading.{' '}
+          <strong>Find</strong> on the left has Browse, Search and My Work (your lesson, Recent, reading plan and memory
+          verses). The videos call it Lists, its old name. The middle is for reading.{' '}
           <strong>Study</strong> on the right has Strong&apos;s. Click a section&apos;s name to open or close it, and « or »
           to fold a whole column away. <strong>Roll up all</strong>, at the top of a column, folds all its sections to their names;{' '}
           <strong>Open again</strong> opens the ones you had open. <strong>Dark</strong> and <strong>Light</strong> change the look of this window only. Drag
@@ -114,7 +115,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
 
         <h3>Pop-out windows</h3>
         <p>
-          Click <strong>{'\u29c9'}</strong> beside a section&apos;s name (Browse, Search, Lists, Display, Maps, Strong&apos;s,
+          Click <strong>{'\u29c9'}</strong> beside a section&apos;s name (Browse, Search, My Work, Display, Maps, Strong&apos;s,
           Cross-references, Notes, Commentary or Dictionary) to open it in its own window, for example Commentary on another screen. It works
           just as in the column: it follows the verse you click, and its buttons still change the passage or the display.
         </p>
@@ -270,7 +271,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         <h3>Lessons and the Recent list</h3>
         {watch('lessons')}
         <p>
-          A lesson is a list of passages and maps to step through in class, each with a private note that only you see. Open Lists in
+          A lesson is a list of passages and maps to step through in class, each with a private note that only you see. Open My Work in
           the Find column and choose <strong>Lesson</strong>.
         </p>
         <ul>
@@ -312,7 +313,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
 
         <h3>Memory verses</h3>
         <p>
-          The <strong>Memory</strong> tab in Lists keeps the verses you want to learn by heart. You can practice alone or with the class.
+          The <strong>Memory</strong> tab in My Work keeps the verses you want to learn by heart. You can practice alone or with the class.
         </p>
         <ul>
           <li>
@@ -337,7 +338,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         </ul>
         <h3>Yearly reading plan</h3>
         <p>
-          The <strong>Plan</strong> tab in Lists takes you through the whole Bible in a year, about 11 minutes a day.
+          The <strong>Plan</strong> tab in My Work takes you through the whole Bible in a year, about 11 minutes a day.
         </p>
         <ul>
           <li>

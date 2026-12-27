@@ -1389,7 +1389,7 @@ export function ControlScreen() {
             <Section title="Search" folded={folded.search} onFold={f => fold('search', f)} popout={popout('search')}>
               {sectionBody.search}
             </Section>
-            <Section title="Lists" folded={folded.lists} onFold={f => fold('lists', f)} popout={popout('lists')}>
+            <Section title={POPOUT_TITLES.lists} folded={folded.lists} onFold={f => fold('lists', f)} popout={popout('lists')}>
               {sectionBody.lists}
             </Section>
           </SidePanel>

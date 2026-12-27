@@ -22,7 +22,7 @@ export const isPopoutPanel = (v: unknown): v is PopoutPanel =>
 export const POPOUT_TITLES: Record<PopoutPanel, string> = {
   browse: 'Browse',
   search: 'Search',
-  lists: 'Lists',
+  lists: 'My Work',
   display: 'Display',
   maps: 'Maps',
   harmony: 'Harmony',

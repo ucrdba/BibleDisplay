@@ -121,7 +121,7 @@ describe('the Harmony tab', () => {
     const three = ['Mat 14:13-21', 'Luk 9:10-17', 'Joh 6:1-13']
     expect(texts()).toEqual(three)
     // The first step is being taught: more go in after it.
-    await click(find('section[aria-label="Lists"] .section__head button'))
+    await click(find('section[aria-label="My Work"] .section__head button'))
     await click(all('.lesson-step__open')[0])
     await click(tabs()[1])
     await click(button('Add to lesson'))

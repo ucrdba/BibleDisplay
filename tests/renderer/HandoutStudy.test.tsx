@@ -22,7 +22,7 @@ const LESSON: Lesson = {
 }
 const open = async (more: Partial<ControlApi> = {}, lesson = LESSON) => {
   const api = await openStudyWindow({ getLesson: async () => ({ lesson, path: null, dirty: false }), ...more })
-  if (!button('Handout…')) await click(find('section[aria-label="Lists"] .section__head button'))
+  if (!button('Handout…')) await click(find('section[aria-label="My Work"] .section__head button'))
   if (!button('Handout…')) await click(button('Lesson'))
   await click(button('Handout…'))
   await settle()

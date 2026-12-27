@@ -32,7 +32,7 @@ describe('rolling up a column', () => {
     await click(roll('Study'))
     expect(open('Study')).toEqual(study)
     expect(api.setPanelCollapsed).toHaveBeenLastCalledWith(expect.any(String), false)
-    // Lists was closed before, so it stays closed.
+    // My Work was closed before, so it stays closed.
     await click(roll('Find'))
     expect(open('Find')).toEqual([])
     await click(roll('Find'))
@@ -54,7 +54,7 @@ describe('rolling up a column', () => {
     await openStudyWindow({ getPanelCollapsed: vi.fn(async p => p !== 'find' && p !== 'study') })
     expect(roll('Find')!.textContent).toBe('Open again')
     await click(roll('Find'))
-    expect(open('Find')).toEqual(['Browse', 'Search', 'Lists'])
+    expect(open('Find')).toEqual(['Browse', 'Search', 'My Work'])
   })
 
   it('keeps the search words, and changes nothing on the display', async () => {
