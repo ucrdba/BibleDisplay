@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import { zoomOf } from './ctrlWheel'
 import { usePanelWindow } from './panelWindow'
 
 export interface ClickMods {
@@ -32,7 +33,9 @@ export function SelectableList({ items, selected, problems, onClick, onContext, 
   const openMenu = (e: MouseEvent, i: number) => {
     e.preventDefault()
     onContext(i)
-    setMenu({ x: e.clientX, y: e.clientY })
+    // The menu is inside the section, so it is enlarged with it.
+    const zoom = zoomOf(e.currentTarget)
+    setMenu({ x: e.clientX / zoom, y: e.clientY / zoom })
   }
 
   const onKeyDown = (e: KeyboardEvent) => {

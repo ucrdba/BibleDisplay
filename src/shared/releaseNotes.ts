@@ -8,6 +8,15 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.42',
+    date: '2026-12-28',
+    changes: [
+      "Make the words of any one section larger or smaller, such as Strong's, Maps or Notes: hold Ctrl and turn the mouse wheel over it, or pinch on a touchpad. Each section keeps its own size.",
+      'Or right-click the name of a section and choose Larger text, Smaller text or Usual size.',
+      'Ctrl and the mouse wheel also change the size of the reading text.',
+    ],
+  },
+  {
     version: '0.1.41',
     date: '2026-12-26',
     changes: [

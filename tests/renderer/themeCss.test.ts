@@ -22,7 +22,7 @@ describe.each(['control.css', 'reading.css', 'teacherView.css'])('%s', name => {
   })
 
   it('uses only variables that exist', () => {
-    const known = new Set(Object.keys(themeVars('light')))
+    const known = new Set([...Object.keys(themeVars('light')), '--section-size']) // set by Section
     const used = [...css(name).matchAll(/var\((--[\w-]+)/g)].map(m => m[1])
     expect(used.filter(v => !known.has(v))).toEqual([])
   })

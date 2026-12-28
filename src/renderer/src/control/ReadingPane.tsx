@@ -7,6 +7,7 @@ import { toVerseText } from '../../../shared/exportVerses'
 import type { ReadingFront, ReadingText, ReadingViewMode, Theme } from '../../../shared/studyPrefs'
 import type { DisplayGroup, RefGroup, VerseRange } from '../../../shared/types'
 import { setHighlight } from '../verse/highlights'
+import { onCtrlWheel } from './ctrlWheel'
 import { CompareView } from './CompareView'
 import { goToVerse, verseInView } from './followVerse'
 import { HighlightToolbar } from './HighlightToolbar'
@@ -44,6 +45,8 @@ interface Props {
   error: string | null
   notice: string | null
   scrollerRef: RefObject<HTMLDivElement | null>
+  /** Ctrl + mouse wheel over the text: 1 for larger, -1 for smaller. */
+  onTextStep?(dir: 1 | -1): void
   onView(view: ReadingViewMode): void
   onChapter(chapter: ChapterRef): void
   onPassage(passage: RefGroup): void
@@ -107,6 +110,11 @@ export function ReadingPane(props: Props) {
   const { chapter, group, view, passages, selected, text, theme, target, scrollerRef, strongsMark, playing = null, translations = [] } = props
   const beside = translations.map(t => t.id).join('|')
   const menuRef = useRef<HTMLDivElement>(null)
+  const paneRef = useRef<HTMLElement>(null)
+  // Not over an open map: there the wheel zooms the map.
+  const onTextWheel = useRef(props.onTextStep)
+  onTextWheel.current = props.front === 'map' && props.mapTitle !== null ? undefined : props.onTextStep
+  useEffect(() => onCtrlWheel(paneRef.current!, dir => onTextWheel.current?.(dir)), [])
   const [anchor, setAnchor] = useState<Anchor | null>(null)
   const [menu, setMenu] = useState<(Anchor & { verse: VerseRef | null; point: VersePoint | null; hasText: boolean }) | null>(null)
 
@@ -256,7 +264,7 @@ export function ReadingPane(props: Props) {
   )
 
   return (
-    <main className="panel reading-pane">
+    <main className="panel reading-pane" ref={paneRef}>
       {(props.mapTitle !== null || harmony) && (
         <div className="reading-tabs" role="tablist" aria-label="Reading pane">
           <button
@@ -358,7 +366,7 @@ export function ReadingPane(props: Props) {
           {view === 'selected' && selected.length === 0 ? (
             <p className="muted">No verses selected. Type a reference, search, or pick verses in Browse.</p>
           ) : (
-            <KeepPlace scroller={scrollerRef} by={beside}>
+            <KeepPlace scroller={scrollerRef} by={`${beside} ${text.size}`}>
               {translations.length > 0 ? <CompareView {...shown} translations={translations} /> : <ReadingView {...shown} />}
             </KeepPlace>
           )}

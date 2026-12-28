@@ -1,7 +1,8 @@
-import { useEffect, useLayoutEffect, useRef, useState, type DragEvent, type MouseEvent as ReactMouseEvent, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type DragEvent, type ReactNode } from 'react'
 import { POPOUT_TITLES } from '../../../shared/popouts'
 import { moveSection, stepSection, STUDY_SECTIONS, type StudySection } from '../../../shared/studyOrder'
 import { Section, type SectionPopout } from './Section'
+import type { SectionSize } from './SectionBody'
 
 interface Props {
   order: StudySection[]
@@ -13,18 +14,16 @@ interface Props {
   folded: Record<StudySection, boolean>
   onFold(section: StudySection, folded: boolean): void
   popout(section: StudySection): SectionPopout
+  /** The size of a section's text; undefined when it cannot be changed. */
+  size(section: StudySection): SectionSize | undefined
 }
 
 type Side = 'before' | 'after'
-const MENU_WIDTH = 270
-const MENU_HEIGHT = 120
 
 /** The Study column's sections. They are dragged by their names, or moved from the names' right-click menu. */
-export function StudySections({ order, onOrder, body, className, folded, onFold, popout }: Props) {
-  const [menu, setMenu] = useState<{ x: number; y: number; section: StudySection } | null>(null)
+export function StudySections({ order, onOrder, body, className, folded, onFold, popout, size }: Props) {
   const [drop, setDrop] = useState<{ on: StudySection; side: Side } | null>(null)
   const dragged = useRef<StudySection | null>(null)
-  const menuRef = useRef<HTMLDivElement>(null)
   /** How far each part was scrolled: the browser forgets it for whatever is moved. */
   const scrolled = useRef<[Element, number][]>([])
   const shown = order.filter(p => body[p])
@@ -40,26 +39,6 @@ export function StudySections({ order, onOrder, body, className, folded, onFold,
     scrolled.current = []
   }, [order])
 
-  useEffect(() => {
-    if (!menu) return
-    const onDown = (e: MouseEvent) => {
-      if (!menuRef.current?.contains(e.target as Node)) setMenu(null)
-    }
-    // Before the study window's own keys, so Esc only closes the menu.
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== 'Escape') return
-      e.preventDefault()
-      e.stopPropagation()
-      setMenu(null)
-    }
-    window.addEventListener('mousedown', onDown)
-    window.addEventListener('keydown', onKey, true)
-    return () => {
-      window.removeEventListener('mousedown', onDown)
-      window.removeEventListener('keydown', onKey, true)
-    }
-  }, [menu])
-
   const sideAt = (e: DragEvent): Side => {
     const box = e.currentTarget.getBoundingClientRect()
     return e.clientY < box.top + box.height / 2 ? 'before' : 'after'
@@ -68,7 +47,28 @@ export function StudySections({ order, onOrder, body, className, folded, onFold,
     dragged.current = null
     setDrop(null)
   }
+  const item = (label: string, section: StudySection, next: StudySection[] | null, close: () => void) => (
+    <button
+      type="button"
+      role="menuitem"
+      disabled={!next || next.join() === order.join()}
+      onClick={e => {
+        close()
+        reorder(next, section, e.currentTarget)
+      }}
+    >
+      {label}
+    </button>
+  )
   const mover = (p: StudySection) => ({
+    menu: (close: () => void) => (
+      <>
+        {item('Move up', p, stepSection(order, shown, p, -1), close)}
+        {item('Move down', p, stepSection(order, shown, p, 1), close)}
+        <div className="context-menu__sep" role="separator" />
+        {item('Put sections back in the usual order', p, [...STUDY_SECTIONS], close)}
+      </>
+    ),
     mark: drop?.on === p ? drop.side : null,
     head: {
       draggable: true,
@@ -77,14 +77,6 @@ export function StudySections({ order, onOrder, body, className, folded, onFold,
         e.dataTransfer.effectAllowed = 'move'
       },
       onDragEnd: endDrag,
-      onContextMenu: (e: ReactMouseEvent) => {
-        e.preventDefault()
-        setMenu({
-          x: Math.min(e.clientX, Math.max(0, window.innerWidth - MENU_WIDTH)),
-          y: Math.min(e.clientY, Math.max(0, window.innerHeight - MENU_HEIGHT)),
-          section: p,
-        })
-      },
     },
     zone: {
       onDragOver: (e: DragEvent) => {
@@ -106,20 +98,6 @@ export function StudySections({ order, onOrder, body, className, folded, onFold,
     },
   })
 
-  const item = (label: string, section: StudySection, next: StudySection[] | null) => (
-    <button
-      type="button"
-      role="menuitem"
-      disabled={!next || next.join() === order.join()}
-      onClick={e => {
-        setMenu(null)
-        reorder(next, section, e.currentTarget)
-      }}
-    >
-      {label}
-    </button>
-  )
-
   return (
     <>
       {shown.map(p => (
@@ -131,18 +109,11 @@ export function StudySections({ order, onOrder, body, className, folded, onFold,
           onFold={f => onFold(p, f)}
           popout={popout(p)}
           move={mover(p)}
+          size={size(p)}
         >
           {body[p]}
         </Section>
       ))}
-      {menu && (
-        <div className="context-menu" ref={menuRef} style={{ left: menu.x, top: menu.y }} role="menu">
-          {item('Move up', menu.section, stepSection(order, shown, menu.section, -1))}
-          {item('Move down', menu.section, stepSection(order, shown, menu.section, 1))}
-          <div className="context-menu__sep" role="separator" />
-          {item('Put sections back in the usual order', menu.section, [...STUDY_SECTIONS])}
-        </div>
-      )}
     </>
   )
 }

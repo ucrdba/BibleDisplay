@@ -1,4 +1,6 @@
-import type { DragEventHandler, MouseEventHandler, ReactNode } from 'react'
+import { useState, type CSSProperties, type DragEventHandler, type MouseEvent, type ReactNode } from 'react'
+import { SectionBody, type SectionSize } from './SectionBody'
+import { SectionMenu, SizeItems } from './SectionMenu'
 
 /** How a section that can open in its own window offers it. */
 export interface SectionPopout {
@@ -16,9 +18,11 @@ export interface SectionMove {
   /** Where the dragged section would land: a line above or below this one. */
   mark: 'before' | 'after' | null
   /** On its name. */
-  head: { draggable: boolean; onDragStart: DragEventHandler; onDragEnd: DragEventHandler; onContextMenu: MouseEventHandler }
+  head: { draggable: boolean; onDragStart: DragEventHandler; onDragEnd: DragEventHandler }
   /** On all of it. */
   zone: { onDragOver: DragEventHandler; onDrop: DragEventHandler }
+  /** More for the name's right-click menu. An item that is clicked calls `close`. */
+  menu(close: () => void): ReactNode
 }
 
 interface Props {
@@ -28,6 +32,8 @@ interface Props {
   onFold(folded: boolean): void
   popout?: SectionPopout
   move?: SectionMove
+  /** The size of its text, when that can be changed. */
+  size?: SectionSize
   children: ReactNode
 }
 
@@ -36,12 +42,29 @@ const FOLDED = '▸'
 const POP_OUT = '⧉'
 
 /** One folding part of a side column. Open sections share the column's height. */
-export function Section({ title, className = '', folded, onFold, popout, move, children }: Props) {
+export function Section({ title, className = '', folded, onFold, popout, move, size, children }: Props) {
+  const [menuAt, setMenuAt] = useState<{ x: number; y: number } | null>(null)
   const mark = move?.mark ? ` is-drop-${move.mark}` : ''
+  const closeMenu = () => setMenuAt(null)
+  const head = {
+    ...move?.head,
+    onContextMenu: (e: MouseEvent) => {
+      if (!size && !move) return
+      e.preventDefault()
+      setMenuAt({ x: e.clientX, y: e.clientY })
+    },
+  }
+  const menu = menuAt && (
+    <SectionMenu {...menuAt} onClose={closeMenu}>
+      {size && <SizeItems size={size} onClose={closeMenu} />}
+      {size && move && <div className="context-menu__sep" role="separator" />}
+      {move?.menu(closeMenu)}
+    </SectionMenu>
+  )
   if (popout?.out) {
     return (
       <section className={`section section--popped ${className}${mark}`} aria-label={title} {...move?.zone}>
-        <div className="section__popped" {...move?.head}>
+        <div className="section__popped" {...head}>
           <span className="section__popped-title">{title}</span>
           <span className="section__popped-note">In its own window</span>
           <button type="button" className="btn" onClick={popout.onShow}>
@@ -51,12 +74,13 @@ export function Section({ title, className = '', folded, onFold, popout, move, c
             Bring back
           </button>
         </div>
+        {menu}
       </section>
     )
   }
   return (
-    <section className={`section ${className}${folded ? '' : ' section--open'}${mark}`} aria-label={title} {...move?.zone}>
-      <h3 className="section__head" {...move?.head}>
+    <section className={`section ${className}${folded ? '' : ' section--open'}${mark}`} aria-label={title} style={size && ({ '--section-size': Math.max(1, size.value / 100) } as CSSProperties)} {...move?.zone}>
+      <h3 className="section__head" {...head}>
         <button type="button" aria-expanded={!folded} onClick={() => onFold(!folded)}>
           {folded ? FOLDED : OPEN} {title}
         </button>
@@ -66,12 +90,13 @@ export function Section({ title, className = '', folded, onFold, popout, move, c
           </button>
         )}
       </h3>
+      {menu}
       {popout?.failed && (
         <p className="section__note" role="alert">
           Couldn&apos;t open a separate window.
         </p>
       )}
-      {!folded && <div className="section__body">{children}</div>}
+      {!folded && <SectionBody size={size}>{children}</SectionBody>}
     </section>
   )
 }

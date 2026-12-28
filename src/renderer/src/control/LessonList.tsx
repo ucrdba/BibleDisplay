@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import type { KeptLesson } from '../../../shared/lesson'
+import { zoomOf } from './ctrlWheel'
 import type { ClickMods } from './SelectableList'
 import { usePanelWindow } from './panelWindow'
 
@@ -93,7 +94,9 @@ export function LessonList(p: LessonListProps) {
   const openMenu = (e: MouseEvent, index: number) => {
     e.preventDefault()
     p.onContext(index)
-    setMenu({ x: e.clientX, y: e.clientY, index })
+    // The menu is inside the section, so it is enlarged with it.
+    const zoom = zoomOf(e.currentTarget)
+    setMenu({ x: e.clientX / zoom, y: e.clientY / zoom, index })
   }
   const onListKey = (e: KeyboardEvent) => {
     if (e.key === 'Delete' && p.selected.length > 0) {

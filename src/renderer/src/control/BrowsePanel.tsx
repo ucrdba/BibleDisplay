@@ -10,6 +10,7 @@ import {
   type VerseRef,
 } from '../../../shared/pickerSelection'
 import type { BibleIndex } from '../../../shared/types'
+import { zoomOf } from './ctrlWheel'
 
 const LAST_OT_BOOK = 39
 const LOADING = 'Loading\u2026'
@@ -22,8 +23,9 @@ function reveal(item: Element) {
   if (!list) return
   const at = item.getBoundingClientRect()
   const box = list.getBoundingClientRect()
-  if (at.top < box.top) list.scrollTop -= box.top - at.top
-  else if (at.bottom > box.bottom) list.scrollTop += at.bottom - box.bottom
+  const zoom = zoomOf(list)
+  if (at.top < box.top) list.scrollTop -= (box.top - at.top) / zoom
+  else if (at.bottom > box.bottom) list.scrollTop += (at.bottom - box.bottom) / zoom
 }
 
 interface Props {

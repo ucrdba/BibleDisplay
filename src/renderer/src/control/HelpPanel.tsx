@@ -110,6 +110,13 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           <strong>Put sections back in the usual order</strong> undoes it all. The order is remembered.
         </p>
         <p>
+          Make the words of one section larger or smaller: hold <kbd>Ctrl</kbd> and turn the mouse wheel over it (or pinch on a
+          touchpad). Or right-click its name and choose <strong>Larger text</strong>, <strong>Smaller text</strong> or{' '}
+          <strong>Usual size</strong>. Each section keeps its own size, in its own window too. Over the text in the middle,{' '}
+          <kbd>Ctrl</kbd> and the wheel change the reading text. None of this changes what the class sees, and the Display section
+          stays as it is, because it is a picture of the display.
+        </p>
+        <p>
           Any section can also open in its own window: see <strong>Pop-out windows</strong>.
         </p>
 

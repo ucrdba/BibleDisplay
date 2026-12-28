@@ -18,6 +18,7 @@ describe('normalizeStudyPrefs', () => {
       commentary: 'jfb',
       dictionary: 'smith',
       studyOrder: ['notes', 'maps', 'display', 'harmony', 'strongs', 'crossrefs', 'commentary', 'dictionary'],
+      sectionSizes: { strongs: 150 },
       planTitle: 'Our church',
       classEnds: '10:45',
       teacherNoteSize: 40,

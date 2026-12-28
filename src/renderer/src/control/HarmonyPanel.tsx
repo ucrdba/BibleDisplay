@@ -3,6 +3,7 @@ import { chapterLabel, type ChapterRef } from '../../../shared/chapters'
 import { accountTags, entriesForChapter, entryById, searchHarmony, type HarmonyEntry } from '../../../shared/harmony'
 import type { BibleIndex } from '../../../shared/types'
 import './harmony.css'
+import { zoomOf } from './ctrlWheel'
 
 interface Props {
   /** The chapter open in the reading pane (null in the selected-verses view): its events are listed first. */
@@ -29,7 +30,7 @@ export function HarmonyPanel({ chapter, index, open, presenting, onOpen, onShow 
     if (!el || !row) return
     // Only the list moves, not the column it is in.
     const [box, at] = [el.getBoundingClientRect(), row.getBoundingClientRect()]
-    if (at.top < box.top || at.bottom > box.bottom) el.scrollTop += at.top - box.top - box.height / 3
+    if (at.top < box.top || at.bottom > box.bottom) el.scrollTop += (at.top - box.top - box.height / 3) / zoomOf(el)
   }, [open])
   const here = chapter ? entriesForChapter(chapter) : []
   const periods = searchHarmony(text, index)

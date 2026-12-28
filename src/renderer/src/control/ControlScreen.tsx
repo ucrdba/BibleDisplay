@@ -23,6 +23,7 @@ import { buildPrintHtml } from '../../../shared/printHtml'
 import { SAMPLE_CHAPTER } from '../../../shared/resourceLinks'
 import { DEFAULT_SEARCH_PREFS, hitReference, parseSearchPrefix, type SearchPrefs, type SearchQuery } from '../../../shared/search'
 import { lookupTarget, strongsAt, type VersePoint } from '../../../shared/strongs'
+import { isSizedSection, stepSectionSize, USUAL_SIZE } from '../../../shared/sectionSize'
 import { DEFAULT_STUDY_PREFS, stepNoteSize, stepReadingSize } from '../../../shared/studyPrefs'
 import { stepScale, type Styles } from '../../../shared/styles'
 import { themeVars } from '../../../shared/theme'
@@ -70,6 +71,7 @@ import { RecentList } from './RecentList'
 import { ReferenceInput } from './ReferenceInput'
 import { SearchPanel } from './SearchPanel'
 import { Section, type SectionPopout } from './Section'
+import { SectionBody, type SectionSize } from './SectionBody'
 import { SidePanel } from './SidePanel'
 import { HarmonyPanel } from './HarmonyPanel'
 import { HarmonyView } from './HarmonyView'
@@ -930,7 +932,7 @@ export function ControlScreen() {
     el.scrollTo({ top, behavior: 'smooth' })
   }
 
-  const stepText = (dir: 1 | -1) => updatePrefs({ text: { ...prefs.text, size: stepReadingSize(prefs.text.size, dir) } })
+  const stepText = (dir: 1 | -1) => updatePrefs(({ text }) => ({ text: { ...text, size: stepReadingSize(text.size, dir) } }))
 
   const chooseMonitor = (id: number | null) => void api().setDisplayMonitor(id)
   const otherTheme = prefs.theme === 'dark' ? 'light' : 'dark'
@@ -1270,6 +1272,16 @@ export function ControlScreen() {
     },
   })
 
+  const sizeOf = (p: PopoutPanel): SectionSize | undefined =>
+    isSizedSection(p)
+      ? {
+          value: prefs.sectionSizes[p] ?? USUAL_SIZE,
+          onStep: dir =>
+            updatePrefs(({ sectionSizes }) => ({ sectionSizes: { ...sectionSizes, [p]: stepSectionSize(sectionSizes[p] ?? USUAL_SIZE, dir) } })),
+          onUsual: () => updatePrefs(({ sectionSizes }) => ({ sectionSizes: { ...sectionSizes, [p]: USUAL_SIZE } })),
+        }
+      : undefined
+
   // Roll up all folds a column's sections, apart from those in their own windows. Open again opens the ones it folded.
   const wereOpen = useRef<Record<'find' | 'study', PopoutPanel[]>>({ find: [], study: [] })
   const rollOf = (column: 'find' | 'study') => {
@@ -1387,13 +1399,13 @@ export function ControlScreen() {
             onToggle={() => fold('find', !folded.find)}
             roll={rollOf('find')}
           >
-            <Section title="Browse" folded={folded.browse} onFold={f => fold('browse', f)} popout={popout('browse')}>
+            <Section title="Browse" folded={folded.browse} onFold={f => fold('browse', f)} popout={popout('browse')} size={sizeOf('browse')}>
               {sectionBody.browse}
             </Section>
-            <Section title="Search" folded={folded.search} onFold={f => fold('search', f)} popout={popout('search')}>
+            <Section title="Search" folded={folded.search} onFold={f => fold('search', f)} popout={popout('search')} size={sizeOf('search')}>
               {sectionBody.search}
             </Section>
-            <Section title={POPOUT_TITLES.lists} folded={folded.lists} onFold={f => fold('lists', f)} popout={popout('lists')}>
+            <Section title={POPOUT_TITLES.lists} folded={folded.lists} onFold={f => fold('lists', f)} popout={popout('lists')} size={sizeOf('lists')}>
               {sectionBody.lists}
             </Section>
           </SidePanel>
@@ -1433,6 +1445,7 @@ export function ControlScreen() {
             passages={selection.passages}
             selected={selection.groups}
             text={prefs.text}
+            onTextStep={stepText}
             theme={prefs.theme}
             target={reading.target}
             error={reading.error ?? selection.error}
@@ -1564,6 +1577,7 @@ export function ControlScreen() {
               folded={folded}
               onFold={fold}
               popout={popout}
+              size={sizeOf}
             />
           </SidePanel>
         </div>
@@ -1679,7 +1693,7 @@ export function ControlScreen() {
         {POPOUT_PANELS.filter(p => popouts.out[p] && sectionBody[p] !== null).map(p => (
           <PopoutWindow key={p} panel={p} onClosed={() => popout(p).onBringBack()} onFailed={() => popouts.failedToOpen(p)}>
             <section className={`section section--open ${SECTION_CLASS[p] ?? ''}`} aria-label={POPOUT_TITLES[p]}>
-              <div className="section__body">{sectionBody[p]}</div>
+              <SectionBody size={sizeOf(p)}>{sectionBody[p]}</SectionBody>
             </section>
           </PopoutWindow>
         ))}

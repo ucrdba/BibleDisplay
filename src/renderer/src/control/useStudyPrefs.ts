@@ -2,8 +2,14 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { FOLDED_AT_FIRST, PANEL_NAMES, type PanelName } from '../../../shared/panels'
 import type { StudyPrefs } from '../../../shared/studyPrefs'
 
+type Patch = Partial<StudyPrefs> | ((now: StudyPrefs) => Partial<StudyPrefs>)
+
 /** Saved study window choices; null until they have loaded. */
-export function useStudyPrefs(): { prefs: StudyPrefs | null; update(patch: Partial<StudyPrefs>): void } {
+export function useStudyPrefs(): {
+  prefs: StudyPrefs | null
+  /** Given a function, it gets the choices as they are now, for steps that come faster than the window is drawn. */
+  update(patch: Patch): void
+} {
   const [prefs, setPrefs] = useState<StudyPrefs | null>(null)
   const latest = useRef<StudyPrefs | null>(null)
 
@@ -14,9 +20,9 @@ export function useStudyPrefs(): { prefs: StudyPrefs | null; update(patch: Parti
     })
   }, [])
 
-  const update = useCallback((patch: Partial<StudyPrefs>) => {
+  const update = useCallback((patch: Patch) => {
     if (!latest.current) return
-    latest.current = { ...latest.current, ...patch }
+    latest.current = { ...latest.current, ...(typeof patch === 'function' ? patch(latest.current) : patch) }
     setPrefs(latest.current)
     void window.bible.control.setStudyPrefs(latest.current)
   }, [])

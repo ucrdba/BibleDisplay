@@ -3,6 +3,7 @@ import { spanLabel } from '../../../shared/parser'
 import { markedPieces, type SearchHit, type SearchScope } from '../../../shared/search'
 import type { VerseSpan } from '../../../shared/types'
 import { inForm, inScope, studyScopes, translations } from '../../../shared/wordStudy'
+import { zoomOf } from './ctrlWheel'
 import { VerseLink } from './VerseLink'
 
 /** Verses listed at first, and added by each Show more. */
@@ -43,7 +44,7 @@ export function WordStudy({ children, ...props }: Props & { children: ReactNode 
   const listed = () => {
     const pane = reveal.current && box.current && paneOf(box.current)
     reveal.current = false
-    if (pane) pane.scrollTop += box.current!.getBoundingClientRect().top - pane.getBoundingClientRect().top
+    if (pane) pane.scrollTop += (box.current!.getBoundingClientRect().top - pane.getBoundingClientRect().top) / zoomOf(pane)
   }
   // Another word: back to the top, where its entry is.
   const lastId = useRef(id)

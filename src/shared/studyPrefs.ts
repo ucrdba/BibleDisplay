@@ -2,6 +2,7 @@ import { isCommentaryWork, type CommentaryWork } from './commentary'
 import { isDictionaryWork, type DictionaryWork } from './dictionary'
 import { DEFAULT_COLUMN_WIDTHS, normalizeColumnWidths, type ColumnWidths } from './columns'
 import { FIRST_CHAPTER, normalizeChapter, type ChapterRef } from './chapters'
+import { normalizeSectionSizes, type SectionSizes } from './sectionSize'
 import { normalizeStudyOrder, type StudySection } from './studyOrder'
 import { isClassEnd } from './classClock'
 import { normalizeCompare, type ComparePrefs } from './compare'
@@ -67,6 +68,8 @@ export interface StudyPrefs {
   dictionary: DictionaryWork
   /** The Study column's sections, top to bottom. */
   studyOrder: StudySection[]
+  /** The text size of each side section that does not have the usual one. */
+  sectionSizes: SectionSizes
   /** The title of a printed reading plan. */
   planTitle: string
   /** When class ends ("10:45"), for the teacher view's clock, or null. */
@@ -102,6 +105,7 @@ export const DEFAULT_STUDY_PREFS: StudyPrefs = {
   commentary: 'jfb',
   dictionary: 'easton',
   studyOrder: normalizeStudyOrder(null),
+  sectionSizes: {},
   planTitle: DEFAULT_PLAN_TITLE,
   classEnds: null,
   teacherNoteSize: 28,
@@ -155,6 +159,7 @@ export function normalizeStudyPrefs(raw: unknown): StudyPrefs {
     commentary: isCommentaryWork(r.commentary) ? r.commentary : 'jfb',
     dictionary: isDictionaryWork(r.dictionary) ? r.dictionary : 'easton',
     studyOrder: normalizeStudyOrder(r.studyOrder),
+    sectionSizes: normalizeSectionSizes(r.sectionSizes),
     planTitle: typeof r.planTitle === 'string' ? r.planTitle.slice(0, PLAN_TITLE_MAX) : D.planTitle,
     classEnds: isClassEnd(r.classEnds) ? r.classEnds : null,
     teacherNoteSize:
