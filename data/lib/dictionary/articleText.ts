@@ -46,7 +46,7 @@ function agrees(text: string, target: Passage): boolean {
 }
 
 /** The verses a reference opens, as the verse box takes them; null when it should be plain text. */
-function references(tag: string, text: string, index: BibleIndex): { refs: string | null; target: string } {
+export function references(tag: string, text: string, index: BibleIndex): { refs: string | null; target: string } {
   const osis = attribute(tag, 'osisRef')
   const target = osis ? osisToText(osis) : (attribute(tag, 'passage') ?? '').replace(/^jud /, 'judges ')
   const { groups, errors } = parseReferences(target, index)
