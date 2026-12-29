@@ -123,7 +123,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         <h3>Pop-out windows</h3>
         <p>
           Click <strong>{'\u29c9'}</strong> beside a section&apos;s name (Browse, Search, My Work, Display, Maps, Strong&apos;s,
-          Cross-references, Notes, Commentary or Dictionary) to open it in its own window, for example Commentary on another screen. It works
+          Cross-references, Notes, Commentary, Dictionary or Topics) to open it in its own window, for example Commentary on another screen. It works
           just as in the column: it follows the verse you click, and its buttons still change the passage or the display.
         </p>
         <p>
@@ -291,7 +291,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         <h3>Copy and paste</h3>
         <ul>
           <li>
-            Drag over words in the reading pane, Strong&apos;s, Cross-references, Notes, Commentary or Dictionary, then press <kbd>Ctrl</kbd>+<kbd>C</kbd> or
+            Drag over words in the reading pane, Strong&apos;s, Cross-references, Notes, Commentary, Dictionary or Topics, then press <kbd>Ctrl</kbd>+<kbd>C</kbd> or
             right-click and choose <strong>Copy</strong>. Paste into Word, an email or a lesson note with <kbd>Ctrl</kbd>+<kbd>V</kbd>.
           </li>
           <li>
@@ -300,7 +300,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
             selected the menu has <strong>Copy chapter</strong>.
           </li>
           <li>
-            A whole section: right-click in Strong&apos;s, Cross-references, Notes, Commentary or Dictionary and choose <strong>Copy all</strong>. Cross-references
+            A whole section: right-click in Strong&apos;s, Cross-references, Notes, Commentary, Dictionary or Topics and choose <strong>Copy all</strong>. Cross-references
             copies the ones listed, so choose <strong>Show all</strong> first to get every one.
           </li>
           <li>In a box you type in, right-click for Cut, Copy and Paste.</li>
@@ -668,6 +668,30 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           <li>The dictionary is for you; it never goes to the display.</li>
         </ul>
         <p className="muted">Easton, Smith and Hitchcock are in the public domain; see DICTIONARY-SOURCES.txt beside the program.</p>
+
+        <h3>Topics</h3>
+        <p>
+          The <strong>Topics</strong> section finds verses by subject, such as forgiveness, even where they do not use the word. Type a
+          subject in its box and choose <strong>Nave&apos;s</strong> or <strong>Torrey&apos;s</strong>. If only the other has the subject, you see
+          that one, and it says so.
+        </p>
+        <ul>
+          <li>
+            <strong>Subjects for</strong> the verse you clicked lists what both books have it under. Click one to open it at that verse.
+          </li>
+          <li>
+            Click <strong>▸</strong> beside a point to read its verses, or rest the mouse on a reference. Clicking a reference opens it the way{' '}
+            <strong>Settings</strong> says a cross-reference does.
+          </li>
+          <li>
+            <strong>+</strong> beside a point adds all its verses to the selection, ready to present or put in a lesson. It asks first when there
+            are more than 25, and is not there for more than 100.
+          </li>
+          <li>A long subject opens with its headings folded: click <strong>Show points</strong>, which says how many there are.</li>
+          <li>These are older books, and each has its author&apos;s views, for example on baptism. The name of the book is always at the bottom.</li>
+          <li>Topics are for you; only the verses you present go to the display.</li>
+        </ul>
+        <p className="muted">Both books are in the public domain; see TOPICS-SOURCES.txt beside the program.</p>
 
         <h3>Harmony of the Gospels</h3>
         {watch('harmony')}

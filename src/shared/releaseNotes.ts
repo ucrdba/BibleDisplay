@@ -8,6 +8,15 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.43',
+    date: '2026-12-29',
+    changes: [
+      "Find verses by subject: the new Topics section in Study has Nave's Topical Bible and Torrey's New Topical Textbook. Type a subject, such as forgiveness.",
+      'Click a verse to see the subjects it is listed under in both books, and click one to open it there.',
+      'Open a point to read its verses, or click + to add them all to the selection.',
+    ],
+  },
+  {
     version: '0.1.42',
     date: '2026-12-28',
     changes: [

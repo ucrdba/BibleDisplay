@@ -130,7 +130,7 @@ export function TopicsPanel({ topics, verse, verseTopics, listOpen, onListOpen, 
   else body = <Subject key={topics.visit} points={points} mark={topics.mark} onFollow={topics.follow} {...row} />
 
   return (
-    <div className="dictionary topics" data-copy-all>
+    <div className={`dictionary topics${head ? ' topics--open' : ''}`} data-copy-all>
       <NameBox id="topic-matches" label="Look up a subject" matching="Matching subjects" none="No subject with that name." suggest={topics.suggest} onOpen={topics.openKey} />
       {verse && <VerseSubjects key={label} label={label} view={verseTopics} open={listOpen} onOpen={onListOpen} onPick={topics.openCited} />}
       <div className="dictionary__bar">

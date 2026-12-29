@@ -1,7 +1,11 @@
 .topics__for {
   flex: none;
-  max-height: 40%;
+  max-height: 50%;
   overflow-y: auto;
+}
+/* With a subject open, that is what is being read. */
+.topics--open .topics__for {
+  max-height: 132px;
 }
 .topics__for p {
   margin: 4px 0;
@@ -13,6 +17,7 @@
   color: inherit;
   font: inherit;
   font-weight: 600;
+  text-align: left;
   cursor: pointer;
 }
 .topics__cited {
@@ -75,4 +80,11 @@
 .topics button,
 .topics__ask {
   user-select: none;
+}
+/* Room for the subject below the verse's list; the column scrolls. */
+.section--topics.section--open {
+  min-height: 540px;
+}
+.popout > .section--topics.section--open {
+  min-height: 0;
 }

@@ -69,7 +69,7 @@ test('Ctrl + wheel enlarges one section, keeps its place, and nothing spills out
 })
 
 test('every section fits its column at the largest size', async () => {
-  for (const name of ['Browse', 'Search', 'My Work', 'Maps', 'Harmony', "Strong's", 'Cross-references', 'Notes', 'Dictionary']) {
+  for (const name of ['Browse', 'Search', 'My Work', 'Maps', 'Harmony', "Strong's", 'Cross-references', 'Notes', 'Dictionary', 'Topics']) {
     if ((await body(name).count()) === 0) await head(name).click()
     await head(name).click({ button: 'right' })
     const larger = page.getByRole('menuitem', { name: 'Larger text' })

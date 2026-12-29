@@ -14,7 +14,7 @@ const launch = async () => {
   page = await app.firstWindow()
   await expect(page.getByRole('button', { name: 'Genesis', exact: true })).toBeVisible()
 }
-const NAMES = ['Display', 'Maps', 'Harmony', "Strong's", 'Cross-references', 'Notes', 'Commentary', 'Dictionary']
+const NAMES = ['Display', 'Maps', 'Harmony', "Strong's", 'Cross-references', 'Notes', 'Commentary', 'Dictionary', 'Topics']
 const order = async () =>
   (await page.locator('section').evaluateAll(all => all.map(s => s.getAttribute('aria-label')!))).filter(n => NAMES.includes(n))
 const section = (name: string) => page.locator(`section[aria-label="${name}"]`)
@@ -68,7 +68,7 @@ test('the menu moves a section, and the order is there after a restart', async (
   await page.screenshot({ path: test.info().outputPath('menu.png') })
   await page.getByRole('menuitem', { name: 'Move up' }).click()
   const moved = await order()
-  expect(moved.slice(-2)).toEqual(['Dictionary', 'Notes'])
+  expect(moved.slice(-3)).toEqual(['Dictionary', 'Notes', 'Topics'])
   await app.close()
   await launch()
   await expect.poll(order).toEqual(moved)
