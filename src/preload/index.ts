@@ -19,6 +19,9 @@ const api: BibleApi = {
     getCrossRefs: verse => ipcRenderer.invoke(IPC.getCrossRefs, verse),
     getCommentary: (work, verse) => ipcRenderer.invoke(IPC.getCommentary, work, verse),
     getDictionaryRows: () => ipcRenderer.invoke(IPC.getDictionaryRows),
+    getTopicRows: () => ipcRenderer.invoke(IPC.getTopicRows),
+    getTopic: (work, heading) => ipcRenderer.invoke(IPC.getTopic, work, heading),
+    getVerseTopics: verse => ipcRenderer.invoke(IPC.getVerseTopics, verse),
     getArticle: (work, heading) => ipcRenderer.invoke(IPC.getArticle, work, heading),
     getNotes: () => ipcRenderer.invoke(IPC.getNotes),
     // Synchronous on purpose: small writes that must be finished before the window goes.

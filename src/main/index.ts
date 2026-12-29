@@ -31,6 +31,7 @@ import { UserDb } from './userDb'
 import { loadVideoCatalog, videoFilePath } from './videoFiles'
 import { Popouts } from './popouts'
 import { attachTextMenu } from './textMenu'
+import { TopicsDb } from './topicsDb'
 import { Translations } from './translations'
 import { createControlWindow, createDisplayWindow, iconPath, lockNavigation } from './windows'
 
@@ -45,6 +46,10 @@ function bibleDbPath(): string {
   return app.isPackaged
     ? join(process.resourcesPath, 'bible.db')
     : join(app.getAppPath(), 'resources', 'bible.db')
+}
+
+function topicsDbPath(): string {
+  return app.isPackaged ? join(process.resourcesPath, 'topics.db') : join(app.getAppPath(), 'resources', 'topics.db')
 }
 
 function translationsDir(): string {
@@ -279,6 +284,7 @@ if (!app.requestSingleInstanceLock()) {
     registerIpc({
       bible,
       translations: new Translations(translationsDir()),
+      topics: TopicsDb.open(topicsDbPath()),
       user,
       exports,
       maps,

@@ -3,6 +3,7 @@ import type { ChapterRef } from './chapters'
 import type { MissingVerses, TranslationInfo, TranslationRow } from './compare'
 import type { CommentaryNote, CommentaryWork } from './commentary'
 import type { ArticleText, DictionaryRow, DictionaryWork } from './dictionary'
+import type { TopicPoint, TopicRow, TopicWork, VerseTopic } from './topics'
 import type { CrossRef } from './crossRefs'
 import type { ExportProgress, ExportRequest } from './exportSelection'
 import type { KeptLesson, LessonFileResult, SaveLessonResult } from './lesson'
@@ -52,6 +53,12 @@ export interface ControlApi {
   getDictionaryRows(): Promise<DictionaryRow[] | null>
   /** One article; null when there is none with that heading. */
   getArticle(work: DictionaryWork, heading: string): Promise<ArticleText | null>
+  /** The topical books' subjects and the keys that find them; null when this copy has no topics. */
+  getTopicRows(): Promise<TopicRow[] | null>
+  /** One subject's points; null when there is none with that heading. */
+  getTopic(work: TopicWork, heading: string): Promise<TopicPoint[] | null>
+  /** The subjects that cite a verse, the shortest passage first; null when this copy has no topics. */
+  getVerseTopics(verse: VerseRef): Promise<VerseTopic[] | null>
   /** The teacher's notes on verses, in Bible order. */
   getNotes(): Promise<VerseNote[]>
   /** Writes a note at once (id null: a new one). Synchronous, so nothing typed is lost as the window closes. Null: not saved. */

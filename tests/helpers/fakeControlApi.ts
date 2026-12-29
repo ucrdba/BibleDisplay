@@ -20,6 +20,7 @@ import { emptyPopouts, openFlags, type PopoutPanel } from '../../src/shared/popo
 import { DEFAULT_SEARCH_PREFS } from '../../src/shared/search'
 import { DEFAULT_STUDY_PREFS } from '../../src/shared/studyPrefs'
 import { DEFAULT_STYLES } from '../../src/shared/styles'
+import type { TopicPoint, TopicRow, VerseTopic } from '../../src/shared/topics'
 import type { DisplayGroup, RefGroup, VerseCounts, VerseData } from '../../src/shared/types'
 
 /** Every chapter in this fake Bible has 40 verses. */
@@ -68,6 +69,9 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     getCommentary: vi.fn(async (): Promise<CommentaryNote[] | null> => []),
     getDictionaryRows: vi.fn(async (): Promise<DictionaryRow[] | null> => []),
     getArticle: vi.fn(async (): Promise<ArticleText | null> => null),
+    getTopicRows: vi.fn(async (): Promise<TopicRow[] | null> => []),
+    getTopic: vi.fn(async (): Promise<TopicPoint[] | null> => null),
+    getVerseTopics: vi.fn(async (): Promise<VerseTopic[] | null> => []),
     getNotes: vi.fn(async (): Promise<VerseNote[]> => [...notes]),
     saveNote: vi.fn((id: number | null, span: VerseNote['span'], text: string): VerseNote | null => {
       const note = { id: id ?? ++lastNote, span, text, createdAt: 'then', changedAt: 'now' }

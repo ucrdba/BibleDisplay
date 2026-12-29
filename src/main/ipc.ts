@@ -5,6 +5,7 @@ import { createIndex } from '../shared/bibleIndex'
 import { normalizeChapter } from '../shared/chapters'
 import { isCommentaryWork } from '../shared/commentary'
 import { isDictionaryWork } from '../shared/dictionary'
+import { isTopicWork } from '../shared/topics'
 import { toVerseRef } from '../shared/crossRefs'
 import { normalizeExportRequest, suggestedFileName } from '../shared/exportSelection'
 import { IPC } from '../shared/ipc'
@@ -41,12 +42,15 @@ import { chapterWords, makePlan, normalizeChoices, normalizePlanPrint, type Chap
 import { exportPlan } from './planExport/exportPlan'
 import { normalizeCards } from '../shared/memory'
 import { exportCards } from './memoryExport/exportCards'
+import type { TopicsDb } from './topicsDb'
 import type { Translations } from './translations'
 import type { UserDb } from './userDb'
 
 export interface MainContext {
   bible: BibleDb
   translations: Translations
+  /** Null when this copy has no topics. */
+  topics: TopicsDb | null
   user: UserDb
   exports: ExportJobs
   maps: MapEntry[]
@@ -172,6 +176,14 @@ export function registerIpc(ctx: MainContext): void {
   ipcMain.handle(IPC.getArticle, (_e, work: unknown, heading: unknown) =>
     isDictionaryWork(work) && typeof heading === 'string' ? ctx.bible.article(work, heading) : null,
   )
+  ipcMain.handle(IPC.getTopicRows, () => ctx.topics?.rows() ?? null)
+  ipcMain.handle(IPC.getTopic, (_e, work: unknown, heading: unknown) =>
+    isTopicWork(work) && typeof heading === 'string' ? (ctx.topics?.topic(work, heading) ?? null) : null,
+  )
+  ipcMain.handle(IPC.getVerseTopics, (_e, raw: unknown) => {
+    const verse = toVerseRef(raw)
+    return ctx.topics ? (verse ? ctx.topics.forVerse(verse) : []) : null
+  })
   ipcMain.handle(IPC.getStrongsOnDisplay, () => ctx.user.getStrongsOnDisplay())
   ipcMain.handle(IPC.setStrongsOnDisplay, (_e, on: unknown) => ctx.user.setStrongsOnDisplay(on === true))
   ipcMain.handle(IPC.getSearchPrefs, () => ctx.user.getSearchPrefs())
