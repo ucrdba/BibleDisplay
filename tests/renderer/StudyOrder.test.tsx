@@ -41,7 +41,7 @@ describe('ordering the Study sections', () => {
     expect(order()).toEqual(before.flatMap(n => (n === 'Dictionary' ? [] : n === "Strong's" ? ['Dictionary', n] : [n])))
     expect(all('[class*="is-drop"]')).toEqual([])
     expect(api.setStudyPrefs).toHaveBeenLastCalledWith(
-      expect.objectContaining({ studyOrder: ['display', 'maps', 'harmony', 'dictionary', 'strongs', 'crossrefs', 'notes', 'commentary'] }),
+      expect.objectContaining({ studyOrder: ['display', 'maps', 'harmony', 'dictionary', 'strongs', 'crossrefs', 'notes', 'commentary', 'topics'] }),
     )
   })
   it('takes no drop of anything else', async () => {
@@ -69,7 +69,7 @@ describe('ordering the Study sections', () => {
   })
   it('offers only moves that can be made, and Esc closes just the menu', async () => {
     await openStudyWindow()
-    await fire(head('Dictionary'), 'contextmenu')
+    await fire(head('Topics'), 'contextmenu')
     expect([item('Move up').disabled, item('Move down').disabled, item('Put sections back in the usual order').disabled]).toEqual([false, true, true])
     const seen = vi.fn()
     window.addEventListener('keydown', seen)

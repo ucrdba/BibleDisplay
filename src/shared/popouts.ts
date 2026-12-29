@@ -13,6 +13,7 @@ export const POPOUT_PANELS = [
   'notes',
   'commentary',
   'dictionary',
+  'topics',
 ] as const satisfies readonly PanelName[]
 export type PopoutPanel = (typeof POPOUT_PANELS)[number]
 
@@ -31,6 +32,7 @@ export const POPOUT_TITLES: Record<PopoutPanel, string> = {
   notes: 'Notes',
   commentary: 'Commentary',
   dictionary: 'Dictionary',
+  topics: 'Topics',
 }
 
 /** The size a pop-out opens at the first time. */
@@ -46,6 +48,7 @@ export const POPOUT_SIZES: Record<PopoutPanel, { width: number; height: number }
   notes: { width: 440, height: 600 },
   commentary: { width: 460, height: 640 },
   dictionary: { width: 460, height: 640 },
+  topics: { width: 460, height: 640 },
 }
 
 const FRAME_PREFIX = 'popout:'

@@ -13,7 +13,7 @@ import { PANEL_NAMES } from '../../src/shared/panels'
 
 describe('pop-out panels', () => {
   it('lists every section of both side columns, all of them panel names', () => {
-    expect(POPOUT_PANELS).toEqual(['browse', 'search', 'lists', 'display', 'maps', 'harmony', 'strongs', 'crossrefs', 'notes', 'commentary', 'dictionary'])
+    expect(POPOUT_PANELS).toEqual(['browse', 'search', 'lists', 'display', 'maps', 'harmony', 'strongs', 'crossrefs', 'notes', 'commentary', 'dictionary', 'topics'])
     for (const p of POPOUT_PANELS) expect(PANEL_NAMES).toContain(p)
   })
 

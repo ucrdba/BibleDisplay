@@ -1,0 +1,78 @@
+.topics__for {
+  flex: none;
+  max-height: 40%;
+  overflow-y: auto;
+}
+.topics__for p {
+  margin: 4px 0;
+}
+.topics__for-head {
+  padding: 2px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.topics__cited {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  line-height: 1.45;
+  user-select: text;
+}
+.topics__cited .muted {
+  font-size: 12px;
+}
+.topics__point {
+  margin-bottom: 6px;
+  line-height: 1.45;
+}
+.topics__point--under {
+  margin-left: 1em;
+}
+.topics__point.is-marked {
+  background: var(--hover);
+}
+.topics__line,
+.topics__passage {
+  display: flex;
+  align-items: flex-start;
+  gap: 4px;
+}
+.topics__words,
+.topics__passage > div {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+/* As wide as the arrow of a point with verses. */
+.topics__gap {
+  flex: none;
+  width: 1.4em;
+}
+.topics__line .icon-btn,
+.topics__passage .icon-btn {
+  flex: none;
+}
+.topics__line .icon-btn:first-child {
+  width: 1.4em;
+  padding: 0;
+}
+.topics__verses,
+.topics__ask,
+.topics__fold {
+  margin: 4px 0 4px 1.8em;
+}
+.topics__passage {
+  margin-bottom: 6px;
+}
+.topics__error {
+  color: var(--error);
+}
+/* Controls are left out when the section is copied. */
+.topics button,
+.topics__ask {
+  user-select: none;
+}

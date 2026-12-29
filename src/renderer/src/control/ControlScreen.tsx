@@ -96,7 +96,9 @@ import { useVolume } from './useVolume'
 import { useChapterAudio } from './useChapterAudio'
 import { usePlaylist } from './usePlaylist'
 import { useCommentary } from './useCommentary'
+import { TopicsPanel } from './TopicsPanel'
 import { useDictionary } from './useDictionary'
+import { useTopics, useVerseTopics } from './useTopics'
 import { useCrossRefs } from './useCrossRefs'
 import { useLesson } from './useLesson'
 import { useLessonFiles } from './useLessonFiles'
@@ -117,7 +119,7 @@ const api = () => window.bible.control
 /** Matches line-height in reading.css. */
 const READING_LINE_HEIGHT = 1.6
 const subscribeExportProgress: ControlApi['onExportProgress'] = cb => api().onExportProgress(cb)
-const SECTION_CLASS: Partial<Record<PopoutPanel, string>> = { display: 'section--display', harmony: 'section--harmony', commentary: 'section--commentary', dictionary: 'section--commentary section--dictionary' }
+const SECTION_CLASS: Partial<Record<PopoutPanel, string>> = { display: 'section--display', harmony: 'section--harmony', commentary: 'section--commentary', dictionary: 'section--commentary section--dictionary', topics: 'section--commentary section--dictionary section--topics' }
 /** The side column each section sits in. */
 const FIND_SECTIONS: readonly PopoutPanel[] = ['browse', 'search', 'lists']
 const TEXT_INPUTS = ['', 'text', 'search', 'number', 'email', 'url', 'tel', 'password']
@@ -223,6 +225,8 @@ export function ControlScreen() {
   const commentary = useCommentary(prefs.commentary, crossRefVerse)
   const notes = useNotes()
   const dictionary = useDictionary(prefs.dictionary, work => updatePrefs({ dictionary: work }))
+  const topics = useTopics(prefs.topics, work => updatePrefs({ topics: work }))
+  const verseTopics = useVerseTopics(crossRefVerse)
   const [notesView, setNotesView] = useState<NotesView>('verse')
   const noteMarks = useMemo(() => noteCounts(notes.list), [notes.list])
   // A section that is asked for may be far down its column: bring it into view.
@@ -544,10 +548,13 @@ export function ControlScreen() {
       void show(text, false, false)
       return
     }
+    addPassages(refs)
+  }
+  /** Adds passages to the selection in one step, and opens the first. */
+  const addPassages = (refs: Passage[]) => {
+    if (refs.length === 0) return
     setWords([])
-    let text = ''
-    for (const r of refs) text = selection.add(r)
-    picked(text)
+    picked(selection.add(...refs))
     openAt(refs[0])
   }
 
@@ -1257,6 +1264,19 @@ export function ControlScreen() {
     ),
     dictionary: (
       <DictionaryPanel dictionary={dictionary} onOpen={refs => index && openPassages(parseReferences(refs, index).groups)} />
+    ),
+    topics: (
+      <TopicsPanel
+        topics={topics}
+        verse={crossRefVerse}
+        verseTopics={verseTopics}
+        listOpen={prefs.verseTopics}
+        onListOpen={verseTopics => updatePrefs({ verseTopics })}
+        index={index}
+        showAdd={prefs.clicks.crossRef === 'show'}
+        onOpen={refs => index && openPassages(parseReferences(refs, index).groups)}
+        onAdd={refs => index && addPassages(refs.flatMap(r => parseReferences(r, index).groups))}
+      />
     ),
   }
   const popout = (p: PopoutPanel): SectionPopout => ({

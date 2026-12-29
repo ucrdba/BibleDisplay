@@ -213,9 +213,9 @@ describe('UserDb panel collapse', () => {
 })
 
 describe('UserDb study window', () => {
-  it('folds only the My Work, Notes, Dictionary and Harmony sections the first time', () => {
+  it('folds only the My Work, Notes, Dictionary, Topics and Harmony sections the first time', () => {
     const db = open(newPath())
-    expect(PANEL_NAMES.filter(p => db.getPanelCollapsed(p))).toEqual(['lists', 'notes', 'dictionary', 'harmony'])
+    expect(PANEL_NAMES.filter(p => db.getPanelCollapsed(p))).toEqual(['lists', 'notes', 'dictionary', 'topics', 'harmony'])
     db.setPanelCollapsed('lists', false)
     expect(db.getPanelCollapsed('lists')).toBe(false)
   })

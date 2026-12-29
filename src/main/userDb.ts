@@ -103,6 +103,7 @@ const PANEL_KEYS: Record<PanelName, string> = {
   notes: 'notesSectionCollapsed',
   commentary: 'commentarySectionCollapsed',
   dictionary: 'dictionarySectionCollapsed',
+  topics: 'topicsSectionCollapsed',
   display: 'displaySectionCollapsed',
   maps: 'mapsSectionCollapsed',
   harmony: 'harmonySectionCollapsed',

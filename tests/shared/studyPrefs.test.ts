@@ -17,7 +17,9 @@ describe('normalizeStudyPrefs', () => {
       columns: DEFAULT_COLUMN_WIDTHS,
       commentary: 'jfb',
       dictionary: 'smith',
-      studyOrder: ['notes', 'maps', 'display', 'harmony', 'strongs', 'crossrefs', 'commentary', 'dictionary'],
+      topics: 'torrey',
+      verseTopics: false,
+      studyOrder: ['notes', 'maps', 'display', 'harmony', 'strongs', 'crossrefs', 'commentary', 'dictionary', 'topics'],
       sectionSizes: { strongs: 150 },
       planTitle: 'Our church',
       classEnds: '10:45',
@@ -142,6 +144,14 @@ describe('normalizeStudyPrefs: Follow', () => {
 
   it('is ticked when the saved value is not a boolean', () => {
     for (const bad of ['no', 0, null, {}]) expect(normalizeStudyPrefs({ follow: bad }).follow).toBe(true)
+  })
+})
+
+describe('topics', () => {
+  it('keeps the book and whether the verse’s subjects are listed', () => {
+    expect(normalizeStudyPrefs({})).toMatchObject({ topics: 'nave', verseTopics: true })
+    expect(normalizeStudyPrefs({ topics: 'torrey', verseTopics: false })).toMatchObject({ topics: 'torrey', verseTopics: false })
+    expect(normalizeStudyPrefs({ topics: 'easton', verseTopics: 'no' })).toMatchObject({ topics: 'nave', verseTopics: true })
   })
 })
 

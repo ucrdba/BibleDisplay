@@ -10,6 +10,7 @@ import { entryById } from './harmony'
 import type { MapView } from './maps'
 import { DEFAULT_PLAN_TITLE, PLAN_TITLE_MAX } from './readingPlan'
 import { normalizeMapView } from './mapView'
+import { isTopicWork, type TopicWork } from './topics'
 
 export type Theme = 'light' | 'dark'
 export type ReadingViewMode = 'chapter' | 'selected'
@@ -66,6 +67,10 @@ export interface StudyPrefs {
   commentary: CommentaryWork
   /** The dictionary the Dictionary section shows first. */
   dictionary: DictionaryWork
+  /** The book the Topics section shows first. */
+  topics: TopicWork
+  /** The Topics section lists the subjects of the verse. */
+  verseTopics: boolean
   /** The Study column's sections, top to bottom. */
   studyOrder: StudySection[]
   /** The text size of each side section that does not have the usual one. */
@@ -104,6 +109,8 @@ export const DEFAULT_STUDY_PREFS: StudyPrefs = {
   columns: DEFAULT_COLUMN_WIDTHS,
   commentary: 'jfb',
   dictionary: 'easton',
+  topics: 'nave',
+  verseTopics: true,
   studyOrder: normalizeStudyOrder(null),
   sectionSizes: {},
   planTitle: DEFAULT_PLAN_TITLE,
@@ -158,6 +165,8 @@ export function normalizeStudyPrefs(raw: unknown): StudyPrefs {
     columns: normalizeColumnWidths(r.columns),
     commentary: isCommentaryWork(r.commentary) ? r.commentary : 'jfb',
     dictionary: isDictionaryWork(r.dictionary) ? r.dictionary : 'easton',
+    topics: isTopicWork(r.topics) ? r.topics : 'nave',
+    verseTopics: typeof r.verseTopics === 'boolean' ? r.verseTopics : D.verseTopics,
     studyOrder: normalizeStudyOrder(r.studyOrder),
     sectionSizes: normalizeSectionSizes(r.sectionSizes),
     planTitle: typeof r.planTitle === 'string' ? r.planTitle.slice(0, PLAN_TITLE_MAX) : D.planTitle,

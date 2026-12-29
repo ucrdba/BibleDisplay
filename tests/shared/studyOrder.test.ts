@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { moveSection, normalizeStudyOrder, stepSection, STUDY_SECTIONS } from '../../src/shared/studyOrder'
 import { normalizeStudyPrefs } from '../../src/shared/studyPrefs'
 
-const USUAL = ['display', 'maps', 'harmony', 'strongs', 'crossrefs', 'notes', 'commentary', 'dictionary']
+const USUAL = ['display', 'maps', 'harmony', 'strongs', 'crossrefs', 'notes', 'commentary', 'dictionary', 'topics']
 
 describe('the order of the Study sections', () => {
   it('is the usual one until it is changed', () => {
@@ -12,7 +12,7 @@ describe('the order of the Study sections', () => {
   })
   it('keeps a saved order; sections it does not have go at the bottom, and unknown or repeated ones are dropped', () => {
     expect(normalizeStudyPrefs({ studyOrder: ['notes', 'maps', 'browse', 7, 'notes', 'strongs'] }).studyOrder).toEqual([
-      'notes', 'maps', 'strongs', 'display', 'harmony', 'crossrefs', 'commentary', 'dictionary',
+      'notes', 'maps', 'strongs', 'display', 'harmony', 'crossrefs', 'commentary', 'dictionary', 'topics',
     ])
   })
   it('moves a section before or after another', () => {
@@ -24,9 +24,9 @@ describe('the order of the Study sections', () => {
   it('steps past sections that are not in the column just now, and stops at the ends', () => {
     const order = normalizeStudyOrder(USUAL)
     const shown = order.filter(p => p !== 'display' && p !== 'crossrefs' && p !== 'harmony')
-    expect(stepSection(order, shown, 'notes', -1)).toEqual(['display', 'maps', 'harmony', 'notes', 'strongs', 'crossrefs', 'commentary', 'dictionary'])
-    expect(stepSection(order, shown, 'strongs', 1)).toEqual(['display', 'maps', 'harmony', 'crossrefs', 'notes', 'strongs', 'commentary', 'dictionary'])
+    expect(stepSection(order, shown, 'notes', -1)).toEqual(['display', 'maps', 'harmony', 'notes', 'strongs', 'crossrefs', 'commentary', 'dictionary', 'topics'])
+    expect(stepSection(order, shown, 'strongs', 1)).toEqual(['display', 'maps', 'harmony', 'crossrefs', 'notes', 'strongs', 'commentary', 'dictionary', 'topics'])
     expect(stepSection(order, shown, 'maps', -1)).toBeNull()
-    expect(stepSection(order, shown, 'dictionary', 1)).toBeNull()
+    expect(stepSection(order, shown, 'topics', 1)).toBeNull()
   })
 })
