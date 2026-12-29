@@ -1,6 +1,6 @@
 # Topics (a subject index) — design
 
-Date: 2026-12-29. Status: design approved in chat; this spec awaits the user's review.
+Date: 2026-12-29. Status: design approved in chat; spec approved 2026-12-29, brought up to date with a trial import the same day.
 
 ## Goal
 
@@ -97,7 +97,9 @@ and "Remission of sins, signified by". The app does not edit the text, and alway
 - A reference is a link only when all of it is real in the KJV; otherwise it is plain text, and the import lists it. Torrey's
   has 45 distinct forms that need care: passages running over chapters and even books ("2Sa 2:4-1Ki 2:11") and misprints
   ("1Sa 2:,12,17"). Misprints are not guessed at.
-- In Torrey's, `Jud` is Judges and `Jude` is Jude.
+- In both books `Jud` is Judges and `Jude` is Jude.
+- In the books of one chapter Nave's module links only "Jude 1", to verse 1, with the real verse after the link. The import links
+  the verse that is printed.
 
 ## Privacy and the display
 
@@ -107,11 +109,12 @@ teacher presents do.
 ## Data
 
 - `npm run import-topics` reads the zips and writes `resources/topics.db`, which is in git. `resources/bible.db` is only read, to
-  check references. The file is expected to be about 10 MB; the real size is reported after the first import.
+  check references. The file is 11.8 MB.
 
 ```
 about(key TEXT PRIMARY KEY, value TEXT)                                   -- format = 1
-topics(id INTEGER PRIMARY KEY, work TEXT, key TEXT, heading TEXT, body TEXT)   -- work: nave, torrey
+topics(id INTEGER PRIMARY KEY, work TEXT, heading TEXT, body TEXT)        -- work: nave, torrey
+topic_keys(key TEXT, work TEXT, heading TEXT, rank INTEGER)               -- rank 0: the name itself; 1: another form
 cites(verse INTEGER, topic_id INTEGER, point INTEGER, span INTEGER)       -- verse: book*1000000 + chapter*1000 + verse
 ```
 
@@ -145,8 +148,8 @@ cites(verse INTEGER, topic_id INTEGER, point INTEGER, span INTEGER)       -- ver
 | `src/renderer/src/control/TopicsPanel.tsx`, `TopicPoint.tsx`, `topics.css` | The section, and one point. |
 
 The box with its list of matches is moved out of `DictionaryPanel.tsx` into `NameBox.tsx`, and both sections use it; the Dictionary
-behaves as before. The verses of an opened point, and the words shown for a reference, are asked for through one new API call that
-takes references and returns their KJV text.
+behaves as before. The verses of an opened point, and the words shown for a reference, come from the existing
+`loadGroups` call.
 
 Existing files change only to connect these: the panel, pop-out and study-order lists, study preferences, `ControlScreen`, the
 API, `package.json` (commands, `extraResources`, `dist`), Help, `README.md` and the 0.1.43 release notes.

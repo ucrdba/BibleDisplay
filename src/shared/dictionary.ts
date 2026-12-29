@@ -19,9 +19,9 @@ export interface ArticleText {
 }
 
 /** One way to find an article. Rank 0: its heading; 1: another form of it. */
-export type DictionaryRow = [key: string, work: DictionaryWork, heading: string, rank: 0 | 1]
-export interface ArticleHead {
-  work: DictionaryWork
+export type DictionaryRow<W extends string = DictionaryWork> = [key: string, work: W, heading: string, rank: 0 | 1]
+export interface ArticleHead<W extends string = DictionaryWork> {
+  work: W
   heading: string
 }
 
@@ -120,11 +120,11 @@ const ALSO_MAX = 8
 export const SUGGEST_MAX = 12
 
 /** Finds articles by heading. Built once from the rows the Bible database has. */
-export class DictionaryIndex {
-  private readonly byKey = new Map<string, { head: ArticleHead; rank: 0 | 1 }[]>()
-  private readonly rows: DictionaryRow[]
+export class DictionaryIndex<W extends string = DictionaryWork> {
+  private readonly byKey = new Map<string, { head: ArticleHead<W>; rank: 0 | 1 }[]>()
+  private readonly rows: DictionaryRow<W>[]
 
-  constructor(rows: DictionaryRow[]) {
+  constructor(rows: DictionaryRow<W>[]) {
     this.rows = [...rows].sort((a, b) => (a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : a[3] - b[3]))
     for (const [key, work, heading, rank] of this.rows) {
       const list = this.byKey.get(key)
@@ -138,7 +138,7 @@ export class DictionaryIndex {
    * The article for the first group of keys that has one (a heading itself before another form of one), from `prefer` if
    * it can be; `also` are the others that fit there.
    */
-  find(groups: string[][], prefer: DictionaryWork): { key: string; head: ArticleHead; also: ArticleHead[] } | null {
+  find(groups: string[][], prefer: W): { key: string; head: ArticleHead<W>; also: ArticleHead<W>[] } | null {
     for (const group of groups) {
       const key = group.find(k => this.byKey.get(k)?.some(e => e.rank === 0)) ?? group.find(k => this.byKey.has(k))
       if (key === undefined) continue
@@ -158,7 +158,7 @@ export class DictionaryIndex {
     const k = dictionaryKey(typed)
     if (!k) return []
     const out = new Map<string, { key: string; heading: string }>()
-    const add = (rows: Iterable<DictionaryRow>) => {
+    const add = (rows: Iterable<DictionaryRow<W>>) => {
       for (const [key, , heading, rank] of rows) {
         if (out.size >= SUGGEST_MAX) return
         if (rank === 0 && !out.has(key)) out.set(key, { key, heading })
@@ -170,7 +170,7 @@ export class DictionaryIndex {
   }
 
   /** The rows whose key starts with this, in order. */
-  private startingWith(start: string): DictionaryRow[] {
+  private startingWith(start: string): DictionaryRow<W>[] {
     let low = 0
     let high = this.rows.length
     while (low < high) {
