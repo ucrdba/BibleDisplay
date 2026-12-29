@@ -1,0 +1,38 @@
+.name-box {
+  position: relative;
+}
+.name-box input {
+  box-sizing: border-box;
+  width: 100%;
+  padding: 4px 6px;
+  font: inherit;
+}
+.name-box p {
+  margin: 4px 0 0;
+}
+.name-box__matches {
+  position: absolute;
+  z-index: 2;
+  top: 100%;
+  right: 0;
+  left: 0;
+  max-height: 220px;
+  margin: 0;
+  padding: 0;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  background: var(--panel);
+  list-style: none;
+}
+.name-box__matches li {
+  padding: 4px 8px;
+  cursor: pointer;
+}
+.name-box__matches li:hover,
+.name-box__matches li[aria-selected='true'] {
+  background: var(--hover);
+}
+/* A control: left out when the section is copied. */
+.name-box {
+  user-select: none;
+}

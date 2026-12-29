@@ -1,5 +1,6 @@
-import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { DICTIONARIES, dictionaryKey, type ArticleRun } from '../../../shared/dictionary'
+import { NameBox } from './NameBox'
 import type { DictionaryView } from './useDictionary'
 import { VerseLink } from './VerseLink'
 import './dictionary.css'
@@ -11,58 +12,6 @@ interface Props {
 }
 
 const info = (work: string) => DICTIONARIES.find(d => d.id === work)!
-
-/** The box to type a name in, with the headings that match. */
-function NameBox({ dictionary }: { dictionary: DictionaryView }) {
-  const [typed, setTyped] = useState('')
-  const [active, setActive] = useState(0)
-  const matches = dictionary.suggest(typed)
-  const set = (text: string) => {
-    setTyped(text)
-    setActive(0)
-  }
-  const open = (key: string) => {
-    set('')
-    dictionary.openKey(key)
-  }
-  const onKeyDown = (e: KeyboardEvent) => {
-    const step = { ArrowDown: 1, ArrowUp: -1 }[e.key]
-    if (step === undefined && e.key !== 'Enter' && e.key !== 'Escape') return
-    if (e.ctrlKey) return
-    e.preventDefault()
-    e.stopPropagation()
-    if (step !== undefined) setActive(a => Math.min(matches.length - 1, Math.max(0, typed && matches.length ? a + step : 0)))
-    else if (e.key === 'Escape') set('')
-    else if (matches[active]) open(matches[active].key)
-  }
-  return (
-    <div className="dictionary__find">
-      <input
-        type="text"
-        role="combobox"
-        aria-label="Look up a name or word"
-        aria-expanded={matches.length > 0}
-        aria-controls="dictionary-matches"
-        placeholder="Look up a name or word"
-        value={typed}
-        onChange={e => set(e.target.value)}
-        onKeyDown={onKeyDown}
-      />
-      {typed.trim() !== '' &&
-        (matches.length > 0 ? (
-          <ul id="dictionary-matches" className="dictionary__matches" role="listbox" aria-label="Matching articles">
-            {matches.map((m, i) => (
-              <li key={m.key} role="option" aria-selected={i === active} onMouseDown={e => e.preventDefault()} onClick={() => open(m.key)}>
-                {m.heading}
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p className="muted">No article with that name.</p>
-        ))}
-    </div>
-  )
-}
 
 /** The study window's Bible dictionary. Articles are text, never HTML. */
 export function DictionaryPanel({ dictionary, onOpen }: Props) {
@@ -120,7 +69,7 @@ export function DictionaryPanel({ dictionary, onOpen }: Props) {
 
   return (
     <div className="dictionary" data-copy-all>
-      <NameBox dictionary={dictionary} />
+      <NameBox id="dictionary-matches" label="Look up a name or word" matching="Matching articles" none="No article with that name." suggest={dictionary.suggest} onOpen={dictionary.openKey} />
       <div className="dictionary__bar">
         <div className="btn-group" role="group" aria-label="Dictionary to show">
           {DICTIONARIES.map(d => (
