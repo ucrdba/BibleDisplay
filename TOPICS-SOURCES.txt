@@ -1,0 +1,12 @@
+Topics in Bible Display
+
+Nave's Topical Bible (Orville J. Nave).
+The New Topical Textbook (R. A. Torrey).
+
+Both are in the public domain. The text comes from the CrossWire Bible Society's SWORD modules
+Nave (version 3.0) and Torrey (version 1.3), both marked "DistributionLicense=Public Domain":
+  https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=Nave
+  https://www.crosswire.org/sword/modules/ModInfo.jsp?modName=Torrey
+
+The words are not changed. A reference that is not a verse of the King James Version is not a link. Where Nave's module links
+only "Jude 1" of "Jude 1:14", the link here goes to the verse that is printed.
