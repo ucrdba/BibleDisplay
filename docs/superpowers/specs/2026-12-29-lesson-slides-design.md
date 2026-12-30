@@ -1,6 +1,6 @@
 # Your own slides in a lesson — design
 
-Date: 2026-12-29. Status: design approved in chat; this spec awaits the user's approval.
+Date: 2026-12-29. Status: design approved in chat; spec approved 2026-12-29.
 
 ## Goal
 
@@ -48,8 +48,8 @@ code at the display's shape. A picture can also be pasted (Ctrl+V) or dropped in
 Esc closes, asking first if something was typed. Its keys never reach the study window's shortcuts. The class sees nothing until
 the slide is shown; saving changes to the slide being shown sends them at once if **Follow** is ticked.
 
-**Add slides from a file…** opens one dialog for `.pdf`, `.png`, `.jpg`, `.jpeg` and `.webp`; several pictures can be picked at
-once and are sorted by name with numbers in order (Slide2 before Slide10). Each picture or page becomes one `picture` slide.
+**Add slides from a file…** opens one dialog for `.pdf`, `.png`, `.jpg`, `.jpeg` and `.webp`: one PDF alone, or several pictures at
+once, which are sorted by name with numbers in order (Slide2 before Slide10). Each picture or page becomes one `picture` slide.
 "Adding page 4 of 20…" shows with **Cancel**. The steps are added together at the end, so a cancel or an error changes nothing.
 If they would pass 500 steps, nothing is added and a message says how many fit.
 
@@ -102,7 +102,8 @@ Double-clicking a `.lesson` file in Windows does not open the app in this versio
 Mozilla's PDF.js (`pdfjs-dist`, Apache 2.0), packed with the app and working without the internet; `PDFJS-LICENSE.txt` ships
 beside the program. It runs in the study window with its worker, with the document's scripts, links and forms off, and draws each
 page so its longer side is 2,560 pixels. The Content-Security-Policy gains only the `lesson-picture:` pictures and what the
-worker is shown to need; script `eval` stays off.
+worker is shown to need; script `eval` stays off. (Tried 2026-12-29: the worker needs nothing more. JPEG 2000 and JBIG2 pictures
+use PDF.js's plain JavaScript decoders, packed beside the window, so WebAssembly stays off too.)
 
 - Password-protected: "This PDF has a password. Save a copy without one, then try again."
 - Damaged, or not a PDF: "This file could not be read as a PDF." Files over 300 MB are refused.
@@ -123,7 +124,8 @@ told before going further.
 - Pictures are shown whole, never stretched or cut; the `picture` layout fills the screen to its edges over the background.
 - **Blank**, **Stop**, **Send to display** and **Follow** work as for maps. The Strong's band, highlights and Compare do not
   apply. **Follow audio** leaves a slide alone until Play is pressed again, as with a map.
-- Points not out yet are never sent to the display window.
+- Points not out yet are in the display window but invisible, also to screen readers, as the blanks of memory practice are: their
+  places must be kept, and the size of the words must fit the whole slide.
 
 **Stepping.** Going forward to a slide with one point at a time shows its heading and picture and no points; each **N** (or
 clicker, or Next) shows one more, and after the last goes to the next step. **P** takes one away, and from no points goes to the
@@ -158,6 +160,6 @@ at the last point of the last step.
   folder; export and handout with and without slides; keys in the slide window.
 - Real app: make a slide of each layout, present it, step through points with N and P, blank it; a PDF and a set of pictures
   brought in, in order, and canceled; save, open and compare a `.lesson`; a `.txt` lesson that gains a picture; Teacher view;
-  what is not out is absent from the display window; dark theme, a narrow window, 4:3 and wide displays.
+  what is not out is invisible in the display window; dark theme, a narrow window, 4:3 and wide displays.
 - The installer: PDF.js, its fonts and license are inside, and a PDF is brought in by the packed app with the internet off.
 - Help, README and release notes (0.1.44) are written with it.
