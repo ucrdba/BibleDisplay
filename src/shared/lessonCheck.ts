@@ -1,6 +1,7 @@
 import type { Lesson, LessonStep } from './lesson'
 import type { MapEntry } from './maps'
 import { parseReferences } from './parser'
+import { slideLabel } from './slides'
 import type { BibleIndex } from './types'
 
 /** Any dash (hyphen, en dash, em dash and the like) as a plain hyphen, without spaces around it. */
@@ -15,6 +16,7 @@ export function findMap(name: string, catalog: MapEntry[]): MapEntry | null {
 
 /** Why a step cannot be shown, or null. Passages get the verse box's own messages. */
 export function stepProblem(step: LessonStep, index: BibleIndex, catalog: MapEntry[]): string | null {
+  if (step.kind === 'slide') return null
   if (step.kind === 'map') return findMap(step.name, catalog) ? null : `Map not found: "${step.name}"`
   const result = parseReferences(step.text, index)
   return result.errors.map(e => e.message).join('; ') || null
@@ -22,6 +24,7 @@ export function stepProblem(step: LessonStep, index: BibleIndex, catalog: MapEnt
 
 /** How the Lesson tab names a step. */
 export function stepLabel(step: LessonStep, index: BibleIndex | null, catalog: MapEntry[]): string {
+  if (step.kind === 'slide') return slideLabel(step)
   if (step.kind === 'map') return findMap(step.name, catalog)?.title ?? step.name
   if (!index) return step.text
   const result = parseReferences(step.text, index)

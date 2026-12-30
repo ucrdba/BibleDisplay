@@ -3,6 +3,7 @@ import type { HandoutSheet } from '../../shared/lessonExport'
 import type { Lesson } from '../../shared/lesson'
 import { findMap, stepLabel } from '../../shared/lessonCheck'
 import { parseReferences } from '../../shared/parser'
+import { slideBlocks, slideTitle } from './lessonDoc'
 import type { LessonBlock, LessonDoc, LessonDocSources, VersePart } from './lessonDoc'
 
 export const WHOLE_LESSON = 'About the whole lesson'
@@ -43,8 +44,11 @@ export function buildHandoutDoc(original: Lesson, sheet: HandoutSheet, src: Less
     const isMap = step.kind === 'map'
     // A map left out still has its questions, under its name.
     if (isMap && !choices.maps && !step.handout?.questions.length) continue
-    blocks.push({ kind: 'heading', level: 1, text: stepLabel(step, src.index, src.maps) })
-    if (step.kind === 'map') {
+    if (step.kind === 'slide' && !choices.slides && !step.handout?.questions.length) continue
+    blocks.push({ kind: 'heading', level: 1, text: step.kind === 'slide' ? slideTitle(step) : stepLabel(step, src.index, src.maps) })
+    if (step.kind === 'slide') {
+      if (choices.slides) blocks.push(...slideBlocks(step, src, true))
+    } else if (step.kind === 'map') {
       const map = findMap(step.name, src.maps)
       const picture = map && choices.maps ? src.picture(map, step.view) : null
       if (map && picture) blocks.push({ kind: 'picture', picture, small: true }, { kind: 'credit', text: map.credit })

@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'vitest'
 import { IMPORT_LIMIT } from '../../src/shared/importList'
 import type { Lesson, LessonStep } from '../../src/shared/lesson'
-import { addStep, emptyLesson, moveStep, nextStep, removeSteps, setNote } from '../../src/shared/lessonEdit'
+import { addStep, addSteps, emptyLesson, moveStep, removeSteps, setNote } from '../../src/shared/lessonEdit'
 
 const p = (text: string): LessonStep => ({ kind: 'passage', text, note: '' })
 const lessonOf = (...texts: string[]): Lesson => ({ title: 'T', opening: '', steps: texts.map(p) })
-const texts = (l: Lesson) => l.steps.map(s => (s.kind === 'passage' ? s.text : s.name))
+const texts = (l: Lesson) => l.steps.map(s => (s.kind === 'passage' ? s.text : s.kind))
 
 describe('emptyLesson', () => {
   it('is an untitled lesson with no steps', () => {
@@ -77,14 +77,13 @@ describe('setNote', () => {
   })
 })
 
-describe('nextStep', () => {
-  it('goes to step 1 first, then on, and stops at the ends', () => {
-    expect(nextStep(3, null, 1)).toBe(0)
-    expect(nextStep(3, null, -1)).toBeNull()
-    expect(nextStep(3, 0, 1)).toBe(1)
-    expect(nextStep(3, 2, 1)).toBeNull()
-    expect(nextStep(3, 0, -1)).toBeNull()
-    expect(nextStep(3, 2, -1)).toBe(1)
-    expect(nextStep(0, null, 1)).toBeNull()
+describe('addSteps', () => {
+  it('adds them in order after the current step, or at the end', () => {
+    expect(texts(addSteps(lessonOf('a', 'b'), [p('x'), p('y')], 0).lesson)).toEqual(['a', 'x', 'y', 'b'])
+    expect(addSteps(lessonOf('a', 'b'), [p('x'), p('y')], null)).toMatchObject({ at: 2 })
+  })
+  it('adds none when they do not all fit', () => {
+    const full = lessonOf(...Array.from({ length: IMPORT_LIMIT - 1 }, () => 'a'))
+    expect(addSteps(full, [p('x'), p('y')], null)).toEqual({ lesson: full, at: -1 })
   })
 })

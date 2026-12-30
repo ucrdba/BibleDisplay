@@ -20,6 +20,8 @@ function deps(outPath: string | null, openResult = ''): LessonExportDeps {
       getVerses: () => [{ bookId: 43, chapter: 3, verse: 16, text: 'For God so loved the world', redLetter: [] }],
       maps: [],
       picture: () => null,
+
+      slidePicture: () => null,
     },
     askPath: vi.fn(async () => outPath),
     openPath: vi.fn(async () => openResult),

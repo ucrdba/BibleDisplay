@@ -11,6 +11,13 @@ export function addStep(lesson: Lesson, step: LessonStep, current: number | null
   return { lesson: { ...lesson, steps }, at }
 }
 
+/** Adds several steps, in order; none when they do not all fit. `at` is where the first went, -1 for none. */
+export function addSteps(lesson: Lesson, added: LessonStep[], current: number | null): { lesson: Lesson; at: number } {
+  if (added.length === 0 || lesson.steps.length + added.length > IMPORT_LIMIT) return { lesson, at: -1 }
+  const at = current === null ? lesson.steps.length : Math.min(current + 1, lesson.steps.length)
+  return { lesson: { ...lesson, steps: [...lesson.steps.slice(0, at), ...added, ...lesson.steps.slice(at)] }, at }
+}
+
 export function removeSteps(lesson: Lesson, indices: number[], current: number | null): { lesson: Lesson; current: number | null } {
   const gone = new Set(indices)
   const steps = lesson.steps.filter((_, i) => !gone.has(i))
@@ -37,12 +44,4 @@ export function setNote(lesson: Lesson, index: number | null, note: string): Les
   const text = note.trim()
   if (index === null) return { ...lesson, opening: text }
   return { ...lesson, steps: lesson.steps.map((s, i) => (i === index ? { ...s, note: text } : s)) }
-}
-
-/** The step N (1) or P (-1) goes to, or null when it stays where it is. */
-export function nextStep(count: number, current: number | null, dir: 1 | -1): number | null {
-  if (count === 0) return null
-  if (current === null) return dir === 1 ? 0 : null
-  const target = current + dir
-  return target < 0 || target >= count ? null : target
 }

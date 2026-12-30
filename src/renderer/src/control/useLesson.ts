@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import type { KeptLesson, Lesson, LessonStep } from '../../../shared/lesson'
-import { addStep, emptyLesson, moveStep, nextStep, removeSteps, setNote } from '../../../shared/lessonEdit'
+import { addStep, addSteps, emptyLesson, moveStep, removeSteps, setNote } from '../../../shared/lessonEdit'
 import { clickSelection, contextSelection, EMPTY_SELECTION, type ListSelection } from '../../../shared/listSelection'
+import { nextPlace, type SlideStep } from '../../../shared/slides'
 import type { ClickMods } from './SelectableList'
 
 export interface LessonControl {
@@ -9,9 +10,16 @@ export interface LessonControl {
   kept: KeptLesson | null
   /** The step being taught, or null. */
   current: number | null
+  /** How many points are out, of a slide that shows one at a time. */
+  out: number
+  /** The same, up to date within an event too. */
+  outNow(): number
   selection: ListSelection
   replace(kept: KeptLesson | null): void
   add(step: LessonStep): void
+  /** Several steps, in order, after the one being taught. */
+  addAll(steps: LessonStep[]): void
+  setSlide(index: number, slide: SlideStep): void
   removeSelected(): void
   move(from: number, to: number): void
   setNote(index: number | null, note: string): void
@@ -32,10 +40,11 @@ const only = (i: number): ListSelection => ({ selected: [i], anchor: i })
 export function useLesson(load: () => Promise<KeptLesson | null>, save: (kept: KeptLesson | null) => void): LessonControl {
   const [kept, setKept] = useState<KeptLesson | null>(null)
   const [current, setCurrent] = useState<number | null>(null)
+  const [out, setOut] = useState(0)
   const [selection, setSelection] = useState<ListSelection>(EMPTY_SELECTION)
   // The latest values, so several calls in one event see each other's changes.
-  const live = useRef({ kept, current, selection })
-  live.current = { kept, current, selection }
+  const live = useRef({ kept, current, out, selection })
+  live.current = { kept, current, out, selection }
   const touched = useRef(false)
 
   useEffect(() => {
@@ -54,9 +63,11 @@ export function useLesson(load: () => Promise<KeptLesson | null>, save: (kept: K
     const k = live.current.kept ?? { lesson: emptyLesson(), path: null, dirty: false }
     keep({ ...k, lesson: change(k.lesson), dirty: true })
   }
-  const setCur = (c: number | null) => {
+  const setCur = (c: number | null, points = 0) => {
     live.current.current = c
+    live.current.out = points
     setCurrent(c)
+    setOut(points)
   }
   const setSel = (s: ListSelection) => {
     live.current.selection = s
@@ -66,6 +77,8 @@ export function useLesson(load: () => Promise<KeptLesson | null>, save: (kept: K
   return {
     kept,
     current,
+    out,
+    outNow: () => live.current.out,
     selection,
     replace: next => {
       keep(next)
@@ -79,12 +92,20 @@ export function useLesson(load: () => Promise<KeptLesson | null>, save: (kept: K
       keep({ ...k, lesson: r.lesson, dirty: true })
       setSel(only(r.at))
     },
+    addAll: added => {
+      const k = live.current.kept ?? { lesson: emptyLesson(), path: null, dirty: false }
+      const r = addSteps(k.lesson, added, live.current.current)
+      if (r.at < 0) return
+      keep({ ...k, lesson: r.lesson, dirty: true })
+      setSel(only(r.at))
+    },
+    setSlide: (index, slide) => edit(lesson => ({ ...lesson, steps: lesson.steps.map((s, i) => (i === index ? slide : s)) })),
     removeSelected: () => {
       const sel = live.current.selection.selected
       if (sel.length === 0 || !live.current.kept) return
       const r = removeSteps(live.current.kept.lesson, sel, live.current.current)
       edit(() => r.lesson)
-      setCur(r.current)
+      setCur(r.current, live.current.out)
       setSel(EMPTY_SELECTION)
     },
     move: (from, to) => {
@@ -92,7 +113,7 @@ export function useLesson(load: () => Promise<KeptLesson | null>, save: (kept: K
       const r = moveStep(live.current.kept.lesson, from, to, live.current.current)
       if (r.lesson === live.current.kept.lesson) return
       edit(() => r.lesson)
-      setCur(r.current)
+      setCur(r.current, live.current.out)
       setSel(only(to))
     },
     setNote: (index, note) => edit(lesson => setNote(lesson, index, note)),
@@ -113,12 +134,12 @@ export function useLesson(load: () => Promise<KeptLesson | null>, save: (kept: K
     },
     context: index => setSel(contextSelection(live.current.selection, index)),
     step: dir => {
-      const count = live.current.kept?.lesson.steps.length ?? 0
-      const target = nextStep(count, live.current.current, dir)
-      if (target === null) return null
-      setCur(target)
-      setSel(only(target))
-      return target
+      const { kept: k, current: step, out: points } = live.current
+      const place = nextPlace(k?.lesson.steps ?? [], step === null ? null : { step, out: points }, dir)
+      if (!place) return null
+      setCur(place.step, place.out)
+      setSel(only(place.step))
+      return place.step
     },
   }
 }

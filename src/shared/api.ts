@@ -130,6 +130,10 @@ export interface ControlApi {
   openLessonFile(): Promise<LessonFileResult>
   /** Writes to `path` when main allows it, otherwise asks with the save dialog (suggested name: the title). */
   saveLessonFile(path: string | null, title: string, text: string): Promise<SaveLessonResult>
+  /** Keeps a picture for the lesson's slides; its name in the store, or null when it is not a PNG or JPEG. */
+  addPicture(bytes: Uint8Array): Promise<string | null>
+  /** A font or character table the PDF reader needs, from the program's folder. */
+  getPdfFile(name: string): Promise<Uint8Array | null>
   /** Asks where to save, writes the lesson as Word or PDF, and opens it if asked. */
   exportLesson(request: LessonExportRequest): Promise<LessonExportResult>
   /** Saves a lesson's student handout, or its answer sheet. */

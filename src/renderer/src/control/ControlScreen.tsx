@@ -882,6 +882,7 @@ export function ControlScreen() {
       return
     }
     if (!index) return
+    if (step.kind === 'slide') return
     const refs = parseReferences(step.text, index).groups
     if (refs.length === 0) return
     resetListSel()
