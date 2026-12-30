@@ -359,9 +359,14 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
             clicker) shows one more point. <kbd>P</kbd> takes one away.
           </li>
           <li>
-            <strong>Add slides from a file…</strong> brings in slides from another program. Save them there as a PDF, or as pictures
-            (PNG or JPEG), and choose the PDF, or all the pictures at once. In PowerPoint, use Save As and choose PDF as the type. Each page
-            becomes a step. Their words cannot be changed here, and animations do not move.
+            <strong>Add slides from a file…</strong> brings in slides you already have. Choose a PowerPoint file, a PDF, or all the
+            pictures (PNG or JPEG) at once. Each slide becomes a step. Their words cannot be changed here, and sound, video and
+            animations do not play.
+          </li>
+          <li>
+            <strong>PowerPoint files</strong> need PowerPoint on this computer, but only to add them. Your PowerPoint notes become the
+            private note of each step, and hidden slides are left out. If you change the file later, add it again. Without PowerPoint,
+            or with another slide program, save the slides there as a PDF and add that.
           </li>
           <li>
             <strong>Sharing:</strong> another teacher needs version 0.1.44 or later to open a lesson with slides.

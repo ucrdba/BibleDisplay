@@ -24,6 +24,7 @@ import type {
   DisplayGroup,
   DisplayInfo,
   DisplayState,
+  Presentation,
   PrintResult,
   RefGroup,
   SaveResult,
@@ -134,6 +135,8 @@ export interface ControlApi {
   addPicture(bytes: Uint8Array): Promise<string | null>
   /** A font or character table the PDF reader needs, from the program's folder. */
   getPdfFile(name: string): Promise<Uint8Array | null>
+  /** Has PowerPoint, if it is installed, turn a copy of the file into a PDF. */
+  openPresentation(bytes: Uint8Array, name: string): Promise<Presentation>
   /** Asks where to save, writes the lesson as Word or PDF, and opens it if asked. */
   exportLesson(request: LessonExportRequest): Promise<LessonExportResult>
   /** Saves a lesson's student handout, or its answer sheet. */

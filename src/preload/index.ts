@@ -74,6 +74,7 @@ const api: BibleApi = {
     saveLessonFile: (path, title, text) => ipcRenderer.invoke(IPC.saveLessonFile, path, title, text),
     addPicture: bytes => ipcRenderer.invoke(IPC.addPicture, bytes),
     getPdfFile: name => ipcRenderer.invoke(IPC.getPdfFile, name),
+    openPresentation: (bytes, name) => ipcRenderer.invoke(IPC.openPresentation, bytes, name),
     exportLesson: request => ipcRenderer.invoke(IPC.exportLesson, request),
     exportHandout: request => ipcRenderer.invoke(IPC.exportHandout, request),
     makePlan: choices => ipcRenderer.invoke(IPC.makePlan, choices),

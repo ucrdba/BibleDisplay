@@ -171,3 +171,6 @@ export interface DisplayInfo {
 export type SaveResult = { kind: 'saved'; fileName: string } | { kind: 'canceled' } | { kind: 'error'; message: string }
 
 export type PrintResult = { kind: 'printed' } | { kind: 'canceled' } | { kind: 'error'; message: string }
+
+/** A PowerPoint file as a PDF, with the number and notes of each slide that is not hidden. */
+export type Presentation = { kind: 'ok'; pdf: Uint8Array; slides: { number: number; note: string }[] } | { kind: 'error'; message: string }
