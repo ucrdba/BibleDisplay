@@ -309,7 +309,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         <h3>Lessons and the Recent list</h3>
         {watch('lessons')}
         <p>
-          A lesson is a list of passages and maps to step through in class, each with a private note that only you see. Open My Work in
+          A lesson is a list of passages, maps and slides to step through in class, each with a private note that only you see. Open My Work in
           the Find column and choose <strong>Lesson</strong>.
         </p>
         <ul>
@@ -320,7 +320,8 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           </li>
           <li>
             <strong>Files:</strong> <strong>Save</strong> keeps a lesson as a <code>.txt</code> file you can open in Notepad, email, or
-            share in a Drive folder. <strong>Open…</strong> opens one; old verse lists open as lessons, one step per line. The open
+            share in a Drive folder. A lesson with pictures in its slides is saved as one <code>.lesson</code> file with the pictures
+            inside. <strong>Open…</strong> opens both kinds; old verse lists open as lessons, one step per line. The open
             lesson is kept when you close the app; a • after its title means it has changes you have not saved.
           </li>
           <li>
@@ -342,6 +343,37 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
             a lesson while presenting (you can turn this off in Settings).
           </li>
         </ul>
+        <h3>Your own slides</h3>
+        <p>
+          A lesson can also hold slides of your own, between the verses and maps: a question, an outline, a photo, or slides you
+          already have from another program.
+        </p>
+        <ul>
+          <li>
+            <strong>New slide…</strong> in the Lesson tab: type a heading and your points, one to a line. Choose a picture, paste one
+            with <kbd>Ctrl</kbd>+<kbd>V</kbd> or drop one in, and choose where it goes. The words shrink to fit. Right-click a slide
+            and choose <strong>Edit slide…</strong> to change it.
+          </li>
+          <li>
+            <strong>Show one point at a time:</strong> the class sees the heading first, and each <kbd>N</kbd> (or Next, or your
+            clicker) shows one more point. <kbd>P</kbd> takes one away.
+          </li>
+          <li>
+            <strong>Add slides from a file…</strong> brings in slides from another program. Save them there as a PDF, or as pictures
+            (PNG or JPEG), and choose the PDF, or all the pictures at once. In PowerPoint, use Save As and choose PDF as the type. Each page
+            becomes a step. Their words cannot be changed here, and animations do not move.
+          </li>
+          <li>
+            <strong>Sharing:</strong> another teacher needs version 0.1.44 or later to open a lesson with slides.
+          </li>
+          <li>
+            <strong>Export…</strong> prints every slide. In <strong>Handout…</strong>, tick <strong>Include slides</strong> to give
+            them to the class.
+          </li>
+        </ul>
+        <p>
+          PDF files are read with PDF.js by Mozilla. See PDFJS-LICENSE.txt.
+        </p>
         <p>
           <strong>Recent</strong> keeps the last 50 things you typed and showed, or selected in Browse (verses you add to a
           selection stay on one line). Click a line to open it; <kbd>Ctrl+click</kbd> and{' '}
@@ -1003,7 +1035,8 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         <ul>
           <li>
             <strong>The class sees</strong> is a picture of the display. <strong>My note</strong> is the lesson step&apos;s private
-            note, in large letters; A− and A+ beside it change its size. <strong>Next</strong> is the lesson&apos;s next step.
+            note, in large letters; A− and A+ beside it change its size. <strong>Next</strong> is the lesson&apos;s next step, or the
+            next point of a slide. Points the class has not seen yet are gray under your note.
           </li>
           <li>
             <kbd>N</kbd>, <kbd>P</kbd>, <kbd>B</kbd> and a presentation clicker work as always. Here <kbd>↑</kbd> and <kbd>↓</kbd>{' '}
