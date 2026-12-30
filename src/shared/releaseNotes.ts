@@ -8,6 +8,17 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.44',
+    date: '2026-12-29',
+    changes: [
+      'Put your own slides in a lesson, between the verses and maps: New slide… in the Lesson tab makes one with a heading, points, a picture, or all three.',
+      'Tick Show one point at a time and each press of N, Next or your clicker shows the class one more point.',
+      'Bring in slides you already have from another program: save them there as a PDF or as pictures, then choose Add slides from a file….',
+      'A lesson with pictures is saved as one .lesson file with the pictures inside. Other teachers need this version to open a lesson with slides.',
+      'Slides are printed by Export…, and by Handout… if you tick Include slides.',
+    ],
+  },
+  {
     version: '0.1.43',
     date: '2026-12-29',
     changes: [

@@ -58,6 +58,17 @@ export async function lessonPdf(doc: LessonDoc, compress = true): Promise<Buffer
       case 'note':
         para('Times-Italic', 11, b.text, '#444444')
         break
+      case 'points':
+        for (const p of b.points) {
+          if (!b.bullets) para('Times-Roman', 12, p)
+          else {
+            keep(16)
+            pdf.font('Times-Roman').fontSize(12).fillColor('black').text('•', PAGE.margin, pdf.y, { width: 12 })
+            pdf.moveUp().text(p, PAGE.margin + 14, pdf.y, { width: TEXT_WIDTH - 14 })
+            pdf.x = PAGE.margin
+          }
+        }
+        break
       case 'missing':
         para('Times-Italic', 11, NOT_FOUND)
         break

@@ -22,6 +22,8 @@ import { ExportJobs } from './export/exportJob'
 import createExportWorker from './export/exportWorker?nodeWorker'
 import { HomeMonitor } from './homeMonitor'
 import { registerIpc } from './ipc'
+import { LessonPictures, pictureFromUrl } from './lessonPictures'
+import { picturesIn } from '../shared/slides'
 import { loadMapCatalog, mapIdFromUrl, mapPicturePath } from './mapCatalog'
 import { isOn, placeDisplay, sameRect, type Rect } from './placeDisplay'
 import { serveFile } from './serveFile'
@@ -64,6 +66,11 @@ function videosDir(): string {
   return app.isPackaged ? join(process.resourcesPath, 'videos') : join(app.getAppPath(), 'videos', 'out')
 }
 
+/** The PDF reader's fonts and character tables. */
+function pdfDir(): string {
+  return app.isPackaged ? join(process.resourcesPath, 'pdf') : join(app.getAppPath(), 'node_modules', 'pdfjs-dist')
+}
+
 function audioDir(): string {
   return app.isPackaged ? join(process.resourcesPath, 'audio') : join(app.getAppPath(), 'resources', 'audio')
 }
@@ -72,6 +79,7 @@ function audioDir(): string {
 // The schemes must be registered before the app is ready.
 protocol.registerSchemesAsPrivileged([
   { scheme: 'bible-map', privileges: { standard: true, secure: true, supportFetchAPI: true } },
+  { scheme: 'lesson-picture', privileges: { standard: true, secure: true, supportFetchAPI: true } },
   { scheme: 'bible-audio', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true } },
   { scheme: 'app-video', privileges: { standard: true, secure: true, supportFetchAPI: true, stream: true, corsEnabled: true } },
 ])
@@ -202,6 +210,17 @@ if (!app.requestSingleInstanceLock()) {
       return file ? net.fetch(pathToFileURL(file).toString()) : new Response('Not found', { status: 404 })
     })
 
+    const pictures = new LessonPictures(join(app.getPath('userData'), 'Lesson pictures'))
+    try {
+      pictures.clean(picturesIn(user.getLesson()?.lesson.steps ?? []))
+    } catch (e) {
+      console.error('Unused lesson pictures could not be removed:', e)
+    }
+    protocol.handle('lesson-picture', request => {
+      const file = pictures.path(pictureFromUrl(request.url))
+      return file ? net.fetch(pathToFileURL(file).toString()) : new Response('Not found', { status: 404 })
+    })
+
     const librivox = loadLibrivoxData(audioDir())
     const userData = app.getPath('userData')
     const speechRoot = join(userData, 'speech')
@@ -286,6 +305,8 @@ if (!app.requestSingleInstanceLock()) {
       translations: new Translations(translationsDir()),
       topics: TopicsDb.open(topicsDbPath()),
       user,
+      pictures,
+      pdfDir: pdfDir(),
       exports,
       maps,
       mapsDir: mapsDir(),

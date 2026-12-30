@@ -1,0 +1,49 @@
+.help-panel.slide-window {
+  box-sizing: border-box;
+  width: min(980px, 94vw);
+  max-width: none;
+  max-height: 94vh;
+  overflow-y: auto;
+}
+.slide-window__columns {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+.slide-window__form {
+  flex: 1 1 300px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.slide-window__form input:not([type]),
+.slide-window__form textarea,
+.slide-window__form select {
+  display: block;
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+}
+.slide-window__preview {
+  overflow: hidden;
+  border: 1px solid var(--border);
+}
+/* The slide in the reading pane, at the display's shape. */
+.slide-tab {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  height: 100%;
+}
+.slide-tab__stage {
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+/* Teacher view: the points the class has not seen yet. */
+.teacher__points .is-waiting {
+  opacity: 0.45;
+}

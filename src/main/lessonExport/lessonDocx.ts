@@ -52,6 +52,9 @@ export async function lessonDocx(doc: LessonDoc): Promise<Buffer> {
       case 'note':
         for (const line of b.text.split(/\r?\n/)) children.push(italic(line))
         break
+      case 'points':
+        for (const p of b.points) children.push(new Paragraph({ children: [plain(p)], ...(b.bullets && { bullet: { level: 0 } }) }))
+        break
       case 'missing':
         children.push(italic(NOT_FOUND))
         break

@@ -25,7 +25,7 @@ const sources = {
   index: fakeIndex,
   getVerses: () => [{ bookId: 43, chapter: 3, verse: 16, text: 'For God so loved the world, that he gave his only begotten Son.', redLetter: [] }],
   maps: [],
-  picture: () => null,
+  picture: () => null, slidePicture: () => null,
 }
 const LESSON: Lesson = [
   (l: Lesson) => toggleBlank(l, 0, { verse: '43.3.16', at: 4, word: 'loved' }),
@@ -70,7 +70,7 @@ describe('the handout’s pages', () => {
 })
 
 describe('a map on a handout', () => {
-  const withMap: LessonDocSources = { ...sources, maps: [TALL_MAP], picture: () => ({ jpeg: TINY_JPEG, width: 1000, height: 1500 }) }
+  const withMap: LessonDocSources = { ...sources, maps: [TALL_MAP], picture: () => ({ jpeg: TINY_JPEG, width: 1000, height: 1500 }), slidePicture: () => null, }
   const lesson = { ...LESSON, steps: [LESSON.steps[0], { kind: 'map' as const, name: 'Holy Land', view: null, note: '', handout: LESSON.steps[0].handout }] }
   const pages = (pdf: Buffer) => pdf.toString('latin1').match(/\/Type \/Page\b/g)!.length
 

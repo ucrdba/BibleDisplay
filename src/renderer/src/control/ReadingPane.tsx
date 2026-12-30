@@ -89,8 +89,10 @@ interface Props {
   onClear(): void
   /** The open map's title, or null when no map is open (then there are no tabs). */
   mapTitle: string | null
-  front: ReadingFront
-  onFront(front: ReadingFront): void
+  front: ReadingFront | 'slide'
+  onFront(front: ReadingFront | 'slide'): void
+  /** The slide being taught: its name and its view; null or missing when the current step is not a slide. */
+  slide?: { title: string; view: ReactNode } | null
   onCloseMap(): void
   /** The map viewer, shown while the map tab is in front. */
   map: ReactNode
@@ -136,7 +138,9 @@ export function ReadingPane(props: Props) {
   const showMap = props.mapTitle !== null && props.front === 'map'
   const harmony = props.harmony ?? null
   const showHarmony = harmony !== null && props.front === 'harmony'
-  const showText = !showMap && !showHarmony
+  const slide = props.slide ?? null
+  const showSlide = slide !== null && props.front === 'slide'
+  const showText = !showMap && !showHarmony && !showSlide
 
   useLayoutEffect(() => {
     const el = scrollerRef.current
@@ -265,7 +269,7 @@ export function ReadingPane(props: Props) {
 
   return (
     <main className="panel reading-pane" ref={paneRef}>
-      {(props.mapTitle !== null || harmony) && (
+      {(props.mapTitle !== null || harmony || slide) && (
         <div className="reading-tabs" role="tablist" aria-label="Reading pane">
           <button
             type="button"
@@ -308,12 +312,18 @@ export function ReadingPane(props: Props) {
               </button>
             </span>
           )}
-          {!showText && addToLesson}
+          {slide && (
+            <button type="button" role="tab" className="reading-tabs__tab" aria-selected={showSlide} onClick={() => props.onFront('slide')}>
+              Slide: {slide.title}
+            </button>
+          )}
+          {!showText && !showSlide && addToLesson}
         </div>
       )}
       {props.lessonStrip}
       {showMap && <div className="reading-pane__map">{props.map}</div>}
       {showHarmony && <div className="reading-pane__map">{harmony.view}</div>}
+      {showSlide && <div className="reading-pane__map">{slide.view}</div>}
 
       <div className="reading-pane__text" hidden={!showText}>
         <div className="reading-pane__bar">

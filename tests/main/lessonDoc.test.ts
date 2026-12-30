@@ -21,6 +21,8 @@ function sources(): LessonDocSources {
     },
     maps: [SMITH_CHRIST],
     picture: vi.fn(() => ({ jpeg: JPEG, width: 800, height: 600 })),
+
+    slidePicture: () => null,
   }
 }
 
@@ -77,7 +79,7 @@ describe('buildLessonDoc', () => {
   })
 
   it('shows a found map with no picture as not found', () => {
-    const src = { ...sources(), picture: () => null }
+    const src = { ...sources(), picture: () => null, slidePicture: () => null, }
     const doc = buildLessonDoc({ title: 'T', opening: '', steps: [{ kind: 'map', name: SMITH_CHRIST.title, view: null, note: '' }] }, true, src)
     expect(doc.blocks).toEqual([{ kind: 'heading', level: 1, text: SMITH_CHRIST.title }, { kind: 'missing' }])
   })

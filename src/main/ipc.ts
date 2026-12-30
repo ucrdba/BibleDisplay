@@ -37,7 +37,10 @@ import { exportHandout } from './lessonExport/exportHandout'
 import { exportLesson, type LessonExportDeps } from './lessonExport/exportLesson'
 import { loadMapPicture } from './lessonExport/mapPicture'
 import { openLink } from './openLink'
-import { LessonPaths, readLessonFile, safeFileName, writeLessonFile } from './lessonFiles'
+import { isPackage, lessonPath, LessonPaths, picturesOf, readLessonFile, safeFileName, writeLessonFile } from './lessonFiles'
+import type { LessonPictures } from './lessonPictures'
+import { loadSlidePicture } from './lessonExport/slidePicture'
+import { readPdfFile } from './pdfFiles'
 import { chapterWords, makePlan, normalizeChoices, normalizePlanPrint, type ChapterWords } from '../shared/readingPlan'
 import { exportPlan } from './planExport/exportPlan'
 import { normalizeCards } from '../shared/memory'
@@ -52,6 +55,10 @@ export interface MainContext {
   /** Null when this copy has no topics. */
   topics: TopicsDb | null
   user: UserDb
+  /** The pictures of the open lesson's slides. */
+  pictures: LessonPictures
+  /** The folder with the PDF reader's fonts and character tables. */
+  pdfDir: string
   exports: ExportJobs
   maps: MapEntry[]
   /** The folder with the map pictures. */
@@ -81,36 +88,57 @@ export function registerIpc(ctx: MainContext): void {
   ipcMain.handle(IPC.openLessonFile, async () => {
     const options: Electron.OpenDialogOptions = {
       title: 'Open lesson',
-      filters: [{ name: 'Lessons and verse lists', extensions: ['txt'] }],
+      filters: [{ name: 'Lessons and verse lists', extensions: ['lesson', 'txt'] }],
       properties: ['openFile'],
     }
     const parent = ctx.getControl()
     const pick = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options)
     if (pick.canceled || pick.filePaths.length === 0) return { kind: 'canceled' }
-    const result = await readLessonFile(pick.filePaths[0])
+    const result = await readLessonFile(pick.filePaths[0], ctx.pictures)
     if (result.kind === 'ok') lessonPaths.allow(result.path)
     return result
   })
   ipcMain.handle(IPC.saveLessonFile, async (_e, path: unknown, title: unknown, text: unknown) => {
     const body = typeof text === 'string' ? text : ''
-    if (typeof path === 'string' && lessonPaths.has(path)) return writeLessonFile(path, body)
+    const hasPictures = picturesOf(body).length > 0
+    const known = typeof path === 'string' && lessonPaths.has(path) ? path : null
+    if (known && (!hasPictures || isPackage(known))) return writeLessonFile(known, body, ctx.pictures)
+    const parent = ctx.getControl()
+    if (known) {
+      const note: Electron.MessageBoxOptions = {
+        type: 'info',
+        title: 'Save lesson',
+        message: 'This lesson now has pictures, so it needs a new kind of file.',
+        detail: 'Choose where to save it. Your .txt file stays as it was.',
+        buttons: ['OK', 'Cancel'],
+        cancelId: 1,
+      }
+      const answer = parent ? await dialog.showMessageBox(parent, note) : await dialog.showMessageBox(note)
+      if (answer.response === 1) return { kind: 'canceled' }
+    }
+    const ext = hasPictures ? 'lesson' : 'txt'
     const options: Electron.SaveDialogOptions = {
       title: 'Save lesson',
-      defaultPath: `${safeFileName(typeof title === 'string' ? title : '')}.txt`,
-      filters: [{ name: 'Lessons', extensions: ['txt'] }],
+      defaultPath: known ? known.replace(/\.[^.\\/]*$/, `.${ext}`) : `${safeFileName(typeof title === 'string' ? title : '')}.${ext}`,
+      filters: [{ name: hasPictures ? 'Lessons with pictures' : 'Lessons', extensions: [ext] }],
     }
-    const parent = ctx.getControl()
     const pick = parent ? await dialog.showSaveDialog(parent, options) : await dialog.showSaveDialog(options)
     if (pick.canceled || !pick.filePath) return { kind: 'canceled' }
-    lessonPaths.allow(pick.filePath)
-    return writeLessonFile(pick.filePath, body)
+    const target = lessonPath(pick.filePath, hasPictures)
+    if (!target) return { kind: 'error', message: 'A lesson with that name is already there. Save it under another name.' }
+    const saved = await writeLessonFile(target, body, ctx.pictures)
+    if (saved.kind === 'saved') lessonPaths.allow(target)
+    return saved
   })
+  ipcMain.handle(IPC.addPicture, (_e, bytes: unknown) => (bytes instanceof Uint8Array ? ctx.pictures.add(bytes) : null))
+  ipcMain.handle(IPC.getPdfFile, (_e, name: unknown) => readPdfFile(ctx.pdfDir, name))
   const documentDeps = (title: string): LessonExportDeps => ({
     sources: {
       index: createIndex(ctx.bible.verseCounts()),
       getVerses: span => ctx.bible.getVerses(span),
       maps: ctx.maps,
       picture: (map, view) => loadMapPicture(ctx.mapsDir, map, view),
+      slidePicture: name => loadSlidePicture(ctx.pictures.path(name)),
     },
     askPath: async (suggestedName, format) => {
       const options: Electron.SaveDialogOptions = {

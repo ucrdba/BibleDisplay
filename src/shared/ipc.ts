@@ -58,6 +58,8 @@ export const IPC = {
   setLesson: 'lesson:set',
   openLessonFile: 'lesson:open-file',
   saveLessonFile: 'lesson:save-file',
+  addPicture: 'lesson:add-picture',
+  getPdfFile: 'lesson:pdf-file',
   exportLesson: 'lesson:export',
   exportHandout: 'lesson:handout',
   makePlan: 'plan:make',

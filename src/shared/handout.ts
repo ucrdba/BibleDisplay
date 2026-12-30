@@ -25,11 +25,13 @@ export interface LessonHandout {
   wordList: boolean
   nameDate: boolean
   maps: boolean
+  /** The lesson's slides. */
+  slides: boolean
   questions: HandoutQuestion[]
 }
 
 export const NO_STEP_HANDOUT: StepHandout = { blanks: [], whole: false, questions: [] }
-export const DEFAULT_LESSON_HANDOUT: LessonHandout = { wordList: true, nameDate: true, maps: true, questions: [] }
+export const DEFAULT_LESSON_HANDOUT: LessonHandout = { wordList: true, nameDate: true, maps: true, slides: false, questions: [] }
 export const LINES_MAX = 10
 export const QUESTIONS_MAX = 50
 const TEXT_MAX = 500
@@ -163,7 +165,7 @@ export function wordList(blanked: string[]): { words: string[]; repeated: boolea
 export const lessonHandout = (lesson: Lesson): LessonHandout => lesson.handout ?? DEFAULT_LESSON_HANDOUT
 
 const isEmpty = (h: StepHandout) => h.blanks.length === 0 && !h.whole && h.questions.length === 0
-const isDefault = (h: LessonHandout) => h.wordList && h.nameDate && h.maps && h.questions.length === 0
+const isDefault = (h: LessonHandout) => h.wordList && h.nameDate && h.maps && !h.slides && h.questions.length === 0
 
 /** Changes a step's part of the handout; an empty one is taken away. */
 export function changeStep(lesson: Lesson, step: number, change: (h: StepHandout) => StepHandout): Lesson {
@@ -263,7 +265,7 @@ export function normalizeStepHandout(raw: unknown): StepHandout | undefined {
 /** Checks a lesson's handout; undefined when it is as it starts. */
 export function normalizeLessonHandout(raw: unknown): LessonHandout | undefined {
   const r = obj(raw)
-  const h = { wordList: r.wordList !== false, nameDate: r.nameDate !== false, maps: r.maps !== false, questions: normalizeQuestions(r.questions) }
+  const h = { wordList: r.wordList !== false, nameDate: r.nameDate !== false, maps: r.maps !== false, slides: r.slides === true, questions: normalizeQuestions(r.questions) }
   return isDefault(h) ? undefined : h
 }
 
@@ -278,7 +280,7 @@ export const stepHandoutLines = (h: StepHandout | undefined): string[] =>
   h ? [...(h.whole ? [`${LINE} whole`] : []), ...h.blanks.map(b => `${LINE} blank ${b.verse} ${b.at} ${b.word}`), ...questionLines(h.questions)] : []
 
 export const lessonHandoutLines = (h: LessonHandout | undefined): string[] =>
-  h ? [`${LINE} options words=${onOff(h.wordList)} name=${onOff(h.nameDate)} maps=${onOff(h.maps)}`, ...questionLines(h.questions)] : []
+  h ? [`${LINE} options words=${onOff(h.wordList)} name=${onOff(h.nameDate)} maps=${onOff(h.maps)}${h.slides ? ' slides=on' : ''}`, ...questionLines(h.questions)] : []
 
 /** Gathers the #handout lines of one step, or those before the first step. Lines it cannot read are ignored. */
 export class HandoutLines {
@@ -307,7 +309,7 @@ export class HandoutLines {
     return normalizeStepHandout({ blanks: this.blanks, whole: this.whole, questions: this.questions })
   }
   lesson(): LessonHandout | undefined {
-    const { words, name, maps } = this.options
-    return normalizeLessonHandout({ wordList: words, nameDate: name, maps, questions: this.questions })
+    const { words, name, maps, slides } = this.options
+    return normalizeLessonHandout({ wordList: words, nameDate: name, maps, slides, questions: this.questions })
   }
 }

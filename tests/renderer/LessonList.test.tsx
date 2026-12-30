@@ -43,6 +43,11 @@ function props(over: Partial<LessonListProps> = {}): LessonListProps {
     onSaveAs: vi.fn(),
     onExport: vi.fn(),
     onHandout: vi.fn(),
+    onNewSlide: vi.fn(),
+    onEditSlide: vi.fn(),
+    onSlideFiles: vi.fn(),
+    slideProgress: null,
+    onCancelSlides: vi.fn(),
     onAnswer: vi.fn(),
     ...over,
   }

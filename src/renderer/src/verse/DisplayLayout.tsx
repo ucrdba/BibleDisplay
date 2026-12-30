@@ -1,5 +1,6 @@
 import { useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from 'react'
 import type { DisplayMap } from '../../../shared/maps'
+import type { DisplaySlide } from '../../../shared/slides'
 import { fontStack, type Styles } from '../../../shared/styles'
 import type { DisplayColumns, DisplayGroup, DisplayStrongs, OtherText } from '../../../shared/types'
 import { observeSize } from '../control/panelWindow'
@@ -8,6 +9,7 @@ import { ColumnsView } from './ColumnsView'
 import { CompareRows } from './CompareRows'
 import { DisplayLogo } from './DisplayLogo'
 import { MapDisplay } from './MapDisplay'
+import { SlideView } from './SlideView'
 import { VerseView } from './VerseView'
 
 interface Props {
@@ -17,6 +19,8 @@ interface Props {
   strongs: DisplayStrongs | null
   /** A map to show instead of the verses, or null. */
   map: DisplayMap | null
+  /** A slide to show instead of the verses. */
+  slide?: DisplaySlide
   /** The verse the audio is reading, or null. */
   reading?: string | null
   /** Practicing by heart: the words drawn as blanks. */
@@ -63,9 +67,9 @@ function Band({ strongs, styles }: { strongs: DisplayStrongs; styles: Styles }) 
 }
 
 /** What the projector shows (and the preview mirrors): the verses, and optionally a Strong's band under them; the logo (or only the background, if the user chose that) when there are none, or while blank; a map instead of the verses when one is sent. */
-export function DisplayLayout({ groups, styles, blank, strongs, map, reading = null, hidden, columns, others, versesRef }: Props) {
+export function DisplayLayout({ groups, styles, blank, strongs, map, slide, reading = null, hidden, columns, others, versesRef }: Props) {
   const showBand = strongs !== null && !blank && !map && !columns && groups.length > 0
-  const empty = blank || (!map && groups.length === 0)
+  const empty = blank || (!map && !slide && groups.length === 0)
   return (
     <div className="display-layout">
       <div className="display-layout__verses" ref={versesRef}>
@@ -77,6 +81,8 @@ export function DisplayLayout({ groups, styles, blank, strongs, map, reading = n
           )
         ) : map ? (
           <MapDisplay key={map.id} map={map} styles={styles} />
+        ) : slide ? (
+          <SlideView slide={slide} styles={styles} />
         ) : columns ? (
           <ColumnsView groups={groups} columns={columns} styles={styles} />
         ) : others && !hidden ? (

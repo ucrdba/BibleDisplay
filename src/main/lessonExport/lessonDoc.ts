@@ -2,6 +2,7 @@ import type { Lesson } from '../../shared/lesson'
 import { findMap, stepLabel } from '../../shared/lessonCheck'
 import type { MapEntry, MapView } from '../../shared/maps'
 import { parseReferences } from '../../shared/parser'
+import type { SlideStep } from '../../shared/slides'
 import type { BibleIndex, BibleVerse, VerseSpan } from '../../shared/types'
 
 export interface MapPicture {
@@ -22,6 +23,7 @@ export type LessonBlock =
   | { kind: 'picture'; picture: MapPicture; small?: true }
   | { kind: 'credit'; text: string }
   | { kind: 'note'; text: string }
+  | { kind: 'points'; points: string[]; bullets: boolean }
   | { kind: 'missing' }
   // Only in handouts:
   | { kind: 'subtitle'; text: string }
@@ -43,6 +45,8 @@ export interface LessonDocSources {
   maps: MapEntry[]
   /** The map's picture cropped to the view; null when it cannot be read. */
   picture(map: MapEntry, view: MapView | null): MapPicture | null
+  /** The picture of a slide; null when it cannot be read. */
+  slidePicture(name: string): MapPicture | null
 }
 
 /** Every blank is this long, so its length tells nothing about the word. */
@@ -58,6 +62,20 @@ export const WORD_GAP = '\u00a0\u00a0·  '
 /** What a step that cannot be shown says in the document. */
 export const NOT_FOUND = '(not found)'
 
+/** A slide's words and picture. Its heading is written by the caller. */
+export function slideBlocks(step: SlideStep, src: LessonDocSources, small = false): LessonBlock[] {
+  const blocks: LessonBlock[] = []
+  if (step.layout !== 'picture' && step.points.length > 0) blocks.push({ kind: 'points', points: step.points, bullets: step.bullets })
+  if (step.picture) {
+    const picture = src.slidePicture(step.picture)
+    blocks.push(picture ? { kind: 'picture', picture, ...(small && { small: true as const }) } : { kind: 'missing' })
+  }
+  return blocks
+}
+
+/** What a slide is called in a document: not by its first point, which follows. */
+export const slideTitle = (step: SlideStep) => step.heading || 'Slide'
+
 /** The lesson as headings, verses, pictures and notes. Notes (the opening note too) only when includeNotes is on. */
 export function buildLessonDoc(lesson: Lesson, includeNotes: boolean, src: LessonDocSources): LessonDoc {
   const blocks: LessonBlock[] = []
@@ -66,8 +84,9 @@ export function buildLessonDoc(lesson: Lesson, includeNotes: boolean, src: Lesso
   }
   note(lesson.opening)
   for (const step of lesson.steps) {
-    blocks.push({ kind: 'heading', level: 1, text: stepLabel(step, src.index, src.maps) })
-    if (step.kind === 'map') {
+    blocks.push({ kind: 'heading', level: 1, text: step.kind === 'slide' ? slideTitle(step) : stepLabel(step, src.index, src.maps) })
+    if (step.kind === 'slide') blocks.push(...slideBlocks(step, src))
+    else if (step.kind === 'map') {
       const map = findMap(step.name, src.maps)
       const picture = map ? src.picture(map, step.view) : null
       if (map && picture) blocks.push({ kind: 'picture', picture }, { kind: 'credit', text: map.credit })

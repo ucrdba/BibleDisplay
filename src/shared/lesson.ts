@@ -2,11 +2,13 @@ import { IMPORT_LIMIT } from './importList'
 import { HandoutLines, lessonHandoutLines, normalizeLessonHandout, normalizeStepHandout, stepHandoutLines, type LessonHandout, type StepHandout } from './handout'
 import type { MapView } from './maps'
 import { normalizeMapView } from './mapView'
+import { hasContent, normalizeSlide, readSlideLine, slideLines, slideStart, type SlideStep } from './slides'
 
-/** One step of a lesson: verses to show, or a map. The note is private to the teacher. */
+/** One step of a lesson: verses to show, a map, or a slide. The note is private to the teacher. */
 export type LessonStep =
   | { kind: 'passage'; text: string; note: string; handout?: StepHandout }
   | { kind: 'map'; name: string; view: MapView | null; note: string; handout?: StepHandout }
+  | SlideStep
 
 export interface Lesson {
   title: string
@@ -31,6 +33,7 @@ export const UNTITLED = 'Untitled lesson'
 
 const TITLE = /^lesson:(.*)$/i
 const MAP = /^map:(.*)$/i
+const SLIDE = /^slide:(.*)$/i
 const WITH_VIEW = /^(.*?)\s*@\s*(\S+)\s+(\S+)\s+(\S+)\s+(\S+)$/
 
 function mapStep(rest: string): LessonStep {
@@ -57,6 +60,13 @@ export function parseLesson(text: string, fallbackTitle: string = UNTITLED): Les
   for (const raw of text.replace(/^﻿/, '').split(/\r\n|\r|\n/)) {
     const line = raw.trim()
     if (line === '') continue
+    // A slide's own lines, right under it.
+    const last = steps.at(-1)
+    const slide = !full && last?.kind === 'slide' ? readSlideLine(last, line) : null
+    if (slide) {
+      steps[steps.length - 1] = slide
+      continue
+    }
     if (line.startsWith('#')) {
       // Comments, except the handout's lines.
       if (!full) (handouts.at(-1) ?? whole).add(line)
@@ -82,7 +92,8 @@ export function parseLesson(text: string, fallbackTitle: string = UNTITLED): Les
       continue
     }
     const m = MAP.exec(line)
-    steps.push(m ? mapStep(m[1]) : { kind: 'passage', text: line, note: '' })
+    const s = SLIDE.exec(line)
+    steps.push(m ? mapStep(m[1]) : s ? slideStart(s[1]) : { kind: 'passage', text: line, note: '' })
     notes.push([])
     handouts.push(new HandoutLines())
   }
@@ -102,6 +113,7 @@ export function formatLesson(lesson: Lesson): string {
   const out = [`Lesson: ${lesson.title}`, ...noteLines(lesson.opening), ...lessonHandoutLines(lesson.handout)]
   for (const s of lesson.steps) {
     if (s.kind === 'passage') out.push(s.text)
+    else if (s.kind === 'slide') out.push(...slideLines(s))
     else out.push(`map: ${s.name}${s.view ? ` @ ${[s.view.cx, s.view.cy, s.view.w, s.view.h].map(round).join(' ')}` : ''}`)
     out.push(...noteLines(s.note), ...stepHandoutLines(s.handout))
   }
@@ -125,6 +137,10 @@ function normalizeStep(raw: unknown): LessonStep | null {
   if (raw.kind === 'passage' && typeof raw.text === 'string' && raw.text.trim()) return withHandout({ kind: 'passage', text: raw.text.trim(), note }, handout)
   if (raw.kind === 'map' && typeof raw.name === 'string' && raw.name.trim()) {
     return withHandout({ kind: 'map', name: raw.name.trim(), view: normalizeMapView(raw.view), note }, handout)
+  }
+  if (raw.kind === 'slide') {
+    const slide = normalizeSlide(raw)
+    return hasContent(slide) ? withHandout(slide, handout) : null
   }
   return null
 }
