@@ -72,6 +72,7 @@
     "esbuild": "^0.28.2",
     "fflate": "^0.8.4",
     "jsdom": "^30.1.1",
+    "pdfjs-dist": "6.5.438",
     "png-to-ico": "^3.0.2",
     "react": "^19.3.0",
     "react-dom": "^19.3.0",
@@ -165,6 +166,18 @@
       {
         "from": "TRANSLATIONS-SOURCES.txt",
         "to": "TRANSLATIONS-SOURCES.txt"
+      },
+      {
+        "from": "PDFJS-LICENSE.txt",
+        "to": "PDFJS-LICENSE.txt"
+      },
+      {
+        "from": "node_modules/pdfjs-dist/cmaps",
+        "to": "pdf/cmaps"
+      },
+      {
+        "from": "node_modules/pdfjs-dist/standard_fonts",
+        "to": "pdf/standard_fonts"
       },
       {
         "from": "resources/translations",
