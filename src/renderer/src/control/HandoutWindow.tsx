@@ -7,6 +7,7 @@ import type { Lesson } from '../../../shared/lesson'
 import { findMap, stepLabel } from '../../../shared/lessonCheck'
 import type { HandoutSheet, LessonExportFormat, LessonExportResult } from '../../../shared/lessonExport'
 import { mapUrl, type MapEntry } from '../../../shared/maps'
+import { pictureUrl } from '../../../shared/slides'
 import type { BibleIndex, DisplayGroup } from '../../../shared/types'
 import { useHandout } from './useHandout'
 import './handout.css'
@@ -250,7 +251,7 @@ export function HandoutWindow({ lesson, onChange, index, maps, problemCount, fil
       setBusy(false)
     }
   }
-  const choice = (key: 'wordList' | 'nameDate' | 'maps', label: string) => (
+  const choice = (key: 'wordList' | 'nameDate' | 'maps' | 'slides', label: string) => (
     <label>
       <input type="checkbox" checked={choices[key]} onChange={e => change(l => changeWhole(l, (h): LessonHandout => ({ ...h, [key]: e.target.checked })))} />{' '}
       {label}
@@ -283,6 +284,7 @@ export function HandoutWindow({ lesson, onChange, index, maps, problemCount, fil
           {choice('wordList', 'Word list')}
           {choice('nameDate', 'Name and date lines')}
           {choice('maps', 'Maps')}
+          {lesson.steps.some(s => s.kind === 'slide') && choice('slides', 'Include slides')}
           <button type="button" className="btn handout__close" disabled={busy} onClick={close}>
             Close
           </button>
@@ -312,7 +314,22 @@ export function HandoutWindow({ lesson, onChange, index, maps, problemCount, fil
               return (
                 <section key={i} aria-label={label}>
                   <h3>{label}</h3>
-                  {s.kind === 'map' ? (
+                  {s.kind === 'slide' ? (
+                    choices.slides ? (
+                      <>
+                        {s.layout !== 'picture' && s.points.length > 0 && (
+                          <ul>
+                            {s.points.map((p, n) => (
+                              <li key={n}>{p}</li>
+                            ))}
+                          </ul>
+                        )}
+                        {s.picture && <img className="handout__map" src={pictureUrl(s.picture)} alt="" draggable={false} />}
+                      </>
+                    ) : (
+                      <p className="muted">The slide is left out.</p>
+                    )
+                  ) : s.kind === 'map' ? (
                     map ? (
                       choices.maps ? (
                         <img className="handout__map" src={mapUrl(map.id)} alt={map.title} draggable={false} />

@@ -7,8 +7,11 @@ import { stepNoteSize, type Theme } from '../../../shared/studyPrefs'
 import type { Styles } from '../../../shared/styles'
 import { themeVars } from '../../../shared/theme'
 import type { DisplayInfo, ScrollCommand } from '../../../shared/types'
+import { nextPlace, revealCount } from '../../../shared/slides'
 import { ClassClock } from './ClassClock'
 import { PreviewPanel } from './PreviewPanel'
+import { SlidePicture } from './SlideTab'
+import './slideWindow.css'
 import './teacherView.css'
 import { useNextStep } from './useNextStep'
 import type { Presenting } from './usePresenting'
@@ -22,6 +25,8 @@ interface Props {
   lesson: Lesson | null
   /** The step being taught, or null before the first. */
   current: number | null
+  /** How many points of the current slide are out. */
+  out: number
   labels: string[]
   problems: (string | null)[]
   index: BibleIndex | null
@@ -44,10 +49,15 @@ export function TeacherView(p: Props) {
   const steps = p.lesson?.steps ?? []
   const at = p.current
   const step = at === null ? undefined : steps[at]
-  const nextAt = at === null ? 0 : at + 1
-  const next = useNextStep(steps[nextAt], p.index, p.maps)
+  const place = nextPlace(steps, at === null ? null : { step: at, out: p.out }, 1)
+  const nextAt = place?.step ?? steps.length
+  /** The next press brings out a point of this slide. */
+  const point = place && place.step === at && step?.kind === 'slide' ? step.points[place.out - 1] : null
+  const nextStep = steps[nextAt]
+  const next = useNextStep(nextStep, p.index, p.maps)
   const teaching = steps.length > 0
   const onMap = shown.map !== null
+  const still = onMap || !!shown.slide
   const note = at === null ? p.lesson?.opening : step?.note
   const problem = at === null ? null : p.problems[at]
   return (
@@ -83,6 +93,7 @@ export function TeacherView(p: Props) {
               groups={shown.groups}
               strongs={shown.strongs}
               map={shown.map}
+              slide={shown.slide}
               reading={reading}
               hidden={shown.hidden}
               columns={shown.columns}
@@ -117,11 +128,25 @@ export function TeacherView(p: Props) {
                 ) : (
                   !problem && <p className="muted">{at === null ? 'Press N or Next to begin.' : 'No note for this step'}</p>
                 )}
+                {step?.kind === 'slide' && revealCount(step) > 0 && (
+                  <ul className="teacher__points" aria-label="The whole slide">
+                    {step.points.map((text, i) => (
+                      <li key={i} className={i < p.out ? undefined : 'is-waiting'}>
+                        {text}
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             </section>
             <section className="teacher__next" aria-label="Next">
-              {nextAt >= steps.length ? (
+              {!place ? (
                 <h2>Last step</h2>
+              ) : point ? (
+                <>
+                  <h2>Next point</h2>
+                  <p className="teacher__verses">{point}</p>
+                </>
               ) : (
                 <>
                   <h2>
@@ -129,6 +154,8 @@ export function TeacherView(p: Props) {
                   </h2>
                   {p.problems[nextAt] ? (
                     <p className="warn">⚠ {p.problems[nextAt]}</p>
+                  ) : nextStep?.kind === 'slide' ? (
+                    <SlidePicture slide={nextStep} styles={p.styles} info={p.info} />
                   ) : next.map ? (
                     <img src={mapUrl(next.map.id)} alt={next.map.title} draggable={false} />
                   ) : (
@@ -150,10 +177,10 @@ export function TeacherView(p: Props) {
       <footer className="teacher__bar">
         {teaching && (
           <>
-            <button type="button" className="btn" title="The step before (P)" disabled={at === null || at === 0} onClick={() => p.onStep(-1)}>
+            <button type="button" className="btn" title="The step before (P)" disabled={!nextPlace(steps, at === null ? null : { step: at, out: p.out }, -1)} onClick={() => p.onStep(-1)}>
               ‹ Previous
             </button>
-            <button type="button" className="btn btn--primary" title="The next step (N)" disabled={nextAt >= steps.length} onClick={() => p.onStep(1)}>
+            <button type="button" className="btn btn--primary" title="The next step (N)" disabled={!place} onClick={() => p.onStep(1)}>
               Next ›
             </button>
           </>
@@ -161,10 +188,10 @@ export function TeacherView(p: Props) {
         <button type="button" className={blank ? 'btn btn--active' : 'btn'} title="Hide what the class sees, or bring it back (B)" onClick={p.presenting.toggleBlank}>
           {blank ? 'Unblank' : 'Blank'}
         </button>
-        <button type="button" className="btn" title="Scroll the display up" disabled={onMap} onClick={() => p.onScroll({ kind: 'pageUp' })}>
+        <button type="button" className="btn" title="Scroll the display up" disabled={still} onClick={() => p.onScroll({ kind: 'pageUp' })}>
           ▲
         </button>
-        <button type="button" className="btn" title="Scroll the display down" disabled={onMap} onClick={() => p.onScroll({ kind: 'pageDown' })}>
+        <button type="button" className="btn" title="Scroll the display down" disabled={still} onClick={() => p.onScroll({ kind: 'pageDown' })}>
           ▼
         </button>
         <button type="button" className="btn" title="Smaller text on the display" disabled={onMap} onClick={() => p.onScale(-1)}>

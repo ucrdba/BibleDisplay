@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { DisplayMap } from '../../../shared/maps'
+import type { DisplaySlide } from '../../../shared/slides'
 import type { Styles } from '../../../shared/styles'
 import type { DisplayColumns, DisplayGroup, DisplayInfo, DisplayStrongs, OtherText, ScrollCommand } from '../../../shared/types'
 import { DisplayLayout } from '../verse/DisplayLayout'
@@ -28,6 +29,8 @@ interface Props {
   strongs: DisplayStrongs | null
   /** The map on the display, mirrored here. */
   map: DisplayMap | null
+  /** The slide on the display. */
+  slide?: DisplaySlide
   /** The verse the audio is reading, marked on the display. */
   reading: string | null
   /** Practicing by heart with the class: the words drawn as blanks there. */
@@ -55,6 +58,7 @@ export function PreviewPanel({
   onScroll,
   strongs,
   map,
+  slide,
   reading,
   hidden,
   columns,
@@ -98,7 +102,7 @@ export function PreviewPanel({
     ro.observe(el)
     if (el.firstElementChild) ro.observe(el.firstElementChild)
     return () => ro.disconnect()
-  }, [groups, strongs, map, columns, others, styles, blank, info])
+  }, [groups, strongs, map, slide, columns, others, styles, blank, info])
 
   const k = previewScale({ width: Math.max(0, panel.width - BAR_SPACE), height: panel.height }, info)
 
@@ -151,7 +155,7 @@ export function PreviewPanel({
             ref={viewport}
             style={{ width: info.width, height: info.height, transform: `scale(${k})` }}
           >
-            <DisplayLayout groups={groups} styles={styles} blank={blank} strongs={strongs} map={map} reading={reading} hidden={hidden} columns={columns} others={others} versesRef={versesEl} />
+            <DisplayLayout groups={groups} styles={styles} blank={blank} strongs={strongs} map={map} slide={slide} reading={reading} hidden={hidden} columns={columns} others={others} versesRef={versesEl} />
           </div>
         </div>
         <div

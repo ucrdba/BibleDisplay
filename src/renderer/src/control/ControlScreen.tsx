@@ -1,3 +1,9 @@
+import type { ReadingFront } from '../../../shared/studyPrefs'
+import { IMPORT_LIMIT } from '../../../shared/importList'
+import { emptySlide, slideLabel, toDisplaySlide, type SlideStep } from '../../../shared/slides'
+import { SlideTab } from './SlideTab'
+import { SlideWindow } from './SlideWindow'
+import { useSlidesFromFile } from './useSlidesFromFile'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { ControlApi } from '../../../shared/api'
 import { DEFAULT_AUDIO_PREFS, nextSpeed, type AudioState } from '../../../shared/audio'
@@ -168,13 +174,31 @@ export function ControlScreen() {
     updatePrefs({ columns: { ...prefs.columns, [column]: width ?? DEFAULT_COLUMN_WIDTHS[column] } })
   }
   const [maps, setMaps] = useState<MapEntry[] | null>(null)
-  const mapTab = useMapTab(maps, savedPrefs, updatePrefs)
-  const mapFront = mapTab.front === 'map' && mapTab.entry !== null
-  const harmony = useHarmonyTab(savedPrefs, updatePrefs)
-  const harmonyFront = mapTab.front === 'harmony' && harmony.entry !== null
+  // The slide being taught has a tab of its own while it is the lesson's current step. Whatever else comes forward puts it behind.
+  const [slideFront, setSlideFront] = useState(false)
+  const updateFront = (patch: Parameters<typeof updatePrefs>[0]) => {
+    if (typeof patch === 'object' && patch.front) setSlideFront(false)
+    updatePrefs(patch)
+  }
+  const lesson = useLesson(
+    () => api().getLesson(),
+    kept => void api().setLesson(kept),
+  )
+  const currentStep = lesson.current !== null ? lesson.kept?.lesson.steps[lesson.current] : undefined
+  const slideNow = currentStep?.kind === 'slide' ? currentStep : null
+  const slideShown = useMemo(() => slideNow && toDisplaySlide(slideNow, lesson.out), [slideNow, lesson.out])
+  const onSlide = slideFront && slideShown !== null
+  const mapTab = useMapTab(maps, savedPrefs, updateFront)
+  const mapFront = !onSlide && mapTab.front === 'map' && mapTab.entry !== null
+  const harmony = useHarmonyTab(savedPrefs, updateFront)
+  const harmonyFront = !onSlide && mapTab.front === 'harmony' && harmony.entry !== null
   const harmonyRef = useRef<HTMLDivElement>(null)
   // Choosing or reading verses shows the text.
-  const toText = () => mapTab.setFront('text')
+  const toFront = (front: ReadingFront) => {
+    setSlideFront(false)
+    mapTab.setFront(front)
+  }
+  const toText = () => toFront('text')
   const paneRef = useRef<HTMLDivElement>(null)
   const [recent, setRecent] = useState<string[]>([])
   const [recentSel, setRecentSel] = useState<ListSelection>(EMPTY_SELECTION)
@@ -249,12 +273,14 @@ export function ControlScreen() {
   )
   const chosenNow = useMemo<Shown>(
     () =>
-      shownMap
+      onSlide && slideShown
+        ? { ...NOTHING_SHOWN, slide: slideShown }
+        : shownMap
         ? { ...NOTHING_SHOWN, map: shownMap }
         : harmonyFront && harmony.shown
         ? { ...NOTHING_SHOWN, ...harmony.shown }
         : { passages: selection.passages, groups: selection.groups, strongs: shownStrongs, map: null },
-    [shownMap, harmonyFront, harmony.shown, selection.passages, selection.groups, shownStrongs],
+    [onSlide, slideShown, shownMap, harmonyFront, harmony.shown, selection.passages, selection.groups, shownStrongs],
   )
   // While an event's verses load, what was in front before stays, so nothing in between reaches the class.
   const lastFront = useRef<Shown>(NOTHING_SHOWN)
@@ -769,7 +795,7 @@ export function ControlScreen() {
   // Ctrl+C with no words dragged over copies the selected verses.
   const onCopyKey = useRef<(e: ClipboardEvent) => void>(() => {})
   onCopyKey.current = e => {
-    if (e.defaultPrevented || !e.clipboardData || dialogOpen || helpOpen || mapFront || harmonyFront || selection.groups.length === 0) return
+    if (e.defaultPrevented || !e.clipboardData || dialogOpen || helpOpen || mapFront || harmonyFront || onSlide || selection.groups.length === 0) return
     if (isTextEntry(document.activeElement) || (window.getSelection()?.toString() ?? '') !== '') return
     e.preventDefault()
     e.clipboardData.setData('text/plain', toVerseText(selection.groups))
@@ -854,15 +880,11 @@ export function ControlScreen() {
     setRecentSel(EMPTY_SELECTION)
   }
 
-  const lesson = useLesson(
-    () => api().getLesson(),
-    kept => void api().setLesson(kept),
-  )
   const lessonFiles = useLessonFiles(api(), lesson, l => withCatalogTitles(l, maps ?? []))
   const lessonSteps = lesson.kept?.lesson.steps ?? []
   const lessonLabels = useMemo(() => lessonSteps.map(s => stepLabel(s, index, maps ?? [])), [lessonSteps, index, maps])
   const lessonProblems = useMemo(
-    () => lessonSteps.map(s => (index && (s.kind === 'passage' || maps) ? stepProblem(s, index, maps ?? []) : null)),
+    () => lessonSteps.map(s => (index && (s.kind !== 'map' || maps) ? stepProblem(s, index, maps ?? []) : null)),
     [lessonSteps, index, maps],
   )
 
@@ -873,6 +895,11 @@ export function ControlScreen() {
     const step = lesson.kept?.lesson.steps[i]
     const n = ++stepGone.current
     if (!step || lessonProblems[i]) return
+    if (step.kind === 'slide') {
+      setSlideFront(true)
+      presenting.showNow({ ...NOTHING_SHOWN, slide: toDisplaySlide(step, lesson.outNow()) })
+      return
+    }
     if (step.kind === 'map') {
       const entry = findMap(step.name, maps ?? [])
       if (!entry) return
@@ -882,7 +909,6 @@ export function ControlScreen() {
       return
     }
     if (!index) return
-    if (step.kind === 'slide') return
     const refs = parseReferences(step.text, index).groups
     if (refs.length === 0) return
     resetListSel()
@@ -910,11 +936,26 @@ export function ControlScreen() {
     for (const text of steps) lesson.add({ kind: 'passage', text, note: '' })
   }
   const addToLesson = () => {
+    if (onSlide) return
     if (mapFront && mapTab.entry) lesson.add({ kind: 'map', name: mapTab.entry.title, view: mapTab.view, note: '' })
     else if (harmonyFront) addAccounts()
     else if (selection.passages.length > 0) lesson.add({ kind: 'passage', text: toReferenceText(selection.passages), note: '' })
   }
-  const canAddToLesson = (mapFront && mapTab.entry !== null) || harmonyFront || selection.passages.length > 0
+  const canAddToLesson = !onSlide && ((mapFront && mapTab.entry !== null) || harmonyFront || selection.passages.length > 0)
+
+  /** The slide being made or changed: its place in the lesson, or null for a new one. */
+  const [slideEdit, setSlideEdit] = useState<{ at: number | null; slide: SlideStep } | null>(null)
+  const editSlide = (at: number) => {
+    const step = lesson.kept?.lesson.steps[at]
+    if (step?.kind === 'slide') setSlideEdit({ at, slide: step })
+  }
+  const slideFiles = useSlidesFromFile({
+    addPicture: bytes => api().addPicture(bytes),
+    room: () => IMPORT_LIMIT - (latestLesson.current.kept?.lesson.steps.length ?? 0),
+    addAll: steps => latestLesson.current.addAll(steps),
+  })
+  const latestLesson = useRef(lesson)
+  latestLesson.current = lesson
 
   const lessonStepNow = lesson.current !== null ? lessonSteps[lesson.current] : undefined
   const lessonStrip =
@@ -944,7 +985,7 @@ export function ControlScreen() {
 
   const chooseMonitor = (id: number | null) => void api().setDisplayMonitor(id)
   const otherTheme = prefs.theme === 'dark' ? 'light' : 'dark'
-  const dialogOpen = exportOpen || (lessonExportOpen && !!lesson.kept) || (handoutOpen && !!lesson.kept) || !!printPlan || !!practicing || cardsOpen || styleOpen || audioOpen || settingsOpen || missingOpen
+  const dialogOpen = exportOpen || slideEdit !== null || (lessonExportOpen && !!lesson.kept) || (handoutOpen && !!lesson.kept) || !!printPlan || !!practicing || cardsOpen || styleOpen || audioOpen || settingsOpen || missingOpen
   // The teacher view covers the study window. Whatever opens a window, or ends presenting, closes it.
   const [teacherOpen, setTeacherOpen] = useState(false)
   const canTeach = presenting.presenting && styles !== null && !dialogOpen && !helpOpen
@@ -992,7 +1033,7 @@ export function ControlScreen() {
     stepText,
     words,
     dropWords,
-    textFront: !mapFront && !harmonyFront,
+    textFront: !mapFront && !harmonyFront && !onSlide,
     toText,
     toggleAudio: togglePlay,
     lessonKeys,
@@ -1010,7 +1051,7 @@ export function ControlScreen() {
     stepText,
     words,
     dropWords,
-    textFront: !mapFront && !harmonyFront,
+    textFront: !mapFront && !harmonyFront && !onSlide,
     toText,
     toggleAudio: togglePlay,
     lessonKeys,
@@ -1058,7 +1099,7 @@ export function ControlScreen() {
         } else if (action.type === 'verseBox') cur.closeTeacher(cur.typeVerse)
         else if (action.type === 'search') cur.closeTeacher(cur.openSearch)
         else if (action.type === 'help') setHelpOpen(true)
-        else if (action.type === 'scroll') cur.presenting.shown.map === null && api().scroll(action.cmd)
+        else if (action.type === 'scroll') cur.presenting.shown.map === null && !cur.presenting.shown.slide && api().scroll(action.cmd)
         else if (action.type === 'scale') cur.stepNote(action.dir)
         else if (action.type === 'audio') cur.toggleAudio()
         else if (action.type === 'lessonStep') cur.stepLesson(action.dir)
@@ -1142,7 +1183,7 @@ export function ControlScreen() {
             problems={lessonProblems}
             current={lesson.current}
             selected={lesson.selection.selected}
-            error={lessonFiles.error}
+            error={slideFiles.error ?? lessonFiles.error}
             asking={lessonFiles.asking}
             onClick={(i, mods) => {
               const target = lesson.click(i, mods)
@@ -1153,13 +1194,25 @@ export function ControlScreen() {
             onMove={lesson.move}
             onNote={lesson.setNote}
             onRename={lesson.rename}
-            onNew={lessonFiles.newLesson}
-            onOpen={lessonFiles.open}
+            // Slides still coming in belong to the lesson being left.
+            onNew={() => {
+              slideFiles.cancel()
+              void lessonFiles.newLesson()
+            }}
+            onOpen={() => {
+              slideFiles.cancel()
+              void lessonFiles.open()
+            }}
             onSave={() => void lessonFiles.save()}
             onSaveAs={() => void lessonFiles.saveAs()}
             onExport={() => setLessonExportOpen(true)}
             onHandout={() => setHandoutOpen(true)}
             onAnswer={lessonFiles.answer}
+            onNewSlide={() => setSlideEdit({ at: null, slide: emptySlide() })}
+            onEditSlide={editSlide}
+            onSlideFiles={files => void slideFiles.add(files)}
+            slideProgress={slideFiles.progress}
+            onCancelSlides={slideFiles.cancel}
           />
         ) : listTab === 'plan' ? (
           <PlanPanel control={plan} onOpen={openReading} onPrint={setPrintPlan} />
@@ -1189,6 +1242,7 @@ export function ControlScreen() {
           groups={presenting.shown.groups}
           strongs={presenting.shown.strongs}
           map={presenting.shown.map}
+          slide={presenting.shown.slide}
           reading={presenting.reading}
           hidden={presenting.shown.hidden}
           columns={presenting.shown.columns}
@@ -1512,8 +1566,16 @@ export function ControlScreen() {
             lessonStrip={lessonStrip}
             onClear={clear}
             mapTitle={mapTab.entry?.title ?? null}
-            front={mapTab.front}
-            onFront={mapTab.setFront}
+            front={onSlide ? 'slide' : mapTab.front}
+            onFront={front => (front === 'slide' ? setSlideFront(true) : toFront(front))}
+            slide={
+              slideNow && styles && lesson.current !== null
+                ? {
+                    title: slideLabel(slideNow),
+                    view: <SlideTab slide={slideNow} styles={styles} info={info} onEdit={() => editSlide(lesson.current!)} />,
+                  }
+                : null
+            }
             onCloseMap={mapTab.close}
             map={
               mapTab.entry && <MapViewer key={mapTab.entry.id} map={mapTab.entry} view={mapTab.view} onView={mapTab.setView} />
@@ -1661,6 +1723,21 @@ export function ControlScreen() {
             onClose={() => setHandoutOpen(false)}
           />
         )}
+        {slideEdit && styles && (
+          <SlideWindow
+            slide={slideEdit.slide}
+            isNew={slideEdit.at === null}
+            styles={styles}
+            info={info}
+            addPicture={bytes => api().addPicture(bytes)}
+            onSave={slide => {
+              if (slideEdit.at === null) lesson.add(slide)
+              else lesson.setSlide(slideEdit.at, slide)
+              setSlideEdit(null)
+            }}
+            onClose={() => setSlideEdit(null)}
+          />
+        )}
         {printPlan && (
           <PlanPrintDialog
             title={prefs.planTitle}
@@ -1728,6 +1805,7 @@ export function ControlScreen() {
           scrollTop={scrollTop}
           lesson={lesson.kept?.lesson ?? null}
           current={lesson.current}
+          out={lesson.out}
           labels={lessonLabels}
           problems={lessonProblems}
           index={index}

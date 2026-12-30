@@ -3,6 +3,7 @@ import type { KeptLesson } from '../../../shared/lesson'
 import { zoomOf } from './ctrlWheel'
 import type { ClickMods } from './SelectableList'
 import { usePanelWindow } from './panelWindow'
+import { SLIDE_FILES } from './useSlidesFromFile'
 
 export interface LessonListProps {
   kept: KeptLesson | null
@@ -25,6 +26,12 @@ export interface LessonListProps {
   onExport(): void
   onHandout(): void
   onAnswer(answer: 'save' | 'discard' | 'cancel'): void
+  onNewSlide(): void
+  onEditSlide(index: number): void
+  onSlideFiles(files: File[]): void
+  /** What Add slides from a file is doing, or null. */
+  slideProgress: string | null
+  onCancelSlides(): void
 }
 
 /**
@@ -72,6 +79,7 @@ export function LessonList(p: LessonListProps) {
   const [menu, setMenu] = useState<{ x: number; y: number; index: number } | null>(null)
   const dragFrom = useRef<number | null>(null)
   const listRef = useRef<HTMLOListElement>(null)
+  const fileRef = useRef<HTMLInputElement>(null)
   const steps = p.kept?.lesson.steps ?? []
 
   // The step being taught stays in view.
@@ -159,6 +167,39 @@ export function LessonList(p: LessonListProps) {
           </button>
         </div>
       )}
+      {p.asking === null && (
+        <div className="button-row lesson__buttons">
+          {p.slideProgress !== null ? (
+            <>
+              <span role="status">{p.slideProgress}</span>
+              <button type="button" className="btn" onClick={p.onCancelSlides}>
+                Cancel
+              </button>
+            </>
+          ) : (
+            <>
+              <button type="button" className="btn" onClick={p.onNewSlide}>
+                New slide…
+              </button>
+              <button type="button" className="btn" title="A PDF, or pictures: each page or picture becomes a step" onClick={() => fileRef.current?.click()}>
+                Add slides from a file…
+              </button>
+            </>
+          )}
+          <input
+            ref={fileRef}
+            type="file"
+            hidden
+            multiple
+            accept={SLIDE_FILES}
+            aria-label="Slide files"
+            onChange={e => {
+              p.onSlideFiles([...(e.target.files ?? [])])
+              e.target.value = ''
+            }}
+          />
+        </div>
+      )}
       {p.error && <p className="error-text">{p.error}</p>}
       {!p.kept ? (
         <p className="muted">
@@ -200,6 +241,7 @@ export function LessonList(p: LessonListProps) {
                     onContextMenu={e => openMenu(e, i)}
                   >
                     <span className="lesson-step__num">{i + 1}.</span> {s.kind === 'map' && '🗺 '}
+                    {s.kind === 'slide' && '▭ '}
                     {p.labels[i]}
                   </button>
                   {p.problems[i] && (
@@ -247,6 +289,18 @@ export function LessonList(p: LessonListProps) {
           >
             {steps[menu.index]?.note ? 'Edit note' : 'Add note'}
           </button>
+          {steps[menu.index]?.kind === 'slide' && (
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setMenu(null)
+                p.onEditSlide(menu.index)
+              }}
+            >
+              Edit slide…
+            </button>
+          )}
           <button
             type="button"
             role="menuitem"

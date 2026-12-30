@@ -70,7 +70,7 @@ export function DisplayScreen() {
   }, [])
 
   // New selection of verses → start at the top. (Re-sends with the same labels, e.g. after a highlight, keep the position.)
-  const contentKey = [state.columns?.title ?? '', ...state.groups.map(g => g.label)].join('|')
+  const contentKey = [state.columns?.title ?? '', state.slide ? 'slide' : '', ...state.groups.map(g => g.label)].join('|')
   useEffect(() => {
     scroller.current?.scrollTo({ top: 0 })
   }, [contentKey])
@@ -105,7 +105,7 @@ export function DisplayScreen() {
     <div className="display" style={{ background: styles.background }}>
       <div className="display__content" style={loaded ? undefined : { visibility: 'hidden' }}>
         <KeepPlace scroller={scroller} by={(state.others ?? []).map(o => o.id).join('|')}>
-          <DisplayLayout groups={state.groups} styles={styles} blank={state.blank} strongs={state.strongs} map={state.map} reading={state.reading} hidden={state.hidden} columns={state.columns} others={state.others} versesRef={scroller} />
+          <DisplayLayout groups={state.groups} styles={styles} blank={state.blank} strongs={state.strongs} map={state.map} slide={state.slide} reading={state.reading} hidden={state.hidden} columns={state.columns} others={state.others} versesRef={scroller} />
         </KeepPlace>
       </div>
     </div>

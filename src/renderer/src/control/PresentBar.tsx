@@ -19,8 +19,9 @@ interface Props {
 /** Controls for the display, shown only while presenting. */
 export function PresentBar({ presenting: p, empty, followAudio, onFollowAudio, onScroll, onScale, onTeacher }: Props) {
   const label = shownLabel(p.shown, p.blank)
-  // Scrolling and text size apply only to verses.
+  // Text size does not apply to a map, nor scrolling to a map or a slide.
   const onMap = p.shown.map !== null
+  const still = onMap || !!p.shown.slide
   return (
     <div className="present-bar" role="toolbar" aria-label="Display">
       <span className="present-bar__shown" title={label}>
@@ -67,10 +68,10 @@ export function PresentBar({ presenting: p, empty, followAudio, onFollowAudio, o
       >
         {p.blank ? 'Unblank' : 'Blank'}
       </button>
-      <button type="button" className="btn" title="Scroll the display up" disabled={onMap} onClick={() => onScroll({ kind: 'pageUp' })}>
+      <button type="button" className="btn" title="Scroll the display up" disabled={still} onClick={() => onScroll({ kind: 'pageUp' })}>
         ▲
       </button>
-      <button type="button" className="btn" title="Scroll the display down" disabled={onMap} onClick={() => onScroll({ kind: 'pageDown' })}>
+      <button type="button" className="btn" title="Scroll the display down" disabled={still} onClick={() => onScroll({ kind: 'pageDown' })}>
         ▼
       </button>
       <button type="button" className="btn" title="Smaller text on the display" disabled={onMap} onClick={() => onScale(-1)}>
