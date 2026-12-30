@@ -140,6 +140,7 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     openLessonFile: vi.fn(async (): Promise<LessonFileResult> => ({ kind: 'canceled' })),
     saveLessonFile: vi.fn(async (): Promise<SaveLessonResult> => ({ kind: 'canceled' })),
     addPicture: vi.fn(async (_: Uint8Array): Promise<string | null> => `${'ab'.repeat(32)}.png`),
+    openPresentation: vi.fn(async (_: Uint8Array, _name: string) => ({ kind: 'error' as const, message: 'No PowerPoint' })),
     getPdfFile: vi.fn(async (_: string): Promise<Uint8Array | null> => null),
     exportLesson: vi.fn(async () => ({ kind: 'canceled' as const })),
     exportHandout: vi.fn(async (_: HandoutRequest): Promise<LessonExportResult> => ({ kind: 'canceled' })),

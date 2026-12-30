@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import type { LessonStep } from '../../src/shared/lesson'
+import type { Presentation } from '../../src/shared/types'
 import { inOrder, useSlidesFromFile } from '../../src/renderer/src/control/useSlidesFromFile'
 import { jpegRotation, keptSize } from '../../src/renderer/src/control/slidePictures'
 import { renderHook, settle } from '../helpers/renderHook'
@@ -21,8 +22,9 @@ const file = (name: string, first = 1) => {
 const addAll = vi.fn((_: LessonStep[]) => {})
 const addPicture = vi.fn(async (_: Uint8Array): Promise<string | null> => `${'ab'.repeat(32)}.png`)
 const pdf = { count: 3, page: vi.fn(async (n: number) => new Uint8Array([n])), close: vi.fn() }
+const openPresentation = vi.fn(async (_: Uint8Array, _name: string): Promise<Presentation> => ({ kind: 'error', message: 'No PowerPoint' }))
 const names = () => addAll.mock.calls[0]?.[0].map(s => s.kind === 'slide' && s.heading)
-const start = (room = 500, openPdf = vi.fn(async () => pdf)) => renderHook(() => useSlidesFromFile({ addPicture, room: () => room, addAll, openPdf }))
+const start = (room = 500, openPdf = vi.fn(async (_: Uint8Array) => pdf)) => renderHook(() => useSlidesFromFile({ addPicture, room: () => room, addAll, openPresentation, openPdf }))
 beforeEach(() => vi.clearAllMocks())
 
 describe('useSlidesFromFile', () => {
@@ -62,14 +64,44 @@ describe('useSlidesFromFile', () => {
     expect(h.current.progress).toBeNull()
   })
   it('says why a PDF cannot be opened', async () => {
-    const h = start(500, vi.fn(async () => Promise.reject(Object.assign(new Error('This PDF has a password. Save a copy without one, then try again.'), { name: 'PdfProblem' }))))
+    const h = start(500, vi.fn(async (_: Uint8Array) => Promise.reject(Object.assign(new Error('This PDF has a password. Save a copy without one, then try again.'), { name: 'PdfProblem' }))))
     await settle(() => void h.current.add([file('Locked.pdf')]))
     expect(h.current.error).toMatch(/password/)
+  })
+  it('brings in a PowerPoint file with its slide numbers and notes', async () => {
+    openPresentation.mockResolvedValueOnce({ kind: 'ok', pdf: new Uint8Array([7]), slides: [{ number: 1, note: 'Wait' }, { number: 3, note: '' }, { number: 4, note: 'Pray' }] })
+    const openPdf = vi.fn(async (_: Uint8Array) => pdf)
+    const h = start(500, openPdf)
+    await settle(() => void h.current.add([file('Mercy.pptx')]))
+    expect(openPresentation.mock.lastCall?.[1]).toBe('Mercy.pptx')
+    expect(openPdf.mock.lastCall?.[0]).toEqual(new Uint8Array([7]))
+    expect(names()).toEqual(['Mercy – 1', 'Mercy – 3', 'Mercy – 4'])
+    expect(addAll.mock.calls[0][0].map(s => s.note)).toEqual(['Wait', '', 'Pray'])
+  })
+  it('leaves the notes out when they cannot be matched to the pages', async () => {
+    openPresentation.mockResolvedValueOnce({ kind: 'ok', pdf: new Uint8Array([7]), slides: [{ number: 5, note: 'Wait' }] })
+    const h = start()
+    await settle(() => void h.current.add([file('Mercy.ppt')]))
+    expect(names()).toEqual(['Mercy – 1', 'Mercy – 2', 'Mercy – 3'])
+    expect(addAll.mock.calls[0][0].map(s => s.note)).toEqual(['', '', ''])
+  })
+  it('says why PowerPoint could not open it, and drops it when canceled', async () => {
+    const h = start()
+    await settle(() => void h.current.add([file('Mercy.pptx')]))
+    expect(h.current.error).toBe('No PowerPoint')
+    let answer = (_: Presentation) => {}
+    openPresentation.mockImplementationOnce(() => new Promise(r => (answer = r)))
+    await settle(() => void h.current.add([file('Mercy.pptx')]))
+    expect(h.current.progress).toBe('Opening in PowerPoint…')
+    await settle(() => h.current.cancel())
+    await settle(() => answer({ kind: 'error', message: 'Late' }))
+    expect(h.current.error).toBeNull()
+    expect(addAll).not.toHaveBeenCalled()
   })
   it('refuses a PDF mixed with pictures', async () => {
     const h = start()
     await settle(() => void h.current.add([file('a.pdf'), file('b.png')]))
-    expect(h.current.error).toBe('Choose one PDF, or pictures only.')
+    expect(h.current.error).toBe('Choose one PDF or PowerPoint file, or pictures only.')
   })
 })
 

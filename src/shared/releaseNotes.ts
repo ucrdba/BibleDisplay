@@ -8,6 +8,14 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.45',
+    date: '2026-12-29',
+    changes: [
+      'Add a PowerPoint file to a lesson directly: choose Add slides from a file… and pick it. Each slide becomes a step. PowerPoint must be on the computer where you add it.',
+      'Your PowerPoint notes come too, as the private note of each step, and hidden slides are left out. Sound, video and animations do not play.',
+    ],
+  },
+  {
     version: '0.1.44',
     date: '2026-12-29',
     changes: [

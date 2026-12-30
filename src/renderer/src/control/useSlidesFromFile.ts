@@ -2,17 +2,19 @@ import { useRef, useState } from 'react'
 import { IMPORT_LIMIT } from '../../../shared/importList'
 import type { LessonStep } from '../../../shared/lesson'
 import { emptySlide } from '../../../shared/slides'
+import type { Presentation } from '../../../shared/types'
 import type { PdfPages } from './pdfPages'
 import { preparePicture } from './slidePictures'
 
 /** What Add slides from a file… offers. */
-export const SLIDE_FILES = '.pdf,.png,.jpg,.jpeg,.webp'
+export const SLIDE_FILES = '.pdf,.pptx,.ppt,.ppsx,.png,.jpg,.jpeg,.webp'
 export const PICTURE_FILES = '.png,.jpg,.jpeg,.webp'
 const MB = 1024 * 1024
 const PICTURE_MAX_MB = 100
 const PDF_MAX_MB = 300
 
 const isPdf = (f: File) => /\.pdf$/i.test(f.name)
+const isPowerPoint = (f: File) => /\.(?:pptx?|ppsx)$/i.test(f.name)
 const baseName = (name: string) => name.replace(/\.[^.]+$/, '')
 const bytesOf = async (f: File) => new Uint8Array(await f.arrayBuffer())
 const tooLarge = (f: File, max: number) => (f.size > max * MB ? `"${f.name}" is too large (over ${max} MB).` : null)
@@ -43,6 +45,7 @@ export interface SlidesFromFile {
 
 interface Deps {
   addPicture(bytes: Uint8Array): Promise<string | null>
+  openPresentation(bytes: Uint8Array, name: string): Promise<Presentation>
   /** How many more steps the lesson can have. */
   room(): number
   addAll(steps: LessonStep[]): void
@@ -50,7 +53,7 @@ interface Deps {
 }
 
 /** Add slides from a file: every page or picture becomes a step. All are added together at the end, or none. */
-export function useSlidesFromFile({ addPicture, room, addAll, openPdf = async d => (await import('./pdfPages')).openPdf(d) }: Deps): SlidesFromFile {
+export function useSlidesFromFile({ addPicture, openPresentation, room, addAll, openPdf = async d => (await import('./pdfPages')).openPdf(d) }: Deps): SlidesFromFile {
   const [progress, setProgress] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   /** Counts the runs, so a canceled one adds nothing. */
@@ -61,15 +64,26 @@ export function useSlidesFromFile({ addPicture, room, addAll, openPdf = async d 
     const mine = ++run.current
     const stopped = () => run.current !== mine
     setError(null)
-    if (chosen.some(isPdf) && chosen.length > 1) return setError('Choose one PDF, or pictures only.')
+    if (chosen.length > 1 && chosen.some(f => isPdf(f) || isPowerPoint(f))) return setError('Choose one PDF or PowerPoint file, or pictures only.')
     const files = inOrder(chosen)
     let pdf: PdfPages | null = null
+    /** Of a PowerPoint file: each page's own number and notes. */
+    let slides: { number: number; note: string }[] = []
     try {
-      if (isPdf(files[0])) {
+      if (isPdf(files[0]) || isPowerPoint(files[0])) {
         const large = tooLarge(files[0], PDF_MAX_MB)
         if (large) return setError(large)
-        setProgress('Opening the PDF…')
-        pdf = await openPdf(await bytesOf(files[0]))
+        setProgress(isPdf(files[0]) ? 'Opening the PDF…' : 'Opening in PowerPoint…')
+        let data: Uint8Array = await bytesOf(files[0])
+        if (isPowerPoint(files[0])) {
+          const made = await openPresentation(data, files[0].name)
+          if (stopped()) return
+          if (made.kind === 'error') return setError(made.message)
+          data = made.pdf
+          slides = made.slides
+        }
+        pdf = await openPdf(data)
+        if (slides.length !== pdf.count) slides = []
       }
       const count = pdf?.count ?? files.length
       const left = room()
@@ -92,7 +106,7 @@ export function useSlidesFromFile({ addPicture, room, addAll, openPdf = async d 
           }
           picture = kept.picture
         }
-        steps.push({ ...emptySlide(), heading: pdf ? `${baseName(files[0].name)} – ${n}` : baseName(files[n - 1].name), layout: 'picture', picture })
+        steps.push({ ...emptySlide(), heading: pdf ? `${baseName(files[0].name)} – ${slides[n - 1]?.number ?? n}` : baseName(files[n - 1].name), layout: 'picture', picture, note: slides[n - 1]?.note ?? '' })
       }
       if (!stopped()) addAll(steps)
     } catch (e) {

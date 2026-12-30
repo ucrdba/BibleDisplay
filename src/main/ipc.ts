@@ -41,6 +41,7 @@ import { isPackage, lessonPath, LessonPaths, picturesOf, readLessonFile, safeFil
 import type { LessonPictures } from './lessonPictures'
 import { loadSlidePicture } from './lessonExport/slidePicture'
 import { readPdfFile } from './pdfFiles'
+import { convertPresentation } from './presentations'
 import { chapterWords, makePlan, normalizeChoices, normalizePlanPrint, type ChapterWords } from '../shared/readingPlan'
 import { exportPlan } from './planExport/exportPlan'
 import { normalizeCards } from '../shared/memory'
@@ -132,6 +133,7 @@ export function registerIpc(ctx: MainContext): void {
   })
   ipcMain.handle(IPC.addPicture, (_e, bytes: unknown) => (bytes instanceof Uint8Array ? ctx.pictures.add(bytes) : null))
   ipcMain.handle(IPC.getPdfFile, (_e, name: unknown) => readPdfFile(ctx.pdfDir, name))
+  ipcMain.handle(IPC.openPresentation, (_e, bytes: unknown, name: unknown) => convertPresentation(bytes, name))
   const documentDeps = (title: string): LessonExportDeps => ({
     sources: {
       index: createIndex(ctx.bible.verseCounts()),

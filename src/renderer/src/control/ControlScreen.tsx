@@ -951,6 +951,7 @@ export function ControlScreen() {
   }
   const slideFiles = useSlidesFromFile({
     addPicture: bytes => api().addPicture(bytes),
+    openPresentation: (bytes, name) => api().openPresentation(bytes, name),
     room: () => IMPORT_LIMIT - (latestLesson.current.kept?.lesson.steps.length ?? 0),
     addAll: steps => latestLesson.current.addAll(steps),
   })
