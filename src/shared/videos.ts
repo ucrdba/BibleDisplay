@@ -2,7 +2,7 @@
 export const HELP_TOPICS = [
   'window', 'reading', 'typing', 'shortcuts', 'lessons', 'search', 'regex', 'browse', 'highlights', 'strongs',
   'crossrefs', 'maps', 'audio', 'saving', 'export', 'settings', 'style', 'presenting', 'popouts', 'verseaudio',
-  'notes', 'dictionary', 'commentary', 'compare', 'harmony', 'plan', 'memory', 'handouts', 'teacher',
+  'notes', 'dictionary', 'commentary', 'compare', 'harmony', 'plan', 'memory', 'handouts', 'teacher', 'topics', 'slides',
 ] as const
 
 export type HelpTopic = (typeof HELP_TOPICS)[number]

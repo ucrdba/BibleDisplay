@@ -151,6 +151,8 @@ export async function dragWords(d: Director, from: number, to: number): Promise<
     const first = words[a - 1]
     const last = words[b - 1]
     mark('video-drag-from', first.index!, 1)
+    // The arrow aims at a mark's middle: in the middle of a letter, the drag could start after it.
+    document.getElementById('video-drag-from')!.style.width = '2px'
     mark('video-drag-to', last.index! + last[0].length, 1)
   }, [from, to])
   try {

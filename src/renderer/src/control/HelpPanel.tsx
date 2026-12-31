@@ -373,7 +373,15 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
             a lesson while presenting (you can turn this off in Settings).
           </li>
         </ul>
+        <p>
+          <strong>Recent</strong> keeps the last 50 things you typed and showed, or selected in Browse (verses you add to a
+          selection stay on one line). Click a line to open it; <kbd>Ctrl+click</kbd> and{' '}
+          <kbd>Shift+click</kbd> select several; right-click (or Delete) deletes the selected lines. <strong>Clear list</strong> empties
+          all of Recent (it asks first, since it can&apos;t be undone).
+        </p>
+
         <h3>Your own slides</h3>
+        {watch('slides')}
         <p>
           A lesson can also hold slides of your own, between the verses and maps: a question, an outline, a photo, or slides you
           already have from another program.
@@ -408,12 +416,6 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         </ul>
         <p>
           PDF files are read with PDF.js by Mozilla. See PDFJS-LICENSE.txt.
-        </p>
-        <p>
-          <strong>Recent</strong> keeps the last 50 things you typed and showed, or selected in Browse (verses you add to a
-          selection stay on one line). Click a line to open it; <kbd>Ctrl+click</kbd> and{' '}
-          <kbd>Shift+click</kbd> select several; right-click (or Delete) deletes the selected lines. <strong>Clear list</strong> empties
-          all of Recent (it asks first, since it can&apos;t be undone).
         </p>
 
         <h3>Memory verses</h3>
@@ -742,6 +744,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         <p className="muted">Easton, Smith and Hitchcock are in the public domain; see DICTIONARY-SOURCES.txt beside the program.</p>
 
         <h3>Topics</h3>
+        {watch('topics')}
         <p>
           The <strong>Topics</strong> section finds verses by subject, such as forgiveness, even where they do not use the word. Type a
           subject in its box and choose <strong>Nave&apos;s</strong> or <strong>Torrey&apos;s</strong>. If only the other has the subject, you see

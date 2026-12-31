@@ -20,7 +20,7 @@ export const VIDEOS: VideoInfo[] = [
   { number: 7, slug: 'maps', title: 'Bible maps', target: '2 min', topics: ['maps'] },
   { number: 8, slug: 'audio', title: 'Chapter audio', target: '1½ min', topics: ['audio'] },
   { number: 9, slug: 'cross-references', title: 'Cross-references', target: '1½ min', topics: ['crossrefs'] },
-  { number: 10, slug: 'highlights', title: 'Highlights', target: '1 min', topics: ['highlights'] },
+  { number: 10, slug: 'highlights', title: 'Highlights, bold and underline', target: '1½ min', topics: ['highlights'] },
   { number: 11, slug: 'lessons-build', title: 'Lessons 1: building a lesson', target: '2½ min', topics: ['lessons'] },
   { number: 12, slug: 'lessons-export', title: 'Lessons 2: saving a lesson as Word or PDF', target: '1½ min', topics: ['lessons'] },
   { number: 13, slug: 'lessons-teach', title: 'Lessons 3: teaching from a lesson', target: '2 min', topics: ['lessons'] },
@@ -37,6 +37,8 @@ export const VIDEOS: VideoInfo[] = [
   { number: 24, slug: 'memory-verses', title: 'Memory verses', target: '2 min', topics: ['memory'] },
   { number: 25, slug: 'handouts', title: 'Student handouts', target: '2 min', topics: ['handouts'] },
   { number: 26, slug: 'teacher-view', title: 'Teacher view', target: '2 min', topics: ['teacher'] },
+  { number: 27, slug: 'topics', title: 'Finding verses by subject', target: '2 min', topics: ['topics'] },
+  { number: 28, slug: 'slides', title: 'Your own slides in a lesson', target: '2½ min', topics: ['slides', 'lessons'] },
 ]
 
 export const pad2 = (n: number) => String(n).padStart(2, '0')

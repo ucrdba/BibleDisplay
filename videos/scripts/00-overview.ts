@@ -75,11 +75,12 @@ export const overview: VideoScript = {
     },
     {
       narration:
-        'Used in, above the entry, lists every verse with that same word. The Bible dictionary tells you about people and places, and two commentaries explain the verse you clicked.',
+        'Used in, above the entry, lists every verse with that same word. The Bible dictionary tells you about people and places, two commentaries explain the verse you clicked, and Topics finds verses by subject, such as forgiveness.',
       run: async d => {
         await d.point(study(d, "Strong's").getByRole('button', { name: /^Used in/ }))
         await d.point(sectionName(d, 'Dictionary'))
         await d.point(sectionName(d, 'Commentary'))
+        await d.point(sectionName(d, 'Topics'))
       },
     },
     {
@@ -146,18 +147,19 @@ export const overview: VideoScript = {
       },
     },
     {
-      narration: 'To highlight words, drag across them in the reading pane and choose a color. The highlight stays, and shows on the display too. Remove highlight takes it away again.',
+      narration: 'To highlight words, drag across them in the reading pane and choose a color. You can also make them bold or underline them. The highlight stays, and shows on the display too. Remove all takes it away again.',
       tv: true,
       run: async d => {
         await dragWords(d, 2, 5)
         await d.pause(500)
+        await d.click(d.page.getByRole('toolbar', { name: 'Highlight selected words' }).getByRole('button', { name: 'Bold', exact: true }))
         await d.click(d.page.getByRole('toolbar', { name: 'Highlight selected words' }).getByRole('button', { name: 'Highlight #ffd84a' }))
         await d.pause(1200)
       },
     },
     {
       narration:
-        'A lesson is a list of passages and maps to step through in class, each with a private note. Open My Work, choose Lesson, and open a lesson, or build one.',
+        'A lesson is a list of passages, maps and slides to step through in class, each with a private note. Open My Work, choose Lesson, and open a lesson, or build one.',
       run: async d => {
         await openMyWork(d, 'Lesson')
         await d.click(myWork(d).getByRole('button', { name: 'Open…', exact: true }))
@@ -165,10 +167,13 @@ export const overview: VideoScript = {
       },
     },
     {
-      narration: 'Add to lesson adds the selected verses as a step. Drag a step to move it, and right-click one to add a note.',
+      narration:
+        'Add to lesson adds the selected verses as a step. New slide makes a slide of your own, and you can add slides you already have in PowerPoint. Drag a step to move it, and right-click one to add a note.',
       run: async d => {
         await d.click('Add to lesson')
         await d.pause(900)
+        await d.point(myWork(d).getByRole('button', { name: 'New slide…', exact: true }))
+        await d.point(myWork(d).getByRole('button', { name: 'Add slides from a file…', exact: true }))
       },
     },
     {

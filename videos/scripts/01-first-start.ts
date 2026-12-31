@@ -1,7 +1,7 @@
 import type { Director, VideoScript } from '../tool/model'
 import { ROOT } from '../tool/app'
 import { workFolder } from '../tool/workFolder'
-import { columnFold, dragBy, noAudio, sectionName } from './ui'
+import { columnFold, dragBy, helpHeading, noAudio, sectionName } from './ui'
 
 const rollUp = (d: Director, column: 'find' | 'study') => d.page.locator('aside.panel--side').nth(column === 'find' ? 0 : 1).locator('.panel__roll')
 
@@ -35,10 +35,10 @@ export const firstStart: VideoScript = {
     },
     {
       narration:
-        'The middle is for reading. The verses you choose appear here. On the right is Study. It has the Bible maps, a harmony of the Gospels, Strong\'s, cross-references, your notes, commentaries and a dictionary.',
+        'The middle is for reading. The verses you choose appear here. On the right is Study. It has the Bible maps, a harmony of the Gospels, Strong\'s, cross-references, your notes, commentaries, a dictionary and a list of topics.',
       run: async d => {
         await d.point(d.page.locator('.reading-pane__title'))
-        for (const name of ['Maps', 'Harmony', 'Strong\'s', 'Cross-references', 'Notes', 'Commentary', 'Dictionary']) {
+        for (const name of ['Maps', 'Harmony', 'Strong\'s', 'Cross-references', 'Notes', 'Commentary', 'Dictionary', 'Topics']) {
           await d.point(sectionName(d, name))
         }
       },
@@ -90,8 +90,30 @@ export const firstStart: VideoScript = {
       },
     },
     {
-      narration: 'If you ever need help, click ? Help, or press F1. This is written down in Help, in the section called The window.',
-      run: async d => d.point('? Help'),
+      narration:
+        'Make the words of one section larger or smaller: hold the Ctrl key and turn the mouse wheel over it. Or right-click its name, and choose Larger text or Smaller text. Each section keeps its own size.',
+      run: async d => {
+        await d.point(d.page.locator('.maps__item').nth(1))
+        await d.page.keyboard.down('Control')
+        for (const turn of [-100, -100, -100, 100]) {
+          await d.page.mouse.wheel(0, turn)
+          await d.pause(450)
+        }
+        await d.page.keyboard.up('Control')
+        await d.click(sectionName(d, 'Maps'), { right: true })
+        await d.point(d.page.getByRole('menuitem', { name: 'Smaller text' }))
+        await d.click(d.page.getByRole('menuitem', { name: 'Usual size' }))
+      },
+    },
+    {
+      narration:
+        'If you ever need help, click ? Help, or press F1. This is written down in Help, in the section called The window. Save as PDF, at the top, gives you all of Help to print, or to keep open beside the program.',
+      run: async d => {
+        await d.click('? Help')
+        await d.point(helpHeading(d, 'The window'))
+        await d.pause(700)
+        await d.point('Save as PDF…')
+      },
     },
   ],
 }

@@ -26,6 +26,8 @@ import { readingPlan } from './23-reading-plan'
 import { memoryVerses } from './24-memory-verses'
 import { handouts } from './25-handouts'
 import { teacherView } from './26-teacher-view'
+import { topicsVideo } from './27-topics'
+import { slidesVideo } from './28-slides'
 
 /** Each video's script, by video id (videos/list.ts). Videos with no entry have no script yet. */
 export const SCRIPTS: Record<string, VideoScript> = {
@@ -56,4 +58,6 @@ export const SCRIPTS: Record<string, VideoScript> = {
   '24-memory-verses': memoryVerses,
   '25-handouts': handouts,
   '26-teacher-view': teacherView,
+  '27-topics': topicsVideo,
+  '28-slides': slidesVideo,
 }

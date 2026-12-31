@@ -26,7 +26,7 @@ export const lessonsBuild: VideoScript = {
   scenes: [
     {
       narration:
-        'This video shows how to build a lesson: a list of passages and maps that you step through in class. Each step can have a private note, and the whole lesson is a plain text file you can share.',
+        'This video shows how to build a lesson: a list of passages, maps and slides that you step through in class. Each step can have a private note, and the whole lesson is one file you can share.',
     },
     {
       narration:
@@ -65,6 +65,15 @@ export const lessonsBuild: VideoScript = {
         await d.pause(900)
         await d.click('Add to lesson')
         await d.pause(600)
+      },
+    },
+    {
+      narration:
+        'A step can also be a slide of your own, such as a question or a picture. New slide makes one, and Add slides from a file brings in slides you already have. Slides have their own video.',
+      run: async d => {
+        await d.point(lists(d).getByRole('button', { name: 'New slide…', exact: true }))
+        await d.pause(500)
+        await d.point(lists(d).getByRole('button', { name: 'Add slides from a file…', exact: true }))
       },
     },
     {

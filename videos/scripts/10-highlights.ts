@@ -11,11 +11,11 @@ export const highlights: VideoScript = {
   },
   scenes: [
     {
-      narration: 'This video shows how to highlight words in the reading pane, so they stand out.',
+      narration: 'This video shows how to highlight words in the reading pane, make them bold or underline them, so they stand out.',
     },
     {
       narration:
-        'Drag across the words you want, with the mouse. A small toolbar appears under them, with colors to choose from.',
+        'Drag across the words you want, with the mouse. A small toolbar appears under them, with bold, underline, and colors to choose from.',
       run: async d => {
         await dragWords(d, 2, 5)
         await toolbar(d).waitFor()
@@ -32,7 +32,7 @@ export const highlights: VideoScript = {
     },
     {
       narration:
-        'In the reading pane, the color goes behind the words, like a marker. Highlights are saved, so they are there the next time you open the verse.',
+        'In the reading pane, the letters take the color, in a shade that is easy to read, with a soft marker behind them. Highlights are saved, so they are there the next time you open the verse.',
       run: async d => {
         await d.point(d.page.locator('.reading-pane .reading__verse.is-selected').first())
         await d.pause(600)
@@ -49,7 +49,20 @@ export const highlights: VideoScript = {
     },
     {
       narration:
-        'When you present, the highlight shows on the monitor or projector too. There the letters themselves take the color.',
+        'B makes the words bold, and U underlines them, with a color or without. The words stay selected, so you can click both. Click a button again to take it off. Ctrl+B and Ctrl+U do the same.',
+      run: async d => {
+        await dragWords(d, 2, 5)
+        await d.click(toolbar(d).getByRole('button', { name: 'Bold', exact: true }))
+        await d.pause(700)
+        await d.click(toolbar(d).getByRole('button', { name: 'Underline', exact: true }))
+        await d.pause(900)
+        await d.click(toolbar(d).getByRole('button', { name: 'Close', exact: true }))
+        await d.pause(900)
+      },
+    },
+    {
+      narration:
+        'When you present, the highlight shows on the monitor or projector too, bold and underlined. There the letters have the exact color you chose.',
       tv: true,
       run: async d => {
         await d.click('Present ▶')
@@ -58,7 +71,7 @@ export const highlights: VideoScript = {
     },
     {
       narration:
-        'To remove a highlight, drag across the words again, and click Remove highlight. It goes from the monitor or projector at once.',
+        'To remove a highlight, drag across the words again, and click Remove all. The color, bold and underline go, from the monitor or projector too.',
       tv: true,
       run: async d => {
         await dragWords(d, 2, 5)
