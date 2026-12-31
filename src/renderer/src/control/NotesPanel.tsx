@@ -81,6 +81,8 @@ function NoteBox({ draft, verse, notes }: { draft: NoteDraft; verse: VerseRef | 
           else notes.finish()
         }}
         onKeyDown={e => {
+          // Shift+Esc goes to the verse box, and leaving the note saves it.
+          if (e.shiftKey && e.key === 'Escape') return
           if (e.key === 'Escape') {
             e.preventDefault()
             e.stopPropagation()

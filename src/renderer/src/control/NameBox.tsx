@@ -29,7 +29,8 @@ export function NameBox({ id, label, matching, none, suggest, onOpen }: Props) {
   const onKeyDown = (e: KeyboardEvent) => {
     const step = { ArrowDown: 1, ArrowUp: -1 }[e.key]
     if (step === undefined && e.key !== 'Enter' && e.key !== 'Escape') return
-    if (e.ctrlKey) return
+    // Shift+Esc goes to the verse box.
+    if (e.ctrlKey || (e.shiftKey && e.key === 'Escape')) return
     e.preventDefault()
     e.stopPropagation()
     if (step !== undefined) setActive(a => Math.min(matches.length - 1, Math.max(0, typed && matches.length ? a + step : 0)))

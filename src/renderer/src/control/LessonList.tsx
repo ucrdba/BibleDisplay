@@ -49,6 +49,8 @@ function InlineEdit(props: { value: string; label: string; multiline?: boolean; 
     onDone(result === value ? null : result)
   }
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+    // Shift+Esc goes to the verse box, and leaving this box keeps what was typed.
+    if (e.shiftKey && e.key === 'Escape') return
     e.stopPropagation()
     if (e.key === 'Enter' && !(multiline && e.shiftKey)) {
       e.preventDefault()

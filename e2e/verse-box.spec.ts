@@ -48,6 +48,43 @@ test('Shift+Esc goes back to the verse box to add a verse, while the class goes 
   await expect(shown.locator('body')).toContainText('For God so loved')
 })
 
+test('it works from the Topics and Dictionary boxes, a note and a lesson title, and keeps what was typed', async () => {
+  const section = (name: string) => page.locator(`section[aria-label="${name}"]`)
+  const open = async (name: string) => {
+    const head = section(name).locator('.section__head button').first()
+    if ((await head.getAttribute('aria-expanded')) === 'false') await head.click()
+  }
+  const back = async () => {
+    await page.keyboard.press('Shift+Escape')
+    await expect(box()).toBeFocused()
+    await expect(passages()).toHaveCount(2)
+  }
+  for (const [name, label] of [['Topics', 'Look up a subject'], ['Dictionary', 'Look up a name or word']]) {
+    await open(name)
+    const lookUp = section(name).getByRole('combobox', { name: label })
+    await lookUp.fill('faith')
+    await back()
+    await expect(lookUp).toHaveValue('faith')
+    // Esc alone still only empties it.
+    await lookUp.press('Escape')
+    await expect(lookUp).toHaveValue('')
+    await expect(passages()).toHaveCount(2)
+  }
+  await open('Notes')
+  await section('Notes').getByRole('button', { name: 'Add note', exact: true }).click()
+  await page.keyboard.type('Kept as typed')
+  await back()
+  await expect(section('Notes').getByText('Kept as typed')).toBeVisible()
+  await open('My Work')
+  await section('My Work').getByRole('tab', { name: 'Lesson' }).click()
+  await page.getByRole('button', { name: 'Add to lesson', exact: true }).click()
+  await section('My Work').getByText('Untitled lesson').dblclick()
+  await page.keyboard.press('Control+a')
+  await page.keyboard.type('Grace')
+  await back()
+  await expect(section('My Work').getByText('Grace')).toBeVisible()
+})
+
 test('it works from a section in its own window too', async () => {
   await page.locator('.reading-pane__scroll').click({ position: { x: 5, y: 5 } })
   const opened = app.waitForEvent('window')
