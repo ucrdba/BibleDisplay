@@ -56,6 +56,8 @@ export const hasBlanks = (parts: VersePart[]) => parts.some(p => typeof p !== 's
 
 /** A small picture's greatest height, as a part of the page's. */
 export const SMALL_PICTURE = 0.6
+/** Any other picture's: leaves room for its heading and credit, and on the first page the title. */
+export const LARGE_PICTURE = 0.85
 /** Between the words of the word list. Never starts a line. */
 export const WORD_GAP = '\u00a0\u00a0·  '
 

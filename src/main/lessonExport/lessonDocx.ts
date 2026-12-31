@@ -1,5 +1,5 @@
 import { Document, HeadingLevel, ImageRun, LeaderType, Packer, Paragraph, Tab, TabStopType, TextRun, UnderlineType } from 'docx'
-import { BLANK, hasBlanks, NAME_LINE, NOT_FOUND, SMALL_PICTURE, WORD_GAP, type LessonDoc, type VersePart } from './lessonDoc'
+import { BLANK, hasBlanks, LARGE_PICTURE, NAME_LINE, NOT_FOUND, SMALL_PICTURE, WORD_GAP, type LessonDoc, type VersePart } from './lessonDoc'
 
 /** Pixels at 96 per inch: the text width and height of a Letter page with 1-inch margins. */
 const MAX_WIDTH = 624
@@ -37,7 +37,7 @@ export async function lessonDocx(doc: LessonDoc): Promise<Buffer> {
         }
         break
       case 'picture': {
-        const scale = Math.min(MAX_WIDTH / b.picture.width, (MAX_HEIGHT * (b.small ? SMALL_PICTURE : 1)) / b.picture.height)
+        const scale = Math.min(MAX_WIDTH / b.picture.width, (MAX_HEIGHT * (b.small ? SMALL_PICTURE : LARGE_PICTURE)) / b.picture.height)
         const transformation = { width: Math.round(b.picture.width * scale), height: Math.round(b.picture.height * scale) }
         children.push(new Paragraph({ keepNext: b.small, children: [new ImageRun({ type: 'jpg', data: b.picture.jpeg, transformation })] }))
         break

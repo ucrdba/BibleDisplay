@@ -32,6 +32,29 @@ describe('lessonPdf', () => {
     }
   })
 
+  // Letter pages hold about 50 of these lines, so the heading comes at every height of a page.
+  it.each([[1600, 900], [3000, 2250], [900, 3000]])('keeps a heading on the page of its picture (%i by %i)', async (width, height) => {
+    for (let lines = 0; lines <= 50; lines += 2) {
+      const verses = Array.from({ length: lines }, (_, i) => ({ number: String(i + 1), text: 'Filler.' }))
+      const pdf = await lessonPdf(
+        {
+          title: 'Shepherds',
+          blocks: [
+            ...(lines > 0 ? [{ kind: 'verses' as const, verses }] : []),
+            { kind: 'heading', level: 1, text: 'Over the picture' },
+            { kind: 'picture', picture: { jpeg: TINY_JPEG, width, height } },
+            { kind: 'credit', text: 'Map: G. A. Smith' },
+          ],
+        },
+        false,
+      )
+      const pages = pdf.toString('latin1').split('endstream').map(p => ({ text: pdfText(Buffer.from(p, 'latin1')).join('|'), picture: / Do\b/.test(p) }))
+      expect(pages.filter(p => p.picture).map(p => [p.text.includes('Over the picture'), p.text.includes('Map: G. A. Smith')]), `${lines} lines`).toEqual([[true, true]])
+      // The title is not left alone either.
+      if (lines === 0) expect(pages.find(p => p.picture)!.text).toContain('Shepherds')
+    }
+  })
+
   it('has one image for each picture', async () => {
     const pdf = await lessonPdf(DOC, false)
     expect(pdf.toString('latin1').match(/\/Subtype \/Image/g)).toHaveLength(1)

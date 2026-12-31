@@ -1,7 +1,7 @@
 import { buffer } from 'node:stream/consumers'
 import PDFDocument from 'pdfkit'
 import { PAGE } from '../../shared/exportLayout'
-import { BLANK, hasBlanks, NAME_LINE, NOT_FOUND, SMALL_PICTURE, WORD_GAP, type LessonDoc, type MapPicture } from './lessonDoc'
+import { BLANK, hasBlanks, LARGE_PICTURE, NAME_LINE, NOT_FOUND, SMALL_PICTURE, WORD_GAP, type LessonDoc, type MapPicture } from './lessonDoc'
 
 const TEXT_WIDTH = PAGE.width - 2 * PAGE.margin
 const TEXT_HEIGHT = PAGE.height - 2 * PAGE.margin
@@ -22,7 +22,7 @@ export async function lessonPdf(doc: LessonDoc, compress = true): Promise<Buffer
   }
 
   const pictureScale = ({ picture, small }: { picture: MapPicture; small?: true }) =>
-    Math.min(TEXT_WIDTH / picture.width, (TEXT_HEIGHT * (small ? SMALL_PICTURE : 1)) / picture.height)
+    Math.min(TEXT_WIDTH / picture.width, (TEXT_HEIGHT * (small ? SMALL_PICTURE : LARGE_PICTURE)) / picture.height)
 
   para('Times-Bold', 20, doc.title)
   for (const [i, b] of doc.blocks.entries()) {
@@ -30,9 +30,9 @@ export async function lessonPdf(doc: LessonDoc, compress = true): Promise<Buffer
     pdf.moveDown(0.5)
     switch (b.kind) {
       case 'heading': {
-        // With at least the first lines of what it is over, or a small picture with its credit and first question.
+        // With at least the first lines of what it is over, or its picture with the credit (and a small one's first question).
         const next = doc.blocks[i + 1]
-        keep(next?.kind === 'picture' && next.small ? 110 + next.picture.height * pictureScale(next) : b.level === 1 ? 70 : 50)
+        keep(next?.kind === 'picture' ? (next.small ? 110 : 50) + next.picture.height * pictureScale(next) : b.level === 1 ? 70 : 50)
         para('Times-Bold', b.level === 1 ? 14 : 12, b.text)
         break
       }
