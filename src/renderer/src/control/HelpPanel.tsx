@@ -1180,25 +1180,27 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         <p>
           With Follow off, Clear and Esc leave the display alone. To go back to the logo or blank screen, clear the selected verses and then send.
         </p>
-        <h3>Teaching on Zoom</h3>
+        <h3>Teaching on Zoom or Google Meet</h3>
         <p>
           Share only what the class should see. Your notes, your searching and the teacher view then stay private.
         </p>
         <ul>
           <li>
             <strong>With two screens</strong>: choose the second one in the list beside Present and click <strong>Present</strong>.
-            In Zoom, click Share and choose that whole screen.
+            Then share that whole screen: in Zoom, click Share; in Meet, share your screen and choose{' '}
+            <strong>Your entire screen</strong>.
           </li>
           <li>
-            <strong>With one screen</strong>: click <strong>Present</strong>. The display opens in a window. In Zoom, click Share and
-            choose the window named <strong>Bible Display - Class screen</strong>, not the one named Bible Display. You can then
+            <strong>With one screen</strong>: click <strong>Present</strong>. The display opens in a window. In
+            Zoom, click Share; in Meet, share your screen and choose <strong>A window</strong>. Pick the window named <strong>Bible Display - Class screen</strong>, not the one named Bible Display. You can then
             work in front of it, and the class goes on seeing it.
           </li>
           <li>
-            Don&apos;t minimize the class window: Zoom can&apos;t show it then. Stop closes it, so share it again after the next Present.
+            Don&apos;t minimize the class window: it can&apos;t be shown then. Stop closes it, so share it again after the next Present.
           </li>
           <li>
-            Tick <strong>Share sound</strong> in Zoom&apos;s share window, or the class can&apos;t hear the Bible audio.
+            For the class to hear the Bible audio, tick <strong>Share sound</strong> in Zoom&apos;s share window. In Meet, turn on{' '}
+            <strong>Also share system audio</strong> where you choose what to share; that needs Windows 11 and an up-to-date Chrome.
           </li>
           <li>
             To show how you use Bible Display itself, share your whole screen instead. The class then sees everything on it, your

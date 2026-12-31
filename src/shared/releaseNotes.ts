@@ -8,6 +8,14 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.55',
+    date: '2026-12-31',
+    changes: [
+      'Teaching on Zoom or Google Meet with one screen: the window the class sees goes on showing new verses when another window covers it. Before, it could stop at an old verse.',
+      'That window is now named Bible Display - Class screen, so it is easy to pick when you share it. Help has a new section, Teaching on Zoom or Google Meet.',
+    ],
+  },
+  {
     version: '0.1.54',
     date: '2026-12-31',
     changes: [
