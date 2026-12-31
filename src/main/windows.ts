@@ -50,13 +50,16 @@ export function createDisplayWindow(): BrowserWindow {
   const win = new BrowserWindow({
     width: 1024,
     height: 640,
-    title: 'Bible Display',
+    // Told apart from the study window in a list of windows, such as Zoom's when sharing one.
+    title: 'Bible Display - Class screen',
     autoHideMenuBar: true,
     backgroundColor: '#111111',
     show: false,
     icon: iconPath(),
     webPreferences: { preload: PRELOAD },
   })
+  // The page has the app's name for its title.
+  win.on('page-title-updated', e => e.preventDefault())
   lockNavigation(win)
   load(win, 'display')
   return win

@@ -37,6 +37,10 @@ import { TopicsDb } from './topicsDb'
 import { Translations } from './translations'
 import { createControlWindow, createDisplayWindow, iconPath, lockNavigation } from './windows'
 
+// Chromium stops drawing a window that others cover completely. The class may be watching it all the same: Zoom shares a
+// covered window, and would go on showing them the verses from before it was covered.
+app.commandLine.appendSwitch('disable-features', 'CalculateNativeWinOcclusion')
+
 let control: BrowserWindow | null = null
 let preferredMonitorId: number | null = null
 let activeMonitorId: number | null = null

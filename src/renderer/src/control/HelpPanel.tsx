@@ -1180,6 +1180,31 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         <p>
           With Follow off, Clear and Esc leave the display alone. To go back to the logo or blank screen, clear the selected verses and then send.
         </p>
+        <h3>Teaching on Zoom</h3>
+        <p>
+          Share only what the class should see. Your notes, your searching and the teacher view then stay private.
+        </p>
+        <ul>
+          <li>
+            <strong>With two screens</strong>: choose the second one in the list beside Present and click <strong>Present</strong>.
+            In Zoom, click Share and choose that whole screen.
+          </li>
+          <li>
+            <strong>With one screen</strong>: click <strong>Present</strong>. The display opens in a window. In Zoom, click Share and
+            choose the window named <strong>Bible Display - Class screen</strong>, not the one named Bible Display. You can then
+            work in front of it, and the class goes on seeing it.
+          </li>
+          <li>
+            Don&apos;t minimize the class window: Zoom can&apos;t show it then. Stop closes it, so share it again after the next Present.
+          </li>
+          <li>
+            Tick <strong>Share sound</strong> in Zoom&apos;s share window, or the class can&apos;t hear the Bible audio.
+          </li>
+          <li>
+            To show how you use Bible Display itself, share your whole screen instead. The class then sees everything on it, your
+            notes too.
+          </li>
+        </ul>
       </div>
       {playing && <VideoPlayer video={playing} captions={captions} onClose={() => setPlaying(null)} />}
     </div>
