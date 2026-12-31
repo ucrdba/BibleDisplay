@@ -12,6 +12,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     date: '2026-12-30',
     changes: [
       'When you give words a color, the letters now change color in the reading area too, as they do on the display. A color that would be hard to read there is shown in a darker or lighter shade.',
+      'Dragging again over words that are still selected brings the colors up again.',
     ],
   },
   {

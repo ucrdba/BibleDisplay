@@ -84,6 +84,21 @@ test('bold, then underline, then a color, on the same words without choosing the
   expect(await drawn(page, 'bold')).toEqual(['God so loved'])
 })
 
+test('words still selected can be dragged over again, whole or in part', async () => {
+  await drag('only begotten')
+  await mark('Bold').click()
+  await expect.poll(() => drawn(page, 'bold')).toContain('only begotten')
+  await drag('begotten Son')
+  expect(await chosen()).toBe('begotten Son')
+  await drag('only begotten')
+  expect(await chosen()).toBe('only begotten')
+  await toolbar().getByRole('button', { name: 'Close' }).click()
+  expect(await chosen()).toBe('')
+  await drag('only begotten')
+  await toolbar().getByRole('button', { name: 'Remove all' }).click()
+  await expect.poll(() => drawn(page, 'bold')).toEqual(['God so loved'])
+})
+
 test('the class sees it at once, and Ctrl+B on part of the words takes it off there', async () => {
   const opened = app.waitForEvent('window')
   await page.getByRole('button', { name: 'Present ▶' }).click()

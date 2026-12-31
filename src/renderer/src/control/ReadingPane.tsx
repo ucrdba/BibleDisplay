@@ -220,6 +220,11 @@ export function ReadingPane(props: Props) {
     el.style.cursor = hit?.tagged ? 'pointer' : ''
   }
 
+  // Pressing the mouse on words that are still selected would start to move them; it must choose words anew instead.
+  const handleMouseDown = (e: ReactMouseEvent<HTMLDivElement>) => {
+    if (e.button === 0 && !e.shiftKey) window.getSelection()?.removeAllRanges()
+  }
+
   const handleMouseUp = (e: ReactMouseEvent<HTMLDivElement>) => {
     const sel = window.getSelection()
     const el = scrollerRef.current
@@ -386,6 +391,7 @@ export function ReadingPane(props: Props) {
           className="reading-pane__scroll"
           ref={scrollerRef}
           onMouseUp={handleMouseUp}
+          onMouseDown={handleMouseDown}
           onMouseMove={handleMouseMove}
           onMouseLeave={() => setHighlight('strongs-hover', null)}
           onContextMenu={handleContextMenu}
@@ -411,6 +417,7 @@ export function ReadingPane(props: Props) {
           onHighlight={props.onHighlight}
           onRemove={props.onRemoveHighlight}
           onClose={() => {
+            window.getSelection()?.removeAllRanges()
             setAnchor(null)
             props.onWords([])
           }}
