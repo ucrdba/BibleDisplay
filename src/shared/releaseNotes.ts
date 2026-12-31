@@ -8,6 +8,15 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.57',
+    date: '2026-12-31',
+    changes: [
+      'Change your reading plan without losing your ticks: in Plan, click Edit plan… to choose another free day, or the day to go on from. The readings you have not done yet get new dates.',
+      'Lesson, Recent, Plan and Memory can show one button with a drop-down menu in place of all their buttons. Choose it in Settings, under My Work buttons.',
+      'Recent has buttons for Save list… and Open list….',
+    ],
+  },
+  {
     version: '0.1.56',
     date: '2026-12-31',
     changes: [
