@@ -8,6 +8,13 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.53',
+    date: '2026-12-31',
+    changes: [
+      'Click a reading in your reading plan to hear it: the audio plays it and the rest of that day\'s readings, and the reading window goes along. To open a reading without the audio, right-click it and choose Open without playing.',
+    ],
+  },
+  {
     version: '0.1.52',
     date: '2026-12-31',
     changes: [
