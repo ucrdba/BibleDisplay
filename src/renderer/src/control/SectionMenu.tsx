@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { SECTION_SIZE_MAX, SECTION_SIZE_MIN, USUAL_SIZE } from '../../../shared/sectionSize'
+import { usePanelWindow } from './panelWindow'
 import type { SectionSize } from './SectionBody'
 
 const WIDTH = 270
@@ -10,11 +11,14 @@ interface Props {
   x: number
   y: number
   onClose(): void
+  /** About how tall it is, to keep it in the window. */
+  height?: number
   children: ReactNode
 }
 
-/** The right-click menu of a section's name. */
-export function SectionMenu({ x, y, onClose, children }: Props) {
+/** The right-click menu of a section's name, or of something in a section. */
+export function SectionMenu({ x, y, onClose, height = HEIGHT, children }: Props) {
+  const win = usePanelWindow()
   const menuRef = useRef<HTMLDivElement>(null)
   const close = useRef(onClose)
   close.current = onClose
@@ -30,16 +34,16 @@ export function SectionMenu({ x, y, onClose, children }: Props) {
       e.stopPropagation()
       close.current()
     }
-    window.addEventListener('mousedown', onDown)
-    window.addEventListener('keydown', onKey, true)
+    win.addEventListener('mousedown', onDown)
+    win.addEventListener('keydown', onKey, true)
     return () => {
-      window.removeEventListener('mousedown', onDown)
-      window.removeEventListener('keydown', onKey, true)
+      win.removeEventListener('mousedown', onDown)
+      win.removeEventListener('keydown', onKey, true)
     }
-  }, [])
+  }, [win])
 
-  const left = Math.min(x, Math.max(0, window.innerWidth - WIDTH))
-  const top = Math.min(y, Math.max(0, window.innerHeight - HEIGHT))
+  const left = Math.min(x, Math.max(0, win.innerWidth - WIDTH))
+  const top = Math.min(y, Math.max(0, win.innerHeight - height))
   return (
     <div className="context-menu" ref={menuRef} style={{ left, top }} role="menu">
       {children}

@@ -37,6 +37,8 @@ export interface ChapterAudioOptions {
   /** The clip has been read, or cannot be played (`running`: it was being played, or about to be). The owner opens the
    * clip it gives back, which then starts by itself; null when that was the last. */
   onClipDone?(problem: ClipProblem | null, running: boolean): StartAt | null
+  /** Something that was to start by itself could be opened, and starts now. */
+  onStart?(into: StartAt): void
   speed: AudioSpeed
   /** Percent; 0 while muted. */
   volume: number
@@ -197,6 +199,7 @@ export function useChapterAudio(o: ChapterAudioOptions): ChapterAudioView {
 
   const start = (into: StartAt) => {
     const a = s.current.audio!
+    s.current.o.onStart?.(into)
     // A clip's place in a file played to its end is not known until the file has loaded.
     if (s.current.o.clip && a.parts[0].end === null && s.current.lengths[0] === undefined) {
       whenLoaded.current = into
@@ -298,6 +301,9 @@ export function useChapterAudio(o: ChapterAudioOptions): ChapterAudioView {
         const cur = s.current.audio
         const clip = s.current.o.clip
         const untimed = !!clip && !clip.whole && !a?.verseStarts
+        // Another clip of the chapter may have been asked for while this was loading.
+        const asked = startInto.current
+        const into = asked && asked.key === (clip?.key ?? key) ? asked : auto
         if (keep && a && cur && sameAudio(a, cur) && !untimed) {
           s.current.audio = a
           setAudio(a)
@@ -309,19 +315,22 @@ export function useChapterAudio(o: ChapterAudioOptions): ChapterAudioView {
         setAudio(a)
         setLengths([])
         if (!a || untimed) {
-          fail(a ? 'untimed' : 'none', auto !== null)
+          fail(a ? 'untimed' : 'none', into !== null)
           return
         }
         goTo(range().from)
         // A part with no end needs its file's length before the bar can show it.
         setStatus(a.parts.some(p => p.end === null) ? 'loading' : 'ready')
         // The selection may have changed while this was loading.
-        if (auto && auto.key === (clip?.key ?? key)) start(auto)
+        if (into && into.key === (clip?.key ?? key)) {
+          startInto.current = null
+          start(into)
+        }
       })
       .catch(() => {
         if (!live) return
         // On a library change the element may still be playing; the player cannot pause it once in 'error'.
-        fail('error', auto !== null || s.current.status === 'playing')
+        fail('error', auto !== null || startInto.current !== null || s.current.status === 'playing')
       })
     return () => {
       live = false
@@ -332,9 +341,14 @@ export function useChapterAudio(o: ChapterAudioOptions): ChapterAudioView {
   useEffect(() => {
     const a = s.current.audio
     const now = s.current.status
-    if (!a || now === 'error') return
     const clip = s.current.o.clip
     const into = startInto.current
+    // A clip asked for in a chapter already known not to play: on to the next.
+    if (clip && into?.key === clip.key && (now === 'error' || (now === 'none' && !a))) {
+      fail(now, true)
+      return
+    }
+    if (!a || now === 'error') return
     startInto.current = null
     whenLoaded.current = null
     if (clip && !clip.whole && !a.verseStarts) {

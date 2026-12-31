@@ -1,6 +1,7 @@
 import { bookById } from './books'
 import type { LessonExportFormat } from './lessonExport'
 import type { VerseRow } from './search'
+import type { BibleIndex, RefGroup } from './types'
 
 /** together: a passage from the Old and the New Testament every day. straight: Genesis to Revelation. */
 export type PlanOrder = 'together' | 'straight'
@@ -234,6 +235,18 @@ export function passageText(p: PlanPassage): string {
   if (book.chapters === 1) return book.name
   return p.from === p.to ? `${book.name} ${p.from}` : `${book.name} ${p.from}-${p.to}`
 }
+/** The passage as one that can be loaded and played. */
+export const passageGroup = (p: PlanPassage, index: BibleIndex): RefGroup => ({
+  label: passageText(p),
+  bookId: p.bookId,
+  startChapter: p.from,
+  startVerse: p.verses?.[0] ?? 1,
+  endChapter: p.to,
+  endVerse: p.verses?.[1] ?? index.verseCount(p.bookId, p.to),
+  whole: !p.verses,
+  inputStart: 0,
+  inputEnd: 0,
+})
 export const passagesText = (day: PlanDay) => day.passages.map(passageText).join(', ')
 
 // Following it

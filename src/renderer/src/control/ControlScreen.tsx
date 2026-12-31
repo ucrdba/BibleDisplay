@@ -24,7 +24,7 @@ import { parseReferences } from '../../../shared/parser'
 import { checkVerseFix, NUDGE, playFromTime, REACTION, roundTime, verseAt } from '../../../shared/verseStarts'
 import { covers, noteCounts, passageFor } from '../../../shared/notes'
 import { toReferenceText, type ClickMods, type Passage, type VerseRef } from '../../../shared/pickerSelection'
-import { playlist } from '../../../shared/playlist'
+import { playlist, type Piece } from '../../../shared/playlist'
 import { buildPrintHtml } from '../../../shared/printHtml'
 import { SAMPLE_CHAPTER } from '../../../shared/resourceLinks'
 import { DEFAULT_SEARCH_PREFS, hitReference, parseSearchPrefix, type SearchPrefs, type SearchQuery } from '../../../shared/search'
@@ -53,7 +53,7 @@ import { HelpPanel } from './HelpPanel'
 import { SettingsDialog } from './SettingsDialog'
 import { useLinks } from './useLinks'
 import { keyToAction } from './keys'
-import type { PlanPassage, ReadingPlan } from '../../../shared/readingPlan'
+import { passageGroup, type PlanPassage, type ReadingPlan } from '../../../shared/readingPlan'
 import { HandoutWindow } from './HandoutWindow'
 import { PlanPanel } from './PlanPanel'
 import { PlanPrintDialog, type PlanPrintPrefs } from './PlanPrintDialog'
@@ -382,21 +382,37 @@ export function ControlScreen() {
   const libraryKey = audioState
     ? [audioPrefs.preferred, audioPrefs.ownName, audioPrefs.ownFolder, audioPrefs.librivoxFolder, audioState.own.count, audioState.own.withTimes, audioState.librivox.count].join('|')
     : ''
+  // The rest of a day's reading, being played from the Plan tab: in Chapter view, with the reading pane going along.
+  const [dayPieces, setDayPieces] = useState<Piece[] | null>(null)
+  const dayRuns = useRef(0)
+  /** The chapter the day's reading last had the pane open. */
+  const dayPane = useRef('')
   // In Selected verses view only the selected verses are played.
-  const pieces = useMemo(
+  const selectedPieces = useMemo(
     () => (prefs.view === 'selected' && !advanceTo && index ? playlist(selection.passages, index) : null),
     [prefs.view, advanceTo, index, selection.passages],
   )
+  const pieces = dayPieces ?? selectedPieces
   const readingNow = useRef<VerseRef | null>(null)
   const queue = usePlaylist({ pieces, libraryKey, reading: readingNow, notify: message => notify(message) })
   const piece = queue.current
   // The chapter being read, or that of the selected passage being played.
-  const audioChapter: ChapterRef | null = advanceTo ?? (prefs.view === 'selected' ? (piece?.chapter ?? null) : reading.chapter)
+  const audioChapter: ChapterRef | null = dayPieces ? (piece?.chapter ?? null) : advanceTo ?? (prefs.view === 'selected' ? (piece?.chapter ?? null) : reading.chapter)
   const sound = useVolume(audioPrefs.volume, volume => void api().setAudioPrefs({ volume }).then(setAudioState))
   const player = useChapterAudio({
     chapter: ready ? audioChapter : null,
     clip: piece,
-    onClipDone: queue.onDone,
+    onClipDone: (problem, running) => {
+      const next = queue.onDone(problem, running)
+      if (!next) setDayPieces(null)
+      return next
+    },
+    onStart: into => {
+      const to = dayPieces?.find(p => p.key === into.key)
+      if (!to || dayPane.current === chapterKey(to.chapter)) return
+      dayPane.current = chapterKey(to.chapter)
+      reading.open(to.chapter, { ...to.chapter, verse: into.verse ?? to.from })
+    },
     speed: audioPrefs.speed,
     volume: sound.muted ? 0 : sound.volume,
     autoContinue: audioPrefs.autoContinue,
@@ -429,10 +445,10 @@ export function ControlScreen() {
     on: prefs.followAudio,
     playing: player.status === 'playing',
     chapter: audioChapter,
-    selected: piece && {
+    selected: piece && !dayPieces ? {
       shown: { ...NOTHING_SHOWN, passages: selection.passages, groups: selection.groups },
       key: piece.key,
-    },
+    } : null,
     verse: verseNow,
     timed: !!player.audio?.verseStarts,
     run: audioRun,
@@ -445,6 +461,10 @@ export function ControlScreen() {
     if (to && to !== piece) {
       queue.goTo(to)
       player.startWhenOpen({ key: to.key, verse: v.verse })
+    } else if (dayPieces && !to) {
+      // Outside the day's reading, which ends: the chapter plays on from there.
+      setDayPieces(null)
+      player.startWhenOpen({ key: chapterKey(v), verse: v.verse })
     } else {
       player.playFrom(playFromTime(starts, v.verse))
     }
@@ -454,6 +474,7 @@ export function ControlScreen() {
   const openAndPlay = (v: VerseRef) => {
     const chapter = { bookId: v.bookId, chapter: v.chapter }
     player.startWhenOpen({ key: chapterKey(chapter), verse: v.verse })
+    setDayPieces(null)
     setAdvanceTo(chapter)
     updatePrefs({ view: 'chapter' })
     reading.open(chapter, v)
@@ -489,9 +510,14 @@ export function ControlScreen() {
     if (!searchHidden && search.status === 'unavailable') search.retry()
   }, [searchHidden])
 
+  /** The user opens a chapter: a day's reading being played ends, unless it is in that chapter. */
+  const leaveDay = (chapter: ChapterRef) => {
+    if (dayPieces && !(piece && sameChapter(piece.chapter, chapter))) setDayPieces(null)
+  }
   const openAt = (p: VerseSpan) => {
     byHand()
     const chapter = { bookId: p.bookId, chapter: p.startChapter }
+    leaveDay(chapter)
     reading.open(chapter, { ...chapter, verse: p.startVerse })
   }
 
@@ -516,6 +542,7 @@ export function ControlScreen() {
   // Opening a chapter to read never touches the selection.
   const readChapter = (chapter: ChapterRef) => {
     byHand()
+    leaveDay(chapter)
     toText()
     updatePrefs({ view: 'chapter' })
     reading.open(chapter)
@@ -540,11 +567,25 @@ export function ControlScreen() {
   /** Opens a verse for the user alone: nothing goes to the display or into Recent. */
   const openForUser = ({ verse, ...chapter }: VerseRef) => {
     byHand()
+    leaveDay(chapter)
     toText()
     updatePrefs({ view: 'chapter' })
     reading.open(chapter, { ...chapter, verse })
   }
   const openReading = (p: PlanPassage) => openForUser({ bookId: p.bookId, chapter: p.from, verse: p.verses?.[0] ?? 1 })
+  /** Opens the first of a day's passages and plays them all, in turn. */
+  const playReading = (passages: PlanPassage[]) => {
+    openReading(passages[0])
+    if (!index) return
+    // Keys of its own each time, so the passage being played starts again when it is clicked.
+    const run = ++dayRuns.current
+    const list = playlist(passages.map(p => passageGroup(p, index)), index).map(p => ({ ...p, key: `day ${run} ${p.key}` }))
+    setDayPieces(list)
+    dayPane.current = chapterKey(list[0].chapter)
+    queue.goTo(list[0])
+    player.startWhenOpen({ key: list[0].key })
+    setAudioRun(n => n + 1)
+  }
   const addToMemory = (spans: VerseSpan[]) => index && notify(memory.add(spans, index))
   const goToPassage = (p: RefGroup) => {
     if (prefs.view === 'chapter') openAt(p)
@@ -1059,7 +1100,11 @@ export function ControlScreen() {
         chapter={audioChapter}
         player={{ ...player, toggle: togglePlay }}
         passage={
-          piece && pieces ? { label: piece.label, nth: piece.passage + 1, count: selection.passages.length } : null
+          piece && dayPieces
+            ? { label: piece.label, nth: dayPieces.indexOf(piece) + 1, count: dayPieces.length }
+            : piece && pieces
+              ? { label: piece.label, nth: piece.passage + 1, count: selection.passages.length }
+              : null
         }
         verse={readVerse}
         onVerse={onVerse}
@@ -1317,7 +1362,7 @@ export function ControlScreen() {
             onCancelSlides={slideFiles.cancel}
           />
         ) : listTab === 'plan' ? (
-          <PlanPanel control={plan} index={index} onOpen={openReading} onPrint={setPrintPlan} />
+          <PlanPanel control={plan} index={index} onOpen={openReading} onPlay={player.status === 'unset' ? undefined : playReading} onPrint={setPrintPlan} />
         ) : listTab === 'memory' ? (
           <MemoryPanel
             control={memory}
@@ -1635,6 +1680,7 @@ export function ControlScreen() {
             scrollerRef={paneRef}
             onView={view => {
               byHand()
+              if (view !== 'chapter') setDayPieces(null)
               updatePrefs({ view })
             }}
             onChapter={readChapter}

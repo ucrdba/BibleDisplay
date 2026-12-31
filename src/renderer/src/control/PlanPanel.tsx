@@ -5,7 +5,9 @@ import {
   type MadePlan, type PlanChoices, type PlanDay, type PlanPassage, type PlanPlace, type ReadingPlan,
 } from '../../../shared/readingPlan'
 import type { BibleIndex } from '../../../shared/types'
+import { SectionMenu } from './SectionMenu'
 import type { PlanControl } from './usePlan'
+import { zoomOf } from './ctrlWheel'
 import './plan.css'
 
 interface Props {
@@ -13,11 +15,13 @@ interface Props {
   /** Knows the chapters and verses, for the place to begin at. */
   index: BibleIndex | null
   onOpen(passage: PlanPassage): void
+  /** Opens the first and plays them all in turn. Left out while no audio is set up. */
+  onPlay?(passages: PlanPassage[]): void
   onPrint(plan: ReadingPlan): void
 }
 
 /** The Plan tab: choosing a yearly plan, or following it. */
-export function PlanPanel({ control, index, onOpen, onPrint }: Props) {
+export function PlanPanel({ control, index, onOpen, onPlay, onPrint }: Props) {
   const [asking, setAsking] = useState(false)
   const [choosing, setChoosing] = useState(false)
   const { plan } = control
@@ -43,7 +47,7 @@ export function PlanPanel({ control, index, onOpen, onPrint }: Props) {
         />
       ) : (
         <>
-          <Following plan={plan} control={control} onOpen={onOpen}>
+          <Following plan={plan} control={control} onOpen={onOpen} onPlay={onPlay}>
             {asking ? (
               <div className="button-row confirm-row">
                 <span>{`Start a new plan? Your ${readCount(plan)} ${readCount(plan) === 1 ? 'tick' : 'ticks'} will be cleared.`}</span>
@@ -203,11 +207,12 @@ interface FollowingProps {
   plan: ReadingPlan
   control: PlanControl
   onOpen(p: PlanPassage): void
+  onPlay?(passages: PlanPassage[]): void
   /** The plan's buttons, between today's reading and the year. */
   children: ReactNode
 }
 
-function Following({ plan, control, onOpen, children }: FollowingProps) {
+function Following({ plan, control, onOpen, onPlay, children }: FollowingProps) {
   const { today } = control
   const months = byMonth(plan.days)
   const monthOf = (date: string) => months.find(m => m.days.some(d => d.date.slice(0, 7) === date.slice(0, 7)))?.month
@@ -228,9 +233,24 @@ function Following({ plan, control, onOpen, children }: FollowingProps) {
   const read = readCount(plan)
   const current = plan.days.find(d => d.date === today)
   const next = plan.days.find(d => d.date > today)
+  const [menu, setMenu] = useState<{ x: number; y: number; passage: PlanPassage } | null>(null)
+  /** A click plays the passage and the rest of its day; without audio it only opens it. */
   const links = (d: PlanDay) =>
     d.passages.map((p, i) => (
-      <button key={i} type="button" className="link-btn" onClick={() => onOpen(p)}>
+      <button
+        key={i}
+        type="button"
+        className="link-btn"
+        title={onPlay && (i + 1 < d.passages.length ? "Play from here to the end of the day's reading" : 'Play this reading')}
+        onClick={() => (onPlay ? onPlay(d.passages.slice(i)) : onOpen(p))}
+        onContextMenu={e => {
+          if (!onPlay) return
+          e.preventDefault()
+          // The menu is inside the section, so it is enlarged with it.
+          const zoom = zoomOf(e.currentTarget)
+          setMenu({ x: e.clientX / zoom, y: e.clientY / zoom, passage: p })
+        }}
+      >
         {passageText(p)}
       </button>
     ))
@@ -279,6 +299,21 @@ function Following({ plan, control, onOpen, children }: FollowingProps) {
         </p>
       )}
       {children}
+      {menu && (
+        <SectionMenu x={menu.x} y={menu.y} height={45} onClose={() => setMenu(null)}>
+          <button
+            type="button"
+            role="menuitem"
+            autoFocus
+            onClick={() => {
+              setMenu(null)
+              onOpen(menu.passage)
+            }}
+          >
+            Open without playing
+          </button>
+        </SectionMenu>
+      )}
       <div className="plan-year" ref={yearRef}>
         {months.map(m => {
           const isOpen = open.has(m.month)

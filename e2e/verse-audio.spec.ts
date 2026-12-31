@@ -68,6 +68,38 @@ test('plays from the verse right-clicked', async () => {
   await audioBar().getByRole('button', { name: 'Pause' }).click()
 })
 
+test("a click on the day's reading in the plan plays its verses, with the menu to open it silently", async () => {
+  const work = page.locator('section[aria-label="My Work"]')
+  const head = work.getByRole('button', { name: /^\W*My Work$/ })
+  if ((await head.getAttribute('aria-expanded')) === 'false') await head.click()
+  await work.getByRole('tab', { name: 'Plan' }).click()
+  const plan = page.locator('.plan')
+  await plan.getByLabel('Order').selectOption('straight')
+  await plan.getByLabel('Begin at').fill('jn 3:32')
+  const d = new Date()
+  await plan.getByLabel('Start on').fill([d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-'))
+  await page.getByRole('button', { name: 'Start plan', exact: true }).click()
+  const reading = page.locator('.plan-today .link-btn').first()
+  await expect(reading).toHaveText('John 3:32-36')
+  await page.getByRole('button', { name: 'Genesis', exact: true }).click()
+  await reading.click({ button: 'right' })
+  await page.screenshot({ path: test.info().outputPath('plan-menu.png') })
+  // At the pointer, not moved up as a tall menu would be.
+  const [menuBox, linkBox] = [await page.getByRole('menu').boundingBox(), await reading.boundingBox()]
+  expect(menuBox!.y).toBeGreaterThanOrEqual(linkBox!.y)
+  await page.getByRole('menuitem', { name: 'Open without playing' }).click()
+  await expect(audioBar().getByRole('button', { name: 'Play' })).toBeVisible()
+  await reading.click()
+  await expect(page.locator('.reading-pane__title')).toHaveText('John 3')
+  await expect(audioBar().getByRole('button', { name: 'Pause' })).toBeVisible()
+  await expect(audioBar()).toContainText(/John 3:3[2-6]/)
+  await page.screenshot({ path: test.info().outputPath('plan-playing.png') })
+  // John 4 has no recording here: it is skipped, and the pane stays.
+  await expect(page.getByText(/Skipped John 4 \(no recording\)/)).toBeVisible({ timeout: 15_000 })
+  await expect(audioBar().getByRole('button', { name: 'Play' })).toBeVisible()
+  await expect(page.locator('.reading-pane__title')).toHaveText('John 3')
+})
+
 test('marks the verse being read, keeps it in view, and leaves you alone when you scroll away', async () => {
   const pane = page.locator('.reading-pane__scroll')
   const markedVerse = page.locator('.reading__verse.is-playing')

@@ -470,7 +470,17 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
             Revelation. The days are about as long as in a full plan, so it takes less than a year.
           </li>
           <li>
-            Click a reading to open it. Only you see it: the display does not change. Tick <strong>Read</strong> when you are done.
+            Click a reading to open it and hear it. The audio goes on through the rest of that day&apos;s readings, and the reading
+            window goes along; then it stops. Click the second reading to start there. Where only some verses of a chapter are
+            listed, only those are played, which needs a recording with verse times. Readings without a recording are skipped.
+          </li>
+          <li>
+            To read without the audio, right-click the reading and choose <strong>Open without playing</strong>. If no audio is set
+            up, a click just opens it.
+          </li>
+          <li>
+            Opening another chapter ends the day&apos;s audio. Only you see the readings: the display does not change unless{' '}
+            <strong>Follow audio</strong> is ticked. Tick <strong>Read</strong> when you are done.
           </li>
           <li>
             If you fall behind, <strong>Move the unread days to start today</strong> gives them new dates. The plan then ends later.
