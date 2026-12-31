@@ -616,7 +616,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         <p>
           Highlight: drag across words in the reading pane, then pick a color in the toolbar that pops up under them, or choose
           your own and click Apply color. <strong>Remove all</strong> clears the selected part. Highlights are saved. In the reading pane
-          the color goes behind the words, like a marker; on the display the letters themselves are colored. Highlights on
+          the letters take the color, in a shade that is easy to read, with a soft marker of it behind them; on the display the letters have the exact color. Highlights on
           verses that are on the display appear there at once.
         </p>
         <p>

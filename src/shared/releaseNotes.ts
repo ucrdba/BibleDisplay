@@ -8,6 +8,13 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.48',
+    date: '2026-12-30',
+    changes: [
+      'When you give words a color, the letters now change color in the reading area too, as they do on the display. A color that would be hard to read there is shown in a darker or lighter shade.',
+    ],
+  },
+  {
     version: '0.1.47',
     date: '2026-12-30',
     changes: [

@@ -157,3 +157,36 @@ export function highlightTint(color: string, theme: Theme): HighlightTint {
     outline: Math.max(...shown.map((v, i) => Math.abs(v - page[i]))) < FAINT,
   }
 }
+
+/** The same color with another lightness, 0 (black) to 1 (white), and as vivid as before. */
+function withLightness(c: Rgb, lightness: number): Rgb {
+  const [hi, lo] = [Math.max(...c) / 255, Math.min(...c) / 255]
+  if (hi === lo) return [lightness, lightness, lightness].map(v => Math.round(v * 255)) as Rgb
+  const vivid = (hi - lo) / (1 - Math.abs(hi + lo - 1))
+  const spread = vivid * (1 - Math.abs(2 * lightness - 1))
+  return c.map(v => Math.round(255 * (lightness + ((v / 255 - lo) / (hi - lo) - 0.5) * spread))) as Rgb
+}
+
+/** Less difference than this between its channels, and a color is a gray (or black or white). */
+const GRAY = 24
+
+/**
+ * The highlight color for the letters themselves, on their marker: a darker shade on the light page, or a lighter one
+ * on the dark page, where the color as it is would be hard to read. Null for a gray that cannot be read there: its
+ * shade would say nothing about the color that was picked.
+ */
+export function highlightInk(color: string, theme: Theme): string | null {
+  const t = THEMES[theme]
+  const over = rgb(color)
+  const { alpha } = highlightTint(color, theme)
+  const backs = [t.panel, t.selected, t.playing].map(page => mix(over, rgb(page), alpha))
+  const own = (Math.max(...over) + Math.min(...over)) / 510
+  const end = theme === 'light' ? 0 : 1
+  for (let part = 0; part <= 100; part += 1) {
+    const ink = part === 0 ? over : withLightness(over, own + ((end - own) * part) / 100)
+    if (Math.min(...backs.map(b => contrastOf(ink, b))) < MIN_CONTRAST) continue
+    if (part > 0 && Math.max(...over) - Math.min(...over) < GRAY) return null
+    return `#${ink.map(v => v.toString(16).padStart(2, '0')).join('')}`
+  }
+  return null
+}

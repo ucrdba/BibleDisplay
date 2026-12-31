@@ -6,6 +6,7 @@ import { ReadingView } from '../../src/renderer/src/control/ReadingView'
 import { pointToVerseOffset } from '../../src/renderer/src/control/selection'
 import type { Passage } from '../../src/shared/pickerSelection'
 import { DEFAULT_STUDY_PREFS, type ReadingText } from '../../src/shared/studyPrefs'
+import { highlightInk } from '../../src/shared/theme'
 import type { DisplayGroup, VerseData } from '../../src/shared/types'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -36,6 +37,8 @@ afterEach(() => {
   onNumber.mockClear()
 })
 
+const rgbOf = (hex: string) => `rgb(${[1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`
+
 describe('ReadingView', () => {
   it('marks only the selected verses', () => {
     render([group(verse(3, 15), verse(3, 16))], { marked: [JOHN_3_16] })
@@ -57,13 +60,16 @@ describe('ReadingView', () => {
     ])
   })
 
-  it('draws a highlight behind the words and keeps red letters red', () => {
+  it('draws a highlight in the letters, in a shade that can be read, and behind them, over red letters too', () => {
     render([group(verse(3, 16, { redLetter: [{ start: 0, end: 26 }], highlights: [{ id: 1, start: 4, end: 7, color: '#ffd84a' }] }))])
     const god = [...host.querySelectorAll<HTMLElement>('[data-offset]')].find(e => e.textContent === 'God')!
     expect(god.className).toBe('reading__red')
     expect(god.style.background).toContain('rgba(255, 216, 74')
-    expect(god.style.color).toBe('')
+    expect(god.style.color).toBe(rgbOf(highlightInk('#ffd84a', 'light')!))
     expect(host.querySelector('[data-verse-key]')!.textContent).toBe('For God so loved the world')
+    // White cannot be read on the white page: the letters stay as they are.
+    render([group(verse(3, 16, { highlights: [{ id: 1, start: 4, end: 7, color: '#ffffff' }] }))])
+    expect([...host.querySelectorAll<HTMLElement>('[data-offset]')].find(e => e.textContent === 'God')!.style.color).toBe('')
   })
 
   it('reports clicks on verse numbers with Ctrl and Shift', () => {

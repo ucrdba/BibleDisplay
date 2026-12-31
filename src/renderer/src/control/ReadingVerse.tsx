@@ -3,7 +3,7 @@ import { plural } from '../../../shared/parser'
 import type { ClickMods, VerseRef } from '../../../shared/pickerSelection'
 import { buildMarkedSegments, type MarkedSegment } from '../../../shared/segments'
 import type { Theme } from '../../../shared/studyPrefs'
-import { highlightTint } from '../../../shared/theme'
+import { highlightInk, highlightTint } from '../../../shared/theme'
 import type { VerseData } from '../../../shared/types'
 
 interface Props {
@@ -25,7 +25,7 @@ interface Props {
 function segmentStyle(seg: MarkedSegment, theme: Theme): CSSProperties | undefined {
   if (seg.color === undefined) return undefined
   const tint = highlightTint(seg.color, theme)
-  return { background: tint.background, outline: tint.outline ? '1px solid var(--muted)' : undefined }
+  return { color: highlightInk(seg.color, theme) ?? undefined, background: tint.background, outline: tint.outline ? '1px solid var(--muted)' : undefined }
 }
 
 const refOf = (v: VerseData): VerseRef => ({ bookId: v.bookId, chapter: v.chapter, verse: v.verse })
