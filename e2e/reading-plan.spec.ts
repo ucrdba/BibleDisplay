@@ -26,6 +26,14 @@ const day = (offset = 0) => {
   return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('-')
 }
 
+/** Only this month's days are open, and on its last day tomorrow is in the next. */
+const expectTomorrow = async (reading: string) => {
+  const month = new Date(`${day(1)}T12:00`).toLocaleDateString('en-US', { month: 'long', year: 'numeric' })
+  const head = plan().getByRole('button', { name: new RegExp(month) })
+  if ((await head.getAttribute('aria-expanded')) === 'false') await head.click()
+  await expect(page.locator(`.plan-day[data-date="${day(1)}"]`)).toContainText(reading)
+}
+
 test.describe.configure({ mode: 'serial', timeout: 25_000 })
 test.beforeAll(async () => {
   work = mkdtempSync(join(tmpdir(), 'bible-display-e2e-'))
@@ -71,13 +79,13 @@ test('a reading opens in the reading window', async () => {
 test('the unread days move on, and it is all there after a restart', async () => {
   await button('Move the unread days to start today').click()
   await expect(plan()).not.toContainText('behind')
-  await expect(page.locator(`.plan-day[data-date="${day(1)}"]`)).toContainText('Genesis 1-2')
+  await expectTomorrow('Genesis 1-2')
   await app.close()
   await launch()
   await standIns.stubOpenPath(app)
   await lists().getByRole('tab', { name: 'Plan' }).click()
   await expect(plan()).toContainText('1 of 365 read')
-  await expect(page.locator(`.plan-day[data-date="${day(1)}"]`)).toContainText('Genesis 1-2')
+  await expectTomorrow('Genesis 1-2')
 })
 
 test('it is printed under a title, as Word and PDF', async () => {
