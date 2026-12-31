@@ -1,4 +1,4 @@
-import { BrowserWindow as ElectronBrowserWindow, dialog, ipcMain, shell, type BrowserWindow } from 'electron'
+import { app, BrowserWindow as ElectronBrowserWindow, dialog, ipcMain, shell, type BrowserWindow } from 'electron'
 import { basename } from 'node:path'
 import { writeFile } from 'node:fs/promises'
 import { createIndex } from '../shared/bibleIndex'
@@ -14,6 +14,7 @@ import { isPopoutPanel, openFlags, type PopoutPanel } from '../shared/popouts'
 import { normalizeKeptLesson } from '../shared/lesson'
 import { normalizeHandoutRequest, normalizeLessonExportRequest, type LessonExportResult } from '../shared/lessonExport'
 import { roundTime, withVerseFixes } from '../shared/verseStarts'
+import { saveHelpPdf } from './helpPdf'
 import type { MapEntry } from '../shared/maps'
 import type { VideoEntry } from '../shared/videos'
 import type { SearchPrefs } from '../shared/search'
@@ -327,6 +328,7 @@ export function registerIpc(ctx: MainContext): void {
       win.destroy()
     }
   })
+  ipcMain.handle(IPC.saveHelpPdf, (_e, html: unknown) => saveHelpPdf(html, app.getVersion(), documentDeps('Save Help as PDF')))
   ipcMain.handle(IPC.listFonts, () => listFonts())
   ipcMain.handle(IPC.getDisplayInfo, () => ctx.displayInfo())
   ipcMain.handle(IPC.setDisplayMonitor, (_e, id: number | null) => ctx.setMonitor(id))

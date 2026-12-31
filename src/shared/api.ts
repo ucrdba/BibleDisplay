@@ -123,6 +123,8 @@ export interface ControlApi {
   clearRecent(): Promise<void>
   saveTextFile(suggestedName: string, content: string): Promise<SaveResult>
   printHtml(html: string): Promise<PrintResult>
+  /** Saves Help, given as a page to print, as a PDF where the user chooses, and opens it. */
+  saveHelpPdf(html: string): Promise<LessonExportResult>
   exportBible(request: ExportRequest): Promise<SaveResult>
   cancelExport(): Promise<void>
   getLesson(): Promise<KeptLesson | null>

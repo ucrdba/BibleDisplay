@@ -8,6 +8,13 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.46',
+    date: '2026-12-30',
+    changes: [
+      'Save Help as a PDF, to read in its own window or print: open Help and click Save as PDF… at the top. It has a contents list you can click.',
+    ],
+  },
+  {
     version: '0.1.45',
     date: '2026-12-29',
     changes: [

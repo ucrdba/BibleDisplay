@@ -1,6 +1,7 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { REGEX_EXAMPLES } from '../../../shared/regexExamples'
 import { formatLength, videosForTopic, type HelpTopic, type VideoEntry } from '../../../shared/videos'
+import { helpDocument } from './helpDocument'
 import { ReleaseNotes } from './ReleaseNotes'
 import { VideoPlayer } from './VideoPlayer'
 
@@ -45,6 +46,24 @@ function WatchHow({ topic, videos, onPlay }: { topic: HelpTopic; videos: VideoEn
 export function HelpPanel({ version, videos = [], captions = true, onClose }: Props) {
   const [playing, setPlaying] = useState<VideoEntry | null>(null)
   const [notes, setNotes] = useState(false)
+  const panel = useRef<HTMLDivElement>(null)
+  const [saving, setSaving] = useState(false)
+  const [saved, setSaved] = useState<{ error: boolean; text: string } | null>(null)
+  const savePdf = async () => {
+    if (!panel.current) return
+    setSaving(true)
+    setSaved(null)
+    try {
+      const result = await window.bible.control.saveHelpPdf(helpDocument(panel.current))
+      if (result.kind === 'error') setSaved({ error: true, text: `Could not save Help. ${result.message}` })
+      else if (result.kind === 'saved')
+        setSaved({ error: false, text: `Saved ${result.fileName}.${result.openError ? ` It could not be opened: ${result.openError}` : ''}` })
+    } catch (e) {
+      setSaved({ error: true, text: `Could not save Help. ${(e as Error).message}` })
+    } finally {
+      setSaving(false)
+    }
+  }
   const closeNotes = useCallback(() => setNotes(false), [])
   const watch = (topic: HelpTopic) => <WatchHow topic={topic} videos={videos} onPlay={setPlaying} />
   return (
@@ -63,7 +82,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           <ReleaseNotes version={version} onBack={closeNotes} />
         </div>
       )}
-      <div className="help-panel" hidden={notes}>
+      <div className="help-panel" hidden={notes} ref={panel}>
         <h2>Help</h2>
         <p className="muted">
           Bible Display — version {version}
@@ -72,26 +91,34 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         </p>
         <button type="button" className="btn" onClick={() => setNotes(true)}>
           Release notes
+        </button>{' '}
+        <button type="button" className="btn" disabled={saving} title="Read or print Help in its own window" onClick={() => void savePdf()}>
+          {saving ? 'Saving…' : 'Save as PDF…'}
         </button>
+        <div data-screen-only role="status">
+          {saved && <p className={saved.error ? 'error-text' : 'muted'}>{saved.text}</p>}
+        </div>
         <button type="button" className="icon-btn help-close" aria-label="Close help" autoFocus onClick={onClose}>
           ✕
         </button>
 
-        <h3>Videos</h3>
-        {videos.length === 0 ? (
-          <p className="muted">Videos aren&apos;t included in this copy.</p>
-        ) : (
-          <ul className="help-videos">
-            {videos.map(v => (
-              <li key={v.id}>
-                <button type="button" className="link-btn" onClick={() => setPlaying(v)}>
-                  ▶ {v.title}
-                </button>{' '}
-                <span className="muted">{formatLength(v.seconds)}</span>
-              </li>
-            ))}
-          </ul>
-        )}
+        <div data-screen-only>
+          <h3>Videos</h3>
+          {videos.length === 0 ? (
+            <p className="muted">Videos aren&apos;t included in this copy.</p>
+          ) : (
+            <ul className="help-videos">
+              {videos.map(v => (
+                <li key={v.id}>
+                  <button type="button" className="link-btn" onClick={() => setPlaying(v)}>
+                    ▶ {v.title}
+                  </button>{' '}
+                  <span className="muted">{formatLength(v.seconds)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
 
         <h3>The window</h3>
         {watch('window')}

@@ -66,6 +66,7 @@ const api: BibleApi = {
     clearRecent: () => ipcRenderer.invoke(IPC.clearRecent),
     saveTextFile: (suggestedName, content) => ipcRenderer.invoke(IPC.saveTextFile, suggestedName, content),
     printHtml: html => ipcRenderer.invoke(IPC.printHtml, html),
+    saveHelpPdf: html => ipcRenderer.invoke(IPC.saveHelpPdf, html),
     exportBible: request => ipcRenderer.invoke(IPC.exportBible, request),
     cancelExport: () => ipcRenderer.invoke(IPC.cancelExport),
     getLesson: () => ipcRenderer.invoke(IPC.getLesson),

@@ -126,6 +126,7 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     clearRecent: vi.fn(async () => {}),
     saveTextFile: vi.fn(async () => ({ kind: 'canceled' as const })),
     printHtml: vi.fn(async () => ({ kind: 'canceled' as const })),
+    saveHelpPdf: vi.fn(async (_: string): Promise<LessonExportResult> => ({ kind: 'canceled' })),
     exportBible: vi.fn(async () => ({ kind: 'canceled' as const })),
     cancelExport: vi.fn(async () => {}),
     makePlan: vi.fn(async (choices: PlanChoices): Promise<MadePlan> => fakePlan(choices)),

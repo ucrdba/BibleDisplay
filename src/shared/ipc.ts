@@ -52,6 +52,7 @@ export const IPC = {
   listRecent: 'recent:list',
   saveTextFile: 'file:save-text',
   printHtml: 'file:print-html',
+  saveHelpPdf: 'file:help-pdf',
   exportBible: 'export:run',
   cancelExport: 'export:cancel',
   getLesson: 'lesson:get',
