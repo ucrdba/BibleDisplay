@@ -3,6 +3,7 @@ import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { RecentList } from '../../src/renderer/src/control/RecentList'
+import { WorkButtonsContext } from '../../src/renderer/src/control/WorkChoices'
 import type { RecentFileResult } from '../../src/shared/recentList'
 import type { SaveResult } from '../../src/shared/types'
 import { createIndex } from '../../src/shared/bibleIndex'
@@ -14,7 +15,7 @@ const bible = createIndex(COUNTS)
 let root: Root | null = null
 let host: HTMLDivElement
 
-function render(items: string[], o: { selected?: number[]; saved?: SaveResult; opened?: RecentFileResult; replace?: () => Promise<void> } = {}) {
+function render(items: string[], o: { menu?: boolean; selected?: number[]; saved?: SaveResult; opened?: RecentFileResult; replace?: () => Promise<void> } = {}) {
   const calls = {
     onContext: vi.fn(),
     onDelete: vi.fn(),
@@ -26,7 +27,7 @@ function render(items: string[], o: { selected?: number[]; saved?: SaveResult; o
   host = document.createElement('div')
   document.body.append(host)
   root = createRoot(host)
-  act(() => root!.render(<RecentList items={items} selected={o.selected ?? []} index={bible} files={calls} onClick={() => {}} {...calls} />))
+  act(() => root!.render(<WorkButtonsContext.Provider value={o.menu ? 'menu' : 'buttons'}><RecentList items={items} selected={o.selected ?? []} index={bible} files={calls} onClick={() => {}} {...calls} /></WorkButtonsContext.Provider>))
   return calls
 }
 const file = (text: string): RecentFileResult => ({ kind: 'ok', fileName: 'Romans.txt', text })
@@ -54,6 +55,39 @@ describe('the right-click menu of Recent', () => {
     await choose('Delete 2 items')
     expect(calls.onDelete).toHaveBeenCalledOnce()
     expect(menu()).toEqual([])
+  })
+
+  it('opens under the arrow beside Clear list too, with Clear list ready to press', async () => {
+    render(['jn 3:16'], { menu: true })
+    const arrow = host.querySelector<HTMLButtonElement>('[aria-haspopup="menu"]')!
+    const click = () =>
+      act(() => {
+        arrow.dispatchEvent(new MouseEvent('mousedown', { bubbles: true }))
+        arrow.click()
+      })
+    click()
+    expect(labels()).toEqual(['Save list…', 'Open list…', 'Clear list'])
+    expect(document.activeElement?.textContent).toBe('Clear list')
+    expect(arrow.getAttribute('aria-expanded')).toBe('true')
+    click()
+    expect(menu()).toEqual([])
+    click()
+    await choose('Clear list')
+    expect(host.textContent).toContain('Clear all 1 recent entry?')
+  })
+
+  it('the arrow works when the list is empty, to open one', async () => {
+    const calls = render([], { menu: true, opened: file('rom 5:8') })
+    act(() => host.querySelector<HTMLButtonElement>('[aria-haspopup="menu"]')!.click())
+    await choose('Open list…')
+    expect(calls.onReplace).toHaveBeenCalledWith(['rom 5:8'])
+  })
+
+  it('has them as buttons too', async () => {
+    render(['jn 3:16'], { saved: { kind: 'saved', fileName: 'Love.txt' } })
+    expect([...host.querySelectorAll('.button-row button')].map(b => b.textContent)).toEqual(['Save list…', 'Open list…', 'Clear list'])
+    await press('Save list…')
+    expect(host.textContent).toContain('Saved: Love.txt')
   })
 
   it('can only open when the list is empty', () => {

@@ -13,6 +13,7 @@ const onLessonKeys = vi.fn()
 const onCaptions = vi.fn()
 const onEmpty = vi.fn()
 const onMarkReading = vi.fn()
+const onWorkButtons = vi.fn()
 const onClose = vi.fn()
 const DEFAULTS: ClickPrefs = { crossRef: 'show', search: 'show', browse: 'only' }
 
@@ -32,6 +33,8 @@ function render(clicks = DEFAULTS, autoContinue = false, lessonKeys = true, capt
         onEmpty={onEmpty}
         markReading
         onMarkReading={onMarkReading}
+        workButtons="buttons"
+        onWorkButtons={onWorkButtons}
         onClose={onClose}
         links={[]}
         onLinks={vi.fn()}
@@ -58,11 +61,19 @@ afterEach(() => {
 })
 
 describe('SettingsDialog', () => {
+  it('chooses buttons or a drop-down menu for My Work', () => {
+    render()
+    const group = 'Lesson, Recent, Plan and Memory show'
+    expect(radio(group, 'All their buttons').checked).toBe(true)
+    click(radio(group, 'One button with a drop-down menu (▾)'))
+    expect(onWorkButtons).toHaveBeenCalledWith('menu')
+  })
+
   it('is a dialog titled Settings with both headings', () => {
     render()
     expect(host.querySelector('[role="dialog"]')!.getAttribute('aria-label')).toBe('Settings')
     expect(host.querySelector('h2')!.textContent).toBe('Settings')
-    expect([...host.querySelectorAll('h3')].map(h => h.textContent)).toEqual(['When I click…', 'Display', 'Audio', 'Lessons', 'Videos', 'Online resources'])
+    expect([...host.querySelectorAll('h3')].map(h => h.textContent)).toEqual(['When I click…', 'Display', 'My Work buttons', 'Audio', 'Lessons', 'Videos', 'Online resources'])
   })
 
   it('shows the choices it is given', () => {

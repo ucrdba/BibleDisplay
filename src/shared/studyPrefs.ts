@@ -39,6 +39,9 @@ export interface ClickPrefs {
   browse: 'only' | 'add'
 }
 
+/** The choices in the tabs of My Work: a row of buttons, or one button with a menu. */
+export type WorkButtons = 'buttons' | 'menu'
+
 /** Study window choices kept between sessions. */
 export interface StudyPrefs {
   theme: Theme
@@ -85,6 +88,7 @@ export interface StudyPrefs {
   teacherNoteSize: number
   /** The translations beside the KJV. */
   compare: ComparePrefs
+  workButtons: WorkButtons
 }
 
 export const READING_SIZE_MIN = 10
@@ -120,6 +124,7 @@ export const DEFAULT_STUDY_PREFS: StudyPrefs = {
   classEnds: null,
   teacherNoteSize: 28,
   compare: normalizeCompare(null),
+  workButtons: 'buttons',
 }
 
 const clampSize = (n: number) => Math.min(READING_SIZE_MAX, Math.max(READING_SIZE_MIN, Math.round(n)))
@@ -178,5 +183,6 @@ export function normalizeStudyPrefs(raw: unknown): StudyPrefs {
     teacherNoteSize:
       typeof r.teacherNoteSize === 'number' && Number.isFinite(r.teacherNoteSize) ? clampNote(r.teacherNoteSize) : D.teacherNoteSize,
     compare: normalizeCompare(r.compare),
+    workButtons: r.workButtons === 'menu' ? 'menu' : 'buttons',
   }
 }

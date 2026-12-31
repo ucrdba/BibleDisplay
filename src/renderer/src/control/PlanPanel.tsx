@@ -6,9 +6,12 @@ import {
 } from '../../../shared/readingPlan'
 import type { BibleIndex } from '../../../shared/types'
 import { SectionMenu } from './SectionMenu'
+import { WorkChoices } from './WorkChoices'
 import type { PlanControl } from './usePlan'
 import { zoomOf } from './ctrlWheel'
 import './plan.css'
+
+const MENU_HEIGHT = 70
 
 interface Props {
   control: PlanControl
@@ -66,14 +69,17 @@ export function PlanPanel({ control, index, onOpen, onPlay, onPrint }: Props) {
                 </button>
               </div>
             ) : (
-              <div className="button-row">
-                <button type="button" className="btn" onClick={() => onPrint(plan)}>
-                  Print plan…
-                </button>
-                <button type="button" className="btn" onClick={() => setAsking(true)}>
-                  New plan…
-                </button>
-              </div>
+              <WorkChoices
+                groups={[
+                  [
+                    { label: 'Print plan…', onClick: () => onPrint(plan) },
+                    { label: 'New plan…', onClick: () => setAsking(true) },
+                  ],
+                ]}
+                main="New plan…"
+                more="Print the plan, or start a new one"
+                menuHeight={MENU_HEIGHT}
+              />
             )}
           </Following>
         </>

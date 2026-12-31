@@ -347,6 +347,21 @@
   cursor: default;
 }
 
+/* A button with an arrow for more choices. */
+.split-btn {
+  display: inline-flex;
+}
+
+.split-btn .btn {
+  border-radius: 4px 0 0 4px;
+}
+
+.split-btn .btn + .btn {
+  margin-left: -1px;
+  padding-inline: 7px;
+  border-radius: 0 4px 4px 0;
+}
+
 .btn--primary {
   background: var(--accent);
   border-color: var(--accent);
@@ -1609,10 +1624,6 @@ input[type='color'] {
 
 .lesson__title {
   cursor: text;
-}
-
-.lesson__buttons {
-  flex-wrap: wrap;
 }
 
 .lesson__opening,

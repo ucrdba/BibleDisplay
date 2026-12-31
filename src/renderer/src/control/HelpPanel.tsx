@@ -390,7 +390,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           all of Recent (it asks first, since it can&apos;t be undone).
         </p>
         <p>
-          Right-click anywhere in Recent for <strong>Save list…</strong>, <strong>Open list…</strong> and <strong>Clear list</strong>.
+          <strong>Save list…</strong> and <strong>Open list…</strong> are here too; you can also right-click anywhere in Recent for them.
           Save list… keeps all of Recent as a <code>.txt</code> file, one line per entry. Open list… puts a saved list in place of what
           is in Recent (it asks first), and nothing goes to the class until you click a line. Recent holds 50 entries, so only the
           first 50 of a longer list are opened. Lesson&apos;s <strong>Open…</strong> can open a saved list too, as a lesson.
@@ -1067,6 +1067,10 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           <li>
             <strong>When there are no verses to show</strong>: the display shows <strong>the logo and “Bible Display”</strong>, or{' '}
             <strong>a blank screen</strong> in the display&apos;s background color. <strong>Blank</strong> (B) shows the same.
+          </li>
+          <li>
+            <strong>Lesson, Recent, Plan and Memory show</strong>: <strong>all their buttons</strong>, or <strong>one button with a
+            drop-down menu</strong>. With the menu, click ▾ beside the button for everything else Help names in those tabs.
           </li>
           <li>
             <strong>Go on to the next chapter when one ends</strong> is the same choice as in Audio settings.

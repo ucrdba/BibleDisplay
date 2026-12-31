@@ -26,6 +26,7 @@ describe('normalizeStudyPrefs', () => {
       classEnds: '10:45',
       teacherNoteSize: 40,
       compare: { ids: ['bsb'], on: false, classSees: false },
+      workButtons: 'menu',
     }
     expect(normalizeStudyPrefs(prefs)).toEqual(prefs)
   })

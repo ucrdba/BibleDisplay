@@ -89,6 +89,7 @@ it('slides still coming in do not land in another lesson', async () => {
   Object.defineProperty(input, 'files', { value: [file] })
   await settle(() => void input.dispatchEvent(new Event('change', { bubbles: true })))
   expect(find('.lesson')!.textContent).toContain('Adding picture 1 of 1…')
+  expect((button('New slide…') as HTMLButtonElement).disabled).toBe(true)
   await click(all('.lesson button').find(b => b.textContent === 'New')!)
   await settle(() => arrive(`${'ab'.repeat(32)}.png`))
   expect(all('.lesson-step')).toHaveLength(0)

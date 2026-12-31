@@ -385,6 +385,8 @@ In `control/`, `…Panel.tsx`, `…Window.tsx` and `…Dialog.tsx` files are wha
 | Browse and Search | `BrowsePanel.tsx`, `SearchPanel.tsx`, `useSearch.ts`, `searchRunner.ts`, `search.worker.ts` |
 | Presenting and Follow | `PresentBar.tsx`, `usePresenting.ts`, `PreviewPanel.tsx`, `MonitorSelect.tsx` |
 | Teacher view | `TeacherView.tsx`, `ClassVerses.tsx`, `ClassClock.tsx` |
+| The Recent list | `RecentList.tsx`, `SelectableList.tsx` |
+| The buttons or drop-down menus of My Work | `WorkChoices.tsx`; the choice is `workButtons` in `StudyPrefs` |
 | Lessons and slides | `LessonList.tsx`, `useLesson.ts`, `useLessonFiles.ts`, `SlideWindow.tsx`, `useSlidesFromFile.ts` |
 | Handouts | `HandoutWindow.tsx`, `useHandout.ts` |
 | Reading plan and memory verses | `PlanPanel.tsx`, `usePlan.ts`, `MemoryPanel.tsx`, `PracticeWindow.tsx`, `useMemory.ts` |

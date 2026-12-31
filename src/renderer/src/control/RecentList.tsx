@@ -7,8 +7,10 @@ import { usePanelWindow } from './panelWindow'
 import { SectionMenu } from './SectionMenu'
 import type { ClickMods } from './SelectableList'
 import { SelectableList } from './SelectableList'
+import { MenuItems, WorkChoices, type Choice } from './WorkChoices'
 
-const MENU_HEIGHT = 142
+/** With Delete, and without. */
+const menuHeight = (onRow: boolean) => (onRow ? 142 : 105)
 
 interface Props {
   items: string[]
@@ -48,8 +50,8 @@ export function RecentList({ items, selected, index, files, onClick, onContext, 
     e.preventDefault()
     // The menu is inside the section, so it is enlarged with it.
     const zoom = zoomOf(e.currentTarget)
-    const lowest = Math.max(0, win.innerHeight / zoom - MENU_HEIGHT)
     const onRow = (e.target as Element).closest('[role="option"] button') !== null
+    const lowest = Math.max(0, win.innerHeight / zoom - menuHeight(onRow))
     setMenu({ x: e.clientX / zoom, y: Math.min(e.clientY / zoom, lowest), onRow })
   }
 
@@ -84,20 +86,13 @@ export function RecentList({ items, selected, index, files, onClick, onContext, 
     await replace(opened)
   }
 
-  const item = (label: string, run: () => void, o: { disabled?: boolean; focus?: boolean } = {}) => (
-    <button
-      type="button"
-      role="menuitem"
-      autoFocus={o.focus}
-      disabled={o.disabled}
-      onClick={() => {
-        setMenu(null)
-        run()
-      }}
-    >
-      {label}
-    </button>
-  )
+  const fileChoices: Choice[] = [
+    { label: 'Save list…', disabled: count === 0, onClick: () => void save().catch(failed) },
+    { label: 'Open list…', disabled: !index, onClick: () => void open().catch(failed) },
+  ]
+  const clear: Choice[] = [{ label: 'Clear list', disabled: count === 0, onClick: () => ask('clear') }]
+  const remove = selected.length > 1 ? `Delete ${selected.length} items` : 'Delete'
+  const closeMenu = () => setMenu(null)
 
   return (
     <section className="list list--recent" onContextMenu={openMenu}>
@@ -125,11 +120,7 @@ export function RecentList({ items, selected, index, files, onClick, onContext, 
           </button>
         </div>
       ) : (
-        <div className="button-row">
-          <button type="button" className="btn" disabled={count === 0} onClick={() => ask('clear')}>
-            Clear list
-          </button>
-        </div>
+        <WorkChoices groups={[fileChoices, clear]} main="Clear list" more="Save, open or clear the list" menuHeight={menuHeight(false)} />
       )}
       {note && (
         <p className={note.error ? 'error-text' : 'muted'} role="status">
@@ -142,17 +133,16 @@ export function RecentList({ items, selected, index, files, onClick, onContext, 
         <SelectableList items={items} selected={selected} onClick={onClick} onContext={onContext} onDelete={onDelete} />
       )}
       {menu && (
-        <SectionMenu x={menu.x} y={menu.y} height={MENU_HEIGHT} onClose={() => setMenu(null)}>
+        <SectionMenu x={menu.x} y={menu.y} height={menuHeight(menu.onRow)} onClose={closeMenu}>
           {menu.onRow && (
             <>
-              {item(selected.length > 1 ? `Delete ${selected.length} items` : 'Delete', onDelete, { focus: true })}
+              <MenuItems choices={[{ label: remove, onClick: onDelete }]} focus={remove} close={closeMenu} />
               <div className="context-menu__sep" />
             </>
           )}
-          {item('Save list…', () => void save().catch(failed), { disabled: count === 0, focus: !menu.onRow && count > 0 })}
-          {item('Open list…', () => void open().catch(failed), { disabled: !index, focus: count === 0 })}
+          <MenuItems choices={fileChoices} focus={menu.onRow ? undefined : count > 0 ? 'Save list…' : 'Open list…'} close={closeMenu} />
           <div className="context-menu__sep" />
-          {item('Clear list', () => ask('clear'), { disabled: count === 0 })}
+          <MenuItems choices={clear} close={closeMenu} />
         </SectionMenu>
       )}
     </section>

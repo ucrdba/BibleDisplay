@@ -1,8 +1,12 @@
+import { useContext } from 'react'
 import { dueLater, dueNow, dueText, type MemoryVerse } from '../../../shared/memory'
 import { spanLabel } from '../../../shared/parser'
 import type { VerseSpan } from '../../../shared/types'
+import { WorkButtonsContext, WorkChoices } from './WorkChoices'
 import type { MemoryControl } from './useMemory'
 import './memory.css'
+
+const MENU_HEIGHT = 100
 
 interface Props {
   control: MemoryControl
@@ -16,6 +20,7 @@ interface Props {
 /** The Memory tab: the verses being learned by heart, and when each comes back. */
 export function MemoryPanel({ control, onAdd, onOpen, onPractice, onPrint }: Props) {
   const { list, today, failed } = control
+  const inMenu = useContext(WorkButtonsContext) === 'menu'
   if (!list)
     return failed ? (
       <p className="error-text" role="alert">
@@ -57,17 +62,19 @@ export function MemoryPanel({ control, onAdd, onOpen, onPractice, onPrint }: Pro
           Couldn&apos;t save your memory verses.
         </p>
       )}
-      <div className="button-row">
-        <button type="button" className="btn btn--small btn--primary" disabled={now.length === 0} onClick={() => onPractice(now)}>
-          Practice due verses
-        </button>
-        <button type="button" className="btn btn--small" disabled={!onAdd} title="Add the selected verses to this list" onClick={onAdd ?? undefined}>
-          Add these verses
-        </button>
-        <button type="button" className="btn btn--small" disabled={list.length === 0} onClick={onPrint}>
-          Print cards…
-        </button>
-      </div>
+      <WorkChoices
+        groups={[
+          [
+            { label: 'Practice due verses', primary: true, disabled: now.length === 0, onClick: () => onPractice(now) },
+            { label: 'Add these verses', title: 'Add the selected verses to this list', disabled: !onAdd, onClick: () => onAdd?.() },
+            { label: 'Print cards…', disabled: list.length === 0, onClick: onPrint },
+          ],
+        ]}
+        small
+        main="Practice due verses"
+        more="Practice, add verses, or print cards"
+        menuHeight={MENU_HEIGHT}
+      />
       {control.undo && (
         <p className="muted" role="status">
           Removed.{' '}
@@ -77,7 +84,7 @@ export function MemoryPanel({ control, onAdd, onOpen, onPractice, onPrint }: Pro
         </p>
       )}
       {list.length === 0 ? (
-        <p className="muted">Select a verse, then click Add these verses. You can also right-click a verse.</p>
+        <p className="muted">Select a verse, then click {inMenu && '▾ and '}Add these verses. You can also right-click a verse.</p>
       ) : (
         <>
           <h4>Due today</h4>

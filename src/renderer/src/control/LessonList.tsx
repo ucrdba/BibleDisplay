@@ -1,9 +1,12 @@
-import { useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
+import { useContext, useEffect, useRef, useState, type KeyboardEvent, type MouseEvent } from 'react'
 import type { KeptLesson } from '../../../shared/lesson'
 import { zoomOf } from './ctrlWheel'
 import type { ClickMods } from './SelectableList'
 import { usePanelWindow } from './panelWindow'
+import { WorkButtonsContext, WorkChoices, type Choice } from './WorkChoices'
 import { SLIDE_FILES } from './useSlidesFromFile'
+
+const MENU_HEIGHT = 257
 
 export interface LessonListProps {
   kept: KeptLesson | null
@@ -75,6 +78,7 @@ function InlineEdit(props: { value: string; label: string; multiline?: boolean; 
 /** The Lesson tab: the open lesson's steps, the file buttons, and the save-changes question. */
 export function LessonList(p: LessonListProps) {
   const win = usePanelWindow()
+  const inMenu = useContext(WorkButtonsContext) === 'menu'
   const [renaming, setRenaming] = useState(false)
   // The note being edited: a step index, 'opening', or null.
   const [editing, setEditing] = useState<number | 'opening' | null>(null)
@@ -115,6 +119,25 @@ export function LessonList(p: LessonListProps) {
     }
   }
 
+  const lesson: Choice[] = [
+    { label: 'New', onClick: p.onNew },
+    { label: 'Open…', onClick: p.onOpen },
+    { label: 'Save', disabled: !p.kept, onClick: p.onSave },
+    { label: 'Save As…', disabled: !p.kept, onClick: p.onSaveAs },
+    { label: 'Export…', disabled: steps.length === 0, onClick: p.onExport },
+    { label: 'Handout…', disabled: steps.length === 0, onClick: p.onHandout },
+  ]
+  const adding = p.slideProgress !== null
+  const slides: Choice[] = [
+    { label: 'New slide…', disabled: adding, onClick: p.onNewSlide },
+    {
+      label: 'Add slides from a file…',
+      title: 'PowerPoint, a PDF, or pictures: each page or picture becomes a step',
+      disabled: adding,
+      onClick: () => fileRef.current?.click(),
+    },
+  ]
+
   return (
     <section className="list lesson">
       <div className="lesson__head">
@@ -148,45 +171,17 @@ export function LessonList(p: LessonListProps) {
           </button>
         </div>
       ) : (
-        <div className="button-row lesson__buttons">
-          <button type="button" className="btn" onClick={p.onNew}>
-            New
-          </button>
-          <button type="button" className="btn" onClick={p.onOpen}>
-            Open…
-          </button>
-          <button type="button" className="btn" disabled={!p.kept} onClick={p.onSave}>
-            Save
-          </button>
-          <button type="button" className="btn" disabled={!p.kept} onClick={p.onSaveAs}>
-            Save As…
-          </button>
-          <button type="button" className="btn" disabled={steps.length === 0} onClick={p.onExport}>
-            Export…
-          </button>
-          <button type="button" className="btn" disabled={steps.length === 0} onClick={p.onHandout}>
-            Handout…
-          </button>
-        </div>
+        <WorkChoices groups={[lesson, slides]} rows main="New" more="Open, save, print, or add slides" menuHeight={MENU_HEIGHT} />
       )}
       {p.asking === null && (
-        <div className="button-row lesson__buttons">
-          {p.slideProgress !== null ? (
-            <>
+        <div>
+          {p.slideProgress !== null && (
+            <div className="button-row">
               <span role="status">{p.slideProgress}</span>
               <button type="button" className="btn" onClick={p.onCancelSlides}>
                 Cancel
               </button>
-            </>
-          ) : (
-            <>
-              <button type="button" className="btn" onClick={p.onNewSlide}>
-                New slide…
-              </button>
-              <button type="button" className="btn" title="A PDF, or pictures: each page or picture becomes a step" onClick={() => fileRef.current?.click()}>
-                Add slides from a file…
-              </button>
-            </>
+            </div>
           )}
           <input
             ref={fileRef}
@@ -205,8 +200,8 @@ export function LessonList(p: LessonListProps) {
       {p.error && <p className="error-text">{p.error}</p>}
       {!p.kept ? (
         <p className="muted">
-          No lesson open. Click <strong>New</strong> or <strong>Open…</strong>, or use <strong>Add to lesson</strong> while you
-          read.
+          No lesson open. Click <strong>New</strong> or {inMenu && '▾ and '}
+          <strong>Open…</strong>, or use <strong>Add to lesson</strong> while you read.
         </p>
       ) : (
         <>

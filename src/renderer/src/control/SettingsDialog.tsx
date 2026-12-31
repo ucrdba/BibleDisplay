@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import type { OpenLinkResult, ResourceLink } from '../../../shared/resourceLinks'
-import type { ClickPrefs } from '../../../shared/studyPrefs'
+import type { ClickPrefs, WorkButtons } from '../../../shared/studyPrefs'
 import type { EmptyScreen } from '../../../shared/styles'
 import { OnlineResources } from './OnlineResources'
 
@@ -18,6 +18,9 @@ interface Props {
   onEmpty(empty: EmptyScreen): void
   markReading: boolean
   onMarkReading(on: boolean): void
+  /** How the tabs of My Work show what they can do. */
+  workButtons: WorkButtons
+  onWorkButtons(style: WorkButtons): void
   onClose(): void
   links: ResourceLink[]
   onLinks(links: ResourceLink[]): void
@@ -56,10 +59,16 @@ const EMPTY_CHOICES: { value: EmptyScreen; label: string }[] = [
   { value: 'blank', label: 'Show a blank screen' },
 ]
 
+const WORK_LABEL = 'Lesson, Recent, Plan and Memory show'
+const WORK_CHOICES: { value: WorkButtons; label: string }[] = [
+  { value: 'buttons', label: 'All their buttons' },
+  { value: 'menu', label: 'One button with a drop-down menu (▾)' },
+]
+
 const KEYS = Object.keys(GROUPS) as (keyof ClickPrefs)[]
 
 /** Choices about how the study window behaves. Every change is saved at once. */
-export function SettingsDialog({ clicks, autoContinue, lessonKeys, captions, empty, onClicks, onAutoContinue, onLessonKeys, onCaptions, onEmpty, markReading, onMarkReading, onClose, links, onLinks, onTryLink }: Props) {
+export function SettingsDialog({ clicks, autoContinue, lessonKeys, captions, empty, onClicks, onAutoContinue, onLessonKeys, onCaptions, onEmpty, markReading, onMarkReading, workButtons, onWorkButtons, onClose, links, onLinks, onTryLink }: Props) {
   // Runs before the study window's own key handler, so Esc only closes this window.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -105,6 +114,17 @@ export function SettingsDialog({ clicks, autoContinue, lessonKeys, captions, emp
           {EMPTY_CHOICES.map(c => (
             <label key={c.value}>
               <input type="radio" name="settings-empty" value={c.value} checked={empty === c.value} onChange={() => onEmpty(c.value)} />{' '}
+              {c.label}
+            </label>
+          ))}
+        </fieldset>
+
+        <h3>My Work buttons</h3>
+        <fieldset className="settings__group" aria-label={WORK_LABEL}>
+          <legend>{WORK_LABEL}:</legend>
+          {WORK_CHOICES.map(c => (
+            <label key={c.value}>
+              <input type="radio" name="settings-work" value={c.value} checked={workButtons === c.value} onChange={() => onWorkButtons(c.value)} />{' '}
               {c.label}
             </label>
           ))}

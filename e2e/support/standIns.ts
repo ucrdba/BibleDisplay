@@ -1,4 +1,4 @@
-import type { ElectronApplication } from '@playwright/test'
+import type { ElectronApplication, Page } from '@playwright/test'
 
 /*
  * Stand-ins for what a person would do outside the app, shared by the e2e tests and the video recorder:
@@ -40,6 +40,13 @@ export async function stubDialogs(app: ElectronApplication, o: { save?: string |
       return o.open ? { canceled: false, filePaths: [o.open] } : { canceled: true, filePaths: [] }
     }) as typeof dialog.showOpenDialog
   }, { save: o.save ?? null, open: o.open ?? null })
+}
+
+/** Chooses in Settings how the tabs of My Work show what they can do. */
+export async function workButtons(page: Page, choice: string): Promise<void> {
+  await page.getByRole('button', { name: 'Settings', exact: true }).click()
+  await page.getByRole('radio', { name: choice }).check()
+  await page.getByRole('button', { name: 'Close', exact: true }).click()
 }
 
 /** The dialogs the app asked for since the last stubDialogs. */

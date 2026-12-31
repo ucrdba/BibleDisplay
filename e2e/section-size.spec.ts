@@ -2,6 +2,7 @@ import { _electron, expect, test, type ElectronApplication, type Page } from '@p
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
+import { workButtons } from './support/standIns'
 
 /* The size of each section's text, driving the real app built by `npm run e2e`. */
 
@@ -97,6 +98,31 @@ test('a menu inside an enlarged section opens at the mouse', async () => {
   expect(menu.y).toBeLessThanOrEqual(lowest + 1)
   expect(Math.abs(menu.y - Math.min(at.y + 10, lowest))).toBeLessThanOrEqual(16)
   await page.keyboard.press('Escape')
+})
+
+test('the Lesson menu shows all of itself and leaves its button in view, enlarged or not', async () => {
+  await workButtons(page, 'One button with a drop-down menu')
+  await page.getByRole('tab', { name: 'Lesson', exact: true }).click()
+  const arrow = page.locator('.lesson').getByRole('button', { name: 'Open, save, print, or add slides' })
+  const look = async (name: string) => {
+    await arrow.scrollIntoViewIfNeeded()
+    await arrow.click()
+    const [button, menu] = [(await arrow.boundingBox())!, (await page.getByRole('menu').boundingBox())!]
+    const height = await page.evaluate(() => window.innerHeight)
+    await page.screenshot({ path: test.info().outputPath(name) })
+    expect(menu.y, name).toBeGreaterThanOrEqual(0)
+    expect(menu.y + menu.height, name).toBeLessThanOrEqual(height)
+    const apart = menu.y >= button.y + button.height - 2 || menu.y + menu.height <= button.y + 2
+    expect(apart, name).toBe(true)
+    await arrow.click()
+    await expect(page.getByRole('menu')).toHaveCount(0)
+  }
+  await look('large.png')
+  await body('My Work').evaluate(el => ((el as HTMLElement).style.zoom = ''))
+  await look('usual.png')
+  await body('My Work').evaluate(el => ((el as HTMLElement).style.zoom = '2'))
+  await page.getByRole('tab', { name: 'Recent' }).click()
+  await workButtons(page, 'All their buttons')
 })
 
 test('Browse still brings the open verse into view when enlarged', async () => {

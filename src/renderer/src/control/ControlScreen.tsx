@@ -75,6 +75,7 @@ import { PresentBar } from './PresentBar'
 import { PreviewPanel } from './PreviewPanel'
 import { ReadingPane } from './ReadingPane'
 import { RecentList } from './RecentList'
+import { WorkButtonsContext } from './WorkChoices'
 import { ReferenceInput } from './ReferenceInput'
 import { SearchPanel } from './SearchPanel'
 import type { SectionPopout } from './Section'
@@ -1546,6 +1547,7 @@ export function ControlScreen() {
   }
 
   return (
+    <WorkButtonsContext.Provider value={prefs.workButtons}>
     <PopoutHostContext.Provider value={popoutHost}>
       <div className="control" inert={teaching} style={{ ...themeVars(prefs.theme), colorScheme: prefs.theme }}>
         <div className="toolbar">
@@ -1930,6 +1932,8 @@ export function ControlScreen() {
             onEmpty={empty => styles && updateStyles({ ...styles, empty })}
             markReading={savedPrefs?.markReading ?? true}
             onMarkReading={on => updatePrefs({ markReading: on })}
+            workButtons={prefs.workButtons}
+            onWorkButtons={workButtons => updatePrefs({ workButtons })}
             onClose={closeSettings}
             links={links}
             onLinks={saveLinks}
@@ -1977,5 +1981,6 @@ export function ControlScreen() {
         />
       )}
     </PopoutHostContext.Provider>
+    </WorkButtonsContext.Provider>
   )
 }

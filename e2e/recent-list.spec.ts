@@ -2,7 +2,7 @@ import { _electron, expect, test, type ElectronApplication, type Page } from '@p
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { stubDialogs } from './support/standIns'
+import { stubDialogs, workButtons } from './support/standIns'
 
 /* Saving, opening and clearing Recent from its right-click menu, in the real app with a fresh user-data folder. */
 
@@ -61,6 +61,20 @@ test('saves the list, clears it, and opens it again in the same order', async ()
   await expect(item('Save list…')).toBeDisabled()
   await item('Open list…').click()
   await expect(rows()).toHaveText(['rom 5:8', 'jn 3:16'])
+})
+
+test('the arrow beside Clear list opens and closes the same menu', async () => {
+  await workButtons(page, 'One button with a drop-down menu')
+  const arrow = recent().getByRole('button', { name: 'Save, open or clear the list' })
+  await arrow.click()
+  await expect(item('Clear list')).toBeFocused()
+  await expect(item('Clear list')).toBeInViewport({ ratio: 1 })
+  // Under the button, not over it.
+  const [button, menu] = [(await arrow.boundingBox())!, (await page.getByRole('menu').boundingBox())!]
+  expect(Math.abs(menu.y - button.y - button.height)).toBeLessThanOrEqual(2)
+  await page.screenshot({ path: test.info().outputPath('arrow.png') })
+  await arrow.click()
+  await expect(item('Clear list')).toHaveCount(0)
 })
 
 test('asks before another list takes its place', async () => {
