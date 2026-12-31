@@ -1,10 +1,16 @@
 import type { Director, VideoScript } from '../tool/model'
-import { writeDemoLesson } from '../tool/demo'
-import { displayBar, helpAt, myWork, openMyWork, verseBox } from './ui'
+import { ROOT } from '../tool/app'
+import { copyDemoAudio, findDemoAudio, writeDemoLesson } from '../tool/demo'
+import { workFolder } from '../tool/workFolder'
+import { clickWord, displayBar, dragWords, helpAt, myWork, openMyWork, verseBox } from './ui'
 
 const teacher = (d: Director) => d.page.getByRole('region', { name: 'Teacher view' })
 const part = (d: Director, name: string) => teacher(d).getByRole('region', { name, exact: true })
 const step = (d: Director, n: number) => myWork(d).locator('.lesson-step__open').nth(n - 1)
+/** A verse in the picture of what the class sees. */
+const classVerse = (d: Director, key: string) => part(d, 'The class sees').locator(`[data-verse-key="${key}"]`)
+const audio = (d: Director) => teacher(d).getByRole('group', { name: 'Audio' })
+const marks = (d: Director) => d.page.getByRole('toolbar', { name: 'Highlight selected words' })
 /** A time some minutes from now, as the time box takes it. */
 const inMinutes = (n: number) => {
   const t = new Date(Date.now() + n * 60_000)
@@ -13,6 +19,14 @@ const inMinutes = (n: number) => {
 
 export const teacherView: VideoScript = {
   async setup(d) {
+    // The public-domain LibriVox recording of Psalm 23, in a folder whose name may be seen.
+    const file = findDemoAudio(ROOT, await d.app.evaluate(({ app }) => app.getPath('documents')))
+    if (!file) throw new Error('Video 26 needs the LibriVox recording of Psalm 23 in data/source/audio or Documents\\Bible Display Audio.')
+    await d.stubDialogs({ open: copyDemoAudio(file, workFolder(ROOT, ['_teacher'])) })
+    await d.page.evaluate(() =>
+      (window as unknown as { bible: { control: { chooseAudioFolder(k: string): Promise<unknown> } } }).bible.control.chooseAudioFolder('librivox'),
+    )
+    await d.page.reload()
     await verseBox(d).waitFor()
     await openMyWork(d, 'Lesson', false)
     await d.stubDialogs({ open: writeDemoLesson(d.work) })
@@ -54,6 +68,39 @@ export const teacherView: VideoScript = {
         await d.click(part(d, 'My note').getByTitle('Bigger note'))
         await d.pause(500)
         await d.click(part(d, 'My note').getByTitle('Smaller note'))
+      },
+    },
+    {
+      narration:
+        'Right-click a verse in the picture to play the audio from it, copy it, or add a note. The audio bar is at the bottom.',
+      run: async d => {
+        await d.click(classVerse(d, '19.23.2'), { right: true })
+        await d.pause(1500)
+        await d.click(d.page.getByRole('menuitem', { name: 'Play from verse 2', exact: true }))
+        await d.pause(1500)
+        await d.click(audio(d).getByRole('button', { name: 'Pause' }))
+      },
+    },
+    {
+      narration:
+        'Drag over words to give them a color, or make them bold or underlined. The class sees it at once.',
+      tv: true,
+      run: async d => {
+        await dragWords(d, 8, 9, classVerse(d, '19.23.2'))
+        await d.click(marks(d).getByRole('button', { name: 'Underline', exact: true }))
+        await d.pause(900)
+        await d.click(marks(d).getByRole('button', { name: 'Highlight #ffd84a' }))
+        await d.pause(900)
+      },
+    },
+    {
+      narration:
+        'Click a word to read its Strong\'s entry in place of your note. Click Show my note to bring your note back.',
+      run: async d => {
+        await clickWord(d, '19.23.1', 'shepherd', '.teacher__picture')
+        await d.pause(3000)
+        await d.click('Show my note')
+        await d.pause(700)
       },
     },
     {

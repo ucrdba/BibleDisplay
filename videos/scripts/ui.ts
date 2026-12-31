@@ -87,9 +87,9 @@ export async function clickWith(d: Director, key: 'Control' | 'Shift', label: st
   }
 }
 
-/** Moves to a word in a verse of the reading pane and clicks it (the word, not the whole verse). */
-export async function clickWord(d: Director, verseKey: string, word: string): Promise<void> {
-  const verse = d.page.locator(`.reading-pane [data-verse-key="${verseKey}"]`)
+/** Moves to a word in a verse of the reading pane, or of another part of the window, and clicks it (the word, not the whole verse). */
+export async function clickWord(d: Director, verseKey: string, word: string, within = '.reading-pane'): Promise<void> {
+  const verse = d.page.locator(`${within} [data-verse-key="${verseKey}"]`)
   await verse.scrollIntoViewIfNeeded()
   // A marker over the word, to move to; it does not take the click.
   await verse.evaluate((el, w) => {
@@ -118,9 +118,13 @@ export async function clickWord(d: Director, verseKey: string, word: string): Pr
   await d.pause(500)
 }
 
-/** Drags across words of the first selected verse in the reading pane, from the start of word `from` to the end of word `to` (counted from 1). */
-export async function dragWords(d: Director, from: number, to: number): Promise<void> {
-  const verse = d.page.locator('.reading-pane .reading__verse.is-selected .reading__text').first()
+/** Drags across words of a verse, at first the first selected one in the reading pane, from the start of word `from` to the end of word `to` (counted from 1). */
+export async function dragWords(
+  d: Director,
+  from: number,
+  to: number,
+  verse = d.page.locator('.reading-pane .reading__verse.is-selected .reading__text').first(),
+): Promise<void> {
   await verse.scrollIntoViewIfNeeded()
   await verse.evaluate((el, [a, b]) => {
     const text = el.textContent ?? ''

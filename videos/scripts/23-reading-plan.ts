@@ -34,6 +34,25 @@ export const readingPlan: VideoScript = {
     },
     {
       narration:
+        'Already reading somewhere? Choose Genesis to Revelation, and type the place in Begin at, such as Exodus 12, verse 14. The plan starts there, and goes on to the end of Revelation.',
+      run: async d => {
+        const order = plan(d).getByLabel('Order')
+        const begin = plan(d).getByLabel('Begin at')
+        await d.point(order)
+        await order.selectOption('straight')
+        await d.pause(600)
+        await d.type(begin, 'ex 12:14')
+        await d.point(plan(d).getByRole('status').filter({ hasText: 'from Exodus 12:14' }))
+        await d.pause(2500)
+        // The rest of the video follows a plan of the whole Bible.
+        await d.click(begin)
+        await begin.fill('')
+        await d.point(order)
+        await order.selectOption('together')
+      },
+    },
+    {
+      narration:
         'Then choose the day to start, and a free day each week if you want one. This plan starts two days ago, to show what happens when you fall behind. Click Start plan.',
       run: async d => {
         await d.point(plan(d).getByLabel('Free day'))
