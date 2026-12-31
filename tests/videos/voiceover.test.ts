@@ -68,6 +68,14 @@ describe('the voice-over page', () => {
     expect(page).not.toContain('Nothing to record')
   })
 
+  it('folds the videos and scenes with nothing to record, and leaves the rest open', () => {
+    const one = { '13-lessons-teach': { scenes: [{ narration: 'Click Present.' }] } }
+    expect(renderVoiceover(VIDEOS.slice(13, 14), one, { '13-01': 'Click Present.' })).toContain('<details class="video keep">')
+    expect(page).toContain('<details class="video" open>')
+    expect(scene('13-01')).toContain('<details>')
+    expect(scene('13-02')).not.toContain('<details>')
+  })
+
   it('says which videos have no script yet', () => {
     expect(page).toContain('12 · Lessons 2: saving a lesson as Word or PDF')
     expect(page).toContain('No script yet.')

@@ -60,12 +60,17 @@ const minutes = (seconds: number) => count(Math.max(1, Math.round(seconds / 60))
 const STYLE = `
 :root{color-scheme:light}
 body{font:18px/1.55 "Segoe UI",Arial,sans-serif;max-width:46em;margin:2em auto;padding:0 1em;color:#222;background:#fff}
-h2{margin:2.2em 0 .6em;padding-bottom:.2em;border-bottom:1px solid #ccc}
+summary{cursor:pointer}
+.video{margin:1em 0}
+.video>summary{padding-bottom:.2em;border-bottom:1px solid #ccc}
+.video[open]>summary{margin:1.6em 0 .8em}
+h2{display:inline;font-size:1.3em}
+summary small{color:#555}
 section{margin:0 0 1.5em;break-inside:avoid}
-h3{margin:0;font-size:1em}
+h3{display:inline;margin:0;font-size:1em}
 h3 small{font-weight:400;color:#555}
 .do{font-weight:600}
-.keep .do{font-weight:400;color:#555}
+.keep .do{display:inline;font-weight:400;color:#555}
 blockquote{margin:.3em 0;padding:.5em .9em;border-left:4px solid #ccc;background:#f7f7f7}
 .new{color:#c00}
 .record blockquote{border-left-color:#c00}
@@ -81,13 +86,17 @@ export function renderVoiceover(videos: VideoInfo[], scripts: Record<string, Vid
   let seconds = 0
   const parts: string[] = []
   for (const v of videos) {
-    parts.push(`<h2>${String(v.number).padStart(2, '0')} · ${escapeHtml(v.title)}</h2>`)
+    const heading = `<h2>${String(v.number).padStart(2, '0')} · ${escapeHtml(v.title)}</h2>`
     const script = scripts[videoId(v)]
     if (!script) {
-      parts.push('<p>No script yet.</p>')
+      parts.push(heading, '<p>No script yet.</p>')
       continue
     }
-    if (script.scenes.every((s, i) => recorded[sceneId(v, i)] === s.narration)) parts.push('<p>Nothing to record: keep every recording.</p>')
+    const left = script.scenes.filter((s, i) => recorded[sceneId(v, i)] !== s.narration).length
+    // Folded unless there is something to record in it; so is each scene to keep.
+    parts.push(
+      `<details class="video${left > 0 ? '" open' : ' keep"'}>\n<summary>${heading} <small>${left > 0 ? `${left} to record` : 'Nothing to record: keep every recording.'}</small></summary>`,
+    )
     script.scenes.forEach((s, i) => {
       const id = sceneId(v, i)
       const before = recorded[id]
@@ -105,10 +114,13 @@ export function renderVoiceover(videos: VideoInfo[], scripts: Record<string, Vid
         .map(w => (w.isNew ? `<span class="new">${escapeHtml(w.text)}</span>` : escapeHtml(w.text)))
         .join(' ')
       parts.push(
-        `<section id="s${id}" class="${keep ? 'keep' : 'record'}">\n<h3>${id} <small>about ${Math.round(est)} s</small></h3>\n` +
-          `<div class="do">${todo}</div>\n<blockquote>${text}</blockquote>\n</section>`,
+        keep
+          ? `<section id="s${id}" class="keep"><details>\n<summary><h3>${id}</h3> <span class="do">${todo}</span></summary>\n<blockquote>${text}</blockquote>\n</details></section>`
+          : `<section id="s${id}" class="record">\n<h3>${id} <small>about ${Math.round(est)} s</small></h3>\n` +
+              `<div class="do">${todo}</div>\n<blockquote>${text}</blockquote>\n</section>`,
       )
     })
+    parts.push('</details>')
   }
   return `<!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Bible Display videos: voice-over script</title><style>${STYLE}</style></head><body>
@@ -120,6 +132,7 @@ export function renderVoiceover(videos: VideoInfo[], scripts: Record<string, Vid
 <li>Read the whole scene, the black words too: each scene is one sound file.</li>
 <li>Save each file in the <code>videos\\audio</code> folder with the name shown.</li>
 <li>A short silence at each end is fine. Longer ones are trimmed.</li>
+<li>What needs no recording is folded. Click its name to read it.</li>
 </ul>
 <p><label><input type="checkbox" id="only"> Show only the scenes to record</label></p>
 </div>
