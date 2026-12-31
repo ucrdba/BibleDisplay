@@ -275,6 +275,10 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
             out of the verse box so N, P and B keep working; press Esc again to go into the box.
           </li>
           <li>
+            <kbd>Shift</kbd>+<kbd>Esc</kbd> = back to the verse box to add more verses: nothing is cleared, and the cursor is after what is
+            already there. Type a comma and the next reference, then press <kbd>Enter</kbd>.
+          </li>
+          <li>
             <kbd>Ctrl</kbd>+<kbd>Enter</kbd> = send the selected verses to the display
           </li>
           <li>

@@ -506,3 +506,49 @@ describe('Follow is a saved setting', () => {
     expect(api.present).not.toHaveBeenCalled()
   })
 })
+
+describe('Shift+Esc', () => {
+  const box = () => find<HTMLInputElement>(VERSE_BOX)!
+  const atItsEnd = () => [document.activeElement === box(), box().selectionStart, box().selectionEnd]
+
+  it('goes to the end of the verse box, with its text, the verses and the display as they were', async () => {
+    const api = await openStudyWindow()
+    await presentJohn316(api)
+    box().blur()
+    await press('Escape', { shiftKey: true })
+    expect(box().value).toBe('jn 3:16')
+    expect(atItsEnd()).toEqual([true, 7, 7])
+    expect(passages()).toEqual(['John 3:16'])
+    expect(api.present).not.toHaveBeenCalled()
+    await show('jn 3:16, ps 23')
+    expect(sentLabels(api)).toEqual(['John 3:16', 'Psalms 23'])
+  })
+  it('keeps dragged words, and is not the first of two Escs', async () => {
+    const api = await openStudyWindow()
+    await presentJohn316(api)
+    box().blur()
+    await press('Escape', { shiftKey: true })
+    box().blur()
+    await press('Escape')
+    expect(passages()).toEqual([])
+    expect(document.activeElement).not.toBe(box())
+  })
+  it('leaves the words in Search', async () => {
+    await openStudyWindow()
+    await show('jn 3:16')
+    await type('.search__input', 'still waters')
+    find('.search__input')!.focus()
+    await press('Escape', { shiftKey: true }, find('.search__input')!)
+    expect(find<HTMLInputElement>('.search__input')!.value).toBe('still waters')
+    expect(atItsEnd()).toEqual([true, 7, 7])
+  })
+  it('comes back from the teacher view', async () => {
+    const api = await openStudyWindow()
+    await presentJohn316(api)
+    await click(button('Teacher view'))
+    await press('Escape', { shiftKey: true })
+    expect(find('[aria-label="Teacher view"]')).toBeNull()
+    expect(atItsEnd()).toEqual([true, 7, 7])
+    expect(api.present).not.toHaveBeenCalled()
+  })
+})

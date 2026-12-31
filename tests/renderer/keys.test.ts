@@ -32,6 +32,14 @@ describe('keyToAction', () => {
     expect(k('Escape', false, true)).toBeNull()
   })
 
+  it('goes to the end of the verse box with Shift+Esc, even while typing', () => {
+    for (const inputFocused of [false, true]) {
+      expect(keyToAction({ key: 'Escape', shiftKey: true, ctrlKey: false, inputFocused })).toEqual({ type: 'addVerses' })
+    }
+    // Ctrl+Shift+Esc is Windows' own.
+    expect(keyToAction({ key: 'Escape', shiftKey: true, ctrlKey: true, inputFocused: false })).toBeNull()
+  })
+
   it('opens help with F1, even while typing', () => {
     expect(k('F1')).toEqual({ type: 'help' })
     expect(k('F1', true)).toEqual({ type: 'help' })

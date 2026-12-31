@@ -12,11 +12,14 @@ export type KeyAction =
   | { type: 'lessonStep'; dir: 1 | -1 }
   | { type: 'teacher' }
   | { type: 'verseBox' }
+  /** To the end of the verse box, to add to what is in it. */
+  | { type: 'addVerses' }
   | { type: 'mark'; kind: WordMarkKind }
 
 export interface KeyInfo {
   key: string
   ctrlKey: boolean
+  shiftKey?: boolean
   inputFocused: boolean
   /** Text is being typed (a text box, not a slider or checkbox); when left out, any focused input counts. */
   typing?: boolean
@@ -43,7 +46,7 @@ export function keyToAction(k: KeyInfo): KeyAction | null {
   const typing = k.typing ?? k.inputFocused
   if (k.key === 'PageUp') return k.lessonKeys && !typing ? { type: 'lessonStep', dir: -1 } : scroll('pageUp')
   if (k.key === 'PageDown') return k.lessonKeys && !typing ? { type: 'lessonStep', dir: 1 } : scroll('pageDown')
-  if (k.key === 'Escape') return { type: 'clear' }
+  if (k.key === 'Escape') return { type: k.shiftKey ? 'addVerses' : 'clear' }
   if (k.key === 'F1') return { type: 'help' }
   if (k.inputFocused) return null
   switch (k.key) {

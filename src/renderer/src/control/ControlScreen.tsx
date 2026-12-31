@@ -1031,7 +1031,14 @@ export function ControlScreen() {
     focusVerseBox()
     verseInputRef.current?.select()
   }
-  const teacherKeys = { typeVerse, teaching, canTeach, openTeacher, closeTeacher, stepNote: (dir: 1 | -1) => sizeNote(stepNoteSize(prefs.teacherNoteSize, dir)) }
+  /** Into the verse box after what is there, so more can be added. */
+  const addVerses = () => {
+    focusVerseBox()
+    const box = verseInputRef.current
+    box?.setSelectionRange(box.value.length, box.value.length)
+    if (box) box.scrollLeft = box.scrollWidth
+  }
+  const teacherKeys = { typeVerse, addVerses, teaching, canTeach, openTeacher, closeTeacher, stepNote: (dir: 1 | -1) => sizeNote(stepNoteSize(prefs.teacherNoteSize, dir)) }
   const latest = useRef({
     presenting,
     clear,
@@ -1080,8 +1087,9 @@ export function ControlScreen() {
     const onKey = (e: KeyboardEvent) => {
       if (!e.repeat) escHeld.current = false
       else if (escHeld.current) return
-      const escAgain = e.key === 'Escape' && lastKey.current === 'Escape'
-      lastKey.current = e.key
+      const escAgain = e.key === 'Escape' && !e.shiftKey && lastKey.current === 'Escape'
+      // Shift+Esc clears nothing, so an Esc after it is the first.
+      lastKey.current = e.shiftKey && e.key === 'Escape' ? '' : e.key
       // The book menu handles its own keys (e.g. Esc closes it) and marks them handled.
       if (e.defaultPrevented) return
       // A key pressed in a section's own window: its focused element decides whether the user is typing.
@@ -1090,7 +1098,7 @@ export function ControlScreen() {
       const inputFocused = !!el && ['INPUT', 'SELECT', 'TEXTAREA'].includes(el.tagName)
       const cur = latest.current
       const typing = isTextEntry(el)
-      const action = keyToAction({ key: e.key, ctrlKey: e.ctrlKey, inputFocused, typing, lessonKeys: cur.lessonKeys })
+      const action = keyToAction({ key: e.key, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, inputFocused, typing, lessonKeys: cur.lessonKeys })
       // These windows handle Esc themselves; no other shortcut may act from behind them.
       if (cur.dialogOpen) return
       if (cur.helpOpen) {
@@ -1109,6 +1117,7 @@ export function ControlScreen() {
           lastKey.current = ''
           escHeld.current = true
         } else if (action.type === 'verseBox') cur.closeTeacher(cur.typeVerse)
+        else if (action.type === 'addVerses') cur.closeTeacher(cur.addVerses)
         else if (action.type === 'search') cur.closeTeacher(cur.openSearch)
         else if (action.type === 'help') setHelpOpen(true)
         else if (action.type === 'scroll') cur.presenting.shown.map === null && !cur.presenting.shown.slide && api().scroll(action.cmd)
@@ -1124,7 +1133,7 @@ export function ControlScreen() {
       // A key from a section's own window that opens something in the study window brings the study
       // window forward first, so it does not open behind the pop-out. (Ctrl+F with Search popped out
       // brings that pop-out forward instead; the other shortcuts need no window in front.)
-      const opensHere = action.type === 'help' || action.type === 'teacher' || (action.type === 'search' && !popoutsRef.current.out.search)
+      const opensHere = action.type === 'help' || action.type === 'addVerses' || action.type === 'teacher' || (action.type === 'search' && !popoutsRef.current.out.search)
       const from = keyDocument(e.target)
       if (opensHere && from && from !== document) window.focus()
       if (action.type === 'scroll') cur.scrollPane(action.cmd)
@@ -1138,6 +1147,7 @@ export function ControlScreen() {
         if (escAgain && cur.presenting.presenting) cur.focusVerseBox()
       }
       else if (action.type === 'help') setHelpOpen(true)
+      else if (action.type === 'addVerses') cur.addVerses()
       else if (action.type === 'teacher') cur.openTeacher()
       else if (action.type === 'search') cur.openSearch()
       else if (action.type === 'send') cur.presenting.send()

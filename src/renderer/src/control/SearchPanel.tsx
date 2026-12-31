@@ -47,6 +47,8 @@ export function SearchPanel({ inputRef, text, mode, scope, state, selected, onTe
   const onKeyDown = (e: KeyboardEvent<HTMLInputElement>) => {
     // Ctrl+Enter sends to the display; the study window handles it.
     if (e.ctrlKey && e.key === 'Enter') return
+    // Shift+Esc goes to the verse box.
+    if (e.shiftKey && e.key === 'Escape') return
     const action = searchKeyAction(e.key, text)
     if (!action) return
     // preventDefault also tells the window-level shortcut handler to leave this key alone.

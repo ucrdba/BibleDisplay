@@ -8,6 +8,14 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.49',
+    date: '2026-12-30',
+    changes: [
+      'Press Shift+Esc to go back to the verse box and add more verses. Nothing in it is cleared, and what the class sees stays as it is.',
+      'In a lesson saved as a PDF, the name of a map or slide is always on the same page as its picture.',
+    ],
+  },
+  {
     version: '0.1.48',
     date: '2026-12-30',
     changes: [
