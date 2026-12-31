@@ -460,6 +460,11 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
             the Old and New Testament together, long New Testament chapters are read over two days.
           </li>
           <li>
+            Already reading somewhere? Choose <strong>Genesis to Revelation</strong> and type the place in <strong>Begin at</strong>,
+            for example <em>ex 12</em> or <em>ex 12:14</em>. The first reading starts there and the plan goes on to the end of
+            Revelation. The days are about as long as in a full plan, so it takes less than a year.
+          </li>
+          <li>
             Click a reading to open it. Only you see it: the display does not change. Tick <strong>Read</strong> when you are done.
           </li>
           <li>

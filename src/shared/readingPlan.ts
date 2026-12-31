@@ -5,12 +5,20 @@ import type { VerseRow } from './search'
 /** together: a passage from the Old and the New Testament every day. straight: Genesis to Revelation. */
 export type PlanOrder = 'together' | 'straight'
 
+export interface PlanPlace {
+  bookId: number
+  chapter: number
+  verse: number
+}
+
 export interface PlanChoices {
   order: PlanOrder
   /** YYYY-MM-DD, as every date here: a calendar day, never a moment, so daylight saving time cannot shift it. */
   start: string
   /** The weekday without a reading, 0 for Sunday; null to read every day. */
   freeDay: number | null
+  /** Where to begin, going on to the end of the Bible. Only for 'straight'; left out, it begins at Genesis 1. */
+  begin?: PlanPlace
 }
 
 /** Whole chapters of one book, or with verses, part of one chapter. */
@@ -172,8 +180,22 @@ function join(day: Piece[]): PlanPassage[] {
   return out
 }
 
+/** What is left to read from a verse on. */
+function piecesFrom({ bookId, chapter, verse }: PlanPlace, bible: ChapterWords[]): Piece[] {
+  const at = bible.findIndex(c => c.bookId === bookId && c.chapter === chapter)
+  const first = bible[at]
+  if (!first || verse > first.verses.length) throw new Error('There is no such verse to begin at.')
+  const rest = bible.slice(at).map(wholeChapter)
+  if (verse > 1) {
+    const verses: [number, number] = [verse, first.verses.length]
+    rest[0] = { passage: { bookId, from: chapter, to: chapter, verses }, words: sum(first.verses.slice(verse - 1)) }
+  }
+  return rest
+}
+
 /** The same choices always give the same plan. */
 export function makePlan(choices: PlanChoices, bible: ChapterWords[]): MadePlan {
+  if (choices.begin && choices.order === 'straight') return planFrom(choices, choices.begin, bible)
   const count = choices.freeDay === null ? 365 : 313
   const part = (chapters: ChapterWords[]) => share(pieces(chapters, count), count)
   const parts =
@@ -187,6 +209,24 @@ export function makePlan(choices: PlanChoices, bible: ChapterWords[]): MadePlan 
     minutes: Math.round(sum(bible.map(c => sum(c.verses))) / count / WORDS_A_MINUTE),
   }
 }
+
+/** Goes on from a place to the end of the Bible. A day is as long as in a whole year's plan, so it takes less than a year. */
+function planFrom({ order, start, freeDay }: PlanChoices, begin: PlanPlace, bible: ChapterWords[]): MadePlan {
+  const year = freeDay === null ? 365 : 313
+  const left = piecesFrom(begin, bible)
+  const words = sum(left.map(p => p.words))
+  const aDay = sum(bible.map(c => sum(c.verses))) / year
+  const count = Math.min(left.length, Math.max(1, Math.round(words / aDay)))
+  const parts = share(left, count)
+  const dates = readingDates(start, freeDay, count)
+  return {
+    plan: { order, start, freeDay, begin, days: dates.map((date, i) => ({ date, passages: join(parts[i]), read: false })) },
+    minutes: Math.max(1, Math.round(words / count / WORDS_A_MINUTE)),
+  }
+}
+
+/** "Exodus 12:14", or "Exodus 12" from its first verse. */
+export const placeText = ({ bookId, chapter, verse }: PlanPlace) => `${bookById(bookId).name} ${chapter}${verse > 1 ? `:${verse}` : ''}`
 
 export function passageText(p: PlanPassage): string {
   const book = bookById(p.bookId)
@@ -231,10 +271,19 @@ const isCount = (x: unknown, max: number): x is number => Number.isInteger(x) &&
 
 export function normalizeChoices(raw: unknown): PlanChoices | null {
   if (typeof raw !== 'object' || raw === null) return null
-  const { order, start, freeDay } = raw as Record<string, unknown>
+  const { order, start, freeDay, begin } = raw as Record<string, unknown>
   if ((order !== 'together' && order !== 'straight') || !isPlanDate(start)) return null
   if (freeDay !== null && !(Number.isInteger(freeDay) && (freeDay as number) >= 0 && (freeDay as number) <= 6)) return null
-  return { order, start, freeDay: freeDay as number | null }
+  if (begin === undefined) return { order, start, freeDay: freeDay as number | null }
+  const place = normalizePlace(begin)
+  return place && { order, start, freeDay: freeDay as number | null, begin: place }
+}
+
+function normalizePlace(raw: unknown): PlanPlace | null {
+  if (typeof raw !== 'object' || raw === null) return null
+  const { bookId, chapter, verse } = raw as Record<string, unknown>
+  if (!isCount(bookId, 66) || !isCount(chapter, bookById(bookId).chapters) || !isCount(verse, 200)) return null
+  return { bookId, chapter, verse }
 }
 
 function normalizePassage(raw: unknown): PlanPassage | null {

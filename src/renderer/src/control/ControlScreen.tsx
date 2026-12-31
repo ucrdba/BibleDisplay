@@ -1317,7 +1317,7 @@ export function ControlScreen() {
             onCancelSlides={slideFiles.cancel}
           />
         ) : listTab === 'plan' ? (
-          <PlanPanel control={plan} onOpen={openReading} onPrint={setPrintPlan} />
+          <PlanPanel control={plan} index={index} onOpen={openReading} onPrint={setPrintPlan} />
         ) : listTab === 'memory' ? (
           <MemoryPanel
             control={memory}

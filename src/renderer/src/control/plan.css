@@ -2,7 +2,7 @@
   display: grid;
   grid-template-columns: 62px 1fr;
   align-items: center;
-  margin-bottom: 5px;
+  margin-bottom: 2px;
   font-size: 13px;
 }
 .plan-choices select,

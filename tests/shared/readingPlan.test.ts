@@ -37,6 +37,49 @@ const wordsIn = (plan: ReadingPlan) => {
   )
 }
 
+describe('beginning at a place', () => {
+  const from = (bookId: number, chapter: number, verse: number, freeDay: number | null = null) =>
+    makePlan({ ...choices('straight', freeDay), begin: { bookId, chapter, verse } }, bible)
+
+  it('reads on from that very verse to the end of the Bible, at the usual pace', () => {
+    const { plan, minutes } = from(2, 12, 14)
+    const every = bible.flatMap(c => c.verses.map((_, i) => `${c.bookId}.${c.chapter}.${i + 1}`))
+    expect(versesRead(plan)).toEqual(every.slice(every.indexOf('2.12.14')))
+    expect(plan.days[0].date).toBe('2027-01-01')
+    expect(passagesText(plan.days[0])).toMatch(/^Exodus 12:14-51/)
+    expect(plan.days.length).toBeGreaterThan(330)
+    expect(plan.days.length).toBeLessThan(350)
+    expect(minutes).toBe(11)
+    expect(plan.begin).toEqual({ bookId: 2, chapter: 12, verse: 14 })
+    expect(normalizePlan(JSON.parse(JSON.stringify(plan)))).toEqual(plan)
+    const words = wordsIn(plan)
+    expect(Math.max(...words) / 200).toBeLessThan(18)
+    expect(planSections(plan, true)[0].rows[0].passages[0]).toBe('Exodus 12:14-51')
+  })
+  it('is the usual plan from Genesis 1, and names a whole chapter by its number', () => {
+    expect(from(1, 1, 1).plan.days).toEqual(makePlan(choices('straight'), bible).plan.days)
+    expect(passagesText(from(2, 12, 1).plan.days[0])).toMatch(/^Exodus 12/)
+    expect(passagesText(from(2, 12, 1).plan.days[0])).not.toContain(':')
+  })
+  it('works from every chapter, with or without a free day', () => {
+    // Every seventh, and all of the last book, where the least is left.
+    for (const [i, c] of bible.entries()) {
+      if (i % 7 !== 0 && c.bookId !== 66) continue
+      const { plan } = from(c.bookId, c.chapter, c.verses.length, i % 2 ? 0 : null)
+      expect(versesRead(plan)[0]).toBe(`${c.bookId}.${c.chapter}.${c.verses.length}`)
+      expect(versesRead(plan).at(-1)).toBe('66.22.21')
+      expect(plan.days.every(d => d.passages.length > 0)).toBe(true)
+    }
+  })
+  it('leaves the two testaments together as they are, and refuses a place that is not there', () => {
+    const begin = { bookId: 2, chapter: 12, verse: 14 }
+    expect(makePlan({ ...choices('together'), begin }, bible).plan).toEqual(makePlan(choices('together'), bible).plan)
+    expect(() => from(2, 12, 52)).toThrow()
+    const { plan } = from(66, 22, 1)
+    for (const bad of [{ bookId: 2, chapter: 41, verse: 1 }, { bookId: 67, chapter: 1, verse: 1 }, { bookId: 2, chapter: 1 }, 'ex 12']) expect(normalizePlan({ ...plan, begin: bad })).toBeNull()
+  })
+})
+
 describe('the readings, from the real Bible', () => {
   for (const order of ['together', 'straight'] as const) {
     for (const freeDay of [null, 0]) {

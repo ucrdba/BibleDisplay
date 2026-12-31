@@ -12,6 +12,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     date: '2026-12-31',
     changes: [
       'The teacher view has the audio bar, and you can work with the verses the class sees: right-click one to play from it, copy it, add a note and more; drag over words to color, bold or underline them; click a word for its Strong\'s entry.',
+      'A reading plan can begin where you already are: choose Genesis to Revelation and type a chapter or verse, such as ex 12:14, in Begin at. It goes on from there to the end of Revelation.',
     ],
   },
   {

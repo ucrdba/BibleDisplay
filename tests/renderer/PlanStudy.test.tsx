@@ -57,6 +57,28 @@ describe('starting a plan', () => {
     expect(today()).toContain('Today, Tuesday, January 5')
     expect(today()).toContain('Psalms 2')
   })
+  it('begins at a verse that is typed, only from Genesis to Revelation, and says when the place is not there', async () => {
+    const api = await open({}, null)
+    const place = () => find<HTMLInputElement>('.plan-choices input[type="text"]')!
+    expect(place().disabled).toBe(true)
+    await set('.plan-choices select', 'straight')
+    expect(place().disabled).toBe(false)
+    await set('.plan-choices input[type="text"]', 'ex 12:14')
+    await settle()
+    expect(find('.plan [role="status"]')!.textContent).toContain('60 readings from Exodus 12:14, January 1, 2028')
+    await set('.plan-choices input[type="text"]', 'ex 99')
+    expect(find('.plan [role="alert"]')!.textContent).toContain('Exodus')
+    expect(button('Start plan')!.hasAttribute('disabled')).toBe(true)
+    await set('.plan-choices input[type="text"]', 'ex 12')
+    await settle()
+    await click(button('Start plan'))
+    expect(kept(api)).toMatchObject({ order: 'straight', begin: { bookId: 2, chapter: 12, verse: 1 } })
+  })
+  it('does not say the whole Bible was read when it began later', async () => {
+    const days = PLAN.days.map(d => ({ ...d, read: true }))
+    await open({}, { ...PLAN, days, begin: { bookId: 2, chapter: 12, verse: 14 } })
+    expect(today()).toContain('You have read from Exodus 12:14 to the end of the Bible.')
+  })
   it('asks for a date when there is none, and offers to try again when it fails', async () => {
     let works = false
     const { fakePlan } = await import('../helpers/fakeControlApi')

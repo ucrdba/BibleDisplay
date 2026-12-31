@@ -1,19 +1,23 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { parseReferences } from '../../../shared/parser'
 import {
-  behind, byMonth, dateText, passageText, passagesText, readCount, suggestedStart, weekday, WEEKDAYS, isPlanDate,
-  type MadePlan, type PlanChoices, type PlanDay, type PlanPassage, type ReadingPlan,
+  behind, byMonth, dateText, passageText, passagesText, placeText, readCount, suggestedStart, weekday, WEEKDAYS, isPlanDate,
+  type MadePlan, type PlanChoices, type PlanDay, type PlanPassage, type PlanPlace, type ReadingPlan,
 } from '../../../shared/readingPlan'
+import type { BibleIndex } from '../../../shared/types'
 import type { PlanControl } from './usePlan'
 import './plan.css'
 
 interface Props {
   control: PlanControl
+  /** Knows the chapters and verses, for the place to begin at. */
+  index: BibleIndex | null
   onOpen(passage: PlanPassage): void
   onPrint(plan: ReadingPlan): void
 }
 
 /** The Plan tab: choosing a yearly plan, or following it. */
-export function PlanPanel({ control, onOpen, onPrint }: Props) {
+export function PlanPanel({ control, index, onOpen, onPrint }: Props) {
   const [asking, setAsking] = useState(false)
   const [choosing, setChoosing] = useState(false)
   const { plan } = control
@@ -28,6 +32,7 @@ export function PlanPanel({ control, onOpen, onPrint }: Props) {
       )}
       {!plan || choosing ? (
         <PlanChooser
+          index={index}
           today={control.today}
           onStart={p => {
             control.start(p)
@@ -73,20 +78,35 @@ export function PlanPanel({ control, onOpen, onPrint }: Props) {
   )
 }
 
+/** The place typed to begin at: none, a place, or what is wrong with it. */
+function readPlace(text: string, index: BibleIndex | null): { place?: PlanPlace; problem?: string } {
+  if (!index || !text.trim()) return {}
+  const { groups, errors } = parseReferences(text, index)
+  if (errors.length > 0) return { problem: errors[0].message }
+  if (groups.length !== 1) return { problem: 'Type one place, e.g. ex 12:14.' }
+  const [g] = groups
+  return { place: { bookId: g.bookId, chapter: g.startChapter, verse: g.startVerse } }
+}
+
 interface ChooserProps {
+  index: BibleIndex | null
   today: string
   onStart(plan: ReadingPlan): void
   onPrint(plan: ReadingPlan): void
   onCancel: (() => void) | null
 }
 
-function PlanChooser({ today, onStart, onPrint, onCancel }: ChooserProps) {
-  const [choices, setChoices] = useState<PlanChoices>({ order: 'together', start: suggestedStart(today), freeDay: null })
+function PlanChooser({ index, today, onStart, onPrint, onCancel }: ChooserProps) {
+  const [placeTyped, setPlaceTyped] = useState('')
+  const [chosen, setChoices] = useState<PlanChoices>({ order: 'together', start: suggestedStart(today), freeDay: null })
   const [made, setMade] = useState<MadePlan | null>(null)
   const [error, setError] = useState(false)
   const [attempt, setAttempt] = useState(0)
   const change = (patch: Partial<PlanChoices>) => setChoices(c => ({ ...c, ...patch }))
-  const valid = isPlanDate(choices.start)
+  const straight = chosen.order === 'straight'
+  const { place, problem } = useMemo(() => (straight ? readPlace(placeTyped, index) : {}), [straight, placeTyped, index])
+  const choices = useMemo<PlanChoices>(() => ({ ...chosen, ...(place && { begin: place }) }), [chosen, place])
+  const valid = isPlanDate(choices.start) && !problem
 
   useEffect(() => {
     setMade(null)
@@ -112,6 +132,22 @@ function PlanChooser({ today, onStart, onPrint, onCancel }: ChooserProps) {
           <option value="straight">Genesis to Revelation</option>
         </select>
       </label>
+      <label title={straight ? 'The first reading starts here. Leave it empty to begin at Genesis 1.' : 'For Genesis to Revelation only'}>
+        Begin at
+        <input
+          type="text"
+          value={straight ? placeTyped : ''}
+          disabled={!straight}
+          placeholder={straight ? 'Genesis 1, or e.g. ex 12:14' : 'Genesis to Revelation only'}
+          spellCheck={false}
+          onChange={e => setPlaceTyped(e.target.value)}
+        />
+      </label>
+      {problem && (
+        <p className="error-text" role="alert">
+          {problem}
+        </p>
+      )}
       <label>
         Start on
         <input type="date" value={choices.start} onChange={e => change({ start: e.target.value })} />
@@ -140,7 +176,7 @@ function PlanChooser({ today, onStart, onPrint, onCancel }: ChooserProps) {
           </button>
         )}
       </div>
-      {error ? (
+      {problem ? null : error ? (
         <p className="error-text" role="alert">
           Couldn&apos;t make the plan.{' '}
           <button type="button" className="link-btn" onClick={() => setAttempt(n => n + 1)}>
@@ -150,7 +186,7 @@ function PlanChooser({ today, onStart, onPrint, onCancel }: ChooserProps) {
       ) : (
         <p className="muted" role="status">
           {days
-            ? `${days.length} readings, ${dateText(days[0].date, true)} to ${dateText(days.at(-1)!.date, true)}. About ${made.minutes} minutes a day.`
+            ? `${days.length} ${days.length === 1 ? 'reading' : 'readings'}${place ? ` from ${placeText(place)}` : ''}, ${dateText(days[0].date, true)} to ${dateText(days.at(-1)!.date, true)}. About ${made.minutes} minutes a day.`
             : valid
               ? 'Making the plan…'
               : 'Choose a date to start on.'}
@@ -204,7 +240,7 @@ function Following({ plan, control, onOpen, children }: FollowingProps) {
       <div className="plan-today">
         <strong>Today, {longDate(today)}</strong>
         {read === plan.days.length ? (
-          <p>You have read the whole Bible.</p>
+          <p>{plan.begin ? `You have read from ${placeText(plan.begin)} to the end of the Bible.` : 'You have read the whole Bible.'}</p>
         ) : current ? (
           <>
             <p className="plan-links">{links(current)}</p>
