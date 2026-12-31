@@ -82,3 +82,48 @@ describe('ordering the Study sections', () => {
     expect(order().slice(0, 2)).toEqual(['Notes', 'Dictionary'])
   })
 })
+
+describe('ordering the Find sections', () => {
+  const FIND = ['Browse', 'Search', 'My Work']
+  const findOrder = () => all('section').map(s => s.getAttribute('aria-label')!).filter(n => FIND.includes(n))
+
+  it('drags one by its name and saves it, leaving Study alone', async () => {
+    const api = await openStudyWindow()
+    const study = order()
+    expect(findOrder()).toEqual(FIND)
+    await fire(head('Browse'), 'dragstart')
+    await fire(section('Search'), 'dragover', 1)
+    expect(section('Search').className).toContain('is-drop-after')
+    await fire(section('Search'), 'drop', 1)
+    expect(findOrder()).toEqual(['Search', 'Browse', 'My Work'])
+    expect(order()).toEqual(study)
+    expect(api.setStudyPrefs).toHaveBeenLastCalledWith(expect.objectContaining({ findOrder: ['search', 'browse', 'lists'], studyOrder: [...STUDY_SECTIONS] }))
+  })
+  it('does not go into the other column', async () => {
+    const api = await openStudyWindow()
+    const before = [findOrder(), order()]
+    for (const [from, to] of [['Browse', 'Notes'], ['Notes', 'Browse']] as const) {
+      await fire(head(from), 'dragstart')
+      await fire(section(to), 'dragover', -1)
+      expect(all('[class*="is-drop"]')).toEqual([])
+      await fire(section(to), 'drop', -1)
+      await fire(head(from), 'dragend')
+    }
+    expect([findOrder(), order()]).toEqual(before)
+    expect(api.setStudyPrefs).not.toHaveBeenCalled()
+  })
+  it('moves by the menu, and puts back only its own column', async () => {
+    const api = await openStudyWindow()
+    await menu('Notes', 'Move up')
+    const study = order()
+    await menu('My Work', 'Move up')
+    expect(findOrder()).toEqual(['Browse', 'My Work', 'Search'])
+    await menu('Browse', 'Put sections back in the usual order')
+    expect([findOrder(), order()]).toEqual([FIND, study])
+    expect(api.setStudyPrefs).toHaveBeenLastCalledWith(expect.objectContaining({ findOrder: ['browse', 'search', 'lists'] }))
+  })
+  it('starts in the saved order', async () => {
+    await openStudyWindow({ getStudyPrefs: async () => ({ ...DEFAULT_STUDY_PREFS, findOrder: ['lists', 'search', 'browse'] }) })
+    expect(findOrder()).toEqual(['My Work', 'Search', 'Browse'])
+  })
+})

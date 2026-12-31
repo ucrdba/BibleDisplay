@@ -3,7 +3,7 @@ import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 
-/* Moving the Study column's sections, driving the real app built by `npm run e2e`. */
+/* Moving the side columns' sections, driving the real app built by `npm run e2e`. */
 
 const ROOT = resolve(__dirname, '..')
 let app: ElectronApplication
@@ -75,4 +75,32 @@ test('the menu moves a section, and the order is there after a restart', async (
   await head('Notes').click({ button: 'right' })
   await page.getByRole('menuitem', { name: 'Put sections back in the usual order' }).click()
   await expect.poll(order).toEqual(NAMES.filter(n => moved.includes(n)))
+})
+
+test('Browse goes after Search, keeps its place, and is there after a restart', async () => {
+  const FIND = ['Browse', 'Search', 'My Work']
+  const findOrder = async () =>
+    (await page.locator('section').evaluateAll(all => all.map(s => s.getAttribute('aria-label')!))).filter(n => FIND.includes(n))
+  expect(await findOrder()).toEqual(FIND)
+  const study = await order()
+  const from = (await head('Browse').boundingBox())!
+  await page.mouse.move(from.x + 40, from.y + 10)
+  await page.mouse.down()
+  await page.mouse.move(from.x + 40, from.y + 25, { steps: 4 })
+  // Over the other column there is nowhere to land.
+  const notes = (await section('Notes').boundingBox())!
+  await page.mouse.move(notes.x + 40, notes.y + 5, { steps: 8 })
+  await expect(page.locator('[class*="is-drop"]')).toHaveCount(0)
+  const to = (await section('Search').boundingBox())!
+  await page.mouse.move(to.x + 40, to.y + to.height - 6, { steps: 8 })
+  await expect(section('Search')).toHaveClass(/is-drop-after/)
+  await page.screenshot({ path: test.info().outputPath('dragging-find.png') })
+  await page.mouse.up()
+  await expect.poll(findOrder).toEqual(['Search', 'Browse', 'My Work'])
+  expect(await order()).toEqual(study)
+  await expect(page.getByRole('button', { name: 'Genesis', exact: true })).toBeVisible()
+  await page.screenshot({ path: test.info().outputPath('moved-find.png') })
+  await app.close()
+  await launch()
+  await expect.poll(findOrder).toEqual(['Search', 'Browse', 'My Work'])
 })

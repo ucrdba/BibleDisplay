@@ -3,7 +3,7 @@ import { isDictionaryWork, type DictionaryWork } from './dictionary'
 import { DEFAULT_COLUMN_WIDTHS, normalizeColumnWidths, type ColumnWidths } from './columns'
 import { FIRST_CHAPTER, normalizeChapter, type ChapterRef } from './chapters'
 import { normalizeSectionSizes, type SectionSizes } from './sectionSize'
-import { normalizeStudyOrder, type StudySection } from './studyOrder'
+import { normalizeFindOrder, normalizeStudyOrder, type FindSection, type StudySection } from './studyOrder'
 import { isClassEnd } from './classClock'
 import { normalizeCompare, type ComparePrefs } from './compare'
 import { entryById } from './harmony'
@@ -71,6 +71,8 @@ export interface StudyPrefs {
   topics: TopicWork
   /** The Topics section lists the subjects of the verse. */
   verseTopics: boolean
+  /** The Find column's sections, top to bottom. */
+  findOrder: FindSection[]
   /** The Study column's sections, top to bottom. */
   studyOrder: StudySection[]
   /** The text size of each side section that does not have the usual one. */
@@ -111,6 +113,7 @@ export const DEFAULT_STUDY_PREFS: StudyPrefs = {
   dictionary: 'easton',
   topics: 'nave',
   verseTopics: true,
+  findOrder: normalizeFindOrder(null),
   studyOrder: normalizeStudyOrder(null),
   sectionSizes: {},
   planTitle: DEFAULT_PLAN_TITLE,
@@ -167,6 +170,7 @@ export function normalizeStudyPrefs(raw: unknown): StudyPrefs {
     dictionary: isDictionaryWork(r.dictionary) ? r.dictionary : 'easton',
     topics: isTopicWork(r.topics) ? r.topics : 'nave',
     verseTopics: typeof r.verseTopics === 'boolean' ? r.verseTopics : D.verseTopics,
+    findOrder: normalizeFindOrder(r.findOrder),
     studyOrder: normalizeStudyOrder(r.studyOrder),
     sectionSizes: normalizeSectionSizes(r.sectionSizes),
     planTitle: typeof r.planTitle === 'string' ? r.planTitle.slice(0, PLAN_TITLE_MAX) : D.planTitle,

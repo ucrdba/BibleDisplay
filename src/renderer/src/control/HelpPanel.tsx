@@ -132,9 +132,10 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           double-click it for the standard width. The widths are remembered.
         </p>
         <p>
-          Put the sections of the Study column in the order you like: drag a section by its name, and a line shows where it will
+          Put the sections of the Find and Study columns in the order you like: drag a section by its name, and a line shows where it will
           land. Or right-click its name and choose <strong>Move up</strong> or <strong>Move down</strong>;{' '}
-          <strong>Put sections back in the usual order</strong> undoes it all. The order is remembered.
+          <strong>Put sections back in the usual order</strong> undoes it all for that
+          column. A section stays in its own column. The order is remembered.
         </p>
         <p>
           Make the words of one section larger or smaller: hold <kbd>Ctrl</kbd> and turn the mouse wheel over it (or pinch on a

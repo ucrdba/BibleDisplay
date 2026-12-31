@@ -48,7 +48,9 @@ describe('the size of a section', () => {
   it('is on the menu of its name, which stays open for another click', async () => {
     const api = await openStudyWindow()
     await openMenu('Browse')
-    expect(all('[role="menuitem"]').map(b => b.textContent)).toEqual(['Larger text', 'Smaller text', 'Usual size'])
+    expect(all('[role="menuitem"]').map(b => b.textContent)).toEqual([
+      'Larger text', 'Smaller text', 'Usual size', 'Move up', 'Move down', 'Put sections back in the usual order',
+    ])
     expect(item('Usual size').disabled).toBe(true)
     await click(item('Larger text'))
     await click(item('Larger text'))
@@ -64,12 +66,15 @@ describe('the size of a section', () => {
     await openMenu('Search')
     await settle(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
   })
-  it('is above the moves in the Study column', async () => {
+  it('is above the moves in both columns', async () => {
     await openStudyWindow()
-    await openMenu('Notes')
-    expect(all('[role="menuitem"]').map(b => b.textContent)).toEqual([
-      'Larger text', 'Smaller text', 'Usual size', 'Move up', 'Move down', 'Put sections back in the usual order',
-    ])
+    for (const name of ['Search', 'Notes']) {
+      await openMenu(name)
+      expect(all('[role="menuitem"]').map(b => b.textContent)).toEqual([
+        'Larger text', 'Smaller text', 'Usual size', 'Move up', 'Move down', 'Put sections back in the usual order',
+      ])
+      await settle(() => window.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })))
+    }
   })
   it('over the reading text changes the reading text', async () => {
     const api = await openStudyWindow()

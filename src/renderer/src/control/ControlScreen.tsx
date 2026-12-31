@@ -42,7 +42,8 @@ import { BrowsePanel } from './BrowsePanel'
 import { ColumnHandle } from './ColumnHandle'
 import { CommentaryPanel } from './CommentaryPanel'
 import { DictionaryPanel } from './DictionaryPanel'
-import { StudySections } from './StudySections'
+import { ColumnSections } from './ColumnSections'
+import { FIND_SECTIONS, STUDY_SECTIONS, type FindSection, type StudySection } from '../../../shared/studyOrder'
 import { NotesPanel, type NotesView } from './NotesPanel'
 import { useNotes } from './useNotes'
 import { CrossRefsPanel } from './CrossRefsPanel'
@@ -76,7 +77,7 @@ import { ReadingPane } from './ReadingPane'
 import { RecentList } from './RecentList'
 import { ReferenceInput } from './ReferenceInput'
 import { SearchPanel } from './SearchPanel'
-import { Section, type SectionPopout } from './Section'
+import type { SectionPopout } from './Section'
 import { SectionBody, type SectionSize } from './SectionBody'
 import { SidePanel } from './SidePanel'
 import { HarmonyPanel } from './HarmonyPanel'
@@ -126,8 +127,7 @@ const api = () => window.bible.control
 const READING_LINE_HEIGHT = 1.6
 const subscribeExportProgress: ControlApi['onExportProgress'] = cb => api().onExportProgress(cb)
 const SECTION_CLASS: Partial<Record<PopoutPanel, string>> = { display: 'section--display', harmony: 'section--harmony', commentary: 'section--commentary', dictionary: 'section--commentary section--dictionary', topics: 'section--commentary section--dictionary section--topics' }
-/** The side column each section sits in. */
-const FIND_SECTIONS: readonly PopoutPanel[] = ['browse', 'search', 'lists']
+const inFind = (p: PopoutPanel) => (FIND_SECTIONS as readonly PopoutPanel[]).includes(p)
 const TEXT_INPUTS = ['', 'text', 'search', 'number', 'email', 'url', 'tel', 'password']
 /** Text is typed here: a text box, not a slider, checkbox or button. */
 const isTextEntry = (el: Element | null) =>
@@ -1357,7 +1357,7 @@ export function ControlScreen() {
     // Back in its column, open: the column too.
     onBringBack: () => {
       popouts.bringBack(p)
-      fold(FIND_SECTIONS.includes(p) ? 'find' : 'study', false)
+      fold(inFind(p) ? 'find' : 'study', false)
       fold(p, false)
     },
   })
@@ -1375,7 +1375,7 @@ export function ControlScreen() {
   // Roll up all folds a column's sections, apart from those in their own windows. Open again opens the ones it folded.
   const wereOpen = useRef<Record<'find' | 'study', PopoutPanel[]>>({ find: [], study: [] })
   const rollOf = (column: 'find' | 'study') => {
-    const sections = (column === 'find' ? FIND_SECTIONS : prefs.studyOrder).filter(p => sectionBody[p] && !popouts.out[p])
+    const sections = (column === 'find' ? prefs.findOrder : prefs.studyOrder).filter((p: PopoutPanel) => sectionBody[p] && !popouts.out[p])
     if (sections.length === 0) return undefined
     const open = sections.filter(p => !folded[p])
     return {
@@ -1489,15 +1489,20 @@ export function ControlScreen() {
             onToggle={() => fold('find', !folded.find)}
             roll={rollOf('find')}
           >
-            <Section title="Browse" folded={folded.browse} onFold={f => fold('browse', f)} popout={popout('browse')} size={sizeOf('browse')}>
-              {sectionBody.browse}
-            </Section>
-            <Section title="Search" folded={folded.search} onFold={f => fold('search', f)} popout={popout('search')} size={sizeOf('search')}>
-              {sectionBody.search}
-            </Section>
-            <Section title={POPOUT_TITLES.lists} folded={folded.lists} onFold={f => fold('lists', f)} popout={popout('lists')} size={sizeOf('lists')}>
-              {sectionBody.lists}
-            </Section>
+            <ColumnSections<FindSection>
+              usual={FIND_SECTIONS}
+              order={prefs.findOrder}
+              onOrder={(findOrder, panel) => {
+                updatePrefs({ findOrder })
+                setAsked({ panel })
+              }}
+              body={sectionBody}
+              className={SECTION_CLASS}
+              folded={folded}
+              onFold={fold}
+              popout={popout}
+              size={sizeOf}
+            />
           </SidePanel>
 
           {folded.find ? (
@@ -1665,7 +1670,8 @@ export function ControlScreen() {
             onToggle={() => fold('study', !folded.study)}
             roll={rollOf('study')}
           >
-            <StudySections
+            <ColumnSections<StudySection>
+              usual={STUDY_SECTIONS}
               order={prefs.studyOrder}
               onOrder={(studyOrder, panel) => {
                 updatePrefs({ studyOrder })

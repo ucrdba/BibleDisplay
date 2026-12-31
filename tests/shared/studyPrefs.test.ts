@@ -20,6 +20,7 @@ describe('normalizeStudyPrefs', () => {
       topics: 'torrey',
       verseTopics: false,
       studyOrder: ['notes', 'maps', 'display', 'harmony', 'strongs', 'crossrefs', 'commentary', 'dictionary', 'topics'],
+      findOrder: ['search', 'lists', 'browse'],
       sectionSizes: { strongs: 150 },
       planTitle: 'Our church',
       classEnds: '10:45',

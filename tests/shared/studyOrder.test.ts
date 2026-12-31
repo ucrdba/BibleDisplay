@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { moveSection, normalizeStudyOrder, stepSection, STUDY_SECTIONS } from '../../src/shared/studyOrder'
+import { FIND_SECTIONS, moveSection, normalizeFindOrder, normalizeStudyOrder, stepSection, STUDY_SECTIONS } from '../../src/shared/studyOrder'
 import { normalizeStudyPrefs } from '../../src/shared/studyPrefs'
 
 const USUAL = ['display', 'maps', 'harmony', 'strongs', 'crossrefs', 'notes', 'commentary', 'dictionary', 'topics']
@@ -14,6 +14,13 @@ describe('the order of the Study sections', () => {
     expect(normalizeStudyPrefs({ studyOrder: ['notes', 'maps', 'browse', 7, 'notes', 'strongs'] }).studyOrder).toEqual([
       'notes', 'maps', 'strongs', 'display', 'harmony', 'crossrefs', 'commentary', 'dictionary', 'topics',
     ])
+  })
+  it('keeps the order of the Find sections apart from it', () => {
+    expect(FIND_SECTIONS).toEqual(['browse', 'search', 'lists'])
+    for (const bad of [undefined, null, 'browse', {}, []]) expect(normalizeFindOrder(bad)).toEqual(FIND_SECTIONS)
+    const prefs = normalizeStudyPrefs({ findOrder: ['search', 'maps', 'search', 'browse'] })
+    expect(prefs.findOrder).toEqual(['search', 'browse', 'lists'])
+    expect(prefs.studyOrder).toEqual(USUAL)
   })
   it('moves a section before or after another', () => {
     const order = normalizeStudyOrder(USUAL)
