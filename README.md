@@ -73,6 +73,8 @@ Copyright © 2026 Landmark Missionary Baptist Church of Banning CA. Free to inst
 
 ## Development
 
+New to the code? Start with the [developer's manual](docs/developer-manual.md): setup, building, testing, releasing, and where everything is.
+
 ```bash
 npm install          # also rebuilds better-sqlite3 for Electron
 npm run dev          # run the app
