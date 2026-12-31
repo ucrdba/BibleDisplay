@@ -13,6 +13,7 @@ export const RELEASE_NOTES: ReleaseNote[] = [
     changes: [
       'When you give words a color, the letters now change color in the reading area too, as they do on the display. A color that would be hard to read there is shown in a darker or lighter shade.',
       'Dragging again over words that are still selected brings the colors up again.',
+      'Help has two new videos, Finding verses by subject and Your own slides in a lesson. The others are filmed again with the new features.',
     ],
   },
   {
