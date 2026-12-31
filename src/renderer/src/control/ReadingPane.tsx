@@ -15,18 +15,12 @@ import { HighlightToolbar } from './HighlightToolbar'
 import { KeepPlace } from './KeepPlace'
 import { PreviewMenu } from './PreviewMenu'
 import { ReadingView } from './ReadingView'
-import { keepSelection, selectionToRanges, verseTextRange } from './selection'
+import { verseTextRange } from './selection'
 import type { ScrollRequest } from './useReading'
+import { useVersePointer } from './useVersePointer'
 import type { VerseAudioActions } from './verseAudioMenu'
-import { wordUnder } from './wordUnder'
-
-interface Anchor {
-  x: number
-  y: number
-}
 
 const TOOLBAR_WIDTH = 560
-const TOOLBAR_HEIGHT = 40
 const MENU_WIDTH = 190
 const MENU_HEIGHT = 400
 /** The verse-audio items, at most five and a separator. */
@@ -114,14 +108,12 @@ interface Props {
 export function ReadingPane(props: Props) {
   const { chapter, group, view, passages, selected, text, theme, target, scrollerRef, strongsMark, playing = null, translations = [] } = props
   const beside = translations.map(t => t.id).join('|')
-  const menuRef = useRef<HTMLDivElement>(null)
   const paneRef = useRef<HTMLElement>(null)
   // Not over an open map: there the wheel zooms the map.
   const onTextWheel = useRef(props.onTextStep)
   onTextWheel.current = props.front === 'map' && props.mapTitle !== null ? undefined : props.onTextStep
   useEffect(() => onCtrlWheel(paneRef.current!, dir => onTextWheel.current?.(dir)), [])
-  const [anchor, setAnchor] = useState<Anchor | null>(null)
-  const [menu, setMenu] = useState<(Anchor & { verse: VerseRef | null; point: VersePoint | null; hasText: boolean }) | null>(null)
+  const [menu, setMenu] = useState<{ x: number; y: number; verse: VerseRef | null; point: VersePoint | null; hasText: boolean } | null>(null)
 
   const groups = view === 'selected' ? selected : group ? [group] : []
   const shown = {
@@ -172,15 +164,6 @@ export function ReadingPane(props: Props) {
     }
   }, [playing, busy])
 
-  useEffect(() => {
-    if (!menu) return
-    const close = (e: MouseEvent) => {
-      if (!menuRef.current?.contains(e.target as Node)) setMenu(null)
-    }
-    window.addEventListener('mousedown', close)
-    return () => window.removeEventListener('mousedown', close)
-  }, [menu])
-
   // Tint the looked-up word. (In the harmony, its own view does.)
   useEffect(() => {
     if (showHarmony) return
@@ -197,60 +180,16 @@ export function ReadingPane(props: Props) {
     setHighlight('strongs-current', null)
   }, [])
 
-  const wordAt = (x: number, y: number) => wordUnder(scrollerRef.current, verses, x, y)
-
-  // Bold and underline draw the words anew; they stay selected, so another change can follow.
-  const findPicked = useRef<() => Range | null>(() => null)
-  const picking = useRef(false)
-  picking.current = props.words.length > 0
-  useLayoutEffect(() => {
-    if (!picking.current) return
-    const range = findPicked.current()
-    const sel = window.getSelection()
-    if (!range || !sel) return
-    sel.removeAllRanges()
-    sel.addRange(range)
-  }, [group, selected])
-
-  const handleMouseMove = (e: ReactMouseEvent<HTMLDivElement>) => {
-    const el = scrollerRef.current
-    if (!props.strongsEnabled || !el) return
-    const hit = wordAt(e.clientX, e.clientY)
-    setHighlight('strongs-hover', hit?.tagged ? hit.range : null)
-    el.style.cursor = hit?.tagged ? 'pointer' : ''
-  }
-
-  // Pressing the mouse on words that are still selected would start to move them; it must choose words anew instead.
-  const handleMouseDown = (e: ReactMouseEvent<HTMLDivElement>) => {
-    if (e.button === 0 && !e.shiftKey) window.getSelection()?.removeAllRanges()
-  }
-
-  const handleMouseUp = (e: ReactMouseEvent<HTMLDivElement>) => {
-    const sel = window.getSelection()
-    const el = scrollerRef.current
-    if (!sel || sel.rangeCount === 0 || sel.isCollapsed || !el) {
-      props.onWords([])
-      setAnchor(null)
-      // A click (no text dragged) looks up the word under the pointer.
-      const hit = e.button === 0 ? wordAt(e.clientX, e.clientY) : null
-      if (hit) props.onLookup(hit.p)
-      return
-    }
-    const range = sel.getRangeAt(0)
-    const ranges = selectionToRanges(el, range)
-    findPicked.current = keepSelection(el, range)
-    props.onWords(ranges)
-    if (ranges.length === 0) {
-      setAnchor(null)
-      return
-    }
-    const rect = range.getBoundingClientRect()
-    const below = rect.bottom + 6
-    setAnchor({
-      x: Math.min(rect.left, Math.max(0, window.innerWidth - TOOLBAR_WIDTH)),
-      y: below + TOOLBAR_HEIGHT > window.innerHeight ? rect.top - 6 - TOOLBAR_HEIGHT : below,
-    })
-  }
+  const pointer = useVersePointer({
+    root: scrollerRef,
+    verses,
+    words: props.words,
+    onWords: props.onWords,
+    onLookup: props.onLookup,
+    hover: props.strongsEnabled,
+    toolbarWidth: TOOLBAR_WIDTH,
+    drawn: [group, selected],
+  })
 
   const handleContextMenu = (e: ReactMouseEvent<HTMLDivElement>) => {
     e.preventDefault()
@@ -262,7 +201,7 @@ export function ReadingPane(props: Props) {
       x: Math.min(e.clientX, Math.max(0, window.innerWidth - MENU_WIDTH)),
       y: Math.min(e.clientY, Math.max(0, window.innerHeight - height)),
       verse: at,
-      point: wordAt(e.clientX, e.clientY)?.p ?? null,
+      point: pointer.wordAt(e.clientX, e.clientY)?.p ?? null,
       hasText: (window.getSelection()?.toString().trim() ?? '') !== '',
     })
   }
@@ -390,10 +329,7 @@ export function ReadingPane(props: Props) {
         <div
           className="reading-pane__scroll"
           ref={scrollerRef}
-          onMouseUp={handleMouseUp}
-          onMouseDown={handleMouseDown}
-          onMouseMove={handleMouseMove}
-          onMouseLeave={() => setHighlight('strongs-hover', null)}
+          {...pointer.handlers}
           onContextMenu={handleContextMenu}
         >
           {view === 'selected' && selected.length === 0 ? (
@@ -408,27 +344,30 @@ export function ReadingPane(props: Props) {
       {props.audio}
 
       {/* Not while the right-click menu is open: it would cover the menu. */}
-      {props.words.length > 0 && anchor && !menu && (
+      {props.words.length > 0 && pointer.anchor && !menu && (
         <HighlightToolbar
-          x={anchor.x}
-          y={anchor.y}
+          x={pointer.anchor.x}
+          y={pointer.anchor.y}
           marked={{ bold: allMarked(verses, props.words, 'bold'), underline: allMarked(verses, props.words, 'underline') }}
           onMark={props.onMark}
           onHighlight={props.onHighlight}
           onRemove={props.onRemoveHighlight}
-          onClose={() => {
-            window.getSelection()?.removeAllRanges()
-            setAnchor(null)
-            props.onWords([])
-          }}
+          onClose={pointer.drop}
         />
       )}
       {menu && (
         <PreviewMenu
           x={menu.x}
           y={menu.y}
-          menuRef={menuRef}
-          canSave={passages.length > 0}
+          selection={{
+            canSave: passages.length > 0,
+            onSaveList: props.onSaveList,
+            onSaveText: props.onSaveText,
+            onPrint: props.onPrint,
+            onAddRecent: props.onAddRecent,
+            onAddToLesson: props.onAddToLesson,
+            onClear: props.onClear,
+          }}
           copy={
             toCopy.length > 0
               ? {
@@ -441,12 +380,6 @@ export function ReadingPane(props: Props) {
               : null
           }
           onClose={() => setMenu(null)}
-          onSaveList={props.onSaveList}
-          onSaveText={props.onSaveText}
-          onPrint={props.onPrint}
-          onAddRecent={props.onAddRecent}
-          onAddToLesson={props.onAddToLesson}
-          onClear={props.onClear}
           onAddNote={menu.verse && props.onAddNote ? () => props.onAddNote!(menu.verse!) : null}
           onAddMemory={menu.verse && props.onAddMemory ? () => props.onAddMemory!(menu.verse!) : null}
           lookUp={heading && menu.point ? { heading, onLookUp: () => props.onDictionary?.(menu.point!) } : null}

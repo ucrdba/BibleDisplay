@@ -1091,6 +1091,23 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
             scroll the display.
           </li>
           <li>
+            <strong>Right-click a verse</strong> the class sees to play the audio from it, copy it, or add it to your memory verses.
+            <strong> Add note</strong>, <strong>Look up</strong> and <strong>Show in harmony</strong> go back to the study window
+            and open there. With <strong>Follow</strong> on, the class sees the harmony too.
+          </li>
+          <li>
+            <strong>Drag over words</strong> the class sees to give them a color or make them bold or underlined. The class sees it at
+            once. <kbd>Esc</kbd> lets go of the words.
+          </li>
+          <li>
+            <strong>Click a word</strong> to read its Strong&apos;s entry in place of your note; <strong>Show my note</strong>, or the
+            next step, brings the note back. The class sees the entry only if <strong>Show on display</strong> is ticked in the
+            Strong&apos;s section and <strong>Follow</strong> is on.
+          </li>
+          <li>
+            The audio bar is at the bottom. Playing changes nothing for the class unless <strong>Follow audio</strong> is ticked.
+          </li>
+          <li>
             Click <strong>Set when class ends</strong> beside the clock to see the minutes left. They stand out for the last 5
             minutes, and never make a sound. The time is kept for next week.
           </li>

@@ -8,6 +8,13 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.50',
+    date: '2026-12-31',
+    changes: [
+      'The teacher view has the audio bar, and you can work with the verses the class sees: right-click one to play from it, copy it, add a note and more; drag over words to color, bold or underline them; click a word for its Strong\'s entry.',
+    ],
+  },
+  {
     version: '0.1.49',
     date: '2026-12-30',
     changes: [

@@ -341,7 +341,7 @@ export function useChapterAudio(o: ChapterAudioOptions): ChapterAudioView {
       fail('untimed', into?.key === clip.key)
       return
     }
-    if (clip && into?.key === clip.key) {
+    if (into && into.key === (clip?.key ?? key)) {
       start(into)
       return
     }

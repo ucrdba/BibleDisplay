@@ -25,6 +25,10 @@ export function prevChapter({ bookId, chapter }: ChapterRef): ChapterRef | null 
   return bookId > FIRST_BOOK ? { bookId: bookId - 1, chapter: bookById(bookId - 1).chapters } : null
 }
 
+/** The chapters that verses come from, each once. */
+export const chaptersOf = (verses: ChapterRef[]): ChapterRef[] =>
+  verses.filter((v, i) => verses.findIndex(o => sameChapter(o, v)) === i).map(({ bookId, chapter }) => ({ bookId, chapter }))
+
 export const chapterLabel = (c: ChapterRef) => `${bookById(c.bookId).name} ${c.chapter}`
 
 /** The whole chapter as a passage that loadGroups can load. */

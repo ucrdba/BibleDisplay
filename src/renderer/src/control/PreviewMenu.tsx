@@ -1,4 +1,4 @@
-import { useEffect, type RefObject } from 'react'
+import { useEffect, useRef } from 'react'
 import type { VerseAudioActions } from './verseAudioMenu'
 
 /** Copying from the reading pane. */
@@ -11,19 +11,24 @@ export interface CopyActions {
   onCopyVerses(): void
 }
 
-interface Props {
-  x: number
-  y: number
-  menuRef: RefObject<HTMLDivElement | null>
+/** For all the selected verses. */
+export interface SelectionActions {
   /** False when nothing is on screen; every item is then disabled. */
   canSave: boolean
-  onClose(): void
   onSaveList(): void
   onSaveText(): void
   onPrint(): void
   onAddRecent(): void
   onAddToLesson(): void
   onClear(): void
+}
+
+interface Props {
+  x: number
+  y: number
+  onClose(): void
+  /** The items for all the selected verses. In the teacher view they are left out, all together. */
+  selection?: SelectionActions
   /** Play from and correct the right-clicked verse; null or missing when its chapter's audio has no verse starts. */
   verseAudio?: VerseAudioActions | null
   copy?: CopyActions | null
@@ -37,19 +42,12 @@ interface Props {
   lookUp?: { heading: string; onLookUp(): void } | null
 }
 
-/** The reading pane's right-click menu. */
+/** The right-click menu of the reading pane, and of the verses in the teacher view. */
 export function PreviewMenu({
   x,
   y,
-  menuRef,
-  canSave,
   onClose,
-  onSaveList,
-  onSaveText,
-  onPrint,
-  onAddRecent,
-  onAddToLesson,
-  onClear,
+  selection,
   verseAudio,
   copy,
   onAddNote,
@@ -57,6 +55,15 @@ export function PreviewMenu({
   onHarmony,
   lookUp,
 }: Props) {
+  const menuRef = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const close = (e: MouseEvent) => {
+      if (!menuRef.current?.contains(e.target as Node)) onClose()
+    }
+    window.addEventListener('mousedown', close)
+    return () => window.removeEventListener('mousedown', close)
+  }, [onClose])
+
   // Runs before the study window's own key handler, so Esc only closes the menu, wherever focus is.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -74,7 +81,7 @@ export function PreviewMenu({
       type="button"
       role="menuitem"
       autoFocus={o.autoFocus ?? false}
-      disabled={!(o.enabled ?? canSave)}
+      disabled={!(o.enabled ?? selection?.canSave)}
       // The dragged words stay selected, so Copy can copy them.
       onMouseDown={e => e.preventDefault()}
       onClick={() => {
@@ -120,13 +127,17 @@ export function PreviewMenu({
           <div className="context-menu__sep" role="separator" />
         </>
       )}
-      {item('Save verse list…', onSaveList, { autoFocus: !v && !copy })}
-      {item('Save verse text…', onSaveText)}
-      {item('Print…', onPrint)}
-      <div className="context-menu__sep" role="separator" />
-      {item('Add to Recent', onAddRecent)}
-      {item('Add to lesson', onAddToLesson)}
-      {item('Clear', onClear)}
+      {selection && (
+        <>
+          {item('Save verse list…', selection.onSaveList, { autoFocus: !v && !copy })}
+          {item('Save verse text…', selection.onSaveText)}
+          {item('Print…', selection.onPrint)}
+          <div className="context-menu__sep" role="separator" />
+          {item('Add to Recent', selection.onAddRecent)}
+          {item('Add to lesson', selection.onAddToLesson)}
+          {item('Clear', selection.onClear)}
+        </>
+      )}
     </div>
   )
 }

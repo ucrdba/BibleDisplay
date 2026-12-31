@@ -17,7 +17,8 @@ interface Props {
 
 const DOT = '\u00b7'
 
-function body(state: StrongsState, onLink: (id: string) => void) {
+/** What was looked up, or why there is nothing. */
+export function strongsBody(state: StrongsState, onLink: (id: string) => void) {
   const v = state.view
   switch (v.kind) {
     case 'empty':
@@ -33,6 +34,10 @@ function body(state: StrongsState, onLink: (id: string) => void) {
   }
 }
 
+/** "G2316 · Greek · “God” in John 3:16". */
+export const strongsTitle = ({ view: v }: StrongsState) =>
+  v.kind === 'entry' ? [v.entry.id, v.entry.id.startsWith('H') ? 'Hebrew' : 'Greek', ...(v.context ? [v.context] : [])].join(` ${DOT} `) : ''
+
 export function StrongsPanel({ state, onLink, onBack, onDisplay, onToggleDisplay, showAdd, onOpen, onAdd }: Props) {
   const v = state.view
   return (
@@ -40,8 +45,7 @@ export function StrongsPanel({ state, onLink, onBack, onDisplay, onToggleDisplay
       <div className="strongs-panel__bar">
         {v.kind === 'entry' && (
           <span className="strongs-panel__title">
-            {`${v.entry.id} ${DOT} ${v.entry.id.startsWith('H') ? 'Hebrew' : 'Greek'}`}
-            {v.context && ` ${DOT} ${v.context}`}
+            {strongsTitle(state)}
           </span>
         )}
         <label className="strongs-panel__display" title="Also show the entry on the display, under the verses">
@@ -56,10 +60,10 @@ export function StrongsPanel({ state, onLink, onBack, onDisplay, onToggleDisplay
       <div className="strongs-panel__body">
         {v.kind === 'entry' ? (
           <WordStudy id={v.entry.id} showAdd={showAdd} onOpen={onOpen} onAdd={onAdd}>
-            {body(state, onLink)}
+            {strongsBody(state, onLink)}
           </WordStudy>
         ) : (
-          body(state, onLink)
+          strongsBody(state, onLink)
         )}
       </div>
     </div>

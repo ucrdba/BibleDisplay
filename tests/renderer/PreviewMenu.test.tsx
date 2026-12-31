@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import { act, createRef } from 'react'
+import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { renderToStaticMarkup } from 'react-dom/server'
 import { afterEach, describe, expect, it, vi } from 'vitest'
@@ -8,18 +8,12 @@ import { PreviewMenu } from '../../src/renderer/src/control/PreviewMenu'
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
 
 const noop = () => {}
+const selection = (canSave: boolean) => ({ canSave, onSaveList: noop, onSaveText: noop, onPrint: noop, onAddRecent: noop, onAddToLesson: noop, onClear: noop })
 const props = (canSave: boolean) => ({
   x: 10,
   y: 20,
-  menuRef: createRef<HTMLDivElement>(),
-  canSave,
   onClose: noop,
-  onSaveList: noop,
-  onSaveText: noop,
-  onPrint: noop,
-  onAddRecent: noop,
-  onAddToLesson: noop,
-  onClear: noop,
+  selection: selection(canSave),
 })
 
 describe('PreviewMenu', () => {
@@ -59,7 +53,7 @@ describe('PreviewMenu', () => {
       const host = document.createElement('div')
       document.body.append(host)
       root = createRoot(host)
-      act(() => root!.render(<PreviewMenu {...props(true)} onClose={onClose} onClear={onClear} />))
+      act(() => root!.render(<PreviewMenu {...props(true)} onClose={onClose} selection={{ ...selection(true), onClear }} />))
       const clearButton = [...host.querySelectorAll('button')].find(b => b.textContent === 'Clear')!
       act(() => clearButton.click())
       expect(calls).toEqual(['close', 'clear'])
@@ -72,7 +66,7 @@ describe('PreviewMenu', () => {
       const host = document.createElement('div')
       document.body.append(host)
       root = createRoot(host)
-      act(() => root!.render(<PreviewMenu {...props(true)} onClose={onClose} onAddRecent={onAddRecent} />))
+      act(() => root!.render(<PreviewMenu {...props(true)} onClose={onClose} selection={{ ...selection(true), onAddRecent }} />))
       const button = [...host.querySelectorAll('button')].find(b => b.textContent === 'Add to Recent')!
       act(() => button.click())
       expect(calls).toEqual(['close', 'recent'])
@@ -85,7 +79,7 @@ describe('PreviewMenu', () => {
       const host = document.createElement('div')
       document.body.append(host)
       root = createRoot(host)
-      act(() => root!.render(<PreviewMenu {...props(true)} onClose={onClose} onAddToLesson={onAddToLesson} />))
+      act(() => root!.render(<PreviewMenu {...props(true)} onClose={onClose} selection={{ ...selection(true), onAddToLesson }} />))
       const button = [...host.querySelectorAll('button')].find(b => b.textContent === 'Add to lesson')!
       act(() => button.click())
       expect(calls).toEqual(['close', 'lesson'])

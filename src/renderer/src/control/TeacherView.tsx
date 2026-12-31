@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import type { Lesson } from '../../../shared/lesson'
 import { mapUrl, type MapEntry } from '../../../shared/maps'
 import type { BibleIndex } from '../../../shared/types'
@@ -9,8 +9,11 @@ import { themeVars } from '../../../shared/theme'
 import type { DisplayInfo, ScrollCommand } from '../../../shared/types'
 import { nextPlace, revealCount } from '../../../shared/slides'
 import { ClassClock } from './ClassClock'
+import { ClassVerses, type VerseTools } from './ClassVerses'
 import { PreviewPanel } from './PreviewPanel'
 import { SlidePicture } from './SlideTab'
+import { strongsBody, strongsTitle } from './StrongsPanel'
+import type { StrongsState } from './strongsState'
 import './slideWindow.css'
 import './teacherView.css'
 import { useNextStep } from './useNextStep'
@@ -38,6 +41,15 @@ interface Props {
   onStep(dir: 1 | -1): void
   onScroll(cmd: ScrollCommand): void
   onScale(dir: 1 | -1): void
+  /** For the verses the class sees. */
+  tools: VerseTools
+  /** The word last looked up. */
+  strongs: StrongsState
+  onStrongsLink(id: string): void
+  onStrongsBack(): void
+  audio: ReactNode
+  /** "Copied" and the like. */
+  notice: string | null
   onBack(): void
 }
 
@@ -60,10 +72,30 @@ export function TeacherView(p: Props) {
   const still = onMap || !!shown.slide
   const note = at === null ? p.lesson?.opening : step?.note
   const problem = at === null ? null : p.problems[at]
+  // A word that was clicked takes the note's place, until the note is asked for or the next step comes.
+  const [lookedUpAt, setLookedUpAt] = useState<number | null | undefined>(undefined)
+  const lookedUp = lookedUpAt === at
+  const tools = {
+    ...p.tools,
+    onLookup: (point: Parameters<VerseTools['onLookup']>[0]) => {
+      setLookedUpAt(at)
+      p.tools.onLookup(point)
+    },
+  }
+  const sizeButtons = (what: string) => (
+    <>
+      <button type="button" className="btn" title={`Smaller ${what}`} onClick={() => p.onNoteSize(stepNoteSize(p.noteSize, -1))}>
+        A−
+      </button>
+      <button type="button" className="btn" title={`Bigger ${what}`} onClick={() => p.onNoteSize(stepNoteSize(p.noteSize, 1))}>
+        A+
+      </button>
+    </>
+  )
   return (
     <div
       ref={root}
-      className={`teacher${teaching ? '' : ' teacher--alone'}`}
+      className={`teacher${teaching ? '' : lookedUp ? ' teacher--word' : ' teacher--alone'}`}
       role="region"
       aria-label="Teacher view"
       tabIndex={-1}
@@ -75,6 +107,8 @@ export function TeacherView(p: Props) {
         e.preventDefault()
         root.current?.focus()
       }}
+      // Nor does a slider, so N, P and B go on working.
+      onMouseUp={e => (e.target as HTMLElement).matches('input[type="range"]') && root.current?.focus()}
     >
       <header className="teacher__top">
         <ClassClock ends={p.ends} onEnds={p.onEnds} />
@@ -88,7 +122,7 @@ export function TeacherView(p: Props) {
       <main className="teacher__main">
         <section className="teacher__class" aria-label="The class sees">
           <h2>The class sees</h2>
-          <div className="teacher__picture">
+          <ClassVerses shown={shown} tools={tools}>
             <PreviewPanel
               groups={shown.groups}
               strongs={shown.strongs}
@@ -105,20 +139,34 @@ export function TeacherView(p: Props) {
               onScroll={p.onScroll}
               markName="strongs-teacher"
             />
-          </div>
+          </ClassVerses>
           <p className="teacher__shown">{shownLabel(shown, blank)}</p>
         </section>
+        {lookedUp && (
+          <section className="teacher__note" aria-label="Strong's">
+            <h2>
+              <span className="teacher__word">{strongsTitle(p.strongs) || "Strong's"}</span>
+              {p.strongs.back.length > 0 && (
+                <button type="button" className="btn" title="The entry before" onClick={p.onStrongsBack}>
+                  Back
+                </button>
+              )}
+              {sizeButtons('text')}
+              <button type="button" className="btn" onClick={() => setLookedUpAt(undefined)}>
+                {teaching ? 'Show my note' : 'Close'}
+              </button>
+            </h2>
+            <div className="teacher__words teacher__entry" style={{ fontSize: p.noteSize }}>
+              {strongsBody(p.strongs, p.onStrongsLink)}
+            </div>
+          </section>
+        )}
         {teaching && (
           <>
-            <section className="teacher__note" aria-label="My note">
+            <section className="teacher__note" aria-label="My note" hidden={lookedUp}>
               <h2>
                 My note
-                <button type="button" className="btn" title="Smaller note" onClick={() => p.onNoteSize(stepNoteSize(p.noteSize, -1))}>
-                  A−
-                </button>
-                <button type="button" className="btn" title="Bigger note" onClick={() => p.onNoteSize(stepNoteSize(p.noteSize, 1))}>
-                  A+
-                </button>
+                {sizeButtons('note')}
               </h2>
               {/* A new step's note starts at its top. */}
               <div key={at} className="teacher__words" style={{ fontSize: p.noteSize }}>
@@ -174,6 +222,7 @@ export function TeacherView(p: Props) {
           </>
         )}
       </main>
+      {p.audio}
       <footer className="teacher__bar">
         {teaching && (
           <>
@@ -200,7 +249,9 @@ export function TeacherView(p: Props) {
         <button type="button" className="btn" title="Bigger text on the display" disabled={onMap} onClick={() => p.onScale(1)}>
           A+
         </button>
-        <span className="teacher__space" />
+        <span className="teacher__space" role="status">
+          {p.notice}
+        </span>
         <button type="button" className="btn" title="Back to the study window (Esc). Press / to go to the verse box." onClick={p.onBack}>
           Back to study window
         </button>

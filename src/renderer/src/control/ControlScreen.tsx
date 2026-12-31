@@ -6,10 +6,10 @@ import { SlideWindow } from './SlideWindow'
 import { useSlidesFromFile } from './useSlidesFromFile'
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import type { ControlApi } from '../../../shared/api'
-import { DEFAULT_AUDIO_PREFS, nextSpeed, type AudioState } from '../../../shared/audio'
+import { chapterKey, DEFAULT_AUDIO_PREFS, nextSpeed, type AudioState } from '../../../shared/audio'
 import { bookById } from '../../../shared/books'
 import { columnTemplate, DEFAULT_COLUMN_WIDTHS, fitColumns, MAX_SIDE, maxSide, MIN_SIDE, type ColumnWidths } from '../../../shared/columns'
-import { sameChapter, type ChapterRef } from '../../../shared/chapters'
+import { chaptersOf, sameChapter, type ChapterRef } from '../../../shared/chapters'
 import { toVerseList, toVerseText } from '../../../shared/exportVerses'
 import { EMPTY_SELECTION, clickSelection, contextSelection, joinSelected, type ListSelection } from '../../../shared/listSelection'
 import { DEFAULT_LESSON_EXPORT_PREFS } from '../../../shared/lessonExport'
@@ -113,6 +113,8 @@ import { usePresenting } from './usePresenting'
 import { useReading } from './useReading'
 import { useSearch } from './useSearch'
 import { useSelection } from './useSelection'
+import type { VerseTools } from './ClassVerses'
+import { useTimedChapters } from './useTimedChapters'
 import { verseAudioItems, type VerseAudioActions } from './verseAudioMenu'
 import { CompareMenu } from './CompareMenu'
 import { MissingVersesDialog } from './MissingVersesDialog'
@@ -125,6 +127,7 @@ import { usePanels, useStudyPrefs } from './useStudyPrefs'
 const api = () => window.bible.control
 /** Matches line-height in reading.css. */
 const READING_LINE_HEIGHT = 1.6
+const NO_WORDS: VerseRange[] = []
 const subscribeExportProgress: ControlApi['onExportProgress'] = cb => api().onExportProgress(cb)
 const SECTION_CLASS: Partial<Record<PopoutPanel, string>> = { display: 'section--display', harmony: 'section--harmony', commentary: 'section--commentary', dictionary: 'section--commentary section--dictionary', topics: 'section--commentary section--dictionary section--topics' }
 const inFind = (p: PopoutPanel) => (FIND_SECTIONS as readonly PopoutPanel[]).includes(p)
@@ -447,6 +450,15 @@ export function ControlScreen() {
     }
     setAudioRun(n => n + 1)
   }
+  /** Plays from a verse of a chapter that is not the one in the audio bar: it opens for the user, and starts there. */
+  const openAndPlay = (v: VerseRef) => {
+    const chapter = { bookId: v.bookId, chapter: v.chapter }
+    player.startWhenOpen({ key: chapterKey(chapter), verse: v.verse })
+    setAdvanceTo(chapter)
+    updatePrefs({ view: 'chapter' })
+    reading.open(chapter, v)
+    setAudioRun(n => n + 1)
+  }
   const readKey = audioChapter && readVerse !== null ? `${audioChapter.bookId}.${audioChapter.chapter}.${readVerse}` : null
   const readShown =
     readKey !== null &&
@@ -549,9 +561,11 @@ export function ControlScreen() {
     fold(panel, false)
     setAsked({ panel })
   }
+  /** All the verses that can be clicked: what is open, and in the teacher view what the class sees. */
+  const versesAtHand = () => [reading.group, ...selection.groups, ...(harmony.shown?.groups ?? []), ...presenting.shown.groups].flatMap(g => g?.verses ?? [])
   /** The dictionary keys for a word in the text. */
   const keysOf = (p: VersePoint) => {
-    const verse = [reading.group, ...selection.groups, ...(harmony.shown?.groups ?? [])].flatMap(g => g?.verses ?? []).find(v => v.bookId === p.bookId && v.chapter === p.chapter && v.verse === p.verse)
+    const verse = versesAtHand().find(v => v.bookId === p.bookId && v.chapter === p.chapter && v.verse === p.verse)
     return verse ? keysAt(verse.text, p.offset, strongsAt(verse.strongs ?? [], p.offset)?.id ?? null) : []
   }
 
@@ -561,9 +575,9 @@ export function ControlScreen() {
     setNotesView('verse')
     reveal('notes')
   }
-  const addNote = (verse: VerseRef) => {
+  const addNote = (verse: VerseRef, passages = selection.passages) => {
     showNotes(verse)
-    notes.start(passageFor(selection.passages, verse))
+    notes.start(passageFor(passages, verse))
   }
   // References in a note or an article open as cross-references do; the section stays as it is.
   const openPassages = (refs: Passage[]) => {
@@ -801,13 +815,14 @@ export function ControlScreen() {
       () => notify('Could not copy.'),
     )
 
-  // Ctrl+C with no words dragged over copies the selected verses.
+  // Ctrl+C with no words dragged over copies the selected verses, or in the teacher view the verses the class sees.
   const onCopyKey = useRef<(e: ClipboardEvent) => void>(() => {})
   onCopyKey.current = e => {
-    if (e.defaultPrevented || !e.clipboardData || dialogOpen || helpOpen || mapFront || harmonyFront || onSlide || selection.groups.length === 0) return
+    const groups = teaching ? presenting.shown.groups : selection.groups
+    if (e.defaultPrevented || !e.clipboardData || dialogOpen || helpOpen || (!teaching && (mapFront || harmonyFront || onSlide)) || groups.length === 0) return
     if (isTextEntry(document.activeElement) || (window.getSelection()?.toString() ?? '') !== '') return
     e.preventDefault()
-    e.clipboardData.setData('text/plain', toVerseText(selection.groups))
+    e.clipboardData.setData('text/plain', toVerseText(groups))
     notify('Copied')
   }
   useEffect(() => {
@@ -831,14 +846,15 @@ export function ControlScreen() {
     return entry ? { kind: 'entry', entry, context } : { kind: 'missing', id }
   }
 
-  // A click on a word in the reading pane.
+  // A click on a word in the reading pane, or in the teacher view, which shows the entry itself.
   const lookupWord = async (p: VersePoint) => {
     dictionary.lookUp(keysOf(p))
-    const verses = [reading.group, ...selection.groups, ...(harmony.shown?.groups ?? [])].flatMap(g => g?.verses ?? [])
-    const target = lookupTarget(verses, p)
+    const target = lookupTarget(versesAtHand(), p)
     if (!target) return
-    fold('study', false)
-    fold('strongs', false)
+    if (!teaching) {
+      fold('study', false)
+      fold('strongs', false)
+    }
     if (!strongsAvailable) {
       setStrongs(showLookup({ kind: 'unavailable' }))
       return
@@ -1008,6 +1024,7 @@ export function ControlScreen() {
   const openTeacher = () => {
     // Finishes a note or a name that is being written.
     ;(document.activeElement as HTMLElement | null)?.blur()
+    dropWords()
     setTeacherOpen(true)
   }
   const closeTeacher = (then?: () => void) => {
@@ -1026,6 +1043,62 @@ export function ControlScreen() {
   const dropWords = () => {
     window.getSelection()?.removeAllRanges()
     setWords([])
+  }
+  // In the teacher view the audio may be in another chapter than the class sees.
+  const classChapters = teaching && player.status !== 'unset' ? chaptersOf(presenting.shown.groups.flatMap(g => g.verses)) : []
+  const timedChapters = useTimedChapters(classChapters, libraryKey)
+  const classAudioMenu = (v: VerseRef): VerseAudioActions | null => {
+    if (pieces ? queue.pieceFor(v) : audioChapter && sameChapter(audioChapter, v)) return verseAudioMenu(v)
+    if (!timedChapters.has(chapterKey(v))) return null
+    const none = () => {}
+    return { verse: v.verse, fixed: false, canMark: false, playOnly: true, onPlay: () => openAndPlay(v), onMark: none, onEarlier: none, onLater: none, onAutomatic: none }
+  }
+  const audioBar = (onVerse?: () => void) =>
+    audioState && (
+      <AudioBar
+        chapter={audioChapter}
+        player={{ ...player, toggle: togglePlay }}
+        passage={
+          piece && pieces ? { label: piece.label, nth: piece.passage + 1, count: selection.passages.length } : null
+        }
+        verse={readVerse}
+        onVerse={onVerse}
+        marking={prefs.markReading}
+        onMarking={on => updatePrefs({ markReading: on })}
+        volume={sound.volume}
+        muted={sound.muted}
+        onVolume={sound.setVolume}
+        onMute={sound.toggleMute}
+        speed={audioPrefs.speed}
+        onSpeed={stepSpeed}
+        onSettings={openAudioSettings}
+      />
+    )
+  /** What is done in the Study column goes back to the study window for it. */
+  const classTools: VerseTools = {
+    words,
+    onWords: setWords,
+    onHighlight: c => void highlight(c),
+    onMark: kind => void markWords(kind),
+    onRemoveHighlight: () => void removeHighlight(),
+    strongsEnabled: strongsAvailable,
+    onLookup: p => void lookupWord(p),
+    verseAudioMenu: classAudioMenu,
+    onCopyVerses: text => copyVerses(text),
+    onAddMemory: v => addToMemory([passageFor(presenting.shown.passages, v)]),
+    onAddNote: v => {
+      const { passages } = presenting.shown
+      closeTeacher(() => addNote(v, passages))
+    },
+    dictionaryWord: p => dictionary.find(keysOf(p)),
+    onDictionary: p => {
+      dictionary.lookUp(keysOf(p))
+      closeTeacher(() => reveal('dictionary'))
+    },
+    harmonyAction: v => {
+      const event = entryForVerse(v)
+      return event && (() => closeTeacher(() => harmony.open(event.id)))
+    },
   }
   const typeVerse = () => {
     focusVerseBox()
@@ -1111,7 +1184,10 @@ export function ControlScreen() {
       if (!action) return
       if (cur.teaching) {
         e.preventDefault()
-        if (action.type === 'clear') {
+        if (action.type === 'clear' && cur.words.length > 0) {
+          cur.dropWords()
+          lastKey.current = ''
+        } else if (action.type === 'clear') {
           // It closes the teacher view and does nothing else, nor does it count as the first of two.
           cur.closeTeacher()
           lastKey.current = ''
@@ -1125,6 +1201,7 @@ export function ControlScreen() {
         else if (action.type === 'audio') cur.toggleAudio()
         else if (action.type === 'lessonStep') cur.stepLesson(action.dir)
         else if (action.type === 'toggleBlank') cur.presenting.toggleBlank()
+        else if (action.type === 'mark') !e.repeat && void cur.markWords(action.kind)
         // Send does nothing: what would be sent is out of sight.
         return
       }
@@ -1579,7 +1656,8 @@ export function ControlScreen() {
               dictionary.lookUp(keysOf(p))
               reveal('dictionary')
             }}
-            words={words}
+            // The teacher view's are words of its own.
+            words={teaching ? NO_WORDS : words}
             onWords={setWords}
             onHighlight={c => void highlight(c)}
             onMark={kind => void markWords(kind)}
@@ -1633,28 +1711,7 @@ export function ControlScreen() {
               const event = entryForVerse(v)
               return event && (() => harmony.open(event.id))
             }}
-            audio={
-              audioState && (
-                <AudioBar
-                  chapter={audioChapter}
-                  player={{ ...player, toggle: togglePlay }}
-                  passage={
-                    piece && pieces ? { label: piece.label, nth: piece.passage + 1, count: selection.passages.length } : null
-                  }
-                  verse={readVerse}
-                  onVerse={readShown ? goToRead : undefined}
-                  marking={prefs.markReading}
-                  onMarking={on => updatePrefs({ markReading: on })}
-                  volume={sound.volume}
-                  muted={sound.muted}
-                  onVolume={sound.setVolume}
-                  onMute={sound.toggleMute}
-                  speed={audioPrefs.speed}
-                  onSpeed={stepSpeed}
-                  onSettings={openAudioSettings}
-                />
-              )
-            }
+            audio={audioBar(readShown ? goToRead : undefined)}
           />
 
           {folded.study ? (
@@ -1849,6 +1906,12 @@ export function ControlScreen() {
           onStep={stepLesson}
           onScroll={scrollDisplay}
           onScale={scaleDisplay}
+          tools={classTools}
+          strongs={strongs}
+          onStrongsLink={id => void followStrongsLink(id)}
+          onStrongsBack={() => setStrongs(goBack)}
+          audio={audioBar()}
+          notice={saveNotice}
           onBack={() => closeTeacher()}
         />
       )}
