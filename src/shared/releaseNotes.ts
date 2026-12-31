@@ -8,6 +8,13 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.54',
+    date: '2026-12-31',
+    changes: [
+      'Shift+Esc goes back to the verse box from the Topics and Dictionary boxes too, and while you are writing a note or changing a lesson\'s title or notes. What you typed there is kept.',
+    ],
+  },
+  {
     version: '0.1.53',
     date: '2026-12-31',
     changes: [
