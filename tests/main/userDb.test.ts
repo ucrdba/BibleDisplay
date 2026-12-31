@@ -164,6 +164,15 @@ describe('UserDb recent inputs', () => {
     expect(list).not.toContain('jn 3:1')
   })
 
+  it('puts another list in place of this one, in its order', () => {
+    const db = open(newPath())
+    db.addRecent('jn 3:16')
+    db.replaceRecent(['ps 1', 'ps 23', 'ps 100'])
+    expect(db.listRecent()).toEqual(['ps 1', 'ps 23', 'ps 100'])
+    db.addRecent('rom 5:8')
+    expect(db.listRecent()[0]).toBe('rom 5:8')
+  })
+
   it('removes recent entries by text', () => {
     const db = open(newPath())
     for (const s of ['jn 3:16', 'ps 23', 'rom 8:28']) db.addRecent(s)

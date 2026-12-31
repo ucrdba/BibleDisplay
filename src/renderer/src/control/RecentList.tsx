@@ -1,52 +1,159 @@
-import { useState } from 'react'
+import { useState, type MouseEvent } from 'react'
+import type { ControlApi } from '../../../shared/api'
+import { readRecentFile, recentFileText, type RecentFile } from '../../../shared/recentList'
+import type { BibleIndex } from '../../../shared/types'
+import { zoomOf } from './ctrlWheel'
+import { usePanelWindow } from './panelWindow'
+import { SectionMenu } from './SectionMenu'
 import type { ClickMods } from './SelectableList'
 import { SelectableList } from './SelectableList'
+
+const MENU_HEIGHT = 142
 
 interface Props {
   items: string[]
   selected: number[]
+  /** Reads the verses in a file; null until the Bible has loaded. */
+  index: BibleIndex | null
+  files: Pick<ControlApi, 'saveTextFile' | 'openRecentFile'>
   onClick(index: number, mods: ClickMods): void
   onContext(index: number): void
   onDelete(): void
   onClear(): void
+  onReplace(items: string[]): Promise<void>
 }
 
-export function RecentList({ items, selected, onClick, onContext, onDelete, onClear }: Props) {
-  // Recent can't be brought back once cleared, so Clear list asks first (inline, not a pop-up dialog).
-  const [confirming, setConfirming] = useState(false)
+type Opened = RecentFile & { fileName: string }
+
+const entries = (n: number) => (n === 1 ? 'entry' : 'entries')
+
+function openedText({ fileName, items, over, unreadable }: Opened): string {
+  const parts = [`Opened ${items.length} ${entries(items.length)} from ${fileName}.`]
+  if (over > 0) parts.push(`Recent holds ${items.length}, so ${over} more ${over === 1 ? 'was' : 'were'} left out.`)
+  if (unreadable > 0) parts.push(`${unreadable} ${unreadable === 1 ? 'line was' : 'lines were'} not a verse.`)
+  return parts.join(' ')
+}
+
+export function RecentList({ items, selected, index, files, onClick, onContext, onDelete, onClear, onReplace }: Props) {
+  const win = usePanelWindow()
+  // Recent can't be brought back once cleared or replaced, so both ask first (inline, not a pop-up dialog).
+  const [asking, setAsking] = useState<'clear' | Opened | null>(null)
+  const [note, setNote] = useState<{ text: string; error: boolean } | null>(null)
+  const [menu, setMenu] = useState<{ x: number; y: number; onRow: boolean } | null>(null)
   const count = items.length
 
+  const failed = (e: unknown) => setNote({ text: `Something went wrong: ${(e as Error).message}`, error: true })
+
+  const openMenu = (e: MouseEvent) => {
+    e.preventDefault()
+    // The menu is inside the section, so it is enlarged with it.
+    const zoom = zoomOf(e.currentTarget)
+    const lowest = Math.max(0, win.innerHeight / zoom - MENU_HEIGHT)
+    const onRow = (e.target as Element).closest('[role="option"] button') !== null
+    setMenu({ x: e.clientX / zoom, y: Math.min(e.clientY / zoom, lowest), onRow })
+  }
+
+  const ask = (what: 'clear' | Opened) => {
+    setNote(null)
+    setAsking(what)
+  }
+
+  const save = async () => {
+    setNote(null)
+    const r = await files.saveTextFile('Recent verses.txt', recentFileText(items))
+    if (r.kind === 'saved') setNote({ text: `Saved: ${r.fileName}`, error: false })
+    if (r.kind === 'error') setNote({ text: `Could not save: ${r.message}`, error: true })
+  }
+
+  const replace = async (opened: Opened) => {
+    setAsking(null)
+    await onReplace(opened.items)
+    setNote({ text: openedText(opened), error: false })
+  }
+
+  const open = async () => {
+    if (!index) return
+    setNote(null)
+    setAsking(null)
+    const r = await files.openRecentFile()
+    if (r.kind === 'canceled') return
+    if (r.kind === 'error') return setNote({ text: r.message, error: true })
+    const opened = { fileName: r.fileName, ...readRecentFile(r.text, index) }
+    if (opened.items.length === 0) return setNote({ text: `No verses were found in ${r.fileName}.`, error: true })
+    if (count > 0) return ask(opened)
+    await replace(opened)
+  }
+
+  const item = (label: string, run: () => void, o: { disabled?: boolean; focus?: boolean } = {}) => (
+    <button
+      type="button"
+      role="menuitem"
+      autoFocus={o.focus}
+      disabled={o.disabled}
+      onClick={() => {
+        setMenu(null)
+        run()
+      }}
+    >
+      {label}
+    </button>
+  )
+
   return (
-    <section className="list">
+    <section className="list list--recent" onContextMenu={openMenu}>
       <h3 className="panel__title">Recent</h3>
-      {confirming ? (
+      {asking ? (
         <div className="button-row confirm-row">
-          <span>{`Clear all ${count} recent ${count === 1 ? 'entry' : 'entries'}?`}</span>
+          <span>
+            {asking === 'clear'
+              ? `Clear all ${count} recent ${entries(count)}?`
+              : `Replace the ${count} recent ${entries(count)} with the ${asking.items.length} in ${asking.fileName}?`}
+          </span>
           <button
             type="button"
             className="btn btn--danger"
             onClick={() => {
-              setConfirming(false)
+              if (asking !== 'clear') return void replace(asking).catch(failed)
+              setAsking(null)
               onClear()
             }}
           >
-            Clear
+            {asking === 'clear' ? 'Clear' : 'Replace'}
           </button>
-          <button type="button" className="btn" onClick={() => setConfirming(false)}>
+          <button type="button" className="btn" onClick={() => setAsking(null)}>
             Cancel
           </button>
         </div>
       ) : (
         <div className="button-row">
-          <button type="button" className="btn" disabled={count === 0} onClick={() => setConfirming(true)}>
+          <button type="button" className="btn" disabled={count === 0} onClick={() => ask('clear')}>
             Clear list
           </button>
         </div>
+      )}
+      {note && (
+        <p className={note.error ? 'error-text' : 'muted'} role="status">
+          {note.text}
+        </p>
       )}
       {count === 0 ? (
         <p className="muted">No recent verses</p>
       ) : (
         <SelectableList items={items} selected={selected} onClick={onClick} onContext={onContext} onDelete={onDelete} />
+      )}
+      {menu && (
+        <SectionMenu x={menu.x} y={menu.y} height={MENU_HEIGHT} onClose={() => setMenu(null)}>
+          {menu.onRow && (
+            <>
+              {item(selected.length > 1 ? `Delete ${selected.length} items` : 'Delete', onDelete, { focus: true })}
+              <div className="context-menu__sep" />
+            </>
+          )}
+          {item('Save list…', () => void save().catch(failed), { disabled: count === 0, focus: !menu.onRow && count > 0 })}
+          {item('Open list…', () => void open().catch(failed), { disabled: !index, focus: count === 0 })}
+          <div className="context-menu__sep" />
+          {item('Clear list', () => ask('clear'), { disabled: count === 0 })}
+        </SectionMenu>
       )}
     </section>
   )

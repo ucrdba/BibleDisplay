@@ -926,6 +926,18 @@ export function ControlScreen() {
     resetListSel()
   }
 
+  const replaceRecent = (items: string[]) => {
+    // After any line Browse is still adding, which then no longer counts as its own to replace.
+    const done = recentQueue.current.then(async () => {
+      browseLine.current = null
+      await api().replaceRecent(items)
+      setRecent(await api().listRecent())
+      resetListSel()
+    })
+    recentQueue.current = done.catch(() => {})
+    return done
+  }
+
   const clickList = (index: number, mods: ClickMods) => {
     const next = clickSelection(recentSel, index, mods)
     setRecentSel(next)
@@ -1379,6 +1391,9 @@ export function ControlScreen() {
             onContext={contextList}
             onDelete={() => void deleteFromList()}
             onClear={() => void clearRecent()}
+            index={index}
+            files={api()}
+            onReplace={replaceRecent}
           />
         )}
       </>

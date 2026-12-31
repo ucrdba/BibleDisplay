@@ -1,5 +1,6 @@
 import Database from 'better-sqlite3'
 import { existsSync, renameSync, rmSync } from 'node:fs'
+import { RECENT_LIMIT } from '../shared/recentList'
 import { normalizeAudioPrefs, type AudioPrefs } from '../shared/audio'
 import type { VerseFixes } from '../shared/verseStarts'
 import { normalizeKeptLesson, type KeptLesson } from '../shared/lesson'
@@ -19,7 +20,6 @@ import type { Rect } from './placeDisplay'
 export type StoredHighlight = Highlight & { chapter: number; verse: number }
 export type StoredWordMark = WordMark & { chapter: number; verse: number }
 
-const RECENT_LIMIT = 50
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
@@ -266,6 +266,15 @@ export class UserDb {
 
   clearRecent(): void {
     this.db.prepare('DELETE FROM recent').run()
+  }
+
+  /** In one step, so a failure leaves the old list. */
+  replaceRecent(inputs: string[]): void {
+    this.db.transaction(() => {
+      this.clearRecent()
+      // The last one added is shown first.
+      for (const input of [...inputs].reverse()) this.addRecent(input)
+    })()
   }
 
   listRecent(): string[] {

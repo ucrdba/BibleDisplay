@@ -74,6 +74,8 @@ export const IPC = {
   exportCards: 'memory:cards',
   removeRecent: 'recent:remove',
   clearRecent: 'recent:clear',
+  replaceRecent: 'recent:replace',
+  openRecentFile: 'recent:open-file',
   listFonts: 'fonts:list',
   getDisplayInfo: 'display:get-info',
   setDisplayMonitor: 'display:set-monitor',

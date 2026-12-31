@@ -639,6 +639,11 @@ input[type='color'] {
   user-select: none;
 }
 
+/* Room to right-click below a short list. */
+.list--recent {
+  min-height: 120px;
+}
+
 .selectable li {
   display: flex;
   align-items: center;

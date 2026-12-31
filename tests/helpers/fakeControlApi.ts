@@ -1,3 +1,4 @@
+import type { RecentFileResult } from '../../src/shared/recentList'
 import { vi } from 'vitest'
 import type { ControlApi } from '../../src/shared/api'
 import { DEFAULT_AUDIO_PREFS, type AudioState, type ChapterAudio } from '../../src/shared/audio'
@@ -125,6 +126,8 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     listRecent: vi.fn(async () => ['ps 23']),
     removeRecent: vi.fn(async () => {}),
     clearRecent: vi.fn(async () => {}),
+    replaceRecent: vi.fn(async (_: string[]) => {}),
+    openRecentFile: vi.fn(async (): Promise<RecentFileResult> => ({ kind: 'canceled' })),
     saveTextFile: vi.fn(async () => ({ kind: 'canceled' as const })),
     printHtml: vi.fn(async () => ({ kind: 'canceled' as const })),
     saveHelpPdf: vi.fn(async (_: string): Promise<LessonExportResult> => ({ kind: 'canceled' })),

@@ -1,6 +1,8 @@
 import { app, BrowserWindow as ElectronBrowserWindow, dialog, ipcMain, shell, type BrowserWindow } from 'electron'
 import { basename } from 'node:path'
 import { writeFile } from 'node:fs/promises'
+import { RECENT_LIMIT, type RecentFileResult } from '../shared/recentList'
+import { readRecent } from './recentFile'
 import { createIndex } from '../shared/bibleIndex'
 import { normalizeChapter } from '../shared/chapters'
 import { isCommentaryWork } from '../shared/commentary'
@@ -278,6 +280,19 @@ export function registerIpc(ctx: MainContext): void {
   ipcMain.handle(IPC.listRecent, () => ctx.user.listRecent())
   ipcMain.handle(IPC.removeRecent, (_e, inputs: string[]) => ctx.user.removeRecent(inputs))
   ipcMain.handle(IPC.clearRecent, () => ctx.user.clearRecent())
+  ipcMain.handle(IPC.replaceRecent, (_e, inputs: unknown) => {
+    if (Array.isArray(inputs)) ctx.user.replaceRecent(inputs.filter((i): i is string => typeof i === 'string').slice(0, RECENT_LIMIT))
+  })
+  ipcMain.handle(IPC.openRecentFile, async (): Promise<RecentFileResult> => {
+    const options: Electron.OpenDialogOptions = {
+      title: 'Open list',
+      filters: [{ name: 'Verse lists', extensions: ['txt'] }],
+      properties: ['openFile'],
+    }
+    const parent = ctx.getControl()
+    const pick = parent ? await dialog.showOpenDialog(parent, options) : await dialog.showOpenDialog(options)
+    return pick.canceled || pick.filePaths.length === 0 ? { kind: 'canceled' } : readRecent(pick.filePaths[0])
+  })
   ipcMain.handle(IPC.saveTextFile, async (_e, suggestedName: string, content: string): Promise<SaveResult> => {
     const options: Electron.SaveDialogOptions = {
       title: 'Save',

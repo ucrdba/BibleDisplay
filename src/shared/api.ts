@@ -12,6 +12,7 @@ import type { HandoutRequest, LessonExportRequest, LessonExportResult } from './
 import type { MapEntry } from './maps'
 import type { CardsRequest, MemoryVerse } from './memory'
 import type { BringInResult, VerseNote } from './notes'
+import type { RecentFileResult } from './recentList'
 import type { OpenLinkResult, ResourceLink } from './resourceLinks'
 import type { VideoEntry } from './videos'
 import type { PanelName } from './panels'
@@ -125,6 +126,10 @@ export interface ControlApi {
   listRecent(): Promise<string[]>
   removeRecent(inputs: string[]): Promise<void>
   clearRecent(): Promise<void>
+  /** Puts these in Recent, in this order, in place of what is there. */
+  replaceRecent(inputs: string[]): Promise<void>
+  /** Asks for a saved list and reads it; Recent stays as it is. */
+  openRecentFile(): Promise<RecentFileResult>
   saveTextFile(suggestedName: string, content: string): Promise<SaveResult>
   printHtml(html: string): Promise<PrintResult>
   /** Saves Help, given as a page to print, as a PDF where the user chooses, and opens it. */

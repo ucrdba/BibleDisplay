@@ -41,6 +41,7 @@ describe('HelpPanel', () => {
   it('explains clearing the Recent list', () => {
     const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
     expect(out).toContain('<strong>Clear list</strong> empties')
+    expect(out).toContain('<strong>Save list…</strong>, <strong>Open list…</strong>')
   })
 
   it('explains verse lists with periods', () => {

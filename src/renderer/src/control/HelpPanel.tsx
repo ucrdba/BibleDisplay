@@ -389,6 +389,12 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           <kbd>Shift+click</kbd> select several; right-click (or Delete) deletes the selected lines. <strong>Clear list</strong> empties
           all of Recent (it asks first, since it can&apos;t be undone).
         </p>
+        <p>
+          Right-click anywhere in Recent for <strong>Save list…</strong>, <strong>Open list…</strong> and <strong>Clear list</strong>.
+          Save list… keeps all of Recent as a <code>.txt</code> file, one line per entry. Open list… puts a saved list in place of what
+          is in Recent (it asks first), and nothing goes to the class until you click a line. Recent holds 50 entries, so only the
+          first 50 of a longer list are opened. Lesson&apos;s <strong>Open…</strong> can open a saved list too, as a lesson.
+        </p>
 
         <h3>Your own slides</h3>
         {watch('slides')}

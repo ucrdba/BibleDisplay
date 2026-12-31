@@ -325,6 +325,7 @@ Most of the code names a verse by three numbers: book (1 to 66), chapter and ver
 | `loadGroups.ts` | Puts verses together with their highlights and marks |
 | `userDb.ts` | Reads and writes the user's settings, highlights, lesson, plan and memory verses |
 | `notesDb.ts`, `notesIpc.ts`, `notesCopies.ts` | Notes on verses, and their daily copies |
+| `recentFile.ts` | Reads a saved Recent list |
 | `lessonFiles.ts`, `lessonPackage.ts`, `lessonPictures.ts` | Opening and saving lessons, with pictures |
 | `presentations.ts` | Has PowerPoint turn a presentation into a PDF |
 | `pdfFiles.ts` | Fonts and character tables for the PDF reader |
@@ -342,6 +343,7 @@ Most of the code names a verse by three numbers: book (1 to 66), chapter and ver
 
 | File | What it does |
 |---|---|
+| `recentList.ts` | The Recent list as a file, and how many entries Recent keeps |
 | `ipc.ts` | The name of every message between the windows and the main process |
 | `api.ts` | The type of `window.bible`: every call a window can make |
 | `types.ts` | The main types, such as `DisplayState` |

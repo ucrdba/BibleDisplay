@@ -2,6 +2,7 @@
 import { act } from 'react'
 import { createRoot, type Root } from 'react-dom/client'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { fakeControlApi } from '../helpers/fakeControlApi'
 import { RecentList } from '../../src/renderer/src/control/RecentList'
 
 ;(globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true
@@ -15,7 +16,7 @@ function render(items: string[], onClear = noop) {
   document.body.append(host)
   root = createRoot(host)
   act(() =>
-    root!.render(<RecentList items={items} selected={[]} onClick={noop} onContext={noop} onDelete={noop} onClear={onClear} />),
+    root!.render(<RecentList items={items} selected={[]} onClick={noop} onContext={noop} onDelete={noop} onClear={onClear} index={null} files={fakeControlApi()} onReplace={async () => {}} />),
   )
 }
 

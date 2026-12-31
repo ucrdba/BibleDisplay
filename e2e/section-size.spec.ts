@@ -92,7 +92,10 @@ test('a menu inside an enlarged section opens at the mouse', async () => {
   await row.click({ button: 'right', position: { x: 30, y: 10 } })
   const menu = (await page.locator('.context-menu').boundingBox())!
   expect(Math.abs(menu.x - at.x - 30)).toBeLessThanOrEqual(2)
-  expect(Math.abs(menu.y - at.y - 10)).toBeLessThanOrEqual(2)
+  // Up from the mouse only as far as it takes to show all of the menu.
+  const lowest = (await page.evaluate(() => window.innerHeight)) - menu.height
+  expect(menu.y).toBeLessThanOrEqual(lowest + 1)
+  expect(Math.abs(menu.y - Math.min(at.y + 10, lowest))).toBeLessThanOrEqual(16)
   await page.keyboard.press('Escape')
 })
 
