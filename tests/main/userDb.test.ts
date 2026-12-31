@@ -85,6 +85,61 @@ describe('UserDb highlights', () => {
   })
 })
 
+describe('UserDb bold and underline', () => {
+  const at = (start: number, end: number, verse = 16) => ({ bookId: 43, chapter: 3, verse, start, end })
+  const marks = (db: UserDb) => db.wordMarksFor(JOHN_3).map(m => [m.verse, m.start, m.end, m.kind])
+
+  it('puts each on and takes it off again, without touching the other or the color', () => {
+    const db = open(newPath())
+    db.addHighlights([at(0, 10)], 'gold')
+    db.toggleWordMark([at(0, 10)], 'bold')
+    db.toggleWordMark([at(0, 10)], 'underline')
+    expect(marks(db)).toEqual([[16, 0, 10, 'bold'], [16, 0, 10, 'underline']])
+    db.toggleWordMark([at(0, 10)], 'bold')
+    expect(marks(db)).toEqual([[16, 0, 10, 'underline']])
+    expect(brief(db)).toEqual([[16, 0, 10, 'gold']])
+  })
+
+  it('marks everything when only some of the words have it, then takes it all off', () => {
+    const db = open(newPath())
+    db.toggleWordMark([at(4, 8)], 'bold')
+    const across = [at(0, 20), at(0, 5, 17)]
+    db.toggleWordMark(across, 'bold')
+    expect(marks(db)).toEqual([[16, 0, 20, 'bold'], [17, 0, 5, 'bold']])
+    db.toggleWordMark(across, 'bold')
+    expect(marks(db)).toEqual([])
+  })
+
+  it('takes it off part of the words, and counts pieces side by side as one', () => {
+    const db = open(newPath())
+    db.toggleWordMark([at(0, 20)], 'underline')
+    db.toggleWordMark([at(5, 10)], 'underline')
+    expect(marks(db)).toEqual([[16, 0, 5, 'underline'], [16, 10, 20, 'underline']])
+    db.toggleWordMark([at(5, 10)], 'underline')
+    db.toggleWordMark([at(2, 18)], 'underline')
+    expect(marks(db)).toEqual([[16, 0, 2, 'underline'], [16, 18, 20, 'underline']])
+  })
+
+  it('goes with the color when all is removed, only from the chosen words', () => {
+    const db = open(newPath())
+    db.addHighlights([at(0, 20)], 'gold')
+    db.toggleWordMark([at(0, 20)], 'bold')
+    db.toggleWordMark([at(0, 20)], 'underline')
+    db.removeHighlights([at(5, 20)])
+    expect(brief(db)).toEqual([[16, 0, 5, 'gold']])
+    expect(marks(db)).toEqual([[16, 0, 5, 'bold'], [16, 0, 5, 'underline']])
+  })
+
+  it('is there after reopening', () => {
+    const path = newPath()
+    const db = open(path)
+    db.toggleWordMark([at(0, 3)], 'bold')
+    db.close()
+    opened.pop()
+    expect(marks(open(path))).toEqual([[16, 0, 3, 'bold']])
+  })
+})
+
 describe('UserDb recent inputs', () => {
   it('clears the whole list and keeps working afterwards', () => {
     const db = open(newPath())

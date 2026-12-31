@@ -11,11 +11,13 @@ import { DEFAULT_SEARCH_PREFS, normalizeSearchPrefs, type SearchPrefs } from '..
 import { DEFAULT_LINKS, normalizeLinks, type ResourceLink } from '../shared/resourceLinks'
 import { normalizeStudyPrefs, type StudyPrefs } from '../shared/studyPrefs'
 import { normalizeStyles, type Styles } from '../shared/styles'
-import type { Highlight, VerseRange, VerseSpan } from '../shared/types'
+import type { Highlight, VerseRange, VerseSpan, WordMark, WordMarkKind } from '../shared/types'
+import { covered } from '../shared/wordMarks'
 import { NOTES_SCHEMA, NotesDb } from './notesDb'
 import type { Rect } from './placeDisplay'
 
 export type StoredHighlight = Highlight & { chapter: number; verse: number }
+export type StoredWordMark = WordMark & { chapter: number; verse: number }
 
 const RECENT_LIMIT = 50
 
@@ -32,6 +34,16 @@ CREATE TABLE IF NOT EXISTS highlights (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS highlights_verse ON highlights (book_id, chapter, verse);
+CREATE TABLE IF NOT EXISTS word_marks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  book_id INTEGER NOT NULL,
+  chapter INTEGER NOT NULL,
+  verse INTEGER NOT NULL,
+  start_pos INTEGER NOT NULL,
+  end_pos INTEGER NOT NULL,
+  kind TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS word_marks_verse ON word_marks (book_id, chapter, verse);
 CREATE TABLE IF NOT EXISTS recent (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   input TEXT NOT NULL,
@@ -166,6 +178,7 @@ export class UserDb {
     })()
   }
 
+  /** Takes the color, bold and underline off the words. */
   removeHighlights(ranges: VerseRange[]): void {
     const find = this.db.prepare(
       `SELECT id, start_pos AS start, end_pos AS end, color FROM highlights
@@ -183,8 +196,60 @@ export class UserDb {
           if (h.start < r.start) insert.run(r.bookId, r.chapter, r.verse, h.start, r.start, h.color)
           if (r.end < h.end) insert.run(r.bookId, r.chapter, r.verse, r.end, h.end, h.color)
         }
+        this.cutMarks(r, 'bold')
+        this.cutMarks(r, 'underline')
       }
     })()
+  }
+
+  wordMarksFor(span: VerseSpan): StoredWordMark[] {
+    return this.db
+      .prepare(
+        `SELECT chapter, verse, start_pos AS start, end_pos AS end, kind FROM word_marks
+         WHERE book_id = ? AND chapter * 1000 + verse BETWEEN ? AND ? ORDER BY id`,
+      )
+      .all(
+        span.bookId,
+        span.startChapter * 1000 + span.startVerse,
+        span.endChapter * 1000 + span.endVerse,
+      ) as StoredWordMark[]
+  }
+
+  /** Marks all the words, or, when every one of them has the mark already, takes it off. */
+  toggleWordMark(ranges: VerseRange[], kind: WordMarkKind): void {
+    const real = ranges.filter(r => r.end > r.start)
+    this.db.transaction(() => {
+      const on = !real.every(r => covered(r, this.marksAt(r), kind))
+      for (const r of real) {
+        this.cutMarks(r, kind)
+        if (on) this.addMark(r, r.start, r.end, kind)
+      }
+    })()
+  }
+
+  private marksAt(r: VerseRange): WordMark[] {
+    return this.wordMarksFor({ bookId: r.bookId, startChapter: r.chapter, startVerse: r.verse, endChapter: r.chapter, endVerse: r.verse })
+  }
+
+  private addMark(r: VerseRange, start: number, end: number, kind: WordMarkKind): void {
+    this.db
+      .prepare('INSERT INTO word_marks (book_id, chapter, verse, start_pos, end_pos, kind) VALUES (?, ?, ?, ?, ?, ?)')
+      .run(r.bookId, r.chapter, r.verse, start, end, kind)
+  }
+
+  /** Takes one mark off the range; what sticks out on either side keeps it. */
+  private cutMarks(r: VerseRange, kind: WordMarkKind): void {
+    const hits = this.db
+      .prepare(
+        `SELECT id, start_pos AS start, end_pos AS end FROM word_marks
+         WHERE book_id = ? AND chapter = ? AND verse = ? AND kind = ? AND start_pos < ? AND end_pos > ?`,
+      )
+      .all(r.bookId, r.chapter, r.verse, kind, r.end, r.start) as { id: number; start: number; end: number }[]
+    for (const m of hits) {
+      this.db.prepare('DELETE FROM word_marks WHERE id = ?').run(m.id)
+      if (m.start < r.start) this.addMark(r, m.start, r.start, kind)
+      if (r.end < m.end) this.addMark(r, r.end, m.end, kind)
+    }
   }
 
   addRecent(input: string): void {

@@ -33,7 +33,7 @@ import { isSizedSection, stepSectionSize, USUAL_SIZE } from '../../../shared/sec
 import { DEFAULT_STUDY_PREFS, stepNoteSize, stepReadingSize } from '../../../shared/studyPrefs'
 import { stepScale, type Styles } from '../../../shared/styles'
 import { themeVars } from '../../../shared/theme'
-import type { DisplayInfo, RefError, RefGroup, ScrollCommand, VerseRange, VerseSpan } from '../../../shared/types'
+import type { DisplayInfo, RefError, RefGroup, ScrollCommand, VerseRange, VerseSpan, WordMarkKind } from '../../../shared/types'
 import type { VideoEntry } from '../../../shared/videos'
 import { scrollTarget } from '../display/scroll'
 import { AudioBar } from './AudioBar'
@@ -462,8 +462,8 @@ export function ControlScreen() {
   }
   const stepSpeed = () => void api().setAudioPrefs({ speed: nextSpeed(audioPrefs.speed) }).then(setAudioState)
 
-  // Words dragged in the text are only good for the text they came from.
-  useEffect(() => setWords([]), [reading.chapter, reading.group, selection.groups, prefs.view])
+  // Words dragged in the text are only good for the text they came from. (The same verses loaded again are the same text.)
+  useEffect(() => setWords([]), [reading.chapter, selection.passages, prefs.view])
 
   // A new display window starts at the top and says nothing until it scrolls.
   useEffect(() => setScrollTop(0), [presenting.presenting])
@@ -649,15 +649,24 @@ export function ControlScreen() {
     void api().setStyles(next)
   }
 
+  const reloadWords = async () => {
+    reading.reload()
+    selection.reload()
+    harmony.reload()
+    await presenting.refresh()
+  }
   const changeHighlight = async (change: () => Promise<void>) => {
     if (words.length === 0) return
     await change()
     window.getSelection()?.removeAllRanges()
     setWords([])
-    reading.reload()
-    selection.reload()
-    harmony.reload()
-    await presenting.refresh()
+    await reloadWords()
+  }
+  // The words stay selected, so they can be bold and underlined and then get a color.
+  const markWords = async (kind: WordMarkKind) => {
+    if (words.length === 0) return
+    await api().toggleWordMark(words, kind)
+    await reloadWords()
   }
   const highlight = (color: string) => changeHighlight(() => api().addHighlights(words, color))
   const removeHighlight = () => changeHighlight(() => api().removeHighlights(words))
@@ -1034,6 +1043,7 @@ export function ControlScreen() {
     stepText,
     words,
     dropWords,
+    markWords,
     textFront: !mapFront && !harmonyFront && !onSlide,
     toText,
     toggleAudio: togglePlay,
@@ -1052,6 +1062,7 @@ export function ControlScreen() {
     stepText,
     words,
     dropWords,
+    markWords,
     textFront: !mapFront && !harmonyFront && !onSlide,
     toText,
     toggleAudio: togglePlay,
@@ -1132,6 +1143,9 @@ export function ControlScreen() {
       else if (action.type === 'send') cur.presenting.send()
       else if (action.type === 'audio') cur.toggleAudio()
       else if (action.type === 'lessonStep') cur.stepLesson(action.dir)
+      else if (action.type === 'mark') {
+        if (!e.repeat) void cur.markWords(action.kind)
+      }
       else cur.presenting.toggleBlank()
     }
     window.addEventListener('keydown', onKey)
@@ -1553,6 +1567,7 @@ export function ControlScreen() {
             words={words}
             onWords={setWords}
             onHighlight={c => void highlight(c)}
+            onMark={kind => void markWords(kind)}
             onRemoveHighlight={() => void removeHighlight()}
             strongsEnabled={strongsAvailable}
             strongsMark={strongsMark}

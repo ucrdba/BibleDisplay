@@ -120,6 +120,7 @@ export function fakeControlApi(overrides: Partial<ControlApi> = {}) {
     setStyles: vi.fn(async () => {}),
     addHighlights: vi.fn(async () => {}),
     removeHighlights: vi.fn(async () => {}),
+    toggleWordMark: vi.fn(async () => {}),
     addRecent: vi.fn(async () => {}),
     listRecent: vi.fn(async () => ['ps 23']),
     removeRecent: vi.fn(async () => {}),

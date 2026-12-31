@@ -60,6 +60,7 @@ const api: BibleApi = {
     setStyles: styles => ipcRenderer.invoke(IPC.setStyles, styles),
     addHighlights: (ranges, color) => ipcRenderer.invoke(IPC.addHighlights, ranges, color),
     removeHighlights: ranges => ipcRenderer.invoke(IPC.removeHighlights, ranges),
+    toggleWordMark: (ranges, kind) => ipcRenderer.invoke(IPC.toggleWordMark, ranges, kind),
     addRecent: input => ipcRenderer.invoke(IPC.addRecent, input),
     listRecent: () => ipcRenderer.invoke(IPC.listRecent),
     removeRecent: inputs => ipcRenderer.invoke(IPC.removeRecent, inputs),

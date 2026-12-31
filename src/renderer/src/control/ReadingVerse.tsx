@@ -58,11 +58,11 @@ export function ReadingVerse({ v, number, theme, selected, playing, notes = 0, o
         />
       )}
       <span className="reading__text" data-verse-key={other ? undefined : verseKey}>
-        {buildMarkedSegments(v.text, v.redLetter, v.highlights).map(seg => (
+        {buildMarkedSegments(v.text, v.redLetter, v.highlights, v.marks).map(seg => (
           <span
             key={seg.start}
             data-offset={seg.start}
-            className={seg.jesus ? 'reading__red' : undefined}
+            className={[seg.jesus && 'reading__red', seg.bold && 'word-bold', seg.underline && 'word-underline'].filter(Boolean).join(' ') || undefined}
             style={segmentStyle(seg, theme)}
           >
             {seg.text}

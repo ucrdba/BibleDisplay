@@ -182,7 +182,7 @@ describe('highlights', () => {
     await presentJohn316(api)
     await dragWord('43.3.16')
     api.loadGroups.mockRejectedValue(new Error('disk gone'))
-    await click(button('Remove highlight'))
+    await click(button('Remove all'))
     expect(api.removeHighlights).toHaveBeenCalled()
     expect(api.present).not.toHaveBeenCalled()
     expect(bar()).toBe('On display: John 3:16')

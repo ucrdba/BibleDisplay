@@ -1,4 +1,4 @@
-import type { ScrollCommand } from '../../../shared/types'
+import type { ScrollCommand, WordMarkKind } from '../../../shared/types'
 
 export type KeyAction =
   | { type: 'scroll'; cmd: ScrollCommand }
@@ -12,6 +12,7 @@ export type KeyAction =
   | { type: 'lessonStep'; dir: 1 | -1 }
   | { type: 'teacher' }
   | { type: 'verseBox' }
+  | { type: 'mark'; kind: WordMarkKind }
 
 export interface KeyInfo {
   key: string
@@ -34,6 +35,8 @@ export function keyToAction(k: KeyInfo): KeyAction | null {
     if (k.key === '-' || k.key === '_') return { type: 'scale', dir: -1 }
     if (k.key === 'Enter') return { type: 'send' }
     if (k.key === 'f' || k.key === 'F') return { type: 'search' }
+    if ((k.key === 'b' || k.key === 'B') && !k.inputFocused) return { type: 'mark', kind: 'bold' }
+    if ((k.key === 'u' || k.key === 'U') && !k.inputFocused) return { type: 'mark', kind: 'underline' }
     if (k.key === ' ' && !(k.typing ?? k.inputFocused)) return { type: 'audio' }
     return null
   }

@@ -27,7 +27,7 @@ const defaults = (): PaneProps => ({
   chapter: JOHN_3, group: fakeGroups([chapterGroup(JOHN_3, index)])[0], view: 'chapter', passages: [], selected: [],
   text: DEFAULT_STUDY_PREFS.text, theme: 'light', target: { verse: null, n: 0 }, error: null, notice: null, scrollerRef: createRef(),
   onView: vi.fn(), onChapter: vi.fn(), onPassage: vi.fn(), onRemove: vi.fn(), onVerseNumber: vi.fn(),
-  words: [], onWords: vi.fn(), onHighlight: vi.fn(), onRemoveHighlight: vi.fn(),
+  words: [], onWords: vi.fn(), onHighlight: vi.fn(), onMark: vi.fn(), onRemoveHighlight: vi.fn(),
   strongsEnabled: true, strongsMark: null, onLookup: vi.fn(),
   onCopyVerses: vi.fn(), onSaveList: vi.fn(), onSaveText: vi.fn(), onPrint: vi.fn(), onAddRecent: vi.fn(), onClear: vi.fn(),
   canAddToLesson: false, onAddToLesson: vi.fn(),

@@ -39,7 +39,14 @@ describe('keyToAction', () => {
 
   it('ignores other keys', () => {
     expect(k('x')).toBeNull()
-    expect(k('b', false, true)).toBeNull()
+    expect(k('i', false, true)).toBeNull()
+  })
+
+  it('makes words bold or underlined with Ctrl+B and Ctrl+U, but not while typing', () => {
+    expect(k('b', false, true)).toEqual({ type: 'mark', kind: 'bold' })
+    expect(k('U', false, true)).toEqual({ type: 'mark', kind: 'underline' })
+    expect(k('b', true, true)).toBeNull()
+    expect(k('b')).toEqual({ type: 'toggleBlank' })
   })
 
   it('sends to the display with Ctrl+Enter, even while typing', () => {

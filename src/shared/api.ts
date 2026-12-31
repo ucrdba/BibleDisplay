@@ -32,6 +32,7 @@ import type {
   StrongsEntry,
   VerseCounts,
   VerseRange,
+  WordMarkKind,
   VerseSpan,
 } from './types'
 
@@ -116,7 +117,10 @@ export interface ControlApi {
   getStyles(): Promise<Styles>
   setStyles(styles: Styles): Promise<void>
   addHighlights(ranges: VerseRange[], color: string): Promise<void>
+  /** Takes the color, bold and underline off the words. */
   removeHighlights(ranges: VerseRange[]): Promise<void>
+  /** Makes words bold or underlined, or, when all of them are already, takes it off. */
+  toggleWordMark(ranges: VerseRange[], kind: WordMarkKind): Promise<void>
   addRecent(input: string): Promise<void>
   listRecent(): Promise<string[]>
   removeRecent(inputs: string[]): Promise<void>

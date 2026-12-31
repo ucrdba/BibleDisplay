@@ -27,6 +27,16 @@ describe('VerseView', () => {
     expect(out).toContain('data-offset="14"')
   })
 
+  it('shows the class bold and underlined words, but no underline while practicing', () => {
+    const marked = [{ ...groups[0], verses: [{ ...groups[0].verses[0], marks: [{ start: 0, end: 6, kind: 'bold' as const }, { start: 0, end: 3, kind: 'underline' as const }] }] }]
+    const out = renderToStaticMarkup(<VerseView groups={marked} styles={DEFAULT_STYLES} blank={false} />)
+    expect(out).toContain('class="word-bold word-underline" style="color:#00ff00">And</span>')
+    expect(out).toContain('class="word-bold"> he</span>')
+    const practice = renderToStaticMarkup(<VerseView groups={marked} styles={DEFAULT_STYLES} blank={false} hidden={[]} />)
+    expect(practice).toContain('word-bold')
+    expect(practice).not.toContain('word-underline')
+  })
+
   it('draws hidden words as blanks that give no color away, over the edge of a highlight too', () => {
     const blanked = [{ ...groups[0], verses: [{ ...groups[0].verses[0], highlights: [{ id: 1, start: 4, end: 9, color: '#00ff00' }] }] }]
     const draw = (hidden?: string[]) => renderToStaticMarkup(<VerseView groups={blanked} styles={DEFAULT_STYLES} blank={false} hidden={hidden} />)

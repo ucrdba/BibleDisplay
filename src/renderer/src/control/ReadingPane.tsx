@@ -5,7 +5,8 @@ import type { VersePoint } from '../../../shared/strongs'
 import type { LoadedTranslation } from '../../../shared/compare'
 import { toVerseText } from '../../../shared/exportVerses'
 import type { ReadingFront, ReadingText, ReadingViewMode, Theme } from '../../../shared/studyPrefs'
-import type { DisplayGroup, RefGroup, VerseRange } from '../../../shared/types'
+import type { DisplayGroup, RefGroup, VerseRange, WordMarkKind } from '../../../shared/types'
+import { allMarked } from '../../../shared/wordMarks'
 import { setHighlight } from '../verse/highlights'
 import { onCtrlWheel } from './ctrlWheel'
 import { CompareView } from './CompareView'
@@ -14,7 +15,7 @@ import { HighlightToolbar } from './HighlightToolbar'
 import { KeepPlace } from './KeepPlace'
 import { PreviewMenu } from './PreviewMenu'
 import { ReadingView } from './ReadingView'
-import { selectionToRanges, verseTextRange } from './selection'
+import { keepSelection, selectionToRanges, verseTextRange } from './selection'
 import type { ScrollRequest } from './useReading'
 import type { VerseAudioActions } from './verseAudioMenu'
 import { wordUnder } from './wordUnder'
@@ -24,7 +25,7 @@ interface Anchor {
   y: number
 }
 
-const TOOLBAR_WIDTH = 480
+const TOOLBAR_WIDTH = 560
 const TOOLBAR_HEIGHT = 40
 const MENU_WIDTH = 190
 const MENU_HEIGHT = 400
@@ -71,6 +72,8 @@ interface Props {
   words: VerseRange[]
   onWords(ranges: VerseRange[]): void
   onHighlight(color: string): void
+  /** Bold or underline the words, or take it off; they stay selected. */
+  onMark(kind: WordMarkKind): void
   onRemoveHighlight(): void
   strongsEnabled: boolean
   strongsMark: VerseRange | null
@@ -196,6 +199,19 @@ export function ReadingPane(props: Props) {
 
   const wordAt = (x: number, y: number) => wordUnder(scrollerRef.current, verses, x, y)
 
+  // Bold and underline draw the words anew; they stay selected, so another change can follow.
+  const findPicked = useRef<() => Range | null>(() => null)
+  const picking = useRef(false)
+  picking.current = props.words.length > 0
+  useLayoutEffect(() => {
+    if (!picking.current) return
+    const range = findPicked.current()
+    const sel = window.getSelection()
+    if (!range || !sel) return
+    sel.removeAllRanges()
+    sel.addRange(range)
+  }, [group, selected])
+
   const handleMouseMove = (e: ReactMouseEvent<HTMLDivElement>) => {
     const el = scrollerRef.current
     if (!props.strongsEnabled || !el) return
@@ -217,6 +233,7 @@ export function ReadingPane(props: Props) {
     }
     const range = sel.getRangeAt(0)
     const ranges = selectionToRanges(el, range)
+    findPicked.current = keepSelection(el, range)
     props.onWords(ranges)
     if (ranges.length === 0) {
       setAnchor(null)
@@ -389,6 +406,8 @@ export function ReadingPane(props: Props) {
         <HighlightToolbar
           x={anchor.x}
           y={anchor.y}
+          marked={{ bold: allMarked(verses, props.words, 'bold'), underline: allMarked(verses, props.words, 'underline') }}
+          onMark={props.onMark}
           onHighlight={props.onHighlight}
           onRemove={props.onRemoveHighlight}
           onClose={() => {

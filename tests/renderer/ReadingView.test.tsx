@@ -42,6 +42,21 @@ describe('ReadingView', () => {
     expect([...host.querySelectorAll('.is-selected [data-verse-key]')].map(e => e.getAttribute('data-verse-key'))).toEqual(['43.3.16'])
   })
 
+  it('draws bold and underlined words, with a color or without, and keeps red letters red', () => {
+    render([group(verse(3, 16, {
+      redLetter: [{ start: 0, end: 26 }], highlights: [{ id: 1, start: 4, end: 7, color: '#ffd84a' }],
+      marks: [{ start: 4, end: 10, kind: 'bold' }, { start: 8, end: 10, kind: 'underline' }],
+    }))])
+    const parts = [...host.querySelectorAll<HTMLElement>('[data-verse-key="43.3.16"] span')].map(s => [s.textContent, s.className, s.style.background !== ''])
+    expect(parts).toEqual([
+      ['For ', 'reading__red', false],
+      ['God', 'reading__red word-bold', true],
+      [' ', 'reading__red word-bold', false],
+      ['so', 'reading__red word-bold word-underline', false],
+      [' loved the world', 'reading__red', false],
+    ])
+  })
+
   it('draws a highlight behind the words and keeps red letters red', () => {
     render([group(verse(3, 16, { redLetter: [{ start: 0, end: 26 }], highlights: [{ id: 1, start: 4, end: 7, color: '#ffd84a' }] }))])
     const god = [...host.querySelectorAll<HTMLElement>('[data-offset]')].find(e => e.textContent === 'God')!

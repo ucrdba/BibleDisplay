@@ -8,6 +8,14 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.47',
+    date: '2026-12-30',
+    changes: [
+      'Make words in a verse bold or underlined, with or without a color: drag over them and click B or U in the colors that pop up, or press Ctrl+B or Ctrl+U. The class sees it too.',
+      'Remove highlight is now Remove all: it takes the color, bold and underline off the words.',
+    ],
+  },
+  {
     version: '0.1.46',
     date: '2026-12-30',
     changes: [

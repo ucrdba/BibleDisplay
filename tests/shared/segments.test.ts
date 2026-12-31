@@ -52,3 +52,20 @@ describe('buildSegments', () => {
     expect(brief(segs)).toEqual([['abc', 'normal', null]])
   })
 })
+
+describe('bold and underline', () => {
+  it('start and end pieces of their own, and overlap', () => {
+    const segs = buildSegments('abcdefgh', [], [], [
+      { start: 1, end: 4, kind: 'bold' },
+      { start: 3, end: 6, kind: 'underline' },
+      { start: 6, end: 99, kind: 'bold' },
+    ])
+    expect(segs.map(s => [s.text, !!s.bold, !!s.underline])).toEqual([
+      ['a', false, false],
+      ['bc', true, false],
+      ['d', true, true],
+      ['ef', false, true],
+      ['gh', false, false],
+    ])
+  })
+})

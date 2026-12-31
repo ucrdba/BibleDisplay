@@ -36,6 +36,17 @@
   opacity: 0.4;
 }
 
+/* Words the user made bold or underlined, here and in the reading pane. The underline takes the words' own color. */
+.word-bold {
+  font-weight: 700;
+}
+
+.word-underline {
+  text-decoration-line: underline;
+  text-decoration-thickness: max(1px, 0.06em);
+  text-underline-offset: 0.12em;
+}
+
 /* Practicing by heart: the word is there but not seen, so its blank is exactly as wide. */
 .verse-blank {
   color: transparent;

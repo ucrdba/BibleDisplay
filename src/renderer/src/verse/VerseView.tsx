@@ -22,6 +22,10 @@ function segmentStyle(seg: Segment, styles: Styles): CSSProperties | undefined {
   return undefined
 }
 
+/** While practicing by heart an underline would look like a blank, so it is left out. */
+const segmentClass = (seg: Segment, practicing: boolean) =>
+  [seg.bold && 'word-bold', seg.underline && !practicing && 'word-underline'].filter(Boolean).join(' ') || undefined
+
 const keyOf = (v: VerseData) => `${v.bookId}.${v.chapter}.${v.verse}`
 
 /** The segment's text with every word on its own, so the line is as wide whether a word is hidden or not. */
@@ -64,8 +68,8 @@ export function Verse({ v, styles, showChapter, read, hidden, other }: VerseProp
         </sup>
       )}
       <span className="verse-text" data-verse-key={other ? undefined : keyOf(v)}>
-        {buildSegments(v.text, v.redLetter, v.highlights).map(seg => (
-          <span key={seg.start} data-offset={seg.start} style={segmentStyle(seg, styles)}>
+        {buildSegments(v.text, v.redLetter, v.highlights, v.marks).map(seg => (
+          <span key={seg.start} data-offset={seg.start} className={segmentClass(seg, hidden !== null)} style={segmentStyle(seg, styles)}>
             {hidden ? <PracticeWords v={v} seg={seg} hidden={hidden} color={styles.verse.color} /> : seg.text}
           </span>
         ))}

@@ -283,6 +283,9 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
             <kbd>B</kbd> = Blank / unblank the display
           </li>
           <li>
+            <kbd>Ctrl</kbd>+<kbd>B</kbd> / <kbd>Ctrl</kbd>+<kbd>U</kbd> = bold / underline the words you dragged over
+          </li>
+          <li>
             <kbd>PgUp</kbd>/<kbd>PgDn</kbd> = scroll the reading pane a page
           </li>
           <li>
@@ -612,9 +615,14 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
         {watch('highlights')}
         <p>
           Highlight: drag across words in the reading pane, then pick a color in the toolbar that pops up under them, or choose
-          your own and click Apply color. Remove highlight clears the selected part. Highlights are saved. In the reading pane
+          your own and click Apply color. <strong>Remove all</strong> clears the selected part. Highlights are saved. In the reading pane
           the color goes behind the words, like a marker; on the display the letters themselves are colored. Highlights on
           verses that are on the display appear there at once.
+        </p>
+        <p>
+          <strong>B</strong> makes the words bold and <strong>U</strong> underlines them (or press <kbd>Ctrl</kbd>+<kbd>B</kbd> or{' '}
+          <kbd>Ctrl</kbd>+<kbd>U</kbd>), with or without a color. The words stay selected, so you can add the other one or a color.
+          Click it again to take it off. The class sees them too. They are not printed or exported.
         </p>
 
         <h3>Strong&apos;s concordance</h3>

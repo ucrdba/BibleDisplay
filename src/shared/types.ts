@@ -72,6 +72,13 @@ export interface Highlight extends Span {
   color: string
 }
 
+export type WordMarkKind = 'bold' | 'underline'
+
+/** Words the user made bold or underlined, with or without a highlight color. */
+export interface WordMark extends Span {
+  kind: WordMarkKind
+}
+
 export interface BibleVerse {
   bookId: number
   chapter: number
@@ -84,6 +91,8 @@ export interface BibleVerse {
 
 export interface VerseData extends BibleVerse {
   highlights: Highlight[]
+  /** Optional so verse literals elsewhere stay valid. */
+  marks?: WordMark[]
 }
 
 export interface DisplayGroup {

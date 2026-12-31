@@ -63,7 +63,7 @@ export const highlights: VideoScript = {
       run: async d => {
         await dragWords(d, 2, 5)
         await toolbar(d).waitFor()
-        await d.click(toolbar(d).getByRole('button', { name: 'Remove highlight' }))
+        await d.click(toolbar(d).getByRole('button', { name: 'Remove all' }))
         await d.pause(1500)
       },
     },

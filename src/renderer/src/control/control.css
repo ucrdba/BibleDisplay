@@ -532,6 +532,11 @@
   box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
 }
 
+.hl-toolbar__mark {
+  min-width: 28px;
+  padding: 3px 6px;
+}
+
 /* Style panel */
 .style-panel section + section {
   border-top: 1px solid var(--rule);

@@ -48,6 +48,7 @@ export const IPC = {
   setStyles: 'styles:set',
   addHighlights: 'highlights:add',
   removeHighlights: 'highlights:remove',
+  toggleWordMark: 'highlights:mark',
   addRecent: 'recent:add',
   listRecent: 'recent:list',
   saveTextFile: 'file:save-text',

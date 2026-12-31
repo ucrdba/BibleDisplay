@@ -9,6 +9,7 @@ import { isTopicWork } from '../shared/topics'
 import { toVerseRef } from '../shared/crossRefs'
 import { normalizeExportRequest, suggestedFileName } from '../shared/exportSelection'
 import { IPC } from '../shared/ipc'
+import { isWordMarkKind } from '../shared/wordMarks'
 import { isPanelName } from '../shared/panels'
 import { isPopoutPanel, openFlags, type PopoutPanel } from '../shared/popouts'
 import { normalizeKeptLesson } from '../shared/lesson'
@@ -270,6 +271,9 @@ export function registerIpc(ctx: MainContext): void {
   })
   ipcMain.handle(IPC.addHighlights, (_e, ranges: VerseRange[], color: string) => ctx.user.addHighlights(ranges, color))
   ipcMain.handle(IPC.removeHighlights, (_e, ranges: VerseRange[]) => ctx.user.removeHighlights(ranges))
+  ipcMain.handle(IPC.toggleWordMark, (_e, ranges: VerseRange[], kind: unknown) => {
+    if (isWordMarkKind(kind)) ctx.user.toggleWordMark(ranges, kind)
+  })
   ipcMain.handle(IPC.addRecent, (_e, input: string) => ctx.user.addRecent(input))
   ipcMain.handle(IPC.listRecent, () => ctx.user.listRecent())
   ipcMain.handle(IPC.removeRecent, (_e, inputs: string[]) => ctx.user.removeRecent(inputs))
