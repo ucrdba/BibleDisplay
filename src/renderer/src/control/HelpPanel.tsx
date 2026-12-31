@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import { REGEX_EXAMPLES } from '../../../shared/regexExamples'
 import { formatLength, videosForTopic, type HelpTopic, type VideoEntry } from '../../../shared/videos'
 import { helpDocument } from './helpDocument'
+import { HelpIndex } from './HelpIndex'
 import { ReleaseNotes } from './ReleaseNotes'
 import { VideoPlayer } from './VideoPlayer'
 
@@ -102,8 +103,12 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
           ✕
         </button>
 
-        <div data-screen-only>
-          <h3>Videos</h3>
+        <HelpIndex onReleaseNotes={() => setNotes(true)} />
+
+        <details open data-screen-only>
+          <summary>
+            <h3>Videos</h3>
+          </summary>
           {videos.length === 0 ? (
             <p className="muted">Videos aren&apos;t included in this copy.</p>
           ) : (
@@ -118,7 +123,7 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
               ))}
             </ul>
           )}
-        </div>
+        </details>
 
         <h3>The window</h3>
         {watch('window')}

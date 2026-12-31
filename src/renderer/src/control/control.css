@@ -745,6 +745,62 @@ input[type='color'] {
   font-size: 14px;
 }
 
+/* Below the index, which covers the top of the panel. */
+.help-panel h3 {
+  scroll-margin-top: 44px;
+}
+
+.help-panel h3:focus {
+  outline: none;
+  color: var(--accent);
+}
+
+.help-panel summary {
+  margin-top: 16px;
+  cursor: pointer;
+}
+
+.help-panel summary h3 {
+  display: inline;
+}
+
+.help-index {
+  position: sticky;
+  top: -18px; /* over the padding of the panel */
+  z-index: 1;
+  margin: 10px -24px 0;
+  padding: 4px 24px;
+  background: var(--panel);
+  border-block: 1px solid var(--rule);
+}
+
+.help-index__toggle {
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.help-index ul {
+  max-height: 55vh;
+  margin: 4px 0 6px;
+  padding: 0;
+  overflow-y: auto;
+  columns: 3 190px;
+  list-style: none;
+}
+
+.help-index ul[hidden] {
+  display: none;
+}
+
+.help-index li {
+  break-inside: avoid;
+}
+
 .help-panel h4 {
   margin: 12px 0 4px;
   font-size: 13px;

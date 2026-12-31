@@ -49,7 +49,7 @@ describe('Save as PDF in Help', () => {
 
   it('keeps every paragraph, list line and table row, and leaves out what only works in the app', async () => {
     open()
-    const text = (root: ParentNode) => [...root.querySelectorAll('p:not(.watch-how), li, tr')].map(e => e.textContent)
+    const text = (root: ParentNode) => [...root.querySelectorAll('p:not(.watch-how), li, tr')].filter(e => !e.closest('.help-index')).map(e => e.textContent)
     const inHelp = text(container).filter(t => !t!.includes('Finding your way'))
     await save()
     const html = saveHelpPdf.mock.calls[0]![0]

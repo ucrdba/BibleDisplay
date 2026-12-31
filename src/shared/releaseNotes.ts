@@ -8,6 +8,13 @@ export interface ReleaseNote {
 /** What changed in each version, newest first, in the words a user would use. Add the next version's before `npm run dist`. */
 export const RELEASE_NOTES: ReleaseNote[] = [
   {
+    version: '0.1.52',
+    date: '2026-12-31',
+    changes: [
+      'Help has an index: click a subject to go to it. The index stays at the top as you scroll; click Index to fold it away or bring it back. The list of videos folds too.',
+    ],
+  },
+  {
     version: '0.1.51',
     date: '2026-12-31',
     changes: [
