@@ -169,6 +169,13 @@ describe('falling behind', () => {
     expect(list(moveUnread(psalms(3, 0), '2027-01-10'))).toEqual(['01-11 1', '01-12 2', '01-13 3'])
     expect(list(moveUnread(psalms(3, 0), '2027-01-09'))).toEqual(['01-09 1', '01-11 2', '01-12 3'])
   })
+  it('can take another free day from then on, and keeps what was read', () => {
+    const plan = tick(psalms(5, 0), '2027-01-01', true)
+    const moved = moveUnread(plan, '2027-01-04', 2) // Tuesdays: January 5
+    expect(moved.freeDay).toBe(2)
+    expect(list(moved)).toEqual(['01-01 1 read', '01-04 2', '01-06 3', '01-07 4', '01-08 5'])
+    expect(moveUnread(plan, '2027-01-04', null).freeDay).toBeNull()
+  })
   it('leaves nobody behind afterwards, and changes nothing once all is read', () => {
     expect(behind(moveUnread(psalms(6), '2027-03-01'), '2027-03-01')).toEqual([])
     const done = { ...psalms(3), days: psalms(3).days.map(d => ({ ...d, read: true })) }

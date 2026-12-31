@@ -101,6 +101,27 @@ test('the unread days move on, and it is all there after a restart', async () =>
   await expectTomorrow('Genesis 1-2')
 })
 
+test('the free day is changed, the tick stays, and it is there after a restart', async () => {
+  const weekday = new Date().getDay()
+  await button('Edit plan…').click()
+  await plan().getByLabel('Go on from').fill(day(3))
+  // The day after: the second reading left goes on past it.
+  await plan().getByLabel('Free day').selectOption(String((weekday + 4) % 7))
+  await expect(plan().getByRole('status')).toContainText('Your ticks are kept. 364 readings left')
+  await expect(button('Save changes')).toBeInViewport({ ratio: 1 })
+  await page.screenshot({ path: test.info().outputPath('edit.png') })
+  await button('Save changes').click()
+  await expect(plan()).toContainText('1 of 365 read')
+  await app.close()
+  await launch()
+  await standIns.stubOpenPath(app)
+  await lists().getByRole('tab', { name: 'Plan' }).click()
+  await expect(plan()).toContainText('1 of 365 read')
+  const kept = await page.evaluate(() => (window as unknown as { bible: { control: { getPlan(): Promise<{ freeDay: number; days: { date: string; read: boolean }[] }> } } }).bible.control.getPlan())
+  expect(kept.freeDay).toBe((weekday + 4) % 7)
+  expect(kept.days.filter(d => !d.read).slice(0, 2).map(d => d.date)).toEqual([day(3), day(5)])
+})
+
 test('it is printed under a title, as Word and PDF', async () => {
   await button('Print plan…').click()
   const dialog = page.getByRole('dialog', { name: 'Print plan' })

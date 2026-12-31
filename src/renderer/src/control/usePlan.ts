@@ -11,6 +11,8 @@ export interface PlanControl {
   start(plan: ReadingPlan): void
   tick(date: string, read: boolean): void
   moveUnread(): void
+  /** Puts a changed plan in place of this one; undoMove takes it back. */
+  change(plan: ReadingPlan): void
   /** Takes the move back; null once something else has changed. */
   undoMove: (() => void) | null
 }
@@ -48,6 +50,7 @@ export function usePlan(): PlanControl {
     start: keep,
     tick: (date, read) => plan && keep(tick(plan, date, read)),
     moveUnread: () => plan && keep(moveUnread(plan, today), plan),
+    change: next => plan && keep(next, plan),
     undoMove: before && (() => keep(before)),
   }
 }

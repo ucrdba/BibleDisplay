@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { parseReferences } from '../../../shared/parser'
 import {
-  behind, byMonth, dateText, passageText, passagesText, placeText, readCount, suggestedStart, weekday, WEEKDAYS, isPlanDate,
+  behind, byMonth, dateText, moveUnread, passageText, passagesText, placeText, readCount, suggestedStart, weekday, WEEKDAYS, isPlanDate,
   type MadePlan, type PlanChoices, type PlanDay, type PlanPassage, type PlanPlace, type ReadingPlan,
 } from '../../../shared/readingPlan'
 import type { BibleIndex } from '../../../shared/types'
@@ -11,7 +11,7 @@ import type { PlanControl } from './usePlan'
 import { zoomOf } from './ctrlWheel'
 import './plan.css'
 
-const MENU_HEIGHT = 70
+const MENU_HEIGHT = 100
 
 interface Props {
   control: PlanControl
@@ -27,6 +27,7 @@ interface Props {
 export function PlanPanel({ control, index, onOpen, onPlay, onPrint }: Props) {
   const [asking, setAsking] = useState(false)
   const [choosing, setChoosing] = useState(false)
+  const [editing, setEditing] = useState(false)
   const { plan } = control
   if (plan === undefined) return <p className="muted">Loading…</p>
   return (
@@ -47,6 +48,16 @@ export function PlanPanel({ control, index, onOpen, onPlay, onPrint }: Props) {
           }}
           onPrint={onPrint}
           onCancel={plan ? () => setChoosing(false) : null}
+        />
+      ) : editing ? (
+        <PlanEditor
+          plan={plan}
+          today={control.today}
+          onSave={p => {
+            control.change(p)
+            setEditing(false)
+          }}
+          onCancel={() => setEditing(false)}
         />
       ) : (
         <>
@@ -73,11 +84,12 @@ export function PlanPanel({ control, index, onOpen, onPlay, onPrint }: Props) {
                 groups={[
                   [
                     { label: 'Print plan…', onClick: () => onPrint(plan) },
+                    { label: 'Edit plan…', title: 'Change the free day, or the day to carry on from', disabled: plan.days.every(d => d.read), onClick: () => setEditing(true) },
                     { label: 'New plan…', onClick: () => setAsking(true) },
                   ],
                 ]}
                 main="New plan…"
-                more="Print the plan, or start a new one"
+                more="Print or edit the plan, or start a new one"
                 menuHeight={MENU_HEIGHT}
               />
             )}
@@ -162,17 +174,7 @@ function PlanChooser({ index, today, onStart, onPrint, onCancel }: ChooserProps)
         Start on
         <input type="date" value={choices.start} onChange={e => change({ start: e.target.value })} />
       </label>
-      <label>
-        Free day
-        <select value={choices.freeDay ?? ''} onChange={e => change({ freeDay: e.target.value === '' ? null : Number(e.target.value) })}>
-          <option value="">None</option>
-          {WEEKDAYS.map((d, i) => (
-            <option key={d} value={i}>
-              {d}
-            </option>
-          ))}
-        </select>
-      </label>
+      <FreeDay value={choices.freeDay} onChange={freeDay => change({ freeDay })} />
       <div className="button-row">
         <button type="button" className="btn btn--primary" disabled={!made} onClick={() => onStart(made!.plan)}>
           Start plan
@@ -200,6 +202,70 @@ function PlanChooser({ index, today, onStart, onPrint, onCancel }: ChooserProps)
             : valid
               ? 'Making the plan…'
               : 'Choose a date to start on.'}
+        </p>
+      )}
+    </div>
+  )
+}
+
+function FreeDay({ value, onChange }: { value: number | null; onChange(day: number | null): void }) {
+  return (
+    <label>
+      Free day
+      <select value={value ?? ''} onChange={e => onChange(e.target.value === '' ? null : Number(e.target.value))}>
+        <option value="">None</option>
+        {WEEKDAYS.map((d, i) => (
+          <option key={d} value={i}>
+            {d}
+          </option>
+        ))}
+      </select>
+    </label>
+  )
+}
+
+interface EditorProps {
+  plan: ReadingPlan
+  today: string
+  onSave(plan: ReadingPlan): void
+  onCancel(): void
+}
+
+/** New dates for the readings still to do. The readings and the ticks stay as they are. */
+function PlanEditor({ plan, today, onSave, onCancel }: EditorProps) {
+  const next = plan.days.find(d => !d.read)!.date
+  const [from, setFrom] = useState(next > today ? next : today)
+  const [freeDay, setFreeDay] = useState(plan.freeDay)
+  const left = plan.days.length - readCount(plan)
+  const early = isPlanDate(from) && from < today
+  const changed = isPlanDate(from) && !early ? moveUnread(plan, from, freeDay) : null
+  const last = changed?.days.at(-1)!.date
+  // A date past what a plan can hold would lose the plan.
+  const valid = isPlanDate(last)
+  return (
+    <div className="plan-choices">
+      <label title="The first reading you have not done yet gets this day">
+        Go on from
+        <input type="date" min={today} value={from} onChange={e => setFrom(e.target.value)} />
+      </label>
+      <FreeDay value={freeDay} onChange={setFreeDay} />
+      <div className="button-row">
+        <button type="button" className="btn btn--primary" disabled={!valid} onClick={() => onSave(changed!)}>
+          Save changes
+        </button>
+        <button type="button" className="btn" onClick={onCancel}>
+          Cancel
+        </button>
+      </div>
+      {early ? (
+        <p className="error-text" role="alert">
+          Choose today or a later day.
+        </p>
+      ) : (
+        <p className="muted" role="status">
+          {valid
+            ? `Your ticks are kept. ${left} ${left === 1 ? 'reading' : 'readings'} left, the last on ${dateText(last, true)}.`
+            : 'Choose a day to go on from.'}
         </p>
       )}
     </div>

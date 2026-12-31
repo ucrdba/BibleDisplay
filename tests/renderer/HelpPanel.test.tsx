@@ -283,7 +283,7 @@ describe('HelpPanel', () => {
 
   it('explains the yearly reading plan', () => {
     const out = renderToStaticMarkup(<HelpPanel version="1.2.3" onClose={() => {}} />)
-    for (const text of ['Yearly reading plan', 'Start plan', 'Move the unread days to start today', 'Print plan…']) expect(out).toContain(text)
+    for (const text of ['Yearly reading plan', 'Start plan', 'Move the unread days to start today', 'Edit plan…', 'Print plan…']) expect(out).toContain(text)
   })
 
   it('explains student handouts', () => {

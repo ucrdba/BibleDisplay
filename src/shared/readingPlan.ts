@@ -258,12 +258,12 @@ export const tick = (plan: ReadingPlan, date: string, read: boolean): ReadingPla
   days: plan.days.map(d => (d.date === date ? { ...d, read } : d)),
 })
 
-/** Gives the unread readings, in order, the reading days from today on. Days already read keep their dates. */
-export function moveUnread(plan: ReadingPlan, today: string): ReadingPlan {
+/** Gives the unread readings, in order, the reading days from a date on, with this free weekday from then on. Days already read keep their dates. */
+export function moveUnread(plan: ReadingPlan, from: string, freeDay = plan.freeDay): ReadingPlan {
   const read = plan.days.filter(d => d.read)
   const unread = plan.days.filter(d => !d.read)
-  const dates = readingDates(today, plan.freeDay, unread.length, new Set(read.map(d => d.date)))
-  return { ...plan, days: [...read, ...unread.map((d, i) => ({ ...d, date: dates[i] }))].sort((a, b) => (a.date < b.date ? -1 : 1)) }
+  const dates = readingDates(from, freeDay, unread.length, new Set(read.map(d => d.date)))
+  return { ...plan, freeDay, days: [...read, ...unread.map((d, i) => ({ ...d, date: dates[i] }))].sort((a, b) => (a.date < b.date ? -1 : 1)) }
 }
 
 /** The days under month headings, "January 2027". */

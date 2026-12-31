@@ -492,6 +492,12 @@ export function HelpPanel({ version, videos = [], captions = true, onClose }: Pr
             If you fall behind, <strong>Move the unread days to start today</strong> gives them new dates. The plan then ends later.
           </li>
           <li>
+            <strong>Edit plan…</strong> changes your free day, or the day to go on from, for example after a holiday. The readings you
+            have not done yet get new dates; the readings themselves and your ticks stay. Until you change something else,{' '}
+            <strong>Undo</strong> takes it back. For another order or starting place, use <strong>New plan…</strong>, which clears
+            your ticks.
+          </li>
+          <li>
             <strong>Print plan…</strong> saves the whole year as a Word or PDF file to print, with an empty box beside each
             reading. Your own ticks are never printed. You can print a plan without starting it.
           </li>

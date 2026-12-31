@@ -167,6 +167,51 @@ describe('following a plan', () => {
   })
 })
 
+describe('editing a plan', () => {
+  const dates = (p: ReadingPlan) => p.days.map(d => `${d.date.slice(5)}${d.read ? ' read' : ''}`)
+  const said = () => find('.plan-choices [role="status"]')!.textContent
+  it('gives the unread readings new dates with another free day, keeps the ticks, and can be undone', async () => {
+    const api = await open()
+    await click(box('2027-01-01'))
+    const before = kept(api)
+    await click(button('Edit plan…'))
+    expect(find<HTMLInputElement>('.plan-choices input')!.value).toBe('2027-01-05')
+    expect(find<HTMLSelectElement>('.plan-choices select')!.value).toBe('0')
+    await set('.plan-choices input', '2027-01-07')
+    await set('.plan-choices select', '5') // Fridays: January 8 and 15
+    expect(said()).toBe('Your ticks are kept. 7 readings left, the last on January 14, 2027.')
+    await click(button('Save changes'))
+    expect(kept(api).freeDay).toBe(5)
+    expect(dates(kept(api))).toEqual(['01-01 read', '01-07', '01-09', '01-10', '01-11', '01-12', '01-13', '01-14'])
+    expect(kept(api).days.map(d => d.passages)).toEqual(PLAN.days.map(d => d.passages))
+    await click(button('Undo'))
+    expect(kept(api)).toEqual(before)
+  })
+  it('changes nothing on Cancel, and does not go back before today', async () => {
+    const api = await open()
+    await click(button('Edit plan…'))
+    await set('.plan-choices input', '2027-01-04')
+    expect(find('.plan-choices [role="alert"]')!.textContent).toBe('Choose today or a later day.')
+    expect(button('Save changes')!.hasAttribute('disabled')).toBe(true)
+    await set('.plan-choices input', '')
+    expect(button('Save changes')!.hasAttribute('disabled')).toBe(true)
+    // Past the last date a plan can hold.
+    await set('.plan-choices input', '2199-12-30')
+    expect(button('Save changes')!.hasAttribute('disabled')).toBe(true)
+    await click(button('Cancel'))
+    expect(api.setPlan).not.toHaveBeenCalled()
+    expect(find('.plan-today')).not.toBeNull()
+  })
+  it('starts from the next reading when nothing is due yet, and is off once all is read', async () => {
+    await open({}, { ...PLAN, days: PLAN.days.map((d, i) => ({ ...d, read: i < 6 })) })
+    await click(button('Edit plan…'))
+    expect(find<HTMLInputElement>('.plan-choices input')!.value).toBe('2027-01-08')
+    closeStudyWindow()
+    await open({}, { ...PLAN, days: PLAN.days.map(d => ({ ...d, read: true })) })
+    expect(button('Edit plan…')!.hasAttribute('disabled')).toBe(true)
+  })
+})
+
 describe('printing', () => {
   it('saves the plan with its choices, and Esc closes the window without clearing anything', async () => {
     const exportPlan = vi.fn(async () => ({ kind: 'saved' as const, fileName: 'Our church.docx', openError: null }))

@@ -65,7 +65,7 @@ describe('Lesson with a menu', () => {
 it('Plan has New plan… as its button, and it still asks first', async () => {
   await open('Plan', { getPlan: async () => PLAN })
   await arrow()
-  expect(labels()).toEqual(['Print plan…', 'New plan…'])
+  expect(labels()).toEqual(['Print plan…', 'Edit plan…', 'New plan…'])
   expect(document.activeElement?.textContent).toBe('New plan…')
   await click(items()[0])
   expect(find('.plan-print')).not.toBeNull()
